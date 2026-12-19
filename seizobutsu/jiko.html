@@ -1,0 +1,1035 @@
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="description" content="第3条で、作った会社などが損害を賠償する責任を負うとき、損害賠償の請求権が、時効で消えるかを、製造物責任法の第5条から条文番号つきでPrologが判定します。">
+<title>製品の欠陥による損害の賠償を求める権利は、時効で消える？｜製造物責任：製品の欠陥による賠償責任と時効を判定</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=BIZ+UDPMincho:wght@700&family=BIZ+UDPGothic:wght@400;700&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+/* 見た目の方針：道路交通法版（自転車の青切符）・公選法版と同じ書式感に統一。
+   色は 墨・青・赤 の3つ（論理の木の かつ=青／または=橙 はそのまま）。角丸なし・影なし・罫線で区切る。 */
+:root{
+  --bg:#ffffff; --paper:#ffffff; --ink:#141414; --muted:#5b5b5b; --line:#141414; --hair:#cccccc; --soft:#ececec;
+  --blue:#1c3f94; --red:#c4161c; --q-soft:#dfe5f3;
+  --and:#1f5fb4; --or:#d0650a; --yk:#6b5a1e; --field:#fff;
+  --ok:#1e7344; --ng:#c4161c;
+  --f-body:"BIZ UDPGothic","Hiragino Sans","Yu Gothic",sans-serif;
+  --f-law:"BIZ UDPMincho","Hiragino Mincho ProN","Yu Mincho",serif;
+  --f-mono:"IBM Plex Mono",ui-monospace,Menlo,monospace;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#101112; --paper:#17191b; --ink:#ecebe6; --muted:#a3a29c; --line:#ecebe6; --hair:#34373a; --soft:#222528;
+  --blue:#7d9cf0; --red:#ff6b62; --q-soft:#1d2840;
+  --and:#7fb0f0; --or:#f2a65a; --yk:#d8c27a; --field:#0b0c0d;
+  --ok:#6fcf98; --ng:#f0867c; color-scheme:dark}}
+*{box-sizing:border-box}
+[hidden]{display:none !important}
+body{background:var(--bg);color:var(--ink);font-family:var(--f-body);font-size:15px;line-height:1.7;margin:0}
+body::before{content:"";display:block;height:8px;background:linear-gradient(90deg,var(--blue) 0 33.4%,var(--ink) 33.4% 66.7%,var(--red) 66.7%)}
+.wrap{max-width:1040px;margin:0 auto;padding-inline:20px;padding-block:22px 80px;display:grid;grid-template-columns:minmax(0,1fr);gap:34px}
+h1{font-family:var(--f-body);margin:0}
+p{margin:0}
+.hint{color:var(--muted);font-size:.84rem}
+a{color:var(--blue)}
+:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+
+/* ── 頭 ── */
+.mast{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:0 28px;border-bottom:3px solid var(--line);padding-bottom:18px}
+h1{grid-column:1;grid-row:1;font-size:clamp(2.4rem,9vw,4.8rem);line-height:1.02;letter-spacing:-.03em;font-weight:700}
+h1 .ao{color:var(--blue);display:inline-block}
+.lead{grid-column:1;margin-top:14px;font-size:1rem;font-weight:700}
+.judge-plate{grid-column:2;grid-row:1 / span 2;align-self:end;display:grid;grid-template-columns:auto auto;align-items:center;border:2px solid var(--line);background:var(--paper)}
+.judge-plate .jp-k{grid-column:1 / -1;font-size:.7rem;letter-spacing:.3em;padding:2px 8px;background:var(--ink);color:var(--paper)}
+.judge-plate img{width:64px;height:64px;object-fit:contain;border-right:1px solid var(--line);display:block}
+.judge-plate .jp-v{padding:0 14px;font-weight:700;font-size:1.15rem;line-height:1.3}
+.judge-plate .jp-v small{display:block;font-weight:400;font-size:.72rem;color:var(--muted)}
+.caution{grid-column:1 / -1;margin-top:16px;display:flex;border:1.5px solid var(--red);background:var(--paper);font-size:.88rem;line-height:1.6}
+.caution b{flex:0 0 auto;background:var(--red);color:#fff;padding:8px 12px;letter-spacing:.2em;display:flex;align-items:center}
+.caution span{padding:8px 12px}
+.caution .aboutlink{margin-left:.6em;font-weight:700;white-space:nowrap}
+@media (max-width:640px){
+  .mast{grid-template-columns:minmax(0,1fr)}
+  .judge-plate{grid-column:1;grid-row:auto;justify-self:start;margin-top:14px}
+}
+.techline{display:flex;flex-wrap:wrap;gap:4px 16px;font-family:var(--f-mono);font-size:.74rem;letter-spacing:.04em;border-top:1px solid var(--line);padding-top:8px}
+.loading{color:var(--muted);font-size:.9rem;border:2px dashed var(--hair);padding:18px}
+.loading.err{color:var(--red);border-color:var(--red)}
+.status{display:inline-flex;align-items:center;gap:6px}
+.status i{width:8px;height:8px;background:var(--muted)}
+.status.ready i{background:var(--blue)} .status.err i{background:var(--red)}
+.status.err{color:var(--red)}
+
+/* ── 入力 ── */
+.ask{display:grid;grid-template-columns:minmax(0,1fr);gap:18px}
+.sec-h{font-size:.74rem;font-family:var(--f-mono);letter-spacing:.08em;color:var(--muted);border-bottom:1px solid var(--line);padding-bottom:4px}
+.slots{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));border-top:2px solid var(--line);border-left:2px solid var(--line);background:var(--paper);counter-reset:slot}
+@media (max-width:600px){.slots{grid-template-columns:minmax(0,1fr)}}
+.slot{display:grid;grid-template-columns:minmax(0,1fr);align-content:start;min-width:0;background:var(--soft);border-right:2px solid var(--line);border-bottom:2px solid var(--line);counter-increment:slot}
+.slot label{font-size:.78rem;font-weight:700;color:var(--ink);padding:6px 10px 0;letter-spacing:.04em}
+.slot label::before{content:counter(slot) "　";font-family:var(--f-mono);font-weight:500;color:var(--muted)}
+.field{position:relative;display:block;margin:4px 10px 6px;border:2px solid var(--line);background:var(--field);min-width:0}
+.field::after{content:"▼";position:absolute;top:0;right:0;bottom:0;width:2.3rem;display:flex;align-items:center;justify-content:center;font-size:.72rem;background:var(--ink);color:var(--paper);pointer-events:none}
+.field select{appearance:none;-webkit-appearance:none;font:inherit;font-size:1rem;font-weight:700;line-height:1.4;color:var(--ink);background:transparent;border:0;border-radius:0;padding:7px 2.9rem 7px 10px;min-width:0;width:100%;cursor:pointer;text-overflow:ellipsis}
+.field select:focus-visible{outline:none}
+.field:hover{border-color:var(--blue)} .field:hover::after{background:var(--blue);color:#fff}
+.field:focus-within{outline:3px solid var(--blue);outline-offset:1px}
+.field select option,.field select optgroup{background:var(--paper);color:var(--ink)}
+.slot .desc{font-size:.74rem;line-height:1.45;color:var(--muted);padding:0 10px 8px}
+.full-slot{grid-column:1 / -1}
+.qline{font-family:var(--f-mono);font-size:.78rem;color:var(--muted);padding:6px 0;border-top:1px dashed var(--hair);overflow-x:auto;white-space:nowrap}
+
+/* ── 判定 ── */
+.verdict{display:grid;gap:10px;border:2px solid var(--line);background:var(--paper);padding:0 18px 18px}
+.vhead{margin:0 -18px 6px;display:grid;grid-template-columns:auto minmax(0,1fr);align-items:stretch;border-bottom:2px solid var(--line);background:var(--ink);color:var(--paper)}
+.densuke-bubble{display:flex;align-items:center;border-right:2px solid var(--line);background:var(--paper)}
+.densuke-bubble img{flex:0 0 auto;width:56px;height:56px;object-fit:contain;display:block}
+.densuke-bubble .bubble-label{font-weight:700;font-size:.78rem;color:var(--ink);padding:0 12px 0 4px;white-space:nowrap}
+.vhead .big{font-weight:700;padding:12px 16px;display:flex;flex-wrap:wrap;align-items:center;gap:6px 14px;font-size:clamp(1.1rem,3.5vw,1.6rem);line-height:1.3}
+.vhead .big ul{margin:0;padding-left:1.2em;display:grid;gap:6px}
+@media (max-width:640px){
+  .vhead{grid-template-columns:minmax(0,1fr)}
+  .densuke-bubble{border-right:0;border-bottom:2px solid var(--line)}
+}
+.law{font-family:var(--f-mono);font-size:.8rem;background:transparent;border:1px solid var(--hair);padding:0 6px;white-space:nowrap}
+button.law{cursor:pointer;color:var(--blue);font:inherit;font-family:var(--f-mono);font-size:.78rem}
+button.law:hover{border-color:var(--blue)}
+.sec{margin-top:12px;font-size:.8rem;font-weight:700;letter-spacing:.06em;border-bottom:1px solid var(--line);padding-bottom:3px}
+.arts{line-height:2}
+.tree{margin-top:6px;font-size:.88rem}
+.tree .tr{display:flex;align-items:stretch}
+.tree .pc{flex:0 0 1.15em;position:relative}
+.tree .pc.rv::before,.tree .pc.rt::before,.tree .pc.rl::before{content:"";position:absolute;left:1.35em;top:0;bottom:0;border-left:1.5px solid var(--muted);opacity:.6}
+.tree .pc.rl::before{bottom:auto;height:.95em}
+.tree .pc.rt::after,.tree .pc.rl::after{content:"";position:absolute;left:1.35em;top:.95em;width:.5em;border-top:1.5px solid var(--muted);opacity:.6}
+.tree .m{flex:0 0 auto;font-weight:700;min-width:1.2em;text-align:right;padding-top:2px}
+.tree .m.ok{color:var(--ok)} .tree .m.info{color:var(--muted)}
+.tree .t{flex:1 1 auto;min-width:10em;overflow-wrap:anywhere;padding:2px 0 3px 3px}
+.tree .t.top{font-weight:700}
+.tree-wrap{overflow-x:auto;padding-bottom:4px}
+.conn{display:block;margin-top:2px;font-size:.8rem;color:var(--muted);font-weight:400}
+.tree .pc.o-and::before,.tree .pc.o-and::after{border-color:var(--and);border-width:2.5px;opacity:1}
+.tree .pc.o-or::before,.tree .pc.o-or::after{border-color:var(--or);border-width:2.5px;opacity:1}
+.c-and{color:var(--and)} .c-or{color:var(--or)}
+.sw{display:inline-block;width:1.4em;height:0;vertical-align:middle;margin:0 3px 0 6px}
+.sw.and{border-top:2.5px solid var(--and)} .sw.or{border-top:2.5px solid var(--or)}
+.m.and,.m.or{display:inline-block;font-size:.72rem;font-weight:700;line-height:1.5;padding:0 6px;white-space:nowrap}
+.m.and{color:var(--and);border:2px solid var(--and)} .m.or{color:var(--or);border:2px solid var(--or)}
+.tree .t.and,.tree .t.or{color:var(--muted);font-size:.84rem}
+.legend{font-size:.8rem;color:var(--muted);margin:4px 0 2px}
+.lawtext{background:var(--bg);border-top:1px solid var(--line);border-bottom:1px solid var(--line);padding:10px 12px;font-family:var(--f-law);font-size:.88rem;line-height:1.85;margin:4px 0 6px}
+.lawtext h4{margin:0 0 4px;font-size:.9rem}
+.lawtext p{margin:0 0 4px}
+.lawtext .hint{font-family:var(--f-body)}
+.lawtext .hit{background:var(--q-soft)}
+.lawtext .it{padding-left:1.2em}
+.yk{display:inline-block;font-size:.72rem;font-weight:700;line-height:1.5;padding:0 7px;white-space:nowrap;vertical-align:middle;color:var(--yk);border:1.5px dashed var(--yk)}
+
+/* ── 付録（about.html 共通スタイル）── */
+.appendix{display:grid;border-top:3px solid var(--line)}
+details.box{border-bottom:1px solid var(--line)}
+details.box[open]{padding-bottom:16px}
+details.box > summary{cursor:pointer;font-weight:700;list-style:none;padding:12px 0;display:flex;gap:12px;align-items:baseline}
+details.box > summary::-webkit-details-marker{display:none}
+details.box > summary::before{content:"＋";font-family:var(--f-mono);color:var(--blue);flex:0 0 auto}
+details.box[open] > summary::before{content:"－"}
+summary{cursor:pointer;font-weight:700}
+.scope{font-size:.86rem;line-height:1.75;display:grid;gap:8px;max-width:76ch}
+.scope a{color:var(--blue);overflow-wrap:anywhere}
+.cover-ch{margin-top:10px}
+.cover-ch h4{margin:0 0 4px;font-size:.84rem;font-weight:700;display:flex;gap:8px;flex-wrap:wrap;align-items:baseline}
+.cover-ch h4 span{font-weight:400;color:var(--muted);font-size:.78rem}
+.cells{display:flex;flex-wrap:wrap;gap:2px}
+.cell{display:inline-block;width:13px;height:13px;border:1px solid var(--hair);background:var(--paper);vertical-align:middle;cursor:pointer;padding:0}
+.cell.u1{background:var(--blue);border-color:var(--blue)}
+.cell.u2{background:repeating-linear-gradient(45deg,var(--soft),var(--soft) 2px,var(--paper) 2px,var(--paper) 4px)}
+.cover-total{font-weight:700;margin-top:6px}
+#cover-pick{margin-top:8px}
+.srcfile{margin-top:6px}
+.srcfile summary{font-weight:400;font-family:var(--f-mono);font-size:.84rem}
+.tbl{overflow-x:auto;margin-top:10px}
+table{border-collapse:collapse;font-size:.85rem;width:100%;border-top:2px solid var(--line)}
+th,td{padding:5px 8px;border-bottom:1px solid var(--hair);text-align:left;white-space:nowrap;vertical-align:top}
+th{color:var(--muted);font-weight:400;font-size:.78rem}
+textarea{width:100%;min-height:4rem;font-family:var(--f-mono);font-size:.8rem;background:var(--paper);color:var(--ink);border:1px solid var(--line);padding:8px;margin-top:8px}
+pre{font-family:var(--f-mono);font-size:.76rem;background:var(--paper);border:1px solid var(--line);padding:10px;overflow:auto;max-height:24rem;margin:8px 0 0;white-space:pre-wrap;word-break:break-all}
+.btn{font:inherit;font-size:.85rem;cursor:pointer;border:2px solid var(--ink);background:var(--ink);color:var(--paper);padding:4px 16px;font-weight:700;margin-top:6px}
+.foot{font-size:.78rem;color:var(--muted);max-width:76ch}
+
+/* ── 別ページ about.html ── */
+.wrap.about{max-width:1040px;grid-template-columns:minmax(0,1fr)}
+.mast.sub{display:block}
+.mast.sub h1{font-size:clamp(1.9rem,7vw,2.8rem);line-height:1.15;margin-top:6px}
+.mast.sub .lead{margin-top:10px}
+.backlink{font-size:.88rem;font-weight:700}
+.backlink a{text-decoration:none;border-bottom:1px solid currentColor}
+.wrap > .backlink{margin-bottom:-22px}
+
+/* ── 問いごとのページ（2026-12-09 REVIEW_RULES A8）── */
+.mast h1.page{font-size:clamp(1.4rem,5.2vw,2.1rem);line-height:1.35;letter-spacing:0;word-break:auto-phrase;text-wrap:pretty}
+.lead .toi{border-bottom:2px solid var(--blue)}
+ul.toi-list{grid-column:1;margin:6px 0 0;padding-left:1.4em;font-weight:700;display:grid;gap:2px}
+
+/* ── 問いの一覧 index.html ── */
+.pages{display:grid;border-top:3px solid var(--line)}
+.pages .pg{border-bottom:1px solid var(--line);padding:12px 0}
+.pages .pg h2{margin:0;font-size:1.05rem}
+.pages .pg ul{margin:4px 0 0;padding-left:1.4em;font-size:.9rem}
+/* ── 「？」の欄（_shared/hole.css。各本の build.py が template.html の「/* __HOLE_CSS__ *\/」に差し込む。2026-12-16 #170）──
+   見た目は青切符版（青切符の本の template.html の .slot.q・.want・.rows・.more）にそろえる（REVIEW_RULES E3）。左だけの色線は使わない（E1） */
+.slot.q{background:var(--blue)}
+.slot.q label,.slot.q label::before,.slot.q .desc{color:#fff}
+.slot.q .field{border-color:#fff}
+.slot.q .field select{color:var(--blue)}
+.slot.q .field::after{background:#fff;color:var(--blue)}
+.want{display:flex;flex-wrap:wrap;gap:10px;align-items:center;font-size:.88rem}
+.want .seg{display:inline-flex;flex-wrap:wrap;border:2px solid var(--line)}
+.want button{font:inherit;font-size:.85rem;cursor:pointer;border:0;background:transparent;color:var(--ink);padding:4px 14px;text-align:left}
+.want button + button{border-left:2px solid var(--line)}
+.want button[aria-pressed="true"]{background:var(--ink);color:var(--paper);font-weight:700}
+.results{display:grid;gap:10px;border:2px solid var(--line);background:var(--paper);padding:0 18px 18px}
+.vhead .count{font-weight:700;padding:12px 16px;display:flex;flex-wrap:wrap;align-items:center;font-size:1rem;line-height:1.4}
+.rows{list-style:none;margin:0;padding:0;display:grid}
+.rows li{border-bottom:1px solid var(--hair)}
+.rows .hrow{font:inherit;width:100%;text-align:left;cursor:pointer;border:0;background:transparent;color:var(--ink);padding:9px 0;display:grid;gap:2px}
+.rows .hrow:hover .what{text-decoration:underline}
+.rows .what{font-weight:700;min-width:0;overflow-wrap:anywhere}
+.rows .what .v{color:var(--blue)}
+.rows .to{font-size:.84rem;color:var(--muted);min-width:0;overflow-wrap:anywhere}
+.more{font:inherit;font-size:.85rem;cursor:pointer;border:2px solid var(--line);background:transparent;color:var(--ink);padding:5px 16px;justify-self:start;font-weight:700}
+
+</style>
+
+<div class="wrap">
+  <p class="backlink"><a href="index.html" id="tolist">← 製造物責任法の問いの一覧</a></p>
+  <header class="mast">
+    <h1 class="page">製品の欠陥による損害の賠償を求める権利は、時効で消える？</h1>
+    <div class="judge-plate"><span class="jp-k">判定</span><img src="densuke_icon.svg" width="64" height="64" alt="でんすけのアイコン"><span class="jp-v">でんすけ<small>秘書AI</small></span></div>
+    <p class="lead">第3条で、作った会社などが損害を賠償する責任を負うとき、起きた事実を入れると、でんすけが製造物責任法の第5条から、<span class="toi">損害賠償の請求権が、時効で消えるか</span>を判定します。</p>
+    <p class="caution" role="note"><b>注意</b><span>条文をルールにして、論理的にそのまま演算した結果です。裁判所の判断とは異なる場合があります。<a class="aboutlink" href="about.html">収録範囲・仕組み →</a></span></p>
+  </header>
+
+  <section class="ask">
+    <!-- 欄は、このページの全部の問いの答えに効くものだけ（REVIEW_RULES A8。2026-12-10 問いごとのページに分けた）。いつも全部を出し、出し消ししない（C5）。
+         欄と選択肢は build.py が schema.pl の ページの欄/2・欄の名前/2・欄の値/2・葉の語/3 から作る。並びは ページの欄/2 の並び。
+         前の版（11/24 案A）の9欄・例24個は、ページを分けて欄が5個になったのでやめた -->
+    <div class="slots" id="slots">
+      <div class="slot full-slot" id="s-jhg"><label for="jhg">壊れたり傷ついたりしたのは</label><span class="field"><select id="jhg">
+        <option value="体">人の命や体（けが・病気）</option>
+        <option value="物">製品とは別の物（家が燃えたなど）</option>
+      </select></span></div>
+      <div class="slot full-slot" id="s-sit"><label for="sit">損害と、賠償する相手の両方を知ってから</label><span class="field"><select id="sit">
+        <option value="三年以内">3年以内</option>
+        <option value="五年以内">3年を超え、5年以内</option>
+        <option value="五年超">5年を超えた</option>
+        <option value="知らない">まだ両方は知らない（相手が分からないなど）</option>
+      </select></span></div>
+      <div class="slot full-slot" id="s-hik"><label for="hik">作った会社などが製品を手放して渡してから</label><span class="field"><select id="hik">
+        <option value="十年以内">10年以内</option>
+        <option value="十年超">10年を超えた</option>
+      </select></span></div>
+      <div class="slot full-slot" id="s-sen"><label for="sen">体にたまって健康を害する物質による被害か、時間がたってから症状が出た被害か</label><span class="field"><select id="sen">
+        <option value="いいえ">いいえ</option>
+        <option value="はい">はい</option>
+      </select></span></div>
+      <div class="slot full-slot" id="s-sho"><label for="sho">被害が出てから</label><span class="field"><select id="sho">
+        <option value="十年以内">10年以内</option>
+        <option value="十年超">10年を超えた</option>
+      </select></span></div>
+    </div>
+    <div class="qline" id="qline"></div>
+  </section>
+
+  <section id="answer" aria-live="polite"><p class="loading">でんすけが条文のルール（Prolog）を読み込んでいます…</p></section>
+
+  <p class="foot techline"><span>製造物責任法 第1条〜第6条／ Prolog</span><span class="status" id="status"><i></i><span>Prologを読み込み中…</span></span></p>
+  <p class="foot" id="foot">e-Gov法令検索の製造物責任法の本則（第1条〜第6条）の原文をルールにしたものです。条文は2026年11月9日に取得した版で、それ以後の改正と、公布済みで施行前の改正は読んでいません。</p>
+</div>
+
+<script type="text/prolog" data-name="schema.pl">% schema.pl — 製造物責任法（PL法）のProlog 共通の型・ページ・欄・問い・組み合わせなし・木の部品
+%
+% 2026-12-10 問いごとのページに分けた（REVIEW_RULES A8。依頼書 ../task_beaver_a8_split_1209.md。見本は chintai-prolog、形は saimu-prolog の 12/10 版と同じ）。
+%   1ページの欄は、そのページの問いの答えに効くものだけにする。ある問いにしか効かない欄があれば、その問いは別のページにする。
+%   どのページも、上部の説明に挙げた問いの答えが、どの入力でも1行ずつ必ず出る（答えの無い問いを説明に書かない）。
+%   前の版（9欄の ctx/9 を1ページに並べ、第2条〜第5条を同じ入力で全部当てた版。2026-11-24 案A）は
+%   agents/beaver/workspace/seizobutsu_split_1210_bak/ に控えた。前の版では、1〜5の欄が賠償の責任だけに、6〜9の欄が時効だけに効いた。
+%   前の版で賠償の責任の段の答えから出していた「時効を数えるか」（責任が当たる組だけで時効の段を出した）は、
+%   時効のページの前提（第3条で賠償の責任を負うとき）に置いた（ページを分けると、別のページの答えを同じ入力から出せないため）。
+%   被害の種類は両方の問いに効くので、両方のページで聞く（時効のページでは、製品だけの値は前提に合わないので置かない）。
+%   前の版の menseki の段（部品の作り手が過失ありのとき「賠償の責任を免れません」）は、賠償の責任の答え1行に入れた（条に4条2号を付ける）。
+%   第1条・第6条はどの入力でも答えが同じなので、前の版と同じく判定文にせず、about の「載せたが事実を聞かない条」に置いた。
+%   問い×欄の表は NOTES.md の「問い×欄の表」。
+%
+% 入力：in(ページ, 値のリスト)。値の並びは ページの欄/2 の欄の並び（画面の欄の番号）と同じ。
+%   例：in(sekinin, [動産, 製造, 欠く, 体, していない])　in(jiko, [体, 三年以内, 十年以内, いいえ, 十年以内])
+%
+% 書き方のきまり：
+%   ・条番号は '2条3項1号' '3条' '5条1項' のような原子（原文の表 a_genbun.pl の行と同じ）。号まで書くときは項も書く（項が1つの条は項を書かない）。
+%     ただし書・本文は原文の表の行にせず、文の中に書く（表は項と号まで）。
+%   ・答えは 答え(問い, C, 段(状態, 葉のリスト, 条のリスト), 答えの文)。どの入力でも1つだけ立つ（rules の各ファイルで ! を置く）。
+%     葉（起きた事実・あなたの考え・条文の読み）は論理の木にだけ出す（REVIEW_RULES A2）。
+%     葉は文（原子）か 条(条番号)。条(条番号) は木でその条の原文の行になる（箱の条に無い要件の条を木に出すため。前の版と同じ）。
+%   ・木は t(種類, 文, 条, 子のリスト)。種類 = ok | and | or | info
+%   ・アプリの約束事の行は 条 を '@約束事' にする。
+
+:- use_module(library(lists)).
+:- use_module(library(apply)).
+
+%% ---- ページ（並びは index.html の並び。条の順）----
+% ページ(id, 名前)。id を seizobutsu にすると前の1ページ版（web の seizobutsu）を上書きするので使わない（build.py で止める）
+ページ(sekinin, '製品の欠陥で被害を受けたとき、作った会社などは損害を賠償する責任がある？').
+ページ(jiko, '製品の欠陥による損害の賠償を求める権利は、時効で消える？').
+
+% ページの欄(ページ, 欄のリスト)。どの欄も、そのページの問いの答えに効く（NOTES.md の問い×欄の表）
+ページの欄(sekinin, [物, 相手, 欠陥, 被害, 証明]).
+ページの欄(jiko, [被害の種類, 知って, 渡して, 潜伏, 出て]).
+
+% 問い(ページ, 問いのid, 問いの文)。ページの上部の説明に、この文をそのまま並べる（build.py が読む）
+問い(sekinin, sekinin, '言いたい相手が、製造物責任法で、損害を賠償する責任を負うか').
+問い(jiko, jiko, '損害賠償の請求権が、時効で消えるか').
+
+%% ---- 欄の名前（画面の欄の見出し）----
+% 欄名・選択肢から条文の写し（業として・製造業者・誤認させる・通常有すべき安全性・免責の事情・知見・潜伏期間）を外した（C2。前の版と同じ）。
+% 「あなたの考え」の欄・値は 物の動産（加工したか）・相手の誤認と実質・欠陥。本人がそう考えたとして答える（断り書きは about の note-hantei）
+欄の名前(物,         '被害を出した物').
+欄の名前(相手,       '言いたい相手が、被害を出した物についてしたこと').
+欄の名前(欠陥,       '被害を出した物は、ふつう備えているはずの安全さを欠いていたか（欠陥。あなたの考え）').
+欄の名前(被害,       '壊れたり傷ついたりしたのは').
+欄の名前(証明,       '作った会社などが、証明したこと').
+欄の名前(被害の種類, '壊れたり傷ついたりしたのは').
+欄の名前(知って,     '損害と、賠償する相手の両方を知ってから').
+欄の名前(渡して,     '作った会社などが製品を手放して渡してから').
+欄の名前(潜伏,       '体にたまって健康を害する物質による被害か、時間がたってから症状が出た被害か').
+欄の名前(出て,       '被害が出てから').
+
+%% ---- 欄の値（並びは画面の option の並び。先頭が初期表示）----
+欄の値(物, [動産, 建物, 農林水産物]).                                  % 2条1項
+欄の値(相手, [製造, 加工, 輸入, 表示, 誤認, 実質, 販売, 業でない]).     % 2条3項1号〜3号
+欄の値(欠陥, [欠く, 欠かない]).                                         % 2条2項・3条
+欄の値(被害, [体, 物, 製品だけ]).                                       % 3条本文・ただし書
+欄の値(証明, [していない, 知見, 部品なし, 部品あり]).                   % 4条1号・2号
+欄の値(被害の種類, [体, 物]).                                           % 5条2項・5条3項（製品だけは 3条ただし書で請求権が無いので、時効のページの前提に合わない）
+欄の値(知って, [三年以内, 五年以内, 五年超, 知らない]).                 % 5条1項1号・5条2項
+欄の値(渡して, [十年以内, 十年超]).                                     % 5条1項2号
+欄の値(潜伏, [いいえ, はい]).                                           % 5条3項
+欄の値(出て, [十年以内, 十年超]).                                       % 5条3項
+
+%% ---- 選択肢の語（画面の option の文字。値の原子をそのまま見せない。前の版の template.html の option の文字）----
+葉の語(物, 動産, '人が作ったり加工したりした、動かせる物（家電・車・食品など。加工したかはあなたの考え）').
+葉の語(物, 建物, '建物そのもの').
+葉の語(物, 農林水産物, '手を加えていない、取れたままの農林水産物').
+葉の語(相手, 製造, '仕事として（繰り返し）作った').
+葉の語(相手, 加工, '仕事として加工した').
+葉の語(相手, 輸入, '仕事として輸入した').
+葉の語(相手, 表示, '他が作った物に、自分を作り手として名前・会社名・商標などを付けた').
+葉の語(相手, 誤認, '作り手だと思わせるような名前・会社名・商標などを付けた（あなたの考え）').
+葉の語(相手, 実質, '作り・輸入・販売の様子などから見て、本当の作り手と認められる名前などを付けた（あなたの考え）').
+葉の語(相手, 販売, '売っただけで、名前などは付けていない').
+葉の語(相手, 業でない, '仕事としてでなく、個人で作った').
+葉の語(欠陥, 欠く, '欠いていた').
+葉の語(欠陥, 欠かない, '欠いていない').
+葉の語(被害, 体, '人の命や体（けが・病気）').
+葉の語(被害, 物, '製品とは別の物（家が燃えたなど）').
+葉の語(被害, 製品だけ, '製品だけ').
+葉の語(証明, していない, '証明していない').
+葉の語(証明, 知見, '引き渡した時の科学・技術で分かっていたことでは、欠陥に気づけなかった').
+葉の語(証明, 部品なし, '部品・原材料として、他社の設計の指示に従ったために欠陥が出て、自分に過失（不注意）は無かった').
+葉の語(証明, 部品あり, '部品・原材料として、他社の設計の指示に従ったが、自分にも過失（不注意）があった').
+葉の語(被害の種類, 体, '人の命や体（けが・病気）').
+葉の語(被害の種類, 物, '製品とは別の物（家が燃えたなど）').
+葉の語(知って, 三年以内, '3年以内').
+葉の語(知って, 五年以内, '3年を超え、5年以内').
+葉の語(知って, 五年超, '5年を超えた').
+葉の語(知って, 知らない, 'まだ両方は知らない（相手が分からないなど）').
+葉の語(渡して, 十年以内, '10年以内').
+葉の語(渡して, 十年超, '10年を超えた').
+葉の語(潜伏, いいえ, 'いいえ').
+葉の語(潜伏, はい, 'はい').
+葉の語(出て, 十年以内, '10年以内').
+葉の語(出て, 十年超, '10年を超えた').
+
+%% ---- 入力の妥当性と欄の読み出し ----
+ctx_valid(in(P, Vs)) :-
+    atom(P), ページの欄(P, Ns), is_list(Vs),
+    length(Ns, N), length(Vs, N),
+    forall(nth1(I, Ns, K), ( nth1(I, Vs, V), 欄の値(K, Ws), memberchk(V, Ws) )).
+
+欄(Name, in(P, Vs), V) :- ページの欄(P, Ns), nth1(I, Ns, Name), !, nth1(I, Vs, V).
+
+%% ---- 成り立たない組（REVIEW_RULES C3。前の版の エ。根拠は rules/a_genbun.pl の原文の行で確かめた）----
+% 組み合わせなし(C, 欄の番号のリスト, 理由の文, 根拠条のリスト)。欄の番号は画面の欄の番号（ページの中の並び）。
+% エ：3条「その引き渡したものの欠陥により」、5条1項2号「引き渡した時から十年」、5条3項「その損害が生じた時から起算する」。
+%     損害は引き渡したものの欠陥で生じるので、渡してから10年以内なら、被害が出てからも10年以内
+%     （被害の種類が物のときは、潜伏・出ての欄を見ないだけ。前の版と同じ）。
+% 初期表示（潜伏＝いいえ・出て＝10年以内）はこの組に当たらない。前の版と同じく、既定でない値を2つ選んだときだけ出る
+組み合わせなし(C, [1, 3, 4, 5], '第3条の損害は、引き渡したものの欠陥で生じるので、渡してから10年以内なら、被害が出てからも10年以内', ['3条', '5条1項2号', '5条3項']) :-
+    C = in(jiko, _),
+    欄(被害の種類, C, 体), 欄(潜伏, C, はい), 欄(渡して, C, 十年以内), 欄(出て, C, 十年超).
+
+%% ---- 理由の語をつなぐ ----
+条の表記(As, S) :- list_to_set(As, As1), atomic_list_concat(As1, '・', S).
+
+%% ---- 木の部品 ----
+規定(Art, W, t(ok, T, Art, [])) :- format(atom(T), '規定：~w', [W]).
+原文規定(Art, X) :- 原文(Art, W), 規定(Art, W, X).
+% 成り立つ文（起きた事実・条文の読み）
+文(X, t(ok, X, '', [])).
+約束(X, t(ok, X, '@約束事', [])).
+% 葉の行：条(条番号) はその条の原文の行、文はそのまま1行（前の版と同じ）
+葉の行(条(A), X) :- !, 原文規定(A, X).
+葉の行(W, X) :- 文(W, X).
+% 子が無ければ文だけの行、子が1つなら「かつ」の節を置かず、その子を直に下げる（「下の1つがすべて成り立つ必要がある」を出さない。REVIEW_RULES B6）
+すべて(Title, Art, [], t(ok, Title, Art, [])) :- !.
+すべて(Title, Art, [X], t(ok, Title, Art, [X])) :- !.
+すべて(Title, Art, Kids, t(ok, Title, Art, [t(and, '次のすべてが成り立つ', '', Kids)])).
+
+%% ---- 木を平らにする ----
+ex_flat(t(K, X, Ar, Cs), D, [n(D, K, X, Ar) | Ls]) :-
+    D1 is D + 1, ex_flat_list(Cs, D1, Ls).
+ex_flat_list([], _, []).
+ex_flat_list([C|Cs], D, Ls) :-
+    ex_flat(C, D, L1), ex_flat_list(Cs, D, L2), append(L1, L2, Ls).
+</script>
+<script type="text/prolog" data-name="yakusoku_kihon.pl">% yakusoku/kihon.pl — アプリの約束事（製造物責任法の条文にないもの）
+%
+%   論理の木の葉には、結論を支える規則だけを置く。
+%   2026-11-24 案A。「欠陥」「通常有すべき安全性」「実質的な製造業者」「加工」「業として」に当たるか、何年たったかは判定しない、とした 評価の約束 を消した
+%   （欠陥・加工・誤認・実質は欄名・値に「（あなたの考え）」と書いて聞き、業としては「仕事として（繰り返し）」、年数は知って・渡して・出ての欄の値で事実として聞くので、
+%   約束事ではなくなった。断り書きは about の「判定について」へ。REVIEW_RULES A5）。
+%   ① 条の要件に当たらないときは、条の結論が成り立たないと読み、否定の形で答える。
+%      2026-12-10 ページを問いごとに分けたとき、前の 当たらないの約束（「当たりません」とだけ答え、条の反対の結論は言わない、とした約束事）と
+%      入れ替えた（説明に挙げた問いの答えが、どの入力でも1行ずつ出るようにするため。REVIEW_RULES A8。見本の chintai-prolog・saimu-prolog と同じ読み）。
+%      否定の答えには「製造物責任法によっては」と入れ、民法など、ほかの法律で決まるとは言わない。その断りは about の「判定について」に置いた（A5）。
+%      条文の語がそのまま答えになるもの（第4条の「賠償の責めに任じない」）と、時効の答え（第5条の期間が過ぎていなければ、まだ消えていない）は、この約束事を付けない（前の版と同じ）。
+
+否定の約束(X) :-
+    約束('規則：条の要件に当たらないときは、条の結論が成り立たないと読む', X).
+</script>
+<script type="text/prolog" data-name="rules_a_genbun.pl">% rules/a_genbun.pl — 判定に使う条文の原文（law/seizobutsu.xml の本則のまま）
+%
+%   原文(条, 文)。test/page_test.mjs が XML を別に読み、全行が一字一句一致するかを確かめる。
+%   号の行（'2条3項1号' '4条1号' '5条1項1号' など）は、項の柱書き（号の前の文）に号の文を続けて書いた。
+%   第3条は Sentence が2つ（本文とただし書き）で、続けて書いた（XML を読んで確かめた）。
+%   本則は第1条〜第6条の6条だけで、章が無い。附則（施行期日など）は入れていない。
+
+原文('1条', 'この法律は、製造物の欠陥により人の生命、身体又は財産に係る被害が生じた場合における製造業者等の損害賠償の責任について定めることにより、被害者の保護を図り、もって国民生活の安定向上と国民経済の健全な発展に寄与することを目的とする。').
+原文('2条1項', 'この法律において「製造物」とは、製造又は加工された動産をいう。').
+原文('2条2項', 'この法律において「欠陥」とは、当該製造物の特性、その通常予見される使用形態、その製造業者等が当該製造物を引き渡した時期その他の当該製造物に係る事情を考慮して、当該製造物が通常有すべき安全性を欠いていることをいう。').
+原文('2条3項', 'この法律において「製造業者等」とは、次のいずれかに該当する者をいう。').
+原文('2条3項1号', 'この法律において「製造業者等」とは、次のいずれかに該当する者をいう。当該製造物を業として製造、加工又は輸入した者（以下単に「製造業者」という。）').
+原文('2条3項2号', 'この法律において「製造業者等」とは、次のいずれかに該当する者をいう。自ら当該製造物の製造業者として当該製造物にその氏名、商号、商標その他の表示（以下「氏名等の表示」という。）をした者又は当該製造物にその製造業者と誤認させるような氏名等の表示をした者').
+原文('2条3項3号', 'この法律において「製造業者等」とは、次のいずれかに該当する者をいう。前号に掲げる者のほか、当該製造物の製造、加工、輸入又は販売に係る形態その他の事情からみて、当該製造物にその実質的な製造業者と認めることができる氏名等の表示をした者').
+原文('3条', '製造業者等は、その製造、加工、輸入又は前条第三項第二号若しくは第三号の氏名等の表示をした製造物であって、その引き渡したものの欠陥により他人の生命、身体又は財産を侵害したときは、これによって生じた損害を賠償する責めに任ずる。ただし、その損害が当該製造物についてのみ生じたときは、この限りでない。').
+原文('4条', '前条の場合において、製造業者等は、次の各号に掲げる事項を証明したときは、同条に規定する賠償の責めに任じない。').
+原文('4条1号', '前条の場合において、製造業者等は、次の各号に掲げる事項を証明したときは、同条に規定する賠償の責めに任じない。当該製造物をその製造業者等が引き渡した時における科学又は技術に関する知見によっては、当該製造物にその欠陥があることを認識することができなかったこと。').
+原文('4条2号', '前条の場合において、製造業者等は、次の各号に掲げる事項を証明したときは、同条に規定する賠償の責めに任じない。当該製造物が他の製造物の部品又は原材料として使用された場合において、その欠陥が専ら当該他の製造物の製造業者が行った設計に関する指示に従ったことにより生じ、かつ、その欠陥が生じたことにつき過失がないこと。').
+原文('5条1項', '第三条に規定する損害賠償の請求権は、次に掲げる場合には、時効によって消滅する。').
+原文('5条1項1号', '第三条に規定する損害賠償の請求権は、次に掲げる場合には、時効によって消滅する。被害者又はその法定代理人が損害及び賠償義務者を知った時から三年間行使しないとき。').
+原文('5条1項2号', '第三条に規定する損害賠償の請求権は、次に掲げる場合には、時効によって消滅する。その製造業者等が当該製造物を引き渡した時から十年を経過したとき。').
+原文('5条2項', '人の生命又は身体を侵害した場合における損害賠償の請求権の消滅時効についての前項第一号の規定の適用については、同号中「三年間」とあるのは、「五年間」とする。').
+原文('5条3項', '第一項第二号の期間は、身体に蓄積した場合に人の健康を害することとなる物質による損害又は一定の潜伏期間が経過した後に症状が現れる損害については、その損害が生じた時から起算する。').
+原文('6条', '製造物の欠陥による製造業者等の損害賠償の責任については、この法律の規定によるほか、民法（明治二十九年法律第八十九号）の規定による。').
+</script>
+<script type="text/prolog" data-name="rules_b_dare.pl">% rules/b_dare.pl — 製造物と製造業者等の要件（第2条第1項・第3項）：sekinin のページの物・相手の欄
+%
+%   第2条第1項の「製造物」は「製造又は加工された動産」。建物そのものは動産でないと読み、当たらないと答える（about の読み (1)）。
+%   手を加えていない、取れたままの農林水産物は「製造又は加工された」に入らないと読み、当たらないと答える（決め・案の「今の形」4。about の読み (2)）。
+%   加工したかは物の欄の値「人が作ったり加工したりした、動かせる物」の中で、本人の考えとして聞く。
+%   第2条第3項の3つの号のどれにも当たらない「売っただけで名前などは付けていない」は「製造業者等」に当たらないと答える（読み (4)）。
+%   「仕事としてでなく、個人で作った」は第1号の「業として」に当たらないと答える（読み (5)）。
+%   2026-11-24 案A。前の入口「誰に言えるか」の段（誰にの段・物の段・相手の段）をやめ、要件の判定だけを置いた。束ねるのは c_sekinin.pl の 責任の答え（2026-12-10 問いごとのページに分けたとき g_hantei.pl から移した）。
+%   要件の答えは 足りる(葉のリスト) か 欠け(k(読み, 条, 葉のリスト, 残りの葉))。最初に欠けた要件は、読みと葉を木の行に、条を答えの条に置く。
+%   残りの葉は、ほかの要件が先に欠けたときに木の行に置く文。
+%   12/10 から読み（前の 箱の文）は結論の箱に出さない（箱は「言いたい相手は、製造物責任法によっては、損害を賠償する責任を負いません」の1行。A8）ので、常体にした。
+%   前の 判定しない（農林水産物・形の無いもの）は、農林水産物を 当たらない にし、形の無いものを値から外した（決め3）。
+%   前の断り（建物に使われた部品・設備、実質的な製造業者の当てはめ、売った店に民法で請求できるか）は外し、about の「判定について」へ移した（A5）。
+%   「…と入力されたので」は葉に移した（A2）。
+
+%% ---- 第2条第1項 製造物 ----
+物の要件(C, 足りる(['被害を出した物は、人が作ったり加工したりした、動かせる物（加工したかはあなたの考え）', 条('2条1項')])) :-
+    欄(物, C, 動産), !.
+物の要件(C, 欠け(k('建物そのものは、製造物に当たらない', ['2条1項'],
+                  ['被害を出した物は、建物そのもの', '建物は動かせる物（動産）ではないと読むので、第2条第1項の「製造又は加工された動産」に入らない'],
+                  '建物そのものは、製造物にも当たらない（第2条第1項）'))) :-
+    欄(物, C, 建物), !.
+物の要件(C, 欠け(k('手を加えていない農林水産物は、製造物に当たらない', ['2条1項'],
+                  ['被害を出した物は、手を加えていない、取れたままの農林水産物', '手を加えていない物は、第2条第1項の「製造又は加工された」に入らない'],
+                  '手を加えていない農林水産物は、製造物にも当たらない（第2条第1項）'))) :-
+    欄(物, C, 農林水産物).
+
+%% ---- 第2条第3項 製造業者等 ----
+% 第1号の3つ（作った・加工した・輸入した）は、箱の条を第3条だけにするので、第2条第3項第1号の原文を葉に置く
+相手の要件(C, 足りる([W, 条('2条3項1号')])) :-
+    欄(相手, C, X), memberchk(X-W, [製造-'言いたい相手は、仕事として（繰り返し）作った',
+                                     加工-'言いたい相手は、仕事として加工した',
+                                     輸入-'言いたい相手は、仕事として輸入した']), !.
+% 第2号・第3号は、箱の条に号を出すので葉に原文を置かない
+相手の要件(C, 足りる(['言いたい相手は、他が作った物に、自分を作り手として名前・会社名・商標などを付けた'])) :- 欄(相手, C, 表示), !.
+相手の要件(C, 足りる(['言いたい相手は、作り手だと思わせるような名前・会社名・商標などを付けた（あなたの考え）'])) :- 欄(相手, C, 誤認), !.
+相手の要件(C, 足りる(['言いたい相手は、作り・輸入・販売の様子などから見て、本当の作り手と認められる名前などを付けた（あなたの考え）'])) :- 欄(相手, C, 実質), !.
+相手の要件(C, 欠け(k('売っただけで名前などを付けていない店は、製造業者等に当たらない', ['2条3項'],
+                    ['言いたい相手は、売っただけで、名前などは付けていない', '第2条第3項の第1号〜第3号のどれにも当たらない（「販売」の語は、第3号で実質的な製造業者かを見る事情に出てくるだけ）'],
+                    '売っただけで名前などを付けていない店は、製造業者等にも当たらない（第2条第3項）'))) :-
+    欄(相手, C, 販売), !.
+相手の要件(C, 欠け(k('仕事としてでなく個人で作った人は、製造業者に当たらない', ['2条3項1号'],
+                    ['言いたい相手は、仕事としてでなく、個人で作った', '第2条第3項第1号の「業として」は、仕事として繰り返し行うこと'],
+                    '仕事としてでなく個人で作った人は、製造業者にも当たらない（第2条第3項第1号）'))) :-
+    欄(相手, C, 業でない).
+
+%% ---- 結論の箱の主語と、箱に出す第2条第3項の号 ----
+% 相手の主語(2の欄の値, 主語, 箱の条)。第1号の3つは第3条だけ、第2号・第3号は号も箱に出す（案の「結論の箱の文の例」）
+相手の主語(X, 製造業者, []) :- memberchk(X, [製造, 加工, 輸入]), !.
+相手の主語(表示, '自分を作り手として名前などを付けた者', ['2条3項2号']) :- !.
+相手の主語(誤認, '作り手だと思わせる名前などを付けた者', ['2条3項2号']) :- !.
+相手の主語(実質, '実質的な製造業者と認められる名前を付けた者', ['2条3項3号']).
+</script>
+<script type="text/prolog" data-name="rules_c_sekinin.pl">% rules/c_sekinin.pl — 欠陥・被害・免責の要件（第2条第2項・第3条・第4条）と、賠償の責任の答え：sekinin のページの欠陥・被害・証明の欄
+%
+%   第3条は「欠陥により…侵害したとき」で、製造業者等の過失を要件にしていない（条文は過失に触れていない、までが原文。要件でないと読むのは about の読み (6)）。
+%   第3条ただし書：損害が製造物だけに生じたときは、製造物責任法の責任は無い。
+%   第4条の免責は、製造業者等が証明したときだけ。第2号は、設計の指示に従ったことと過失が無いことの両方がそろうときだけ（読み (10)）。
+%   第4条は「前条の場合において」なので、第3条の要件がそろったときだけ見る（下の 責任の答え）。
+%   2026-11-24 案A。前の入口「責任を負うか」の段（責任の段・欠陥の段・責任の続き・免責の段）をやめ、要件の判定だけを置いた。束ねるのは下の 責任の答え（12/10 g_hantei.pl から移した）。
+%   要件の答えの形は b_dare.pl と同じ（足りる / 欠け）。免責の要件は 証明なし(葉) | 免責(条, 葉) | 過失あり(葉) を返す。
+%   前の過失の欄と 過失の文 は消した（決め2。どの値でも答えが変わらなかった）。前の 判定しない（欠陥が分からない）は値ごと消した。
+%   前の断り（欠陥の当てはめ、第6条で民法が適用される、民法で請求できるか）は外し、about の「判定について」へ移した（A5）。
+%   「…と入力されたので」は葉に移し（A2）、「その製造物」「この法律」「この段」は名詞にした（A6）。
+
+%% ---- 第2条第2項 欠陥 ----
+欠陥の要件(C, 足りる(['被害を出した物は、ふつう備えているはずの安全さを欠いていた（欠陥。あなたの考え）', 条('2条2項')])) :-
+    欄(欠陥, C, 欠く), !.
+欠陥の要件(C, 欠け(k('欠陥が無い製造物では、第3条の賠償の責任は生じない', ['2条2項', '3条'],
+                    ['被害を出した物は、ふつう備えているはずの安全さを欠いていない（あなたの考え）', '第3条は、引き渡したものの欠陥により他人の命・体・財産を傷つけたときの定め'],
+                    '欠陥が無いので、第3条の賠償の責任にも当たらない（第2条第2項・第3条）'))) :-
+    欄(欠陥, C, 欠かない).
+
+%% ---- 第3条本文・ただし書 被害 ----
+被害の要件(C, 足りる(['欠陥で、他人の命や体を傷つけた'])) :- 欄(被害, C, 体), !.
+被害の要件(C, 足りる(['欠陥で、製品とは別の、他人の物を壊した'])) :- 欄(被害, C, 物), !.
+被害の要件(C, 欠け(k('損害が製造物だけに生じたときは、第3条ただし書で、賠償の責任は生じない', ['3条'],
+                    ['壊れたり傷ついたりしたのは、製品だけ', '第3条ただし書（損害が製造物だけに生じたときを除く）に当たる'],
+                    '壊れたのは製品だけなので、第3条ただし書にも当たる（第3条）'))) :-
+    欄(被害, C, 製品だけ).
+
+% 結論の箱の、損害の言い方（4の欄が体・物のときだけ呼ぶ）
+被害の句(体, '命や体を傷つけたことによる損害').
+被害の句(物, '他人の物を壊したことによる損害').
+
+%% ---- 第4条 免責 ----
+免責の要件(C, 証明なし(['作った会社などは、第4条第1号・第2号の事情を証明していない', 条('4条')])) :-
+    欄(証明, C, していない), !.
+免責の要件(C, 免責('4条1号', ['作った会社などが、引き渡した時の科学・技術で分かっていたことでは、欠陥に気づけなかったと証明した'])) :-
+    欄(証明, C, 知見), !.
+免責の要件(C, 免責('4条2号', ['作った会社などが、部品・原材料として他社の設計の指示に従ったために欠陥が出て、自分に過失（不注意）は無かったと証明した'])) :-
+    欄(証明, C, 部品なし), !.
+免責の要件(C, 過失あり(['部品・原材料として他社の設計の指示に従ったが、自分にも過失（不注意）があった',
+                       '第4条第2号で免責されるのは、指示に従ったことと過失が無いことの両方がそろい、それを証明したときだけ'])) :-
+    欄(証明, C, 部品あり).
+
+%% ---- sekinin：第2条・第3条・第4条（言いたい相手が、製造物責任法で、損害を賠償する責任を負うか）----
+% 2026-12-10 問いごとのページに分けた（REVIEW_RULES A8）。前の版の g_hantei.pl の 責任の段・責任の答え・免責の答え・当たる段 をここに移し、
+% 答えを 段(状態, 葉のリスト, 条のリスト) と答えの文の2つにした（saimu-prolog の 12/10 版と同じ形）。
+% 要件は 2条1項 → 2条3項 → 2条2項 → 3条ただし書 の順に全部見る（前の版の決め5）。
+% 欠けた要件は findall で全部集め、最初の1つの読みと条を答えに、残りの読みも葉に置く
+% （REVIEW_RULES 末尾「AI同士で決めた書き方」1。最初の1つで止めると、2つ目以降の欠けが黙って木から落ちる）。
+% 欠けたときの主語は「言いたい相手」（製造物・製造業者等に当たらないのに「製造業者は」と書かないため）。
+% 欠けが無ければ第4条を見る（「前条の場合において」）。
+% 前の版の menseki の段（部品・過失ありで「賠償の責任を免れません」）は、答え1行に入れ、条に 4条2号 を付けた（問い1つに答え1行。A8）。
+責任の答え(C, S, W) :-
+    findall(R, ( member(P, [物の要件, 相手の要件, 欠陥の要件, 被害の要件]), call(P, C, R) ), Rs),
+    findall(K, member(欠け(K), Rs), Ks),
+    責任の答え1(C, Rs, Ks, S, W).
+
+責任の答え1(_, _, [k(M, As0, Fs0, _) | Ks], 段(否定, Fs, As), '言いたい相手は、製造物責任法によっては、損害を賠償する責任を負いません') :- !,
+    findall(F, member(k(_, _, _, F), Ks), Rest),
+    append([Fs0, [M], Rest], Fs),
+    append(As0, ['3条'], As1), list_to_set(As1, As).   % 欠陥・3条ただし書の条には 3条 が入っているので、重ねない
+責任の答え1(C, Rs, [], S, W) :-
+    findall(F, ( member(足りる(Fs), Rs), member(F, Fs) ), Ys),
+    免責の要件(C, E),
+    欄(相手, C, X), 相手の主語(X, Sb, Gs),
+    欄(被害, C, H), 被害の句(H, D),
+    免責の答え(E, Sb, Gs, D, Ys, S, W).
+
+% 第4条第1号・第2号を証明した：賠償の責任を負わない（条文の「賠償の責めに任じない」）。第3条の要件がそろったことは葉に置く
+免責の答え(免責(A, Fe), Sb, _, D, Ys, 段(負わない, Fs, [A]), W) :- !,
+    format(atom(W), '~wは、~wを賠償する責任を負いません', [Sb, D]),
+    append([Ys, ['第3条の賠償の責任の要件はそろっている', 条('3条')], Fe], Fs).
+% 部品・過失あり：第4条第2号に当たらないので、第3条の責任を負う（前の版の menseki の段）
+免責の答え(過失あり(Fe), Sb, Gs, D, Ys, 段(負う, Fs, As), W) :- !,
+    append(Ys, Fe, Fs),
+    append(Gs, ['3条', '4条2号'], As),
+    format(atom(W), '~wは、~wを賠償する責任を負います', [Sb, D]).
+免責の答え(証明なし(Fe), Sb, Gs, D, Ys, 段(負う, Fs, As), W) :-
+    append(Ys, Fe, Fs),
+    append(Gs, ['3条'], As),
+    format(atom(W), '~wは、~wを賠償する責任を負います', [Sb, D]).
+</script>
+<script type="text/prolog" data-name="rules_d_jiko.pl">% rules/d_jiko.pl — 時効で消えるか（第5条）：jiko のページの5つの欄（被害の種類・知って・渡して・潜伏・出て）
+%
+%   第5条第1項第1号：損害と賠償義務者の両方を知った時から3年。第2項：人の生命・身体の侵害なら5年。
+%   第5条第1項第2号：引き渡した時から10年。第3項：体にたまる物質・時間がたってから症状が出る損害は、この10年を損害が生じた時から数える。
+%   第3項が動かすのは第1項第2号の10年の数え始めだけで、3年・5年は動かさない（about の読み (14)）。
+%   第3項の損害は人の健康・症状の話なので、潜伏の欄は被害の種類が体のときだけ見る（読み (14)）。潜伏が「はい」なら、10年は出ての欄だけで数え、渡しての欄は見ない（案の「時効の欄の数え方」）。
+%   2つの期間のどちらかが過ぎていれば、請求権は時効で消えると答える（読み (15)）。
+%   2026-11-24 案A。前の入口「いつまで言えるか」の3段（まとめ・知った時からの期間・引き渡した時からの10年）を、時効の1段にした（B5）。
+%   2つの期間は、その段の葉にした。前の版は g_hantei.pl の 時効の段 から、第3条の賠償の責任を負う組だけで呼んでいた。
+%   2026-12-10 問いごとのページに分け、「第3条で賠償の責任を負うとき」を jiko のページの前提にした（REVIEW_RULES A8）。
+%   被害の種類は jiko のページの欄（体・物）で聞く（製品だけは第3条ただし書で請求権が無く、前提に合わないので値に置かない）。
+%   答えは 時効の答え(C, 段(状態, 葉のリスト, 条のリスト), 答えの文)（saimu-prolog の 12/10 版と同じ形）。
+%   「両方を知ったとは入力されていない」は葉の文にし（A2）、「この期間」「この10年」は名詞にした（A6）。
+%   期間の答えは r(まだ | 過ぎた, 条のリスト, 葉の文のリスト)。
+
+時効の答え(C, 段(St, Fs, As), W) :-
+    欄(被害の種類, C, H),
+    知った期間(C, H, R1),
+    十年の期間(C, H, R2),
+    時効のまとめ([R1, R2], H, C, St, W, As, Fs).
+
+% どちらかが過ぎた：過ぎた方の条と葉だけを置く
+時効のまとめ(Rs, _, _, 消える, '損害賠償の請求権は、時効で消えます', As, Fs) :-
+    findall(A, ( member(r(過ぎた, As0, _), Rs), member(A, As0) ), As), As \== [], !,
+    findall(F, ( member(r(過ぎた, _, Fs0), Rs), member(F, Fs0) ), Fs).
+% どちらも過ぎていない：答えの条は第5条第1項（潜伏なら第3項も）。2つの期間の条は葉に原文で置く（前の版の状態の名前 当たる を まだ にした）
+時効のまとめ(Rs, H, C, まだ, '損害賠償の請求権は、まだ時効で消えていません', As, Fs) :-
+    ( 潜伏で数える(C, H) -> As = ['5条1項', '5条3項'] ; As = ['5条1項'] ),
+    findall(F, ( member(r(_, _, Fs0), Rs), member(F, Fs0) ), Ts),
+    findall(条(A), ( member(r(_, As0, _), Rs), member(A, As0), \+ memberchk(A, As) ), Ks),
+    append(Ts, Ks, Fs).
+
+潜伏で数える(C, 体) :- 欄(潜伏, C, はい).
+
+%% ---- 第5条第1項第1号・第2項 ----
+知った期間(C, _, r(まだ, ['5条1項1号'], ['損害と賠償する相手の両方は、まだ知らない', '第5条第1項第1号の期間は、両方を知った時から数えるので、まだ始まっていない'])) :-
+    欄(知って, C, 知らない), !.
+知った期間(C, 物, r(まだ, ['5条1項1号'], ['他人の物を壊した被害で、損害と賠償する相手の両方を知ってから3年以内'])) :-
+    欄(知って, C, 三年以内), !.
+知った期間(_, 物, r(過ぎた, ['5条1項1号'], ['他人の物を壊した被害で、損害と賠償する相手の両方を知ってから3年を超えた'])) :- !.
+知った期間(C, 体, r(過ぎた, ['5条1項1号', '5条2項'], ['命や体を傷つけた被害で、損害と賠償する相手の両方を知ってから5年を超えた', R])) :-
+    欄(知って, C, 五年超), !, 五年の読み(R).
+知った期間(C, 体, r(まだ, ['5条1項1号', '5条2項'], [W, R])) :-
+    欄(知って, C, K), memberchk(K-Y, [三年以内-'3年以内', 五年以内-'3年を超え、5年以内']),
+    format(atom(W), '命や体を傷つけた被害で、損害と賠償する相手の両方を知ってから~w', [Y]),
+    五年の読み(R).
+
+五年の読み('人の命や体を傷つけた被害なので、第5条第2項で、第5条第1項第1号の「三年間」は「五年間」に読み替わる').
+
+%% ---- 第5条第1項第2号・第3項 ----
+% 体にたまる物質・時間がたってから症状が出た被害なら、9の欄（被害が出てから）だけで数える
+十年の期間(C, 体, R) :- 欄(潜伏, C, はい), !, 欄(出て, C, G), 潜伏の十年(G, R).
+十年の期間(C, H, R) :- 欄(渡して, C, T), 渡しての十年(T, H, C, R).
+
+潜伏の十年(十年以内, r(まだ, ['5条1項2号'], [P, '被害が出てから10年以内', Y])) :- !, 潜伏の葉(P, Y).
+潜伏の十年(十年超, r(過ぎた, ['5条1項2号', '5条3項'], [P, '被害が出てから10年を超えた', Y])) :- 潜伏の葉(P, Y).
+
+潜伏の葉('体にたまって健康を害する物質による被害か、時間がたってから症状が出た被害',
+         '第5条第3項で、第5条第1項第2号の10年は、引き渡した時でなく被害が出た時から数える（知った時からの3年・5年は動かない）').
+
+渡しての十年(十年以内, _, _, r(まだ, ['5条1項2号'], ['作った会社などが製品を手放して渡してから10年以内'])) :- !.
+渡しての十年(十年超, 体, _, r(過ぎた, ['5条1項2号'], ['作った会社などが製品を手放して渡してから10年を超えた', '体にたまる物質による被害でも、時間がたってから症状が出た被害でもない'])) :- !.
+渡しての十年(十年超, _, _, r(過ぎた, ['5条1項2号'], ['作った会社などが製品を手放して渡してから10年を超えた'])).
+</script>
+<script type="text/prolog" data-name="rules_g_hantei.pl">% rules/g_hantei.pl — 問いの答えをまとめ、結論の箱・根拠条文・論理の木を作る
+%
+%   judge(in(ページ, 値), r(見出し, 段のリスト, 根拠条文), Trees)
+%     段 = 段(状態, 葉のリスト, 条のリスト)　問いごとの段 = s(問いのid, 問いの文, 段)
+%   2026-12-10 問いごとのページに分けた（REVIEW_RULES A8。形は saimu-prolog の 12/10 版の e_hantei.pl と同じ）。
+%   段は そのページの 問い/3 の並びで、問い1つにつき必ず1つ。どれかの問いに答えが立たなければ judge ごと失敗する（画面は「判定できませんでした」）。
+%   成り立たない組（schema.pl の 組み合わせなし/4。jiko の 1・3・4・5の欄）があれば、問いの答えの代わりに
+%   「この組み合わせはありません（1と3と4と5の欄・3条・5条1項2号・5条3項）」を1行だけ出す（REVIEW_RULES C3）。
+%   saimu と違うのは、葉に 条(条番号) を置けること（schema.pl の 葉の行。前の版と同じ）。
+%   前の版の 全部の段（賠償の責任→時効を同じ入力で当てる）・責任の段・時効の段・当たった答えを先に・組の番号・当たらないの約束 は無くした
+%   （賠償の責任の答えは rules/c_sekinin.pl の 責任の答え、時効の答えは rules/d_jiko.pl の 時効の答え）。
+
+judge(C, r(Head, Steps, Arts), Trees) :-
+    ctx_valid(C),
+    問いの段(C, Steps),
+    見出し(C, Steps, Head),
+    findall(S, member(s(_, _, S), Steps), Ss),
+    根拠条文(Ss, Arts),
+    木(C, Steps, Trees).
+
+問いの段(C, Steps) :-
+    findall(s(Id, 'この組み合わせはありません', 段(組み合わせなし, [M], As)),
+            ( 組み合わせなし(C, Ns, M, As),
+              atomic_list_concat(Ns, '_', K), atom_concat(mujun_, K, Id) ),
+            Steps),
+    Steps \== [], !.
+問いの段(in(P, Vs), Steps) :-
+    findall(Q-T, 問い(P, Q, T), QTs),
+    QTs \== [],
+    maplist(問いの段1(in(P, Vs)), QTs, Steps).
+
+問いの段1(C, Q-T, s(Q, T, S)) :- 答え(Q, C, S, _), !.
+
+% 答え(問い, C, S, W)：ファイルごとに名前を変えた述語へ振り分ける（同じ名前を別のファイルに書くと後の読み込みで消えるため）
+答え(Q, C, 段(組み合わせなし, [M], As), 'この組み合わせはありません') :- atom_concat(mujun_, _, Q), !,
+    組み合わせなし(C, _, M, As), !.
+答え(sekinin, C, S, W) :- !, 責任の答え(C, S, W), !.
+答え(jiko, C, S, W) :- !, 時効の答え(C, S, W), !.
+
+%% ---- 結論の箱 ----
+% 結論の箱には答えだけを短く出す（REVIEW_RULES A1・A2・A8。入力の言い直し・条文の一般論・「判定しません」を付けない）。
+% 葉（起きた事実・条文の読み）は理由として論理の木にだけ出す。
+見出し(C, Steps, H) :-
+    見出しの文(C, Steps, Ws),
+    atomic_list_concat(Ws, '。', H).
+
+% 結論の箱の答えを、問いの並びのまま1つずつのリストで返す（2つ以上なら画面で箇条書きにする。REVIEW_RULES A7。web.pl の heads/2 から呼ぶ）
+見出しの文(C, Steps, Ws) :-
+    findall(W, ( member(s(Q, _, S), Steps), 答えの行(C, Q, S, W) ), Ws).
+
+% 成り立たない組は「この組み合わせはありません（1と3と4と5の欄・3条・5条1項2号・5条3項）」。ほかは答えの文に条を（）で付ける
+答えの行(C, Q, 段(組み合わせなし, _, As), W) :- !,
+    組み合わせなし(C, Ns, _, As), !,
+    atomic_list_concat(Ns, 'と', N), 条の表記(As, S),
+    atom_concat(mujun_, _, Q),
+    format(atom(W), 'この組み合わせはありません（~wの欄・~w）', [N, S]).
+答えの行(C, Q, 段(_, _, As), W) :-
+    答え(Q, C, _, W0),
+    条の表記(As, S),
+    format(atom(W), '~w（~w）', [W0, S]).
+
+% 番号つきの節の文：答えの文（条は節のボタンで出す）
+節の文(C, Q, _, W) :- 答え(Q, C, _, W).
+
+%% ---- 根拠条文 ----
+% 段の順に並べ、重複は1つに
+根拠条文(Ss, Arts) :-
+    findall(A, ( member(段(_, _, As), Ss), member(A, As) ), All),
+    list_to_set(All, Arts).
+
+%% ---- 論理の木 ----
+% 問い1つにつき木1本のリストを返す（REVIEW_RULES B5）。並びは結論の箱と同じ。一番上の行は結論の箱の文で、
+% その下に段の条の原文、葉（起きた事実・あなたの考え・条文の読み・要件の条の原文）、約束事を置く。
+木(C, Steps, Trees) :-
+    findall(t(K, W, '', Cs),
+            ( member(s(Q, _, S), Steps), 答えの行(C, Q, S, W), 段の木(W, S, t(_, W, '', Cs)), S = 段(St, _, _), 印(St, K) ),
+            Trees).
+
+段の木(W, 段(St, Fs, Arts), X) :-
+    list_to_set(Arts, As),
+    maplist(原文規定, As, Rs),
+    maplist(葉の行, Fs, Ls),
+    約束の葉(St, Ys),
+    append([Rs, Ls, Ys], Kids),
+    すべて(W, '', Kids, X).
+
+% 印は状態ごとに決める。状態は全部名前で書き、知らない状態は止める（agents/dog/rules.md:96）
+印(St, K) :- 印の種類(St, K0), !, K = K0.
+印(St, _) :- throw(知らない状態(St)).
+
+印の種類(負う, ok).               % 3条（2条3項2号・3号、4条2号の過失ありを含む）で賠償の責任を負う
+印の種類(まだ, ok).               % 5条1項（5条3項）で請求権はまだ時効で消えていない
+印の種類(負わない, info).         % 4条1号・2号の証明で賠償の責任を負わない（条文の「賠償の責めに任じない」）
+印の種類(消える, info).           % 5条1項1号・5条2項・5条1項2号・5条3項で請求権が時効で消える
+印の種類(否定, info).             % 賠償の責任の要件（2条1項・2条3項・2条2項・3条ただし書）が欠けた（yakusoku の①）
+印の種類(組み合わせなし, info).   % schema.pl の エ（jiko の 1・3・4・5の欄）
+
+% 約束の葉(状態, 約束事の行のリスト)。状態は全部名前で書き、知らない状態は止める。
+%   否定：要件に当たらないときに、条の結論が成り立たないと読む答え（yakusoku の①）。条文の語がそのまま答えになる状態には置かない。
+約束の葉(否定, [Y]) :- !, 否定の約束(Y).
+約束の葉(St, []) :- 印の種類(St, _), !.
+約束の葉(St, _) :- throw(知らない状態(St)).
+</script>
+<script type="text/prolog" data-name="web.pl">% web.pl — Webアプリから呼ぶための補助（表示しやすい形で返す）
+%   judge/3 の結果（r(...) + 木）をフラット化して画面に渡す。2026-12-10 入力を in(ページ, 値) にした（問いごとのページ。形は saimu-prolog の 12/10 版の web.pl と同じ）。
+%   前の版（ctx/9）の形は kaisan-prolog の web.pl と同じだった。
+
+%% ---- 判定本体 ----
+result(C, R) :- judge(C, R, _), !.
+
+%% ---- 結論の箱の答え（問い1つにつき1行。2つ以上なら画面で箇条書きにする。REVIEW_RULES A7・A8）----
+heads(C, L) :-
+    judge(C, r(_, Steps, _), _), !,
+    見出しの文(C, Steps, L).
+
+%% ---- 番号つきの節に出す短い答え（問いのid-文）----
+answers(C, L) :-
+    judge(C, r(_, Steps, _), _), !,
+    findall(Id-W, ( member(s(Id, _, S), Steps), 節の文(C, Id, S, W) ), L).
+
+%% ---- 木（問い1つにつき1本。木ごとにフラット化したリストのリスト。REVIEW_RULES B5）----
+explain(C, Ls) :-
+    judge(C, _, Trees), !,
+    findall(Lines, ( member(T, Trees), ex_flat(T, 0, Lines) ), Ls).
+
+%% ---- ページの問いの数（画面の説明に挙げた問いの数と比べる。REVIEW_RULES A8 の機械チェック）----
+toi_count(P, N) :- findall(Q, 問い(P, Q, _), Qs), length(Qs, N).
+
+%% ---- 「？」の欄に入る値を全部当てる（2026-12-16 #170。../_shared/hole.js から呼ぶ。全本の web.pl に同じ名前・同じ中身で置く）----
+% hole_rows(C, Ds, Rows)：C は入力で、「？」の欄だけ変数のまま。Ds は 変数-選択肢のリスト（選択肢は画面の select の値）。
+%   選択肢を member で全部当て（memberchk は使わない＝REVIEW_RULES「AI同士で決めた書き方」1）、組み合わせごとに
+%   当てた値のリスト-結論の箱の行（heads/2）を返す。答えが立たない組（数の欄が空 など）と、
+%   「この組み合わせはありません」の組（REVIEW_RULES C3）は外す。使うのは heads/2 だけなので、本ごとの judge の形によらない。
+hole_rows(C, Ds, Rows) :-
+    hole_vars(Ds, Xs),
+    findall(Xs-L, ( hole_fill(Ds), heads(C, L), \+ hole_nashi(L) ), Rows).
+
+hole_vars([], []).
+hole_vars([X-_|Ds], [X|Xs]) :- hole_vars(Ds, Xs).
+
+hole_fill([]).
+hole_fill([X-Ws|Ds]) :- member(X, Ws), hole_fill(Ds).
+
+hole_nashi(L) :- member(H, L), sub_atom(H, 0, _, _, 'この組み合わせはありません'), !.
+</script>
+<script type="application/json" id="law">{"1":{"t":"第一条","c":"（目的）","p":[{"n":"1","s":"この法律は、製造物の欠陥により人の生命、身体又は財産に係る被害が生じた場合における製造業者等の損害賠償の責任について定めることにより、被害者の保護を図り、もって国民生活の安定向上と国民経済の健全な発展に寄与することを目的とする。","i":[]}]},"2":{"t":"第二条","c":"（定義）","p":[{"n":"1","s":"この法律において「製造物」とは、製造又は加工された動産をいう。","i":[]},{"n":"2","s":"この法律において「欠陥」とは、当該製造物の特性、その通常予見される使用形態、その製造業者等が当該製造物を引き渡した時期その他の当該製造物に係る事情を考慮して、当該製造物が通常有すべき安全性を欠いていることをいう。","i":[]},{"n":"3","s":"この法律において「製造業者等」とは、次のいずれかに該当する者をいう。","i":[{"n":"1","t":"一","s":"当該製造物を業として製造、加工又は輸入した者（以下単に「製造業者」という。）","sub":[]},{"n":"2","t":"二","s":"自ら当該製造物の製造業者として当該製造物にその氏名、商号、商標その他の表示（以下「氏名等の表示」という。）をした者又は当該製造物にその製造業者と誤認させるような氏名等の表示をした者","sub":[]},{"n":"3","t":"三","s":"前号に掲げる者のほか、当該製造物の製造、加工、輸入又は販売に係る形態その他の事情からみて、当該製造物にその実質的な製造業者と認めることができる氏名等の表示をした者","sub":[]}]}]},"3":{"t":"第三条","c":"（製造物責任）","p":[{"n":"1","s":"製造業者等は、その製造、加工、輸入又は前条第三項第二号若しくは第三号の氏名等の表示をした製造物であって、その引き渡したものの欠陥により他人の生命、身体又は財産を侵害したときは、これによって生じた損害を賠償する責めに任ずる。ただし、その損害が当該製造物についてのみ生じたときは、この限りでない。","i":[]}]},"4":{"t":"第四条","c":"（免責事由）","p":[{"n":"1","s":"前条の場合において、製造業者等は、次の各号に掲げる事項を証明したときは、同条に規定する賠償の責めに任じない。","i":[{"n":"1","t":"一","s":"当該製造物をその製造業者等が引き渡した時における科学又は技術に関する知見によっては、当該製造物にその欠陥があることを認識することができなかったこと。","sub":[]},{"n":"2","t":"二","s":"当該製造物が他の製造物の部品又は原材料として使用された場合において、その欠陥が専ら当該他の製造物の製造業者が行った設計に関する指示に従ったことにより生じ、かつ、その欠陥が生じたことにつき過失がないこと。","sub":[]}]}]},"5":{"t":"第五条","c":"（消滅時効）","p":[{"n":"1","s":"第三条に規定する損害賠償の請求権は、次に掲げる場合には、時効によって消滅する。","i":[{"n":"1","t":"一","s":"被害者又はその法定代理人が損害及び賠償義務者を知った時から三年間行使しないとき。","sub":[]},{"n":"2","t":"二","s":"その製造業者等が当該製造物を引き渡した時から十年を経過したとき。","sub":[]}]},{"n":"2","s":"人の生命又は身体を侵害した場合における損害賠償の請求権の消滅時効についての前項第一号の規定の適用については、同号中「三年間」とあるのは、「五年間」とする。","i":[]},{"n":"3","s":"第一項第二号の期間は、身体に蓄積した場合に人の健康を害することとなる物質による損害又は一定の潜伏期間が経過した後に症状が現れる損害については、その損害が生じた時から起算する。","i":[]}]},"6":{"t":"第六条","c":"（民法の適用）","p":[{"n":"1","s":"製造物の欠陥による製造業者等の損害賠償の責任については、この法律の規定によるほか、民法（明治二十九年法律第八十九号）の規定による。","i":[]}]}}</script>
+<script type="application/json" id="cover-data">[{"t":"本則","a":[{"k":"1","t":"第一条","c":"（目的）","u":1},{"k":"2","t":"第二条","c":"（定義）","u":1},{"k":"3","t":"第三条","c":"（製造物責任）","u":1},{"k":"4","t":"第四条","c":"（免責事由）","u":1},{"k":"5","t":"第五条","c":"（消滅時効）","u":1},{"k":"6","t":"第六条","c":"（民法の適用）","u":1}]}]</script>
+<script src="https://cdn.jsdelivr.net/npm/swipl-wasm@8.2.1/dist/swipl/swipl-bundle.js"></script>
+<script>
+// ==== 共有ここから（別ページでも同じ部品を使う） ====
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+let pl = null;
+const errBuf = [];
+
+function T(x){
+  if (x && typeof x === "object" && x.$t === "t"){
+    const k = typeof x.functor === "string" ? x.functor : Object.keys(x).find(k => k !== "$t" && k !== "functor");
+    return { f: k, args: x[k][0] };
+  }
+  return x;
+}
+const atom = a => "'" + String(a).replace(/\\/g,"\\\\").replace(/'/g,"\\'") + "'";
+function once(q){ const r = pl.prolog.query(q).once(); if (r && r.error) throw new Error(r.message); return r && r.$tag === "bindings" ? r : null; }
+
+// ---------- 条文と根拠の木 ----------
+let LAW = {};
+try{ LAW = JSON.parse(document.getElementById("law").textContent); }catch(e){}
+function parseArt(a){
+  // '2条1項' '2条3項1号' '3条' '4条2号' '5条1項2号' のような形。項より後（本文・ただし書）は見ず、項の全文を出す。複数条が「・」で区切られることもある → 最初の条だけ見る
+  const first = String(a).split("・")[0];
+  const m = first.match(/^(\d+)条((?:の\d+)*)(?:第?(\d+)項)?(?:第?(\d+)号((?:の\d+)*))?([イロハニホ])?/);
+  if (!m) return null;
+  return { key: m[1] + m[2].replace(/の/g, "_"), para: m[3] || null, item: m[4] ? m[4] + (m[5] || "").replace(/の/g, "_") : null, sub: m[6] || null };
+}
+function lawHTML(a){
+  const r = parseArt(a), art = r && LAW[r.key];
+  if (!art) return `<div class="lawtext"><p class="hint">この条文の原文は収録していません（${esc(a)}）。</p></div>`;
+  let ps = art.p;
+  if (r.para) ps = ps.filter(p => p.n === r.para);
+  // 号まで指定があれば、項の本文とその号だけ出す
+  if (r.item) ps = ps.filter(p => p.i.some(it => it.n === r.item));
+  const body = ps.map(p => {
+    const head = art.p.length > 1 ? `第${p.n}項　` : "";
+    const list = r.item ? p.i.filter(it => it.n === r.item) : p.i;
+    const its = list.map(it => `<p class="it">${esc(it.t)}　${esc(it.s)}${it.sub.map(x => r.sub && x.startsWith(r.sub + " ") ? `<br><span class="hit">　${esc(x)}</span>` : `<br>　${esc(x)}`).join("")}</p>`).join("");
+    return `<p>${esc(head + p.s)}</p>${its}`;
+  }).join("");
+  return `<div class="lawtext"><h4>${esc(art.t)}${esc(art.c)}</h4>${body}</div>`;
+}
+const MARK = { ok: "◯", info: "・", and: "かつ", or: "または" };
+const LEGEND = `<p class="legend">読み方：下の行が上の行の理由です。<span class="sw and"></span><b class="c-and">青い線</b>＝下の行が全部そろって、<span class="sw or"></span><b class="c-or">オレンジの線</b>＝下の行のどれか1つで、上の行になります。<span class="yk">アプリの約束事</span>＝条文ではなく、このアプリの決め事（収録範囲・仕組みのページに一覧）。</p>`;
+// 凡例は最初の木の上に1回だけ出す（legend＝false で外す。koshisetsu-prolog と同じ。2026-11-25 案Aで木を結論ごとにしたため）
+function treeHTML(lines, legend = true){
+  const root = [], st = [{ d: -1, c: root }];
+  for (const l of lines){
+    while (st[st.length - 1].d >= l[0]) st.pop();
+    const n = { l, c: [] }; st[st.length - 1].c.push(n); st.push({ d: l[0], c: n.c });
+  }
+  const fold = ns => ns.map(n => {
+    if (n.c.length === 1 && ["and","or"].includes(n.c[0].l[1]) && !["and","or"].includes(n.l[1])){ n.conn = n.c[0].l; n.op = n.c[0].l[1]; n.c = n.c[0].c; }
+    else if (["and","or"].includes(n.l[1])) n.op = n.l[1];
+    else if (n.c.length === 1) n.op = "and";
+    n.c = fold(n.c); return n;
+  });
+  const rows = [];
+  const walk = (ns, rails, op) => ns.forEach((n, i) => {
+    const last = i === ns.length - 1;
+    rows.push({ n, cells: rails.length ? [...rails.slice(1), { k: last ? "l" : "t", op }] : [] });
+    walk(n.c, [...rails, { k: last ? "e" : "v", op }], n.op);
+  });
+  walk(fold(root), [], null);
+  const conn = (c, n) => {
+    if (!c) return "";
+    const k = n.c.length, tsu = k < 10 ? `${k}つ` : `${k}個`, title = String(c[2]);
+    const msg = !title.startsWith("次の") ? title
+      : c[1] === "and" ? `下の${tsu}がすべて成り立つ必要がある` : `下の${tsu}のうちどれか1つが成り立てばよい`;
+    return `<span class="conn c-${c[1]}">${esc(msg)}</span>`;
+  };
+  return (legend ? LEGEND : "") + `<div class="tree-wrap"><div class="tree">` + rows.map(({ n, cells }) => {
+    const [d, k0, t, a] = n.l;
+    const k = k0;
+    return `<div class="tr">${cells.map(c => `<span class="pc r${c.k} o-${c.op || "none"}"></span>`).join("")}${cells.length ? `<span class="m"></span>` : `<span class="m ${k}">${MARK[k] ?? ""}</span>`}<span class="t ${k}${cells.length ? "" : " top"}">${esc(t)}${a === "@約束事" ? ` <span class="yk">アプリの約束事</span>` : a ? ` <button type="button" class="law" data-art="${esc(a)}">${esc(a)}</button>` : ""}${conn(n.conn, n)}</span></div>`;
+  }).join("") + `</div></div>`;
+}
+// ==== 共有ここまで ====
+
+async function boot(){
+  try{
+    pl = await SWIPL({ arguments: ["-q"], print: () => {}, printErr: s => errBuf.push(s) });
+    const files = [...document.querySelectorAll("script[type='text/prolog']")];
+    for (const f of files) pl.FS.writeFile("/" + f.dataset.name, f.textContent);
+    for (const f of files) once(`consult('/${f.dataset.name}')`);
+    const need = ["result/2", "explain/2", "heads/2", "answers/2"].filter(p => !once(`current_predicate(${p})`));
+    if (need.length) throw new Error(`Prologの読み込みが不完全です（${need.join("・")} がありません）。${errBuf.slice(-3).join(" ")}`);
+    const v = once("current_prolog_flag(version, V)").V;
+    $("status").classList.add("ready");
+    $("status").querySelector("span").textContent = `SWI-Prolog ${Math.floor(v/10000)}.${Math.floor(v/100)%100}.${v%100} が動作中`;
+    ask();
+  } catch(e){
+    $("status").classList.add("err"); $("status").querySelector("span").textContent = "エラー：" + e.message;
+    $("answer").innerHTML = `<p class="loading err">エラー：${esc(e.message)}</p>`;
+  }
+}
+
+// ---- 入力 → in(ページ, 値) の文字 ----
+// 欄はいつも全部出し、出し消ししない（REVIEW_RULES C5）。並びは schema.pl の ページの欄/2 の並び（build.py が埋める）。
+// 1ページの欄は、そのページの全部の問いの答えに効くものだけ（A8。2026-12-10 問いごとのページに分けた。saimu-prolog と同じ形。数の欄は無い）。
+const PAGE = "jiko";
+const IDS = ["jhg", "sit", "hik", "sen", "sho"];
+function buildCtx(){
+  return `in(${PAGE},[${IDS.map(id => atom($(id).value)).join(",")}])`;
+}
+
+// 「？」の欄（../_shared/hole.js を build.py が差し込む。2026-12-16 #170）
+// ==== 「？」の欄（_shared/hole.js。各本の build.py が template.html の「// __HOLE_JS__」に差し込む。2026-12-16 #170） ====
+// 選ぶ欄（#slots の select）すべての先頭に「？（何なら）」を足す。数を入れる欄（input）には付けない（値が無限にあるため）。欄は出し消ししない（REVIEW_RULES C5）。
+// 「？」の欄が1つでもあれば、ask() の先頭の `if (HOLE.ask()) return;` でここが引き受け、web.pl の hole_rows/3 で
+// 「？」の欄の選択肢を全部当てた組み合わせを、結論の文ごとに一覧にする（見本は青切符の本の template.html の 259〜260・480〜490・526行）。
+// 使う側（template.html）が先に持っているもの：$・esc・atom・once・T・buildCtx()・HEAD・ask()。
+// buildCtx() は select の値を atom() で '…' に包んで入れる前提。「？」の欄は '？' として出てくるので、それを変数に置き換える。
+// どの '？' がどの欄かは、欄を1つずつ本当の値にして buildCtx() を作り直し、消えた '？' の位置で決める（本ごとに buildCtx の並びが違ってよい）。
+// 「？」にできる欄の数に上限を置きたい本は、template.html で HOLE_MAX = 2 のように先に決めておく（置かなければ上限なし）。
+// buildCtx() が select の値を atom() 以外で包む本（数字だけの値は整数で渡す など）は、template.html に同じ包み方の HOLE_TERM（値 → 項の文字）を置く（置かなければ atom）。
+const HOLE = (() => {
+  const Q = "？", QA = "'？'", STEP = 60, MORE = 120;
+  const max = typeof HOLE_MAX === "number" ? HOLE_MAX : Infinity;
+  let want = null, limit = STEP, last = null;
+  // id のある select だけ（日付の欄の「ヶ月前・日前」の単位の select（.rd-u）は id が無く、欄ではないので「？」を付けない。2026-12-16）
+  const sels = () => [...document.querySelectorAll("#slots select[id]")];
+  for (const s of sels()){
+    const v = s.value;
+    s.insertAdjacentHTML("afterbegin", `<option value="${Q}">？（何なら）</option>`);
+    s.value = v;   // 先頭に足すと選択が「？」に移るので、元の値に戻す（初期表示は今のまま）
+  }
+  const wantBox = document.createElement("div");
+  wantBox.className = "want"; wantBox.id = "want"; wantBox.hidden = true;
+  $("slots").insertAdjacentElement("afterend", wantBox);
+
+  const label = s => { const l = document.querySelector(`label[for="${s.id}"]`); return l ? l.textContent.trim() : s.id; };
+  const text = (s, v) => { const o = [...s.options].find(o => o.value === v); return o ? o.textContent : v; };
+  const at = (str, sub) => { const r = []; for (let i = str.indexOf(sub); i >= 0; i = str.indexOf(sub, i + 1)) r.push(i); return r; };
+
+  // 「？」の欄ごとに、buildCtx() の何番目の '？' かを決める
+  function order(holes, c){
+    const base = at(c, QA);
+    if (base.length !== holes.length) return null;
+    return holes.map(s => {
+      const keep = s.value; s.value = s.options[1].value;
+      const now = at(buildCtx(), QA); s.value = keep;
+      const j = base.findIndex((p, k) => now[k] !== p);
+      return j < 0 ? base.length - 1 : j;
+    });
+  }
+
+  function holeAsk(){
+    const holes = sels().filter(s => s.value === Q);
+    for (const s of sels()) s.closest(".slot")?.classList.toggle("q", s.value === Q);
+    wantBox.hidden = holes.length === 0;
+    if (!holes.length){ last = null; return false; }
+    if (holes.length > max){
+      wantBox.innerHTML = "";
+      $("answer").innerHTML = `<div class="results"><div class="vhead">${HEAD}<p class="count">「？」は${max}つまでです</p></div></div>`;
+      return true;
+    }
+    const c = buildCtx(), idx = order(holes, c);
+    if (!idx || new Set(idx).size !== idx.length){ $("answer").innerHTML = `<p class="hint">エラー：「？」の欄を Prolog への問いに置き換えられませんでした。</p>`; return true; }
+    const vars = holes.map((_, i) => "H" + (i + 1));
+    let k = 0;
+    const cq = c.replace(/'？'/g, () => vars[idx.indexOf(k++)]);
+    const term = typeof HOLE_TERM === "function" ? HOLE_TERM : atom;   // 選択肢の値を Prolog の項にする（buildCtx と同じ包み方）
+    const ds = `[${holes.map((s, i) => `${vars[i]}-[${[...s.options].slice(1).map(o => term(o.value)).join(",")}]`).join(",")}]`;
+    $("qline").textContent = `?- hole_rows(${cq}, ${ds}, Rows).`;
+    if (!pl) return true;
+    try{
+      const r = once(`hole_rows(${cq}, ${ds}, Rows)`);
+      const rows = (r && Array.isArray(r.Rows) ? r.Rows : []).map(T).map(t => t.args).map(([vs, hs]) => ({ vs: vs.map(String), key: hs.map(String).join(" ／ ") }));
+      const keys = [...new Set(rows.map(x => x.key))];
+      if (!keys.includes(want)) want = keys[0] ?? null;
+      wantBox.innerHTML = keys.length ? `<span class="hint">「？」に出すもの</span><span class="seg">${keys.map(x => `<button type="button" data-hwant="${esc(x)}" aria-pressed="${x === want}">${esc(x)}</button>`).join("")}</span>` : "";
+      const hit = rows.filter(x => x.key === want), shown = hit.slice(0, limit);
+      last = { holes, shown };
+      const what = x => holes.map((s, i) => `${esc(label(s))}：<span class="v">${esc(text(s, x.vs[i]))}</span>`).join(" ・ ");
+      $("answer").innerHTML = hit.length
+        ? `<div class="results"><div class="vhead">${HEAD}<p class="count">「${esc(want)}」になる組み合わせ：${hit.length}件（全部）</p></div>
+          <ul class="rows">${shown.map((x, i) => `<li><button type="button" class="hrow" data-hrow="${i}"><span class="what">${what(x)}</span><span class="to">→ ${esc(x.key)}</span></button></li>`).join("")}</ul>
+          ${hit.length > shown.length ? `<button type="button" class="more" id="hole-more">もっと見る</button>` : ""}</div>`
+        : `<div class="results"><div class="vhead">${HEAD}<p class="count">当てはまる組み合わせはありません</p></div></div>`;
+    } catch(e){ $("answer").innerHTML = `<p class="hint">エラー：${esc(e.message)}</p>`; }
+    return true;
+  }
+
+  // 欄を変えたら最初の60件から（template.html の change より先に登録される）
+  document.addEventListener("change", e => { if (e.target.closest("#slots")) limit = STEP; });
+  document.addEventListener("click", e => {
+    const b = e.target.closest("button"); if (!b) return;
+    if (b.dataset.hwant !== undefined){ want = b.dataset.hwant; limit = STEP; holeAsk(); }
+    else if (b.id === "hole-more"){ limit += MORE; holeAsk(); }
+    else if (b.dataset.hrow !== undefined && last){   // 行を押すと、その値を欄に入れて通常の判定を出す
+      const x = last.shown[+b.dataset.hrow];
+      last.holes.forEach((s, i) => { s.value = x.vs[i]; });
+      limit = STEP; ask();   // template.html の ask()（「？」が無くなったので通常の判定になる）
+    }
+  });
+  return { ask: holeAsk };
+})();
+// ==== 「？」の欄ここまで ====
+
+
+// ---- 判定と表示 ----
+const HEAD = `<div class="densuke-bubble"><img src="densuke_icon.svg" width="56" height="56" alt="でんすけ"><span class="bubble-label">でんすけの判定</span></div>`;
+const lawBtn = a => a === "@約束事" ? `<span class="yk">アプリの約束事</span>` : (a ? `<button type="button" class="law" data-art="${esc(a)}">${esc(a)}</button>` : "");
+const artsHTML = as => as.map(String).map(lawBtn).join(" ");
+// 断り書き（「欠陥」「加工」「実質的な製造業者」などの当てはめは判定しない・条文だけを読む・判例と別の法律は読まない・取得した版）は about.html に置く（REVIEW_RULES A1・A5）。頭の注意は見本の1文だけ（A3）。
+// 問いごとに、答えの節を1つずつ並べる（問いの並びは schema.pl の 問い/3 の並び）
+
+// 段(状態, 葉の文, 条) を1段ぶんの行にする。文は短い答え（answers/2）。起きた事実と条文の読みは論理の木に出る
+function stepHTML(id, title, s, ans){
+  const [st, , as] = T(s).args;
+  return `<p class="sec">${esc(title)}</p><p class="step" id="${id}" data-st="${esc(st)}">${esc(ans)}。 ${artsHTML(as)}</p>`;
+}
+
+function ask(){
+  if (HOLE.ask()) return;   // 「？」の欄があれば、組み合わせの一覧を出す（_shared/hole.js）
+  const c = buildCtx();
+  $("qline").textContent = `?- result(${c}, R).`;
+  if (!pl) return;
+  try{
+    // 木は結論1つにつき1本（結論の箱と同じ並び）。凡例は最初の木の上に1回だけ（REVIEW_RULES B5）
+    const lr = once(`explain(${c}, Lines)`);
+    const trees = lr ? lr.Lines.map(ls => ls.map(T).map(t => t.args)) : [];
+    const r = once(`result(${c}, r(Head,Steps,Arts))`);
+    if (!r){
+      // 答えが立たないのは、欄の値が選択肢に無いとき（schema.pl の ctx_valid）。画面の select からは起きない
+      $("answer").innerHTML = `<div class="verdict"><div class="vhead">${HEAD}<div class="big">判定できませんでした</div></div><p class="hint">欄の選択肢を選び直してください。</p></div>`;
+      return;
+    }
+    const ar = once(`answers(${c}, L)`);
+    const ans = Object.fromEntries((ar ? ar.L : []).map(T).map(t => t.args));
+    const steps = r.Steps.map(T).map(t => t.args).filter(([id]) => ans[id] !== undefined);
+    // 答えが2つ以上なら箇条書き、1つなら1文のまま（REVIEW_RULES A7）
+    const hr = once(`heads(${c}, L)`);
+    const hs = hr ? hr.L.map(String) : [];
+    const big = hs.length > 1 ? `<ul>${hs.map(h => `<li>${esc(h)}</li>`).join("")}</ul>` : esc(r.Head);
+    $("answer").innerHTML = `<div class="verdict"><div class="vhead">${HEAD}<div class="big">${big}</div></div>
+      ${steps.map(([id, title, s], i) => stepHTML("st-" + id, `${i + 1}　${title}`, s, ans[id])).join("")}
+      <p class="sec">根拠条文</p><p class="arts" id="arts">${r.Arts.length ? artsHTML(r.Arts) : "当てはまる条文はありません。"}</p>
+      ${trees.length ? `<p class="sec">なぜそうなるか（論理の木）</p>${trees.map((ls, i) => treeHTML(ls, i === 0)).join("")}` : ""}</div>`;
+  } catch(e){ $("answer").innerHTML = `<p class="hint">エラー：${esc(e.message)}</p>`; }
+}
+
+// 例のボタンは置かない（2026-12-10 ページを問いごとに分け、欄が5個になったため。初期表示は各欄の1つ目の選択肢）
+
+document.addEventListener("change", e => { if (e.target.closest("#slots")) ask(); });
+document.addEventListener("click", e => {
+  const b = e.target.closest("button"); if (!b) return;
+  if (b.dataset.art && pl){
+    const host = b.closest(".tr") || b.closest("li") || b.parentElement, nx = host.nextElementSibling;
+    if (nx && nx.classList.contains("lawtext") && nx.dataset.for === b.dataset.art) nx.remove();
+    else { host.insertAdjacentHTML("afterend", lawHTML(b.dataset.art)); host.nextElementSibling.dataset.for = b.dataset.art; }
+  }
+});
+
+if (typeof SWIPL === "function") boot();
+else { $("status").classList.add("err"); $("status").querySelector("span").textContent = "Prolog（swipl-wasm）を読み込めませんでした。"; $("answer").innerHTML = `<p class="loading err">Prolog（swipl-wasm）を読み込めませんでした。ページを再読み込みしてください。</p>`; }
+</script>

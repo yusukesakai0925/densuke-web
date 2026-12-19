@@ -1,0 +1,1631 @@
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="description" content="本人が、保佐開始の審判を受けた被保佐人のときに行為をするとき、行為をするのに、保佐人の同意が要るかを、民法の第12条・第13条第1項・第2項から条文番号つきでPrologが判定します。">
+<title>保佐を受けている人が契約などをするのに、保佐人の同意は要る？｜未成年者・成年後見など：契約の取消しと、同意が要るかを判定</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=BIZ+UDPMincho:wght@700&family=BIZ+UDPGothic:wght@400;700&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+/* 見た目の方針：道路交通法版（自転車の青切符）・公選法版と同じ書式感に統一。
+   色は 墨・青・赤 の3つ（論理の木の かつ=青／または=橙 はそのまま）。角丸なし・影なし・罫線で区切る。 */
+:root{
+  --bg:#ffffff; --paper:#ffffff; --ink:#141414; --muted:#5b5b5b; --line:#141414; --hair:#cccccc; --soft:#ececec;
+  --blue:#1c3f94; --red:#c4161c; --q-soft:#dfe5f3;
+  --and:#1f5fb4; --or:#d0650a; --yk:#6b5a1e; --field:#fff;
+  --ok:#1e7344; --ng:#c4161c;
+  --f-body:"BIZ UDPGothic","Hiragino Sans","Yu Gothic",sans-serif;
+  --f-law:"BIZ UDPMincho","Hiragino Mincho ProN","Yu Mincho",serif;
+  --f-mono:"IBM Plex Mono",ui-monospace,Menlo,monospace;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#101112; --paper:#17191b; --ink:#ecebe6; --muted:#a3a29c; --line:#ecebe6; --hair:#34373a; --soft:#222528;
+  --blue:#7d9cf0; --red:#ff6b62; --q-soft:#1d2840;
+  --and:#7fb0f0; --or:#f2a65a; --yk:#d8c27a; --field:#0b0c0d;
+  --ok:#6fcf98; --ng:#f0867c; color-scheme:dark}}
+*{box-sizing:border-box}
+[hidden]{display:none !important}
+body{background:var(--bg);color:var(--ink);font-family:var(--f-body);font-size:15px;line-height:1.7;margin:0}
+body::before{content:"";display:block;height:8px;background:linear-gradient(90deg,var(--blue) 0 33.4%,var(--ink) 33.4% 66.7%,var(--red) 66.7%)}
+.wrap{max-width:1040px;margin:0 auto;padding-inline:20px;padding-block:22px 80px;display:grid;grid-template-columns:minmax(0,1fr);gap:34px}
+h1{font-family:var(--f-body);margin:0}
+p{margin:0}
+.hint{color:var(--muted);font-size:.84rem}
+a{color:var(--blue)}
+:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+
+/* ── 頭 ── */
+.mast{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:0 28px;border-bottom:3px solid var(--line);padding-bottom:18px}
+h1{grid-column:1;grid-row:1;font-size:clamp(2.4rem,9vw,4.8rem);line-height:1.02;letter-spacing:-.03em;font-weight:700}
+h1 .ao{color:var(--blue);display:inline-block}
+.lead{grid-column:1;margin-top:14px;font-size:1rem;font-weight:700}
+.judge-plate{grid-column:2;grid-row:1 / span 2;align-self:end;display:grid;grid-template-columns:auto auto;align-items:center;border:2px solid var(--line);background:var(--paper)}
+.judge-plate .jp-k{grid-column:1 / -1;font-size:.7rem;letter-spacing:.3em;padding:2px 8px;background:var(--ink);color:var(--paper)}
+.judge-plate img{width:64px;height:64px;object-fit:contain;border-right:1px solid var(--line);display:block}
+.judge-plate .jp-v{padding:0 14px;font-weight:700;font-size:1.15rem;line-height:1.3}
+.judge-plate .jp-v small{display:block;font-weight:400;font-size:.72rem;color:var(--muted)}
+.caution{grid-column:1 / -1;margin-top:16px;display:flex;border:1.5px solid var(--red);background:var(--paper);font-size:.88rem;line-height:1.6}
+.caution b{flex:0 0 auto;background:var(--red);color:#fff;padding:8px 12px;letter-spacing:.2em;display:flex;align-items:center}
+.caution span{padding:8px 12px}
+.caution .aboutlink{margin-left:.6em;font-weight:700;white-space:nowrap}
+@media (max-width:640px){
+  .mast{grid-template-columns:minmax(0,1fr)}
+  .judge-plate{grid-column:1;grid-row:auto;justify-self:start;margin-top:14px}
+}
+.techline{display:flex;flex-wrap:wrap;gap:4px 16px;font-family:var(--f-mono);font-size:.74rem;letter-spacing:.04em;border-top:1px solid var(--line);padding-top:8px}
+.loading{color:var(--muted);font-size:.9rem;border:2px dashed var(--hair);padding:18px}
+.loading.err{color:var(--red);border-color:var(--red)}
+.status{display:inline-flex;align-items:center;gap:6px}
+.status i{width:8px;height:8px;background:var(--muted)}
+.status.ready i{background:var(--blue)} .status.err i{background:var(--red)}
+.status.err{color:var(--red)}
+
+/* ── 入力 ── */
+.ask{display:grid;grid-template-columns:minmax(0,1fr);gap:18px}
+.sec-h{font-size:.74rem;font-family:var(--f-mono);letter-spacing:.08em;color:var(--muted);border-bottom:1px solid var(--line);padding-bottom:4px}
+.slots{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));border-top:2px solid var(--line);border-left:2px solid var(--line);background:var(--paper);counter-reset:slot}
+@media (max-width:600px){.slots{grid-template-columns:minmax(0,1fr)}}
+.slot{display:grid;grid-template-columns:minmax(0,1fr);align-content:start;min-width:0;background:var(--soft);border-right:2px solid var(--line);border-bottom:2px solid var(--line);counter-increment:slot}
+.slot label{font-size:.78rem;font-weight:700;color:var(--ink);padding:6px 10px 0;letter-spacing:.04em}
+.slot label::before{content:counter(slot) "　";font-family:var(--f-mono);font-weight:500;color:var(--muted)}
+.field{position:relative;display:block;margin:4px 10px 6px;border:2px solid var(--line);background:var(--field);min-width:0}
+.field::after{content:"▼";position:absolute;top:0;right:0;bottom:0;width:2.3rem;display:flex;align-items:center;justify-content:center;font-size:.72rem;background:var(--ink);color:var(--paper);pointer-events:none}
+.field select{appearance:none;-webkit-appearance:none;font:inherit;font-size:1rem;font-weight:700;line-height:1.4;color:var(--ink);background:transparent;border:0;border-radius:0;padding:7px 2.9rem 7px 10px;min-width:0;width:100%;cursor:pointer;text-overflow:ellipsis}
+.field select:focus-visible{outline:none}
+.field:hover{border-color:var(--blue)} .field:hover::after{background:var(--blue);color:#fff}
+.field:focus-within{outline:3px solid var(--blue);outline-offset:1px}
+.field select option,.field select optgroup{background:var(--paper);color:var(--ink)}
+.slot .desc{font-size:.74rem;line-height:1.45;color:var(--muted);padding:0 10px 8px}
+.full-slot{grid-column:1 / -1}
+.qline{font-family:var(--f-mono);font-size:.78rem;color:var(--muted);padding:6px 0;border-top:1px dashed var(--hair);overflow-x:auto;white-space:nowrap}
+
+/* ── 判定 ── */
+.verdict{display:grid;gap:10px;border:2px solid var(--line);background:var(--paper);padding:0 18px 18px}
+.vhead{margin:0 -18px 6px;display:grid;grid-template-columns:auto minmax(0,1fr);align-items:stretch;border-bottom:2px solid var(--line);background:var(--ink);color:var(--paper)}
+.densuke-bubble{display:flex;align-items:center;border-right:2px solid var(--line);background:var(--paper)}
+.densuke-bubble img{flex:0 0 auto;width:56px;height:56px;object-fit:contain;display:block}
+.densuke-bubble .bubble-label{font-weight:700;font-size:.78rem;color:var(--ink);padding:0 12px 0 4px;white-space:nowrap}
+.vhead .big{font-weight:700;padding:12px 16px;display:flex;flex-wrap:wrap;align-items:center;gap:6px 14px;font-size:clamp(1.1rem,3.5vw,1.6rem);line-height:1.3}
+.vhead .big ul{margin:0;padding-left:1.2em;display:grid;gap:6px}
+@media (max-width:640px){
+  .vhead{grid-template-columns:minmax(0,1fr)}
+  .densuke-bubble{border-right:0;border-bottom:2px solid var(--line)}
+}
+.law{font-family:var(--f-mono);font-size:.8rem;background:transparent;border:1px solid var(--hair);padding:0 6px;white-space:nowrap}
+button.law{cursor:pointer;color:var(--blue);font:inherit;font-family:var(--f-mono);font-size:.78rem}
+button.law:hover{border-color:var(--blue)}
+.sec{margin-top:12px;font-size:.8rem;font-weight:700;letter-spacing:.06em;border-bottom:1px solid var(--line);padding-bottom:3px}
+.arts{line-height:2}
+.tree{margin-top:6px;font-size:.88rem}
+.tree .tr{display:flex;align-items:stretch}
+.tree .pc{flex:0 0 1.15em;position:relative}
+.tree .pc.rv::before,.tree .pc.rt::before,.tree .pc.rl::before{content:"";position:absolute;left:1.35em;top:0;bottom:0;border-left:1.5px solid var(--muted);opacity:.6}
+.tree .pc.rl::before{bottom:auto;height:.95em}
+.tree .pc.rt::after,.tree .pc.rl::after{content:"";position:absolute;left:1.35em;top:.95em;width:.5em;border-top:1.5px solid var(--muted);opacity:.6}
+.tree .m{flex:0 0 auto;font-weight:700;min-width:1.2em;text-align:right;padding-top:2px}
+.tree .m.ok{color:var(--ok)} .tree .m.info{color:var(--muted)}
+.tree .t{flex:1 1 auto;min-width:10em;overflow-wrap:anywhere;padding:2px 0 3px 3px}
+.tree .t.top{font-weight:700}
+.tree-wrap{overflow-x:auto;padding-bottom:4px}
+.conn{display:block;margin-top:2px;font-size:.8rem;color:var(--muted);font-weight:400}
+.tree .pc.o-and::before,.tree .pc.o-and::after{border-color:var(--and);border-width:2.5px;opacity:1}
+.tree .pc.o-or::before,.tree .pc.o-or::after{border-color:var(--or);border-width:2.5px;opacity:1}
+.c-and{color:var(--and)} .c-or{color:var(--or)}
+.sw{display:inline-block;width:1.4em;height:0;vertical-align:middle;margin:0 3px 0 6px}
+.sw.and{border-top:2.5px solid var(--and)} .sw.or{border-top:2.5px solid var(--or)}
+.m.and,.m.or{display:inline-block;font-size:.72rem;font-weight:700;line-height:1.5;padding:0 6px;white-space:nowrap}
+.m.and{color:var(--and);border:2px solid var(--and)} .m.or{color:var(--or);border:2px solid var(--or)}
+.tree .t.and,.tree .t.or{color:var(--muted);font-size:.84rem}
+.legend{font-size:.8rem;color:var(--muted);margin:4px 0 2px}
+.lawtext{background:var(--bg);border-top:1px solid var(--line);border-bottom:1px solid var(--line);padding:10px 12px;font-family:var(--f-law);font-size:.88rem;line-height:1.85;margin:4px 0 6px}
+.lawtext h4{margin:0 0 4px;font-size:.9rem}
+.lawtext p{margin:0 0 4px}
+.lawtext .hint{font-family:var(--f-body)}
+.lawtext .hit{background:var(--q-soft)}
+.lawtext .it{padding-left:1.2em}
+.yk{display:inline-block;font-size:.72rem;font-weight:700;line-height:1.5;padding:0 7px;white-space:nowrap;vertical-align:middle;color:var(--yk);border:1.5px dashed var(--yk)}
+
+/* ── 付録（about.html 共通スタイル）── */
+.appendix{display:grid;border-top:3px solid var(--line)}
+details.box{border-bottom:1px solid var(--line)}
+details.box[open]{padding-bottom:16px}
+details.box > summary{cursor:pointer;font-weight:700;list-style:none;padding:12px 0;display:flex;gap:12px;align-items:baseline}
+details.box > summary::-webkit-details-marker{display:none}
+details.box > summary::before{content:"＋";font-family:var(--f-mono);color:var(--blue);flex:0 0 auto}
+details.box[open] > summary::before{content:"－"}
+summary{cursor:pointer;font-weight:700}
+.scope{font-size:.86rem;line-height:1.75;display:grid;gap:8px;max-width:76ch}
+.scope a{color:var(--blue);overflow-wrap:anywhere}
+.cover-ch{margin-top:10px}
+.cover-ch h4{margin:0 0 4px;font-size:.84rem;font-weight:700;display:flex;gap:8px;flex-wrap:wrap;align-items:baseline}
+.cover-ch h4 span{font-weight:400;color:var(--muted);font-size:.78rem}
+.cells{display:flex;flex-wrap:wrap;gap:2px}
+.cell{display:inline-block;width:13px;height:13px;border:1px solid var(--hair);background:var(--paper);vertical-align:middle;cursor:pointer;padding:0}
+.cell.u1{background:var(--blue);border-color:var(--blue)}
+.cell.u2{background:repeating-linear-gradient(45deg,var(--soft),var(--soft) 2px,var(--paper) 2px,var(--paper) 4px)}
+.cover-total{font-weight:700;margin-top:6px}
+#cover-pick{margin-top:8px}
+.srcfile{margin-top:6px}
+.srcfile summary{font-weight:400;font-family:var(--f-mono);font-size:.84rem}
+.tbl{overflow-x:auto;margin-top:10px}
+table{border-collapse:collapse;font-size:.85rem;width:100%;border-top:2px solid var(--line)}
+th,td{padding:5px 8px;border-bottom:1px solid var(--hair);text-align:left;white-space:nowrap;vertical-align:top}
+th{color:var(--muted);font-weight:400;font-size:.78rem}
+textarea{width:100%;min-height:4rem;font-family:var(--f-mono);font-size:.8rem;background:var(--paper);color:var(--ink);border:1px solid var(--line);padding:8px;margin-top:8px}
+pre{font-family:var(--f-mono);font-size:.76rem;background:var(--paper);border:1px solid var(--line);padding:10px;overflow:auto;max-height:24rem;margin:8px 0 0;white-space:pre-wrap;word-break:break-all}
+.btn{font:inherit;font-size:.85rem;cursor:pointer;border:2px solid var(--ink);background:var(--ink);color:var(--paper);padding:4px 16px;font-weight:700;margin-top:6px}
+.foot{font-size:.78rem;color:var(--muted);max-width:76ch}
+
+/* ── 別ページ about.html ── */
+.wrap.about{max-width:1040px;grid-template-columns:minmax(0,1fr)}
+.mast.sub{display:block}
+.mast.sub h1{font-size:clamp(1.9rem,7vw,2.8rem);line-height:1.15;margin-top:6px}
+.mast.sub .lead{margin-top:10px}
+.backlink{font-size:.88rem;font-weight:700}
+.backlink a{text-decoration:none;border-bottom:1px solid currentColor}
+.wrap > .backlink{margin-bottom:-22px}
+
+/* ── 問いごとのページ（2026-12-09 REVIEW_RULES A8）── */
+.mast h1.page{font-size:clamp(1.4rem,5.2vw,2.1rem);line-height:1.35;letter-spacing:0;word-break:auto-phrase;text-wrap:pretty}
+.lead .toi{border-bottom:2px solid var(--blue)}
+ul.toi-list{grid-column:1;margin:6px 0 0;padding-left:1.4em;font-weight:700;display:grid;gap:2px}
+
+/* ── 問いの一覧 index.html ── */
+.pages{display:grid;border-top:3px solid var(--line)}
+.pages .pg{border-bottom:1px solid var(--line);padding:12px 0}
+.pages .pg h2{margin:0;font-size:1.05rem}
+.pages .pg ul{margin:4px 0 0;padding-left:1.4em;font-size:.9rem}
+/* ── 「？」の欄（_shared/hole.css。各本の build.py が template.html の「/* __HOLE_CSS__ *\/」に差し込む。2026-12-16 #170）──
+   見た目は青切符版（青切符の本の template.html の .slot.q・.want・.rows・.more）にそろえる（REVIEW_RULES E3）。左だけの色線は使わない（E1） */
+.slot.q{background:var(--blue)}
+.slot.q label,.slot.q label::before,.slot.q .desc{color:#fff}
+.slot.q .field{border-color:#fff}
+.slot.q .field select{color:var(--blue)}
+.slot.q .field::after{background:#fff;color:var(--blue)}
+.want{display:flex;flex-wrap:wrap;gap:10px;align-items:center;font-size:.88rem}
+.want .seg{display:inline-flex;flex-wrap:wrap;border:2px solid var(--line)}
+.want button{font:inherit;font-size:.85rem;cursor:pointer;border:0;background:transparent;color:var(--ink);padding:4px 14px;text-align:left}
+.want button + button{border-left:2px solid var(--line)}
+.want button[aria-pressed="true"]{background:var(--ink);color:var(--paper);font-weight:700}
+.results{display:grid;gap:10px;border:2px solid var(--line);background:var(--paper);padding:0 18px 18px}
+.vhead .count{font-weight:700;padding:12px 16px;display:flex;flex-wrap:wrap;align-items:center;font-size:1rem;line-height:1.4}
+.rows{list-style:none;margin:0;padding:0;display:grid}
+.rows li{border-bottom:1px solid var(--hair)}
+.rows .hrow{font:inherit;width:100%;text-align:left;cursor:pointer;border:0;background:transparent;color:var(--ink);padding:9px 0;display:grid;gap:2px}
+.rows .hrow:hover .what{text-decoration:underline}
+.rows .what{font-weight:700;min-width:0;overflow-wrap:anywhere}
+.rows .what .v{color:var(--blue)}
+.rows .to{font-size:.84rem;color:var(--muted);min-width:0;overflow-wrap:anywhere}
+.more{font:inherit;font-size:.85rem;cursor:pointer;border:2px solid var(--line);background:transparent;color:var(--ink);padding:5px 16px;justify-self:start;font-weight:700}
+
+</style>
+
+<div class="wrap">
+  <p class="backlink"><a href="index.html" id="tolist">← 制限行為能力者の問いの一覧</a></p>
+  <header class="mast">
+    <h1 class="page">保佐を受けている人が契約などをするのに、保佐人の同意は要る？</h1>
+    <div class="judge-plate"><span class="jp-k">判定</span><img src="densuke_icon.svg" width="64" height="64" alt="でんすけのアイコン"><span class="jp-v">でんすけ<small>秘書AI</small></span></div>
+    <p class="lead">本人が、保佐開始の審判を受けた被保佐人のときに行為をするとき、起きた事実を入れると、でんすけが民法の第12条・第13条第1項・第2項から、<span class="toi">行為をするのに、保佐人の同意が要るか</span>を判定します。</p>
+    <p class="caution" role="note"><b>注意</b><span>条文をルールにして、論理的にそのまま演算した結果です。裁判所の判断とは異なる場合があります。<a class="aboutlink" href="about.html">収録範囲・仕組み →</a></span></p>
+  </header>
+
+  <section class="ask">
+    <!-- 欄は、このページの全部の問いの答えに効くものだけ（REVIEW_RULES A8。2026-12-10 問いごとのページに分けた）。いつも全部を出し、出し消ししない（C5）。
+         欄と選択肢は build.py が schema.pl の ページの欄/2・欄の名前/2・欄の値/2・葉の語/3 から作る。並びは ページの欄/2 の並び。
+         前の版（11/22 案A）の30欄・例55個は、ページを分けて欄が1〜5個になったのでやめた -->
+    <div class="slots" id="slots">
+      <div class="slot full-slot" id="s-koi"><label for="koi">行為の中身</label><span class="field"><select id="koi">
+        <option value="どれでもない">下のどれでもない</option>
+        <option value="第一号">元本を受け取る・利用する</option>
+        <option value="第二号">お金を借りる（借財）・保証をする</option>
+        <option value="第三号">不動産その他重要な財産の権利を得る・失う（重要かはあなたの考え）</option>
+        <option value="第四号">訴訟行為をする</option>
+        <option value="第五号">贈与・和解・仲裁合意をする</option>
+        <option value="第六号">相続の承認・放棄、遺産の分割をする</option>
+        <option value="第七号">贈与の申込みを断る・遺贈を放棄する・負担付きの贈与や遺贈を受ける</option>
+        <option value="第八号">新築・改築・増築・大修繕をする</option>
+        <option value="山林超">賃貸借（植林・伐採が目的の山林・十年を超える）</option>
+        <option value="山林内">賃貸借（植林・伐採が目的の山林・十年以下）</option>
+        <option value="土地超">賃貸借（それ以外の土地・五年を超える）</option>
+        <option value="土地内">賃貸借（それ以外の土地・五年以下）</option>
+        <option value="建物超">賃貸借（建物・三年を超える）</option>
+        <option value="建物内">賃貸借（建物・三年以下）</option>
+        <option value="動産超">賃貸借（動産・六箇月を超える）</option>
+        <option value="動産内">賃貸借（動産・六箇月以下）</option>
+      </select></span><p class="desc">元本＝利息を生む元のお金や物。動産＝土地・建物以外の物</p></div>
+      <div class="slot full-slot" id="s-tac"><label for="tac">本人は誰として行為したか</label><span class="field"><select id="tac">
+        <option value="自分">自分の行為として</option>
+        <option value="代理人">他の制限行為能力者の法定代理人として</option>
+      </select></span></div>
+      <div class="slot full-slot" id="s-nik"><label for="nik">家庭裁判所の審判で、行為に保佐人の同意が要るとされていたか</label><span class="field"><select id="nik">
+        <option value="いいえ">いいえ</option>
+        <option value="はい">はい</option>
+      </select></span></div>
+      <div class="slot full-slot" id="s-nic"><label for="nic">日用品の購入その他日常生活に関する行為か（あなたの考え）</label><span class="field"><select id="nic">
+        <option value="いいえ">いいえ</option>
+        <option value="はい">はい</option>
+      </select></span></div>
+    </div>
+    <div class="qline" id="qline"></div>
+  </section>
+
+  <section id="answer" aria-live="polite"><p class="loading">でんすけが条文のルール（Prolog）を読み込んでいます…</p></section>
+
+  <p class="foot techline"><span>民法 第4条〜第21条・第120条〜第126条／ Prolog</span><span class="status" id="status"><i></i><span>Prologを読み込み中…</span></span></p>
+  <p class="foot" id="foot">e-Gov法令検索の民法の本則のうち、第4条〜第21条、第120条第1項、第121条、第121条の2第1項・第3項、第122条〜第126条、第602条の原文をルールにしたものです。判例、第3条の2の意思能力の詳しい判定、第22条以降の住所・不在者、第120条第2項、第121条の2第2項、第838条以降の後見の事務、任意後見、後見の登記は含みません。</p>
+</div>
+
+<script type="text/prolog" data-name="schema.pl">% schema.pl — 民法の制限行為能力者（第4条〜第21条・第120条〜第126条）のProlog 共通の型・ページ・欄・問い・木の部品
+%
+% 2026-12-10 問いごとのページに分けた（REVIEW_RULES A8。依頼書 ../task_beaver_a8_split_1209.md。見本は chintai-prolog、
+%   形は minpaku-prolog・mimoto-prolog の 12/10 版と同じ）。
+%   1ページの欄は、そのページの問いの答えに効くものだけにする。ある問いにしか効かない欄があれば、その問いは別のページにする。
+%   どのページも、上部の説明に挙げた問いの答えが、どの入力でも1行ずつ必ず出る（答えの無い問いを説明に書かない）。
+%   前の版（30欄の ctx/30 を1ページに並べ、4条〜21条・120条〜126条を同じ入力で全部当てた版。2026-11-22 案A）は
+%   agents/beaver/workspace/noryoku_split_1210_bak/ に控えた。
+%   前の欄から変えたもの（問い×欄の表は NOTES.md の「問い×欄の表」）：
+%     1 年齢・2 審判（行為の時）→ ページの前提にした（未成年者・成年被後見人・被保佐人・被補助人のページ）。tsuinin だけは
+%       124条2項第2号の括弧（成年被後見人を除く）のため「行為の時の本人」の欄で聞く。
+%     3 今（今の審判）→ 審判のページの前提にした。sogo（19条）だけは「今」の欄で聞く。
+%     4 行為・5 期間 → hosadoi・hosatori の「行為」1つにした（賃貸借は期間を超えるかを値に入れた）。期間の欄は前は行為が賃貸借でないときも出ていた。
+%     7 二項 → 保佐（13条2項）と補助（17条1項）で欄を分けた。補助の欄は「17条1項の審判で同意が要るとされたか」で、審判は13条1項の行為の一部にしかできないので
+%       前の組み合わせなし シ（13条1項の行為でないのに補助人の同意が要る）は無くなった。
+%     12 同意 → 未成年者の「法定同意」（得ていない・得た）、保佐の「保佐同意」、補助の「補助同意」に分けた（値が本人の種類ごとに違う）。
+%       「拒んだ」は hosakyoka・hojokyoka の前提にした。前の組み合わせなし ア は無くなった。
+%     14 取消し → torikeshi の「取消者」（まだ をやめた。ページの前提が「取り消すと伝えた」）。
+%     15 給付 → henkan の「給付」（受けていない をやめた）。
+%     16 追認・17 状況・18 知る → tsuinin の3欄（していない をやめた）。
+%     19 法定・20 異議 → hotei の2欄（起きていない を「それ以外」に替えた。前の組み合わせなし カ は無くなった）。
+%     21 経過 → jiko。22〜25 催告 → saikoku の4欄（催告の相手の値に、本人が行為能力者になったか・被保佐人かを入れたので、
+%       前の組み合わせなし ウ・エ・コ は無くなった。「していない」をやめたので オ も無くなった。残るのは サ だけ）。
+%     26 能力・27 請求・28 請求者・29 本人同意・30 おそれ → 審判ごとのページ（請求した審判をページにした）。
+%       同意に代わる許可のページは、請求者を「本人／本人以外」の2つで聞く（13条3項・17条3項は本人の請求だけを見る）。
+%       前の組み合わせなし キ・ク・ケ（今の審判と請求した審判が合わない）は、今の審判をページの前提にしたので無くなった。
+%   前の「関係のない欄は段を出さない」（16＝していない のときの17・18の欄 など）は、ページを分けたので無くなった。
+%
+% 入力：in(ページ, 値のリスト)。値の並びは ページの欄/2 の欄の並び（画面の欄の番号）と同じ。
+%   例：in(miseinen, [許されていない, 許していない, いいえ, 得ていない])　in(saikoku, [能力者本人, 以上, いいえ, 発しなかった])
+%
+% 書き方のきまり：
+%   ・条番号は '13条4項' '13条1項第2号' '121条の2第3項' '125条第1号' のような原子。「の2」のある条は項の前に「第」を必ず書く
+%     （共有 JS の parseArt は '121条の23項' と書くと「の23」と読むため）。
+%   ・ルールの中で範囲の外の条を、原子の先頭に条番号を置く形で書かない。書くと build.py が使う条に数え、画面に中身が埋まる。
+%   ・答えは 段(状態, 答えの文, 箱の条, 葉のリスト)。問いごとの段は s(問いのid, 問いの文, 段)。どの入力でも1つだけ立つ（rules の各ファイルで ! を置く）。
+%     答えの文は本題だけを書き、入力の言い直しは葉に置く（REVIEW_RULES A2。葉は論理の木にだけ出る）。
+%     葉は文（原子）か、木の行 t(...) そのもの（規定・約束の行）。
+%   ・木は t(種類, 文, 条, 子のリスト)。種類 = ok | and | or | info
+%   ・アプリの約束事の行は 条 を '@約束事' にする。
+
+:- use_module(library(lists)).
+:- use_module(library(apply)).
+
+%% ---- ページ（並びは index.html の並び。行為を取り消せるか → 取り消せる行為のその後 → 家庭裁判所の審判）----
+% ページ(id, 名前)。id を noryoku にすると前の1ページ版（web の noryoku）を上書きするので使わない（build.py で止める）
+ページ(miseinen, '未成年者がした契約などは、取り消せる？').
+ページ(koken, '成年後見を受けている人がした契約などは、取り消せる？').
+ページ(hosadoi, '保佐を受けている人が契約などをするのに、保佐人の同意は要る？').
+ページ(hosatori, '保佐を受けている人がした契約などは、取り消せる？').
+ページ(hojodoi, '補助を受けている人が契約などをするのに、補助人の同意は要る？').
+ページ(hojotori, '補助を受けている人がした契約などは、取り消せる？').
+ページ(sajutsu, '未成年者などがうそで相手をだましたら、契約などを取り消せなくなる？').
+ページ(tsuinin, '未成年者などの契約などを後から認めたら、もう取り消せなくなる？').
+ページ(hotei, '認めると言わなくても、支払いなどで未成年者などの契約を認めたことになる？').
+ページ(jiko, '未成年者などの契約などを取り消す権利は、時効で消えた？').
+ページ(saikoku, '相手が答えを求めた後、未成年者などの契約は認めたことになる？ 取り消したことになる？').
+ページ(torikeshi, 'その人が「取り消す」と伝えれば、未成年者などの契約は取り消される？').
+ページ(henkan, '未成年者などの契約を取り消したら、本人は受け取った物を返し、相手は元に戻す義務がある？').
+ページ(kokenkaishi, '家庭裁判所は、成年後見を始める審判をできる？').
+ページ(kokentori, '家庭裁判所は、成年後見を始めた審判を取り消さなければならない？').
+ページ(hosakaishi, '家庭裁判所は、保佐を始める審判をできる？').
+ページ(nikou, '家庭裁判所は、保佐人の同意が要る行為を増やす審判をできる？').
+ページ(hosakyoka, '保佐人が同意しないとき、家庭裁判所は代わりに許可できる？').
+ページ(hosakaishitori, '家庭裁判所は、保佐を始めた審判を取り消さなければならない？').
+ページ(nikoutori, '家庭裁判所は、保佐人の同意が要る行為を増やした審判を取り消せる？').
+ページ(hojokaishi, '家庭裁判所は、補助を始める審判をできる？').
+ページ(hojoshinpan, '家庭裁判所は、補助人の同意が要る行為を決める審判をできる？').
+ページ(hojokyoka, '補助人が同意しないとき、家庭裁判所は代わりに許可できる？').
+ページ(hojokaishitori, '家庭裁判所は、補助を始めた審判を取り消さなければならない？').
+ページ(hojoshinpantori, '家庭裁判所は、補助人の同意が要る行為を決めた審判を取り消せる？').
+ページ(sogo, '別の後見・保佐・補助を始めるとき、家庭裁判所は今の審判を取り消さなければならない？').
+
+% ページの欄(ページ, 欄のリスト)。どの欄も、そのページの全部の問いの答えに効く（NOTES.md の問い×欄の表）
+ページの欄(miseinen, [営業, 処分, 権利, 法定同意]).
+ページの欄(koken, [日常]).
+ページの欄(hosadoi, [行為, 立場, 保佐二項, 日常]).
+ページの欄(hosatori, [行為, 立場, 保佐二項, 日常, 保佐同意]).
+ページの欄(hojodoi, [補助二項, 日常]).
+ページの欄(hojotori, [補助二項, 日常, 補助同意]).
+ページの欄(sajutsu, [詐術]).
+ページの欄(tsuinin, [本人, 追認者, 状況, 知る]).
+ページの欄(hotei, [法定, 異議]).
+ページの欄(jiko, [経過]).
+ページの欄(saikoku, [催告, 月, 特別, 発した]).
+ページの欄(torikeshi, [取消者]).
+ページの欄(henkan, [給付]).
+ページの欄(kokenkaishi, [能力, 請求者]).
+ページの欄(kokentori, [能力, 請求者]).
+ページの欄(hosakaishi, [能力, 請求者]).
+ページの欄(nikou, [請求者]).
+ページの欄(hosakyoka, [許可請求者, おそれ]).
+ページの欄(hosakaishitori, [能力, 請求者]).
+ページの欄(nikoutori, [請求者]).
+ページの欄(hojokaishi, [能力, 請求者, 本人同意]).
+ページの欄(hojoshinpan, [請求者, 本人同意]).
+ページの欄(hojokyoka, [許可請求者, おそれ]).
+ページの欄(hojokaishitori, [能力, 請求者]).
+ページの欄(hojoshinpantori, [請求者]).
+ページの欄(sogo, [する審判, 今]).
+
+% 問い(ページ, 問いのid, 問いの文)。ページの上部の説明に、この文をそのまま並べる（build.py が読む）
+問い(miseinen, miseinen, '行為を、取り消すことができるか').
+問い(koken, koken, '行為を、取り消すことができるか').
+問い(hosadoi, hosadoi, '行為をするのに、保佐人の同意が要るか').
+問い(hosatori, hosatori, '行為を、取り消すことができるか').
+問い(hojodoi, hojodoi, '行為をするのに、補助人の同意が要るか').
+問い(hojotori, hojotori, '行為を、取り消すことができるか').
+問い(sajutsu, sajutsu, '詐術を用いたことで、行為を取り消すことができなくなるか').
+問い(tsuinin, tsuinin, '追認したことで、行為を取り消すことができなくなるか').
+問い(hotei, hotei, '行為を追認したものとみなされるか').
+問い(jiko, jiko, '取消権が、時効によって消滅したか').
+問い(saikoku, tsuinin_minasu, '行為を追認したものとみなされるか').
+問い(saikoku, torikeshi_minasu, '行為を取り消したものとみなされるか').
+問い(torikeshi, torikeshi, '行為が取り消されたか').
+問い(henkan, henkan_honnin, '本人が、受けた給付を返す義務を負うか').
+問い(henkan, henkan_aite, '相手方が、本人を原状に復させる義務を負うか').
+問い(kokenkaishi, kokenkaishi, '家庭裁判所が、後見開始の審判をすることができるか').
+問い(kokentori, kokentori, '家庭裁判所が、後見開始の審判を取り消さなければならないか').
+問い(hosakaishi, hosakaishi, '家庭裁判所が、保佐開始の審判をすることができるか').
+問い(nikou, nikou, '家庭裁判所が、保佐人の同意が要る行為を足す審判をすることができるか').
+問い(hosakyoka, hosakyoka, '家庭裁判所が、保佐人の同意に代わる許可を与えることができるか').
+問い(hosakaishitori, hosakaishitori, '家庭裁判所が、保佐開始の審判を取り消さなければならないか').
+問い(nikoutori, nikoutori, '家庭裁判所が、保佐人の同意が要る行為を足す審判を取り消すことができるか').
+問い(hojokaishi, hojokaishi, '家庭裁判所が、補助開始の審判をすることができるか').
+問い(hojoshinpan, hojoshinpan, '家庭裁判所が、補助人の同意が要る行為を決める審判をすることができるか').
+問い(hojokyoka, hojokyoka, '家庭裁判所が、補助人の同意に代わる許可を与えることができるか').
+問い(hojokaishitori, hojokaishitori, '家庭裁判所が、補助開始の審判を取り消さなければならないか').
+問い(hojoshinpantori, hojoshinpantori, '家庭裁判所が、補助人の同意が要る行為を決める審判を取り消すことができるか').
+問い(sogo, sogo, '家庭裁判所が、本人が今受けている開始の審判を取り消さなければならないか').
+
+%% ---- 欄の名前（画面の欄の見出し）----
+% 「あなたの考え」は欄名の後ろに書く（前の版の決めたこと2-6）。行為の第三号・営業の「関する」は1つの値だけが考えなので、選択肢の中に書く
+欄の名前(営業,       '営業の許可').
+欄の名前(処分,       '法定代理人が処分を許した財産の処分か').
+欄の名前(権利,       '単に権利を得、又は義務を免れる行為か（あなたの考え）').
+欄の名前(法定同意,   '行為の前に、法定代理人の同意を').
+欄の名前(日常,       '日用品の購入その他日常生活に関する行為か（あなたの考え）').
+欄の名前(行為,       '行為の中身').
+欄の名前(立場,       '本人は誰として行為したか').
+欄の名前(保佐二項,   '家庭裁判所の審判で、行為に保佐人の同意が要るとされていたか').
+欄の名前(保佐同意,   '行為の前に').
+欄の名前(補助二項,   '家庭裁判所の審判で、行為に補助人の同意が要るとされていたか').
+欄の名前(補助同意,   '行為の前に').
+欄の名前(詐術,       '行為能力者であると信じさせるため詐術を用いたか（あなたの考え）').
+欄の名前(本人,       '行為の時の本人').
+欄の名前(追認者,     '追認したのは').
+欄の名前(状況,       '追認した時、取消しの原因となっていた状況は').
+欄の名前(知る,       '追認した時、取消権があると').
+欄の名前(法定,       '追認をすることができる時より後に、行為について起きたこと').
+欄の名前(異議,       '起きたことについて、異議を').
+欄の名前(経過,       '今までに経った期間').
+欄の名前(催告,       '相手方が催告した相手').
+欄の名前(月,         '催告で定めた期間').
+欄の名前(特別,       '追認に特別の方式を要する行為か').
+欄の名前(発した,     '催告の期間のうちに').
+欄の名前(取消者,     '相手方に取り消すと伝えた人').
+欄の名前(給付,       '行為に基づいて給付を受けていた人').
+欄の名前(能力,       '本人の今の、精神上の障害による事理を弁識する能力（あなたの考え）').
+欄の名前(請求者,     '請求した人').
+欄の名前(本人同意,   '本人以外が請求したとき、本人は').
+欄の名前(許可請求者, '許可を請求した人').
+欄の名前(おそれ,     '同意しないことに、本人の利益を害するおそれ（あなたの考え）').
+欄の名前(する審判,   '家庭裁判所がする審判').
+欄の名前(今,         '本人が今受けている審判').
+
+% 欄の説明(欄, 欄の下の小さい字)。build.py が読む。無い欄は出さない。条番号は書かない（C2）。前の版の desc の語の意味を残した
+欄の説明(処分,     '処分＝使う・売る・あげる など').
+欄の説明(権利,     '単に＝本人が何も負わずに。ただで物をもらう、借金を免除してもらう など').
+欄の説明(法定同意, '法定代理人＝親権者・未成年後見人').
+欄の説明(行為,     '元本＝利息を生む元のお金や物。動産＝土地・建物以外の物').
+欄の説明(詐術,     '詐術＝うそや偽りの手段。行為能力者＝行為能力の制限を受けない人').
+欄の説明(追認者,   '追認＝取り消すことのできる行為を、取り消さないと決めること').
+欄の説明(法定,     '追認をすることができる時＝取消しの原因となっていた状況が消滅し、取消権があると知った後。法定代理人・保佐人・補助人はいつでも。更改＝元の債務を新しい債務に替えること').
+欄の説明(異議,     '異議をとどめる＝「追認ではない」と相手方に断っておくこと').
+欄の説明(催告,     '催告＝期間を決めて、取り消すことのできる行為を追認するかどうか返事をするよう求めること').
+欄の説明(特別,     '特別の方式＝後見監督人の同意など、追認に決まった手続が要ること').
+欄の説明(発した,   '確答＝追認するか取り消すかの、はっきりした返事').
+欄の説明(取消者,   '承継人＝本人の権利を引き継いだ人（相続人 など）').
+欄の説明(給付,     '給付＝代金・品物など、行為に基づいて渡されたもの').
+欄の説明(能力,     '事理を弁識する能力＝自分の行為の結果を判断する力。常況＝ふだん続いている状態').
+
+%% ---- 欄の値（並びは画面の option の並び。先頭が初期表示）----
+欄の値(営業, [許されていない, 関する, 関しない]).
+欄の値(処分, [許していない, 目的内, 目的外, 目的なし]).
+欄の値(権利, [いいえ, はい]).
+欄の値(法定同意, [得ていない, 得た]).
+欄の値(日常, [いいえ, はい]).
+欄の値(行為, [どれでもない, 第一号, 第二号, 第三号, 第四号, 第五号, 第六号, 第七号, 第八号,
+              山林超, 山林内, 土地超, 土地内, 建物超, 建物内, 動産超, 動産内]).
+欄の値(立場, [自分, 代理人]).
+欄の値(保佐二項, [いいえ, はい]).
+欄の値(保佐同意, [得ていない, 同意, 許可]).
+欄の値(補助二項, [いいえ, はい]).
+欄の値(補助同意, [得ていない, 同意, 許可]).
+欄の値(詐術, [いいえ, はい]).
+欄の値(本人, [未成年者, 成年被後見人, 被保佐人, 被補助人]).
+欄の値(追認者, [本人, 同意本人, 法定代理人等, それ以外]).
+欄の値(状況, [していなかった, していた]).
+欄の値(知る, [知らなかった, 知っていた]).
+欄の値(法定, [第一号, 第二号, 第三号, 第四号, 第五号, 第六号, それ以外]).
+欄の値(異議, [とどめていない, とどめた]).
+欄の値(経過, [経っていない, 五年, 二十年]).
+欄の値(催告, [能力者本人, 権限内, 権限外, 被保佐人等, 前本人]).
+欄の値(月, [以上, 短い]).
+欄の値(特別, [いいえ, はい]).
+欄の値(発した, [まだ, 発しなかった, 確答, 通知]).
+欄の値(取消者, [本人, 代理人, 承継人, 同意者, それ以外]).
+欄の値(給付, [本人, 相手方, 両方]).
+欄の値(能力, [十分, 欠く, 著しく, 不十分]).
+欄の値(請求者, [本人, 配偶者, 親族, 未成年後見人, 未成年後見監督人, 成年後見人, 成年後見監督人, 保佐人, 保佐監督人, 補助人, 補助監督人, 検察官, それ以外]).
+欄の値(本人同意, [同意した, 同意していない]).
+欄の値(許可請求者, [本人, 本人以外]).
+欄の値(おそれ, [ない, ある]).
+欄の値(する審判, [後見開始, 保佐開始, 補助開始]).
+欄の値(今, [後見, 保佐, 補助]).
+
+%% ---- 選択肢の語（画面の option の文字。木の葉にも同じ語を出す。前の版の template.html の選択肢の文）----
+葉の語(営業, 許されていない, '許されていない').
+葉の語(営業, 関する, '許された営業に関する行為（関するかはあなたの考え）').
+葉の語(営業, 関しない, '許された営業に関しない行為').
+葉の語(処分, 許していない, '許していない').
+葉の語(処分, 目的内, '目的を定めて許した・目的の範囲内').
+葉の語(処分, 目的外, '目的を定めて許した・目的の範囲の外').
+葉の語(処分, 目的なし, '目的を定めないで許した').
+葉の語(権利, いいえ, 'いいえ').
+葉の語(権利, はい, 'はい').
+葉の語(法定同意, 得ていない, '得ていない').
+葉の語(法定同意, 得た, '得た').
+葉の語(日常, いいえ, 'いいえ').
+葉の語(日常, はい, 'はい').
+葉の語(行為, どれでもない, '下のどれでもない').
+葉の語(行為, 第一号, '元本を受け取る・利用する').
+葉の語(行為, 第二号, 'お金を借りる（借財）・保証をする').
+葉の語(行為, 第三号, '不動産その他重要な財産の権利を得る・失う（重要かはあなたの考え）').
+葉の語(行為, 第四号, '訴訟行為をする').
+葉の語(行為, 第五号, '贈与・和解・仲裁合意をする').
+葉の語(行為, 第六号, '相続の承認・放棄、遺産の分割をする').
+葉の語(行為, 第七号, '贈与の申込みを断る・遺贈を放棄する・負担付きの贈与や遺贈を受ける').
+葉の語(行為, 第八号, '新築・改築・増築・大修繕をする').
+葉の語(行為, 山林超, '賃貸借（植林・伐採が目的の山林・十年を超える）').
+葉の語(行為, 山林内, '賃貸借（植林・伐採が目的の山林・十年以下）').
+葉の語(行為, 土地超, '賃貸借（それ以外の土地・五年を超える）').
+葉の語(行為, 土地内, '賃貸借（それ以外の土地・五年以下）').
+葉の語(行為, 建物超, '賃貸借（建物・三年を超える）').
+葉の語(行為, 建物内, '賃貸借（建物・三年以下）').
+葉の語(行為, 動産超, '賃貸借（動産・六箇月を超える）').
+葉の語(行為, 動産内, '賃貸借（動産・六箇月以下）').
+葉の語(立場, 自分, '自分の行為として').
+葉の語(立場, 代理人, '他の制限行為能力者の法定代理人として').
+葉の語(保佐二項, いいえ, 'いいえ').
+葉の語(保佐二項, はい, 'はい').
+葉の語(保佐同意, 得ていない, '保佐人の同意も、同意に代わる許可も得ていない').
+葉の語(保佐同意, 同意, '保佐人の同意を得た').
+葉の語(保佐同意, 許可, '家庭裁判所の、保佐人の同意に代わる許可を得た').
+葉の語(補助二項, いいえ, 'いいえ').
+葉の語(補助二項, はい, 'はい').
+葉の語(補助同意, 得ていない, '補助人の同意も、同意に代わる許可も得ていない').
+葉の語(補助同意, 同意, '補助人の同意を得た').
+葉の語(補助同意, 許可, '家庭裁判所の、補助人の同意に代わる許可を得た').
+葉の語(詐術, いいえ, 'いいえ').
+葉の語(詐術, はい, 'はい').
+葉の語(本人, 未成年者, '未成年者').
+葉の語(本人, 成年被後見人, '成年被後見人').
+葉の語(本人, 被保佐人, '被保佐人').
+葉の語(本人, 被補助人, '被補助人').
+葉の語(追認者, 本人, '本人が1人で').
+葉の語(追認者, 同意本人, '本人が、法定代理人・保佐人・補助人の同意を得て').
+葉の語(追認者, 法定代理人等, '法定代理人・保佐人・補助人').
+葉の語(追認者, それ以外, 'それ以外の人').
+葉の語(状況, していなかった, '消滅していなかった').
+葉の語(状況, していた, '消滅していた（十八歳になっていた・審判が取り消されていた など）').
+葉の語(知る, 知らなかった, '知らなかった').
+葉の語(知る, 知っていた, '知っていた').
+葉の語(法定, 第一号, '全部又は一部の履行').
+葉の語(法定, 第二号, '履行の請求').
+葉の語(法定, 第三号, '更改').
+葉の語(法定, 第四号, '担保の供与').
+葉の語(法定, 第五号, '行為で取得した権利の全部又は一部の譲渡').
+葉の語(法定, 第六号, '強制執行').
+葉の語(法定, それ以外, '上のどれでもないこと').
+葉の語(異議, とどめていない, 'とどめていない').
+葉の語(異議, とどめた, 'とどめた').
+葉の語(経過, 経っていない, '追認をすることができる時から五年も、行為の時から二十年も経っていない').
+葉の語(経過, 五年, '追認をすることができる時から五年').
+葉の語(経過, 二十年, '行為の時から二十年').
+葉の語(催告, 能力者本人, '行為能力者となった後の本人').
+葉の語(催告, 権限内, '法定代理人・保佐人・補助人（催告を受けた人の権限内の行為）').
+葉の語(催告, 権限外, '法定代理人・保佐人・補助人（催告を受けた人の権限の外の行為）').
+葉の語(催告, 被保佐人等, '被保佐人・同意が要る審判を受けた被補助人（保佐人・補助人の追認を得るように）').
+葉の語(催告, 前本人, '行為能力者となる前の本人（未成年者・成年被後見人）').
+葉の語(月, 以上, '一箇月以上').
+葉の語(月, 短い, '一箇月より短い').
+葉の語(特別, いいえ, 'いいえ').
+葉の語(特別, はい, 'はい').
+葉の語(発した, まだ, '期間はまだ過ぎていない').
+葉の語(発した, 発しなかった, '何も発しなかった').
+葉の語(発した, 確答, '確答を発した').
+葉の語(発した, 通知, '方式を具備した旨・追認を得た旨の通知を発した').
+葉の語(取消者, 本人, '本人').
+葉の語(取消者, 代理人, '代理人（法定代理人など）').
+葉の語(取消者, 承継人, '承継人').
+葉の語(取消者, 同意者, '同意をすることができる者（保佐人・補助人）').
+葉の語(取消者, それ以外, 'それ以外の人').
+葉の語(給付, 本人, '本人だけ').
+葉の語(給付, 相手方, '相手方だけ').
+葉の語(給付, 両方, '本人と相手方の両方').
+葉の語(能力, 十分, '十分にある').
+葉の語(能力, 欠く, '欠く常況にある').
+葉の語(能力, 著しく, '著しく不十分').
+葉の語(能力, 不十分, '不十分').
+葉の語(請求者, 本人, '本人').
+葉の語(請求者, 配偶者, '配偶者').
+葉の語(請求者, 親族, '四親等内の親族').
+葉の語(請求者, 未成年後見人, '未成年後見人').
+葉の語(請求者, 未成年後見監督人, '未成年後見監督人').
+葉の語(請求者, 成年後見人, '成年後見人').
+葉の語(請求者, 成年後見監督人, '成年後見監督人').
+葉の語(請求者, 保佐人, '保佐人').
+葉の語(請求者, 保佐監督人, '保佐監督人').
+葉の語(請求者, 補助人, '補助人').
+葉の語(請求者, 補助監督人, '補助監督人').
+葉の語(請求者, 検察官, '検察官').
+葉の語(請求者, それ以外, 'それ以外の人').
+葉の語(本人同意, 同意した, '同意した').
+葉の語(本人同意, 同意していない, '同意していない').
+葉の語(許可請求者, 本人, '本人').
+葉の語(許可請求者, 本人以外, '本人以外の人').
+葉の語(おそれ, ない, 'ない').
+葉の語(おそれ, ある, 'ある').
+葉の語(する審判, 後見開始, '後見開始の審判').
+葉の語(する審判, 保佐開始, '保佐開始の審判').
+葉の語(する審判, 補助開始, '補助開始の審判').
+葉の語(今, 後見, '後見開始の審判').
+葉の語(今, 保佐, '保佐開始の審判').
+葉の語(今, 補助, '補助開始の審判').
+
+%% ---- 入力の妥当性と欄の読み出し ----
+ctx_valid(in(P, Vs)) :-
+    atom(P), ページの欄(P, Ns), is_list(Vs),
+    length(Ns, N), length(Vs, N),
+    forall(nth1(I, Ns, K), ( nth1(I, Vs, V), 欄の値(K, Ws), memberchk(V, Ws) )).
+
+欄(Name, in(P, Vs), V) :- ページの欄(P, Ns), nth1(I, Ns, Name), !, nth1(I, Vs, V).
+
+%% ---- 成り立たない組（組み合わせなし/4。REVIEW_RULES C3）----
+% 組み合わせなし(C, 記号, 葉のリスト, 箱の条)。rules/g_hantei.pl の 問いの段 が findall で全部集め、あれば問いの答えの代わりに1行だけ出す。
+% 記号は前の版のまま（ほかの ア〜コ・シ はページの前提か値に入って無くなった。頭のコメント）。
+% サ：20条3項「特別の方式を要する行為については、…その方式を具備した旨の通知」・4項「その追認を得た旨の通知」。
+%     通知は、特別の方式を要する行為のときと、被保佐人・被補助人への催告のときだけのもの（NOTES の読み (w)）
+組み合わせなし(C, sa, ['方式を具備した旨の通知は特別の方式を要する行為のときの、追認を得た旨の通知は被保佐人・被補助人への催告のときのもの', W1, W2, W3], ['20条3項', '20条4項']) :-
+    欄(催告, C, K), memberchk(K, [能力者本人, 権限内, 権限外, 前本人]), 欄(特別, C, いいえ), 欄(発した, C, 通知),
+    選んだ(催告, C, W1), 選んだ(特別, C, W2), 選んだ(発した, C, W3).
+
+%% ---- 木の葉 ----
+% 入力の葉：「「欄の名前」で、◯◯を選んだ」
+選んだ(Name, C, W) :-
+    欄の名前(Name, L), 欄(Name, C, V), 葉の語(Name, V, VW),
+    format(atom(W), '「~w」で、~wを選んだ', [L, VW]).
+
+%% ---- 理由の語をつなぐ ----
+条の表記(As, S) :- list_to_set(As, As1), atomic_list_concat(As1, '・', S).
+
+%% ---- 木の部品 ----
+規定(Art, W, t(ok, T, Art, [])) :- format(atom(T), '規定：~w', [W]).
+原文規定(Art, X) :- 原文(Art, W), 規定(Art, W, X).
+% 成り立つ文（起きた事実・条文の読み）
+文(X, t(ok, X, '', [])).
+約束(X, t(ok, X, '@約束事', [])).
+% 葉の行：木の行 t(...) はそのまま、文はそのまま1行（「書き方のきまり」）
+葉の行(t(K, X, A, Cs), t(K, X, A, Cs)) :- !.
+葉の行(W, X) :- 文(W, X).
+% 子が無ければ文だけの行、子が1つなら「かつ」の節を置かず、その子を直に下げる（「下の1つがすべて成り立つ必要がある」を出さない。REVIEW_RULES B6）
+すべて(Title, Art, [], t(ok, Title, Art, [])) :- !.
+すべて(Title, Art, [X], t(ok, Title, Art, [X])) :- !.
+すべて(Title, Art, Kids, t(ok, Title, Art, [t(and, '次のすべてが成り立つ', '', Kids)])).
+
+%% ---- 木を平らにする ----
+ex_flat(t(K, X, Ar, Cs), D, [n(D, K, X, Ar) | Ls]) :-
+    D1 is D + 1, ex_flat_list(Cs, D1, Ls).
+ex_flat_list([], _, []).
+ex_flat_list([C|Cs], D, Ls) :-
+    ex_flat(C, D, L1), ex_flat_list(Cs, D, L2), append(L1, L2, Ls).
+</script>
+<script type="text/prolog" data-name="yakusoku_kihon.pl">% yakusoku/kihon.pl — アプリの約束事（民法の条文にないもの）
+%
+%   論理の木の葉には、結論を支える規則だけを置く（青切符版の「規則：…ならば違反になる」と同じ形）。
+%   「単に権利を得、又は義務を免れる法律行為」「日用品の購入その他日常生活に関する行為」「重要な財産」「その営業に関して」「事理を弁識する能力」
+%   「利益を害するおそれ」「詐術」に当たるかは判定せず、本人の考えのとおりに答える、という断り書きは木に置かず、about.html の「判定について」に置く
+%   （REVIEW_RULES A5。2026-11-22 木の葉の 評価の約束 を消した。teikei-prolog・koyokeiyaku-prolog と同じ）。
+%   ① 条の要件に当たらないときは、条の結論が成り立たないと読み、否定の形で答える。
+%      2026-12-10 ページを問いごとに分けたとき、前の ①（場面外の約束：条の要件に当たらないときは、欠けた要件が分かる起きた事実の文だけを出し、
+%      反対の結論は出さない）と入れ替えた（説明に挙げた問いの答えが、どの入力でも1行ずつ出るようにするため。REVIEW_RULES A8。
+%      見本の chintai-prolog・minpaku-prolog・kyoyu-prolog と同じ読み）。否定の答え（できません・要りません・みなされません・義務はありません など）の木に出す。
+%      条文の語がそのまま答えになるもの（9条ただし書・11条ただし書・15条1項ただし書・15条2項・120条1項「に限り」・125条ただし書）は、この約束事を付けない。
+%      ほかの条文や法律で決まるかは書かない。その断りは about の「判定について」に置いた（A5）。
+%   前の版の ① の文は agents/beaver/workspace/noryoku_split_1210_bak/yakusoku/kihon.pl。
+
+否定の約束(X) :-
+    約束('規則：条の要件に当たらないときは、条の結論が成り立たないと読む', X).
+</script>
+<script type="text/prolog" data-name="rules_a_genbun.pl">% rules/a_genbun.pl — 判定に使う条文の原文（law/minpo.xml の本則のまま）
+%
+%   原文(条, 文)。test/page_test.mjs が XML を別に読み、全行が一字一句一致するかを確かめる。
+%   2文ある項は続けて1行にする（build.py の text() と同じ）。表の形の号は2つの欄を全角空白でつなぐ。
+%   第120条は第1項だけ、第121条の2は第1項・第3項だけを載せる（依頼の範囲）。
+
+原文('4条', '年齢十八歳をもって、成年とする。').
+原文('5条1項', '未成年者が法律行為をするには、その法定代理人の同意を得なければならない。ただし、単に権利を得、又は義務を免れる法律行為については、この限りでない。').
+原文('5条2項', '前項の規定に反する法律行為は、取り消すことができる。').
+原文('5条3項', '第一項の規定にかかわらず、法定代理人が目的を定めて処分を許した財産は、その目的の範囲内において、未成年者が自由に処分することができる。目的を定めないで処分を許した財産を処分するときも、同様とする。').
+原文('6条1項', '一種又は数種の営業を許された未成年者は、その営業に関しては、成年者と同一の行為能力を有する。').
+原文('6条2項', '前項の場合において、未成年者がその営業に堪えることができない事由があるときは、その法定代理人は、第四編（親族）の規定に従い、その許可を取り消し、又はこれを制限することができる。').
+原文('7条', '精神上の障害により事理を弁識する能力を欠く常況にある者については、家庭裁判所は、本人、配偶者、四親等内の親族、未成年後見人、未成年後見監督人、保佐人、保佐監督人、補助人、補助監督人又は検察官の請求により、後見開始の審判をすることができる。').
+原文('8条', '後見開始の審判を受けた者は、成年被後見人とし、これに成年後見人を付する。').
+原文('9条', '成年被後見人の法律行為は、取り消すことができる。ただし、日用品の購入その他日常生活に関する行為については、この限りでない。').
+原文('10条', '第七条に規定する原因が消滅したときは、家庭裁判所は、本人、配偶者、四親等内の親族、後見人（未成年後見人及び成年後見人をいう。以下同じ。）、後見監督人（未成年後見監督人及び成年後見監督人をいう。以下同じ。）又は検察官の請求により、後見開始の審判を取り消さなければならない。').
+原文('11条', '精神上の障害により事理を弁識する能力が著しく不十分である者については、家庭裁判所は、本人、配偶者、四親等内の親族、後見人、後見監督人、補助人、補助監督人又は検察官の請求により、保佐開始の審判をすることができる。ただし、第七条に規定する原因がある者については、この限りでない。').
+原文('12条', '保佐開始の審判を受けた者は、被保佐人とし、これに保佐人を付する。').
+原文('13条1項', '被保佐人が次に掲げる行為をするには、その保佐人の同意を得なければならない。ただし、第九条ただし書に規定する行為については、この限りでない。').
+原文('13条1項第1号', '元本を領収し、又は利用すること。').
+原文('13条1項第2号', '借財又は保証をすること。').
+原文('13条1項第3号', '不動産その他重要な財産に関する権利の得喪を目的とする行為をすること。').
+原文('13条1項第4号', '訴訟行為をすること。').
+原文('13条1項第5号', '贈与、和解又は仲裁合意（仲裁法（平成十五年法律第百三十八号）第二条第一項に規定する仲裁合意をいう。）をすること。').
+原文('13条1項第6号', '相続の承認若しくは放棄又は遺産の分割をすること。').
+原文('13条1項第7号', '贈与の申込みを拒絶し、遺贈を放棄し、負担付贈与の申込みを承諾し、又は負担付遺贈を承認すること。').
+原文('13条1項第8号', '新築、改築、増築又は大修繕をすること。').
+原文('13条1項第9号', '第六百二条に定める期間を超える賃貸借をすること。').
+原文('13条1項第10号', '前各号に掲げる行為を制限行為能力者（未成年者、成年被後見人、被保佐人及び第十七条第一項の審判を受けた被補助人をいう。以下同じ。）の法定代理人としてすること。').
+原文('13条2項', '家庭裁判所は、第十一条本文に規定する者又は保佐人若しくは保佐監督人の請求により、被保佐人が前項各号に掲げる行為以外の行為をする場合であってもその保佐人の同意を得なければならない旨の審判をすることができる。ただし、第九条ただし書に規定する行為については、この限りでない。').
+原文('13条3項', '保佐人の同意を得なければならない行為について、保佐人が被保佐人の利益を害するおそれがないにもかかわらず同意をしないときは、家庭裁判所は、被保佐人の請求により、保佐人の同意に代わる許可を与えることができる。').
+原文('13条4項', '保佐人の同意を得なければならない行為であって、その同意又はこれに代わる許可を得ないでしたものは、取り消すことができる。').
+原文('14条1項', '第十一条本文に規定する原因が消滅したときは、家庭裁判所は、本人、配偶者、四親等内の親族、未成年後見人、未成年後見監督人、保佐人、保佐監督人又は検察官の請求により、保佐開始の審判を取り消さなければならない。').
+原文('14条2項', '家庭裁判所は、前項に規定する者の請求により、前条第二項の審判の全部又は一部を取り消すことができる。').
+原文('15条1項', '精神上の障害により事理を弁識する能力が不十分である者については、家庭裁判所は、本人、配偶者、四親等内の親族、後見人、後見監督人、保佐人、保佐監督人又は検察官の請求により、補助開始の審判をすることができる。ただし、第七条又は第十一条本文に規定する原因がある者については、この限りでない。').
+原文('15条2項', '本人以外の者の請求により補助開始の審判をするには、本人の同意がなければならない。').
+原文('15条3項', '補助開始の審判は、第十七条第一項の審判又は第八百七十六条の九第一項の審判とともにしなければならない。').
+原文('16条', '補助開始の審判を受けた者は、被補助人とし、これに補助人を付する。').
+原文('17条1項', '家庭裁判所は、第十五条第一項本文に規定する者又は補助人若しくは補助監督人の請求により、被補助人が特定の法律行為をするにはその補助人の同意を得なければならない旨の審判をすることができる。ただし、その審判によりその同意を得なければならないものとすることができる行為は、第十三条第一項に規定する行為の一部に限る。').
+原文('17条2項', '本人以外の者の請求により前項の審判をするには、本人の同意がなければならない。').
+原文('17条3項', '補助人の同意を得なければならない行為について、補助人が被補助人の利益を害するおそれがないにもかかわらず同意をしないときは、家庭裁判所は、被補助人の請求により、補助人の同意に代わる許可を与えることができる。').
+原文('17条4項', '補助人の同意を得なければならない行為であって、その同意又はこれに代わる許可を得ないでしたものは、取り消すことができる。').
+原文('18条1項', '第十五条第一項本文に規定する原因が消滅したときは、家庭裁判所は、本人、配偶者、四親等内の親族、未成年後見人、未成年後見監督人、補助人、補助監督人又は検察官の請求により、補助開始の審判を取り消さなければならない。').
+原文('18条2項', '家庭裁判所は、前項に規定する者の請求により、前条第一項の審判の全部又は一部を取り消すことができる。').
+原文('18条3項', '前条第一項の審判及び第八百七十六条の九第一項の審判をすべて取り消す場合には、家庭裁判所は、補助開始の審判を取り消さなければならない。').
+原文('19条1項', '後見開始の審判をする場合において、本人が被保佐人又は被補助人であるときは、家庭裁判所は、その本人に係る保佐開始又は補助開始の審判を取り消さなければならない。').
+原文('19条2項', '前項の規定は、保佐開始の審判をする場合において本人が成年被後見人若しくは被補助人であるとき、又は補助開始の審判をする場合において本人が成年被後見人若しくは被保佐人であるときについて準用する。').
+原文('20条1項', '制限行為能力者の相手方は、その制限行為能力者が行為能力者（行為能力の制限を受けない者をいう。以下同じ。）となった後、その者に対し、一箇月以上の期間を定めて、その期間内にその取り消すことができる行為を追認するかどうかを確答すべき旨の催告をすることができる。この場合において、その者がその期間内に確答を発しないときは、その行為を追認したものとみなす。').
+原文('20条2項', '制限行為能力者の相手方が、制限行為能力者が行為能力者とならない間に、その法定代理人、保佐人又は補助人に対し、その権限内の行為について前項に規定する催告をした場合において、これらの者が同項の期間内に確答を発しないときも、同項後段と同様とする。').
+原文('20条3項', '特別の方式を要する行為については、前二項の期間内にその方式を具備した旨の通知を発しないときは、その行為を取り消したものとみなす。').
+原文('20条4項', '制限行為能力者の相手方は、被保佐人又は第十七条第一項の審判を受けた被補助人に対しては、第一項の期間内にその保佐人又は補助人の追認を得るべき旨の催告をすることができる。この場合において、その被保佐人又は被補助人がその期間内にその追認を得た旨の通知を発しないときは、その行為を取り消したものとみなす。').
+原文('21条', '制限行為能力者が行為能力者であることを信じさせるため詐術を用いたときは、その行為を取り消すことができない。').
+原文('120条1項', '行為能力の制限によって取り消すことができる行為は、制限行為能力者（他の制限行為能力者の法定代理人としてした行為にあっては、当該他の制限行為能力者を含む。）又はその代理人、承継人若しくは同意をすることができる者に限り、取り消すことができる。').
+原文('121条', '取り消された行為は、初めから無効であったものとみなす。').
+原文('121条の2第1項', '無効な行為に基づく債務の履行として給付を受けた者は、相手方を原状に復させる義務を負う。').
+原文('121条の2第3項', '第一項の規定にかかわらず、行為の時に意思能力を有しなかった者は、その行為によって現に利益を受けている限度において、返還の義務を負う。行為の時に制限行為能力者であった者についても、同様とする。').
+原文('122条', '取り消すことができる行為は、第百二十条に規定する者が追認したときは、以後、取り消すことができない。').
+原文('123条', '取り消すことができる行為の相手方が確定している場合には、その取消し又は追認は、相手方に対する意思表示によってする。').
+原文('124条1項', '取り消すことができる行為の追認は、取消しの原因となっていた状況が消滅し、かつ、取消権を有することを知った後にしなければ、その効力を生じない。').
+原文('124条2項', '次に掲げる場合には、前項の追認は、取消しの原因となっていた状況が消滅した後にすることを要しない。').
+原文('124条2項第1号', '法定代理人又は制限行為能力者の保佐人若しくは補助人が追認をするとき。').
+原文('124条2項第2号', '制限行為能力者（成年被後見人を除く。）が法定代理人、保佐人又は補助人の同意を得て追認をするとき。').
+原文('125条', '追認をすることができる時以後に、取り消すことができる行為について次に掲げる事実があったときは、追認をしたものとみなす。ただし、異議をとどめたときは、この限りでない。').
+原文('125条第1号', '全部又は一部の履行').
+原文('125条第2号', '履行の請求').
+原文('125条第3号', '更改').
+原文('125条第4号', '担保の供与').
+原文('125条第5号', '取り消すことができる行為によって取得した権利の全部又は一部の譲渡').
+原文('125条第6号', '強制執行').
+原文('126条', '取消権は、追認をすることができる時から五年間行使しないときは、時効によって消滅する。行為の時から二十年を経過したときも、同様とする。').
+原文('602条', '処分の権限を有しない者が賃貸借をする場合には、次の各号に掲げる賃貸借は、それぞれ当該各号に定める期間を超えることができない。契約でこれより長い期間を定めたときであっても、その期間は、当該各号に定める期間とする。').
+原文('602条第1号', '樹木の栽植又は伐採を目的とする山林の賃貸借　十年').
+原文('602条第2号', '前号に掲げる賃貸借以外の土地の賃貸借　五年').
+原文('602条第3号', '建物の賃貸借　三年').
+原文('602条第4号', '動産の賃貸借　六箇月').
+</script>
+<script type="text/prolog" data-name="rules_b_miseinen.pl">% rules/b_miseinen.pl — 未成年者がした行為（4条〜6条）：ページ miseinen（問い miseinen）
+%
+%   未成年者の答え(問い, in(ページ, 値), 段)。g_hantei.pl の 答え/3 が振り分ける。どの入力でも答えが1つだけ立つ（節ごとに !）。
+%   2026-12-10 問いごとのページに分けた（REVIEW_RULES A8。依頼書 ../task_beaver_a8_split_1209.md）。
+%   前の版（11/22 案A）は 1の欄（行為の時の年齢）が十八歳未満のときに seinen・eigyo・shobun・doi の4段を出していた。
+%   今は「行為の時に十八歳未満」をページの前提にし（build.py の PREMISE）、行為を取り消すことができるかの1問に答える。
+%   前の seinen（本人は未成年者でした）は、どの入力でも同じ文なので答えにせず、4条は前提の条として about に置いた（A8）。
+%   6条1項 → 5条3項 → 5条1項ただし書 → 同意 の順は前の版のまま。どれかに当たれば取り消すことができない、と否定で答え、木に否定の約束を置く（約束事①）。
+%   前の eigyo の「当たらない」（許された営業に関しない）・shobun の「当たらない」（目的の範囲の外）は、事実を言い直す段だったのでやめ、
+%   その値のときは5条1項・2項の答えに進む（NOTES の読み (b)）。
+
+:- discontiguous 未成年者の答え/3.
+
+未成年者の答え(miseinen, C, 段(できない, '行為は、取り消すことができません。', ['6条1項'], [R, W, Z])) :-
+    欄(営業, C, 関する), !,
+    原文規定('6条1項', R), 選んだ(営業, C, W), 否定の約束(Z).
+未成年者の答え(miseinen, C, 段(できない, '行為は、取り消すことができません。', ['5条3項'], [R, W, Z])) :-
+    欄(処分, C, X), memberchk(X, [目的内, 目的なし]), !,
+    原文規定('5条3項', R), 選んだ(処分, C, W), 否定の約束(Z).
+未成年者の答え(miseinen, C, 段(できない, '行為は、取り消すことができません。', ['5条1項'], [R1, R2, W, Z])) :-
+    欄(権利, C, はい), !,
+    原文規定('5条1項', R1), 原文規定('5条2項', R2), 選んだ(権利, C, W), 否定の約束(Z).
+未成年者の答え(miseinen, C, 段(できない, '行為は、取り消すことができません。', ['5条1項', '5条2項'], [R1, R2, W, Z])) :-
+    欄(法定同意, C, 得た), !,
+    原文規定('5条1項', R1), 原文規定('5条2項', R2), 選んだ(法定同意, C, W), 否定の約束(Z).
+未成年者の答え(miseinen, C, 段(できる, '行為は、取り消すことができます。', ['5条1項', '5条2項'], [R1, R2, W1, W2, W3, W4])) :- !,
+    原文規定('5条1項', R1), 原文規定('5条2項', R2),
+    選んだ(営業, C, W1), 選んだ(処分, C, W2), 選んだ(権利, C, W3), 選んだ(法定同意, C, W4).
+</script>
+<script type="text/prolog" data-name="rules_c_koken.pl">% rules/c_koken.pl — 成年被後見人（7条〜10条・19条）と、家庭裁判所に請求できる人の並び
+%   ページ koken（問い koken）・kokenkaishi・kokentori・sogo の答え
+%
+%   後見の答え(問い, in(ページ, 値), 段)。g_hantei.pl の 答え/3 が振り分ける。どの入力でも答えが1つだけ立つ（節ごとに !）。
+%   2026-12-10 問いごとのページに分けた（REVIEW_RULES A8。依頼書 ../task_beaver_a8_split_1209.md）。
+%   前の版（11/22 案A）は 2の欄（行為の時の審判）・3の欄（今の審判）・27の欄（請求した審判）で段を出し分けていた。
+%   今は「行為の時に成年被後見人」（koken）・「後見開始の審判を請求した」（kokenkaishi）・「今、後見開始の審判を受けている」（kokentori）・
+%   「家庭裁判所が開始の審判をする」（sogo）をページの前提にした（build.py の PREMISE）。
+%   9条には5条・13条と違い同意の語が無いので、同意の欄は置かない（NOTES の読み (a)）。8条は木の「規定：」の行に置く。
+%   10条の「第七条に規定する原因が消滅したとき」は、能力の欄が「欠く常況」でないときと読む（NOTES の読み (t)）。
+%   請求できる人は、条ごとの原文の並びを 請求の並び/2 に1か所で持つ（d_hosa.pl・e_hojo.pl も使う）。
+%   要件に当たらないときは、入力を言い直さず、結論を否定の形で答え、木に否定の約束を置く（約束事①）。
+%   前の「当たらない」「足りない」の段の文（本人は〜です。家庭裁判所が〜のは〜についてです。）は、入力の言い直しだったのでやめた（A2・A8）。
+
+:- discontiguous 後見の答え/3.
+
+%% ---- 家庭裁判所に請求できる人（law/minpo.xml の原文の並び。NOTES の「請求できる人の表」と同じ）----
+% 10条の「後見人（未成年後見人及び成年後見人をいう。以下同じ。）」「後見監督人（未成年後見監督人及び成年後見監督人をいう。以下同じ。）」は2人ずつに開いた。
+% 13条2項の「第十一条本文に規定する者」・17条1項の「第十五条第一項本文に規定する者」は11条・15条1項の並びと同じ人、
+% 14条2項・18条2項の「前項に規定する者」は14条1項・18条1項の並びと同じ人として引く
+請求の並び('7条', [本人, 配偶者, 親族, 未成年後見人, 未成年後見監督人, 保佐人, 保佐監督人, 補助人, 補助監督人, 検察官]).
+請求の並び('10条', [本人, 配偶者, 親族, 未成年後見人, 成年後見人, 未成年後見監督人, 成年後見監督人, 検察官]).
+請求の並び('11条', [本人, 配偶者, 親族, 未成年後見人, 成年後見人, 未成年後見監督人, 成年後見監督人, 補助人, 補助監督人, 検察官]).
+請求の並び('13条2項', L) :- 請求の並び('11条', L0), append(L0, [保佐人, 保佐監督人], L).
+請求の並び('14条1項', [本人, 配偶者, 親族, 未成年後見人, 未成年後見監督人, 保佐人, 保佐監督人, 検察官]).
+請求の並び('14条2項', L) :- 請求の並び('14条1項', L).
+請求の並び('15条1項', [本人, 配偶者, 親族, 未成年後見人, 成年後見人, 未成年後見監督人, 成年後見監督人, 保佐人, 保佐監督人, 検察官]).
+請求の並び('17条1項', L) :- 請求の並び('15条1項', L0), append(L0, [補助人, 補助監督人], L).
+請求の並び('18条1項', [本人, 配偶者, 親族, 未成年後見人, 未成年後見監督人, 補助人, 補助監督人, 検察官]).
+請求の並び('18条2項', L) :- 請求の並び('18条1項', L).
+
+請求できる(C, Jo) :- 欄(請求者, C, P), 請求の並び(Jo, L), memberchk(P, L).
+
+% 請求した人が条に挙がっているかの葉（入力の葉の後ろに置く）
+挙がり方(C, Jo, W) :-
+    欄(請求者, C, P), 葉の語(請求者, P, N),
+    ( 請求できる(C, Jo) -> format(atom(W), '~wは、~wに挙がっている', [N, Jo])
+    ; format(atom(W), '~wは、~wに挙がっていない', [N, Jo]) ).
+
+%% ---- koken：成年被後見人の行為（8条・9条）----
+後見の答え(koken, C, 段(できない, '行為は、取り消すことができません。', ['9条'], [R8, R9, W])) :-
+    欄(日常, C, はい), !,
+    原文規定('8条', R8), 原文規定('9条', R9), 選んだ(日常, C, W).
+後見の答え(koken, C, 段(できる, '行為は、取り消すことができます。', ['9条'], [R8, R9, W])) :- !,
+    原文規定('8条', R8), 原文規定('9条', R9), 選んだ(日常, C, W).
+
+%% ---- kokenkaishi：後見開始の審判（7条）----
+後見の答え(kokenkaishi, C, 段(できる, '家庭裁判所は、後見開始の審判をすることができます。', ['7条'], [R, W1, W2, W3])) :-
+    欄(能力, C, 欠く), 請求できる(C, '7条'), !,
+    原文規定('7条', R), 選んだ(能力, C, W1), 選んだ(請求者, C, W2), 挙がり方(C, '7条', W3).
+後見の答え(kokenkaishi, C, 段(できない, '家庭裁判所は、後見開始の審判をすることができません。', ['7条'], [R, W1, W2, W3, Z])) :- !,
+    原文規定('7条', R), 選んだ(能力, C, W1), 選んだ(請求者, C, W2), 挙がり方(C, '7条', W3), 否定の約束(Z).
+
+%% ---- kokentori：後見開始の審判の取消し（10条）。前提は、今、後見開始の審判を受けている ----
+後見の答え(kokentori, C, 段(しなければならない, '家庭裁判所は、後見開始の審判を取り消さなければなりません。', ['10条'], [R, W1, W2, W3])) :-
+    \+ 欄(能力, C, 欠く), 請求できる(C, '10条'), !,
+    原文規定('10条', R), 選んだ(能力, C, W1), 選んだ(請求者, C, W2), 挙がり方(C, '10条', W3).
+後見の答え(kokentori, C, 段(義務なし, '家庭裁判所に、後見開始の審判を取り消す義務はありません。', ['10条'], [R, W1, W2, W3, Z])) :- !,
+    原文規定('10条', R), 選んだ(能力, C, W1), 選んだ(請求者, C, W2), 挙がり方(C, '10条', W3), 否定の約束(Z).
+
+%% ---- sogo：審判相互の関係（19条）。前提は、家庭裁判所が開始の審判をする ----
+% 19条2項は19条1項を準用していて、取り消す審判を書き直していないので、本人が今受けている審判を取り消すと読む（NOTES の読み (i)）
+開始の語(後見開始, 後見, '後見開始', '19条1項').
+開始の語(保佐開始, 保佐, '保佐開始', '19条2項').
+開始の語(補助開始, 補助, '補助開始', '19条2項').
+今の語(後見, '後見開始').
+今の語(保佐, '保佐開始').
+今の語(補助, '補助開始').
+
+後見の答え(sogo, C, 段(St, M, [Jo], Ls)) :- !,
+    欄(する審判, C, S), 開始の語(S, S0, _, Jo), 欄(今, C, I), 今の語(I, IW),
+    原文規定(Jo, R), 選んだ(する審判, C, W1), 選んだ(今, C, W2),
+    (   I \== S0
+    ->  St = しなければならない, Ls = [R, W1, W2],
+        format(atom(M), '家庭裁判所は、本人が受けている~wの審判を取り消さなければなりません。', [IW])
+    ;   St = 義務なし, 否定の約束(Z), Ls = [R, W1, W2, Z],
+        format(atom(M), '家庭裁判所に、本人が受けている~wの審判を取り消す義務はありません。', [IW])
+    ).
+</script>
+<script type="text/prolog" data-name="rules_d_hosa.pl">% rules/d_hosa.pl — 被保佐人（11条〜14条）
+%   ページ hosadoi・hosatori・hosakaishi・nikou・hosakyoka・hosakaishitori・nikoutori の答え
+%
+%   保佐の答え(問い, in(ページ, 値), 段)。g_hantei.pl の 答え/3 が振り分ける。どの入力でも答えが1つだけ立つ（節ごとに !）。
+%   2026-12-10 問いごとのページに分けた（REVIEW_RULES A8。依頼書 ../task_beaver_a8_split_1209.md）。
+%   前の版（11/22 案A）の hosakoi（同意が要るか）と hosatori（13条4項で取り消せるか）は、同意の欄が hosatori にしか効かないので別のページにした。
+%   行為の欄は行為の中身を条文の語を短くした言い方で聞き、13条1項の号はここで引く（C2。条文の番号で選ばせない）。
+%   第9号は、前の版の期間の欄を行為の値に入れた（山林超・山林内 など。期間の欄は行為が賃貸借でないときも出ていた）。
+%   第10号は立場の欄（他の制限行為能力者の法定代理人として）で、前各号の行為に重ねて当てる。
+%   第9号の期間を超えない賃貸借が13条2項の審判の対象のときは、二項の欄で13条2項の答えにする（NOTES の読み (q)）。
+%   13条4項は「得ないでしたものは取り消すことができる」とだけ書くので、得ているときは取り消すことができないと否定で答える（NOTES の読み (h)）。
+%   11条ただし書（7条の原因がある者）は能力の欄が「欠く常況」のときに答える。
+%   審判のページ（nikou・hosakyoka・hosakaishitori・nikoutori）は「今、保佐開始の審判を受けている」を前提にした（前の組み合わせなし キ・ケ は無くなった）。
+%   hosakyoka は「保佐人が同意しない」を前提にし（前の 12の欄の「拒んだ」）、請求した人は本人か本人以外かだけを聞く。
+%   要件に当たらないときは、入力を言い直さず、結論を否定の形で答え、木に否定の約束を置く（約束事①）。
+
+:- discontiguous 保佐の答え/3.
+
+%% ---- 行為の欄と、13条1項の号 ----
+行為の号(第一号, '13条1項第1号').
+行為の号(第二号, '13条1項第2号').
+行為の号(第三号, '13条1項第3号').
+行為の号(第四号, '13条1項第4号').
+行為の号(第五号, '13条1項第5号').
+行為の号(第六号, '13条1項第6号').
+行為の号(第七号, '13条1項第7号').
+行為の号(第八号, '13条1項第8号').
+
+% 賃貸の号(値, 602条の号, 期間を超えるか)
+賃貸の号(山林超, '602条第1号', 超える).
+賃貸の号(山林内, '602条第1号', 超えない).
+賃貸の号(土地超, '602条第2号', 超える).
+賃貸の号(土地内, '602条第2号', 超えない).
+賃貸の号(建物超, '602条第3号', 超える).
+賃貸の号(建物内, '602条第3号', 超えない).
+賃貸の号(動産超, '602条第4号', 超える).
+賃貸の号(動産内, '602条第4号', 超えない).
+
+% 13条1項の号に当たる行為の条（第9号は602条の期間を超えるときだけ）。第10号は立場の欄で重ねる
+号の条(C, [Jo]) :- 欄(行為, C, G), 行為の号(G, Jo), !.
+号の条(C, ['13条1項第9号', '602条', Jo]) :- 欄(行為, C, G), 賃貸の号(G, Jo, 超える).
+
+十三条の行為(C, As) :-
+    号の条(C, As0), !,
+    ( 欄(立場, C, 代理人) -> append(As0, ['13条1項第10号'], As) ; As = As0 ).
+
+% 保佐人の同意が要るか(C, 要る|要らない, 箱の条)。日用品の購入その他日常生活に関する行為は、13条1項の行為なら13条1項ただし書、
+% 13条2項の審判の行為なら13条2項ただし書で要らない（2026-11-22 LLMレビュー 例21。13条2項ただし書は「第九条ただし書に規定する行為」なので9条も引く）
+% 呼ぶ側は状態を縛らずに呼んでから比べる（縛ると、日用品の節を飛ばして後ろの「要る」の節に進むため。12/10 dump.py で見つけた）
+保佐の同意(C, 要らない, ['13条1項']) :- 欄(日常, C, はい), 十三条の行為(C, _), !.
+保佐の同意(C, 要らない, ['13条2項', '9条']) :- 欄(日常, C, はい), 欄(保佐二項, C, はい), !.
+保佐の同意(C, 要る, ['13条1項' | As]) :- 十三条の行為(C, As), !.
+保佐の同意(C, 要る, ['13条2項']) :- 欄(保佐二項, C, はい), !.
+保佐の同意(C, 要らない, As) :-
+    ( 欄(行為, C, G), 賃貸の号(G, Jo, 超えない) -> As = ['13条1項', '13条1項第9号', '602条', Jo, '13条2項'] ; As = ['13条1項', '13条2項'] ).
+
+% 号の行だけだと「次に掲げる」の柱書が木から落ちるので、号の前に柱書を足し、原文の葉にする
+柱書(A, H) :- sub_atom(A, B, _, _, '第'), B > 0, sub_atom(A, 0, B, _, H), memberchk(H, ['13条1項', '124条2項', '125条', '602条']), !.
+柱書を足す([], []).
+柱書を足す([A | As], [H, A | R]) :- 柱書(A, H), !, 柱書を足す(As, R).
+柱書を足す([A | As], [A | R]) :- 柱書を足す(As, R).
+原文の葉(As, Rs) :- 柱書を足す(As, As1), list_to_set(As1, As2), maplist(原文規定, As2, Rs).
+
+同意の葉(C, As, Ls) :-
+    原文の葉(['12条' | As], Rs),
+    選んだ(行為, C, W1), 選んだ(立場, C, W2), 選んだ(保佐二項, C, W3), 選んだ(日常, C, W4),
+    append(Rs, [W1, W2, W3, W4], Ls).
+
+%% ---- hosadoi：保佐人の同意が要るか（12条・13条1項・2項）----
+保佐の答え(hosadoi, C, 段(要る, '行為をするには、保佐人の同意を得なければなりません。', As, Ls)) :-
+    保佐の同意(C, X, As), X == 要る, !,
+    同意の葉(C, As, Ls).
+保佐の答え(hosadoi, C, 段(要らない, '行為をするのに、保佐人の同意は要りません。', As, Ls)) :- !,
+    保佐の同意(C, _, As),
+    同意の葉(C, As, Ls0), 否定の約束(Z), append(Ls0, [Z], Ls).
+
+%% ---- hosatori：取り消すことができるか（13条4項）----
+保佐の答え(hosatori, C, 段(できる, '行為は、取り消すことができます。', As, Ls)) :-
+    保佐の同意(C, X, As0), X == 要る, 欄(保佐同意, C, 得ていない), !,
+    append(As0, ['13条4項'], As),
+    同意の葉(C, As, Ls0), 選んだ(保佐同意, C, W), append(Ls0, [W], Ls).
+保佐の答え(hosatori, C, 段(できない, '行為は、取り消すことができません。', As, Ls)) :-
+    保佐の同意(C, X, As0), X == 要る, 欄(保佐同意, C, 許可), !,
+    append(As0, ['13条3項', '13条4項'], As),
+    同意の葉(C, As, Ls0), 選んだ(保佐同意, C, W), 否定の約束(Z), append(Ls0, [W, Z], Ls).
+保佐の答え(hosatori, C, 段(できない, '行為は、取り消すことができません。', As, Ls)) :- !,
+    保佐の同意(C, _, As0),
+    append(As0, ['13条4項'], As),
+    同意の葉(C, As, Ls0), 選んだ(保佐同意, C, W), 否定の約束(Z), append(Ls0, [W, Z], Ls).
+
+%% ---- hosakaishi：保佐開始の審判（11条）----
+保佐の答え(hosakaishi, C, 段(できる, '家庭裁判所は、保佐開始の審判をすることができます。', ['11条'], [R, W1, W2, W3])) :-
+    欄(能力, C, 著しく), 請求できる(C, '11条'), !,
+    原文規定('11条', R), 選んだ(能力, C, W1), 選んだ(請求者, C, W2), 挙がり方(C, '11条', W3).
+% 11条ただし書「第七条に規定する原因がある者については、この限りでない」は条文の語なので、約束事を付けない
+保佐の答え(hosakaishi, C, 段(できない, '家庭裁判所は、保佐開始の審判をすることができません。', ['11条'], [R, W1, W2, W3])) :-
+    欄(能力, C, 欠く), !,
+    原文規定('11条', R), 選んだ(能力, C, W1), 選んだ(請求者, C, W2), 挙がり方(C, '11条', W3).
+保佐の答え(hosakaishi, C, 段(できない, '家庭裁判所は、保佐開始の審判をすることができません。', ['11条'], [R, W1, W2, W3, Z])) :- !,
+    原文規定('11条', R), 選んだ(能力, C, W1), 選んだ(請求者, C, W2), 挙がり方(C, '11条', W3), 否定の約束(Z).
+
+%% ---- nikou：保佐人の同意が要る行為を足す審判（13条2項）。前提は、今、保佐開始の審判を受けている ----
+保佐の答え(nikou, C, 段(できる, '家庭裁判所は、保佐人の同意が要る行為を足す審判をすることができます。', ['13条2項'], [R, W1, W2])) :-
+    請求できる(C, '13条2項'), !,
+    原文規定('13条2項', R), 選んだ(請求者, C, W1), 挙がり方(C, '13条2項', W2).
+保佐の答え(nikou, C, 段(できない, '家庭裁判所は、保佐人の同意が要る行為を足す審判をすることができません。', ['13条2項'], [R, W1, W2, Z])) :- !,
+    原文規定('13条2項', R), 選んだ(請求者, C, W1), 挙がり方(C, '13条2項', W2), 否定の約束(Z).
+
+%% ---- hosakyoka：保佐人の同意に代わる許可（13条3項）。前提は、今、保佐開始の審判を受けていて、保佐人が同意しない ----
+保佐の答え(hosakyoka, C, 段(できる, '家庭裁判所は、保佐人の同意に代わる許可を与えることができます。', ['13条3項'], [R, W1, W2])) :-
+    欄(許可請求者, C, 本人), 欄(おそれ, C, ない), !,
+    原文規定('13条3項', R), 選んだ(許可請求者, C, W1), 選んだ(おそれ, C, W2).
+保佐の答え(hosakyoka, C, 段(できない, '家庭裁判所は、保佐人の同意に代わる許可を与えることができません。', ['13条3項'], [R, W1, W2, Z])) :- !,
+    原文規定('13条3項', R), 選んだ(許可請求者, C, W1), 選んだ(おそれ, C, W2), 否定の約束(Z).
+
+%% ---- hosakaishitori：保佐開始の審判の取消し（14条1項）。前提は、今、保佐開始の審判を受けている ----
+% 「第十一条本文に規定する原因が消滅した」は、能力の欄が「十分」「不十分」のときと読む（NOTES の読み (t)）
+保佐の答え(hosakaishitori, C, 段(しなければならない, '家庭裁判所は、保佐開始の審判を取り消さなければなりません。', ['14条1項'], [R, W1, W2, W3])) :-
+    欄(能力, C, X), memberchk(X, [十分, 不十分]), 請求できる(C, '14条1項'), !,
+    原文規定('14条1項', R), 選んだ(能力, C, W1), 選んだ(請求者, C, W2), 挙がり方(C, '14条1項', W3).
+保佐の答え(hosakaishitori, C, 段(義務なし, '家庭裁判所に、保佐開始の審判を取り消す義務はありません。', ['14条1項'], [R, W1, W2, W3, Z])) :- !,
+    原文規定('14条1項', R), 選んだ(能力, C, W1), 選んだ(請求者, C, W2), 挙がり方(C, '14条1項', W3), 否定の約束(Z).
+
+%% ---- nikoutori：13条2項の審判の取消し（14条2項）。前提は、今、保佐開始の審判を受けている ----
+保佐の答え(nikoutori, C, 段(できる, '家庭裁判所は、保佐人の同意が要る行為を足す審判の全部又は一部を取り消すことができます。', ['14条2項'], [R, W1, W2])) :-
+    請求できる(C, '14条2項'), !,
+    原文規定('14条2項', R), 選んだ(請求者, C, W1), 挙がり方(C, '14条2項', W2).
+保佐の答え(nikoutori, C, 段(できない, '家庭裁判所は、保佐人の同意が要る行為を足す審判を取り消すことができません。', ['14条2項'], [R, W1, W2, Z])) :- !,
+    原文規定('14条2項', R), 選んだ(請求者, C, W1), 挙がり方(C, '14条2項', W2), 否定の約束(Z).
+</script>
+<script type="text/prolog" data-name="rules_e_hojo.pl">% rules/e_hojo.pl — 被補助人（15条〜18条）
+%   ページ hojodoi・hojotori・hojokaishi・hojoshinpan・hojokyoka・hojokaishitori・hojoshinpantori の答え
+%
+%   補助の答え(問い, in(ページ, 値), 段)。g_hantei.pl の 答え/3 が振り分ける。どの入力でも答えが1つだけ立つ（節ごとに !）。
+%   2026-12-10 問いごとのページに分けた（REVIEW_RULES A8。依頼書 ../task_beaver_a8_split_1209.md）。
+%   前の版（11/22 案A）の hojokoi（同意が要るか）と hojotori（17条4項で取り消せるか）は、同意の欄が hojotori にしか効かないので別のページにした。
+%   二項の欄は「17条1項の審判で、行為に補助人の同意が要るとされていたか」で聞く。審判は13条1項に規定する行為の一部にしかできない（17条1項ただし書）ので、
+%   「はい」なら13条1項の行為で、前の組み合わせなし シ（13条1項の行為でないのに同意が要る）と、行為の欄は要らなくなった。
+%   15条3項（補助開始の審判は17条1項の審判などとともにしなければならない）と18条3項（すべて取り消す場合は補助開始の審判も取り消す）は、
+%   どの入力でも同じ文なので、答えにせず about の「載せたが判定に使わない条」に置いた（A8）。第八百七十六条の九の中身は読まない（NOTES の読み (r)）。
+%   審判のページ（hojoshinpan・hojokyoka・hojokaishitori・hojoshinpantori）は「今、補助開始の審判を受けている」を前提にした（前の組み合わせなし ク・ケ は無くなった）。
+%   要件に当たらないときは、入力を言い直さず、結論を否定の形で答え、木に否定の約束を置く（約束事①）。
+
+:- discontiguous 補助の答え/3.
+
+% 本人以外の人の請求で、本人が同意していない（15条2項・17条2項）
+本人の同意が無い(C) :- \+ 欄(請求者, C, 本人), 欄(本人同意, C, 同意していない).
+
+% 補助人の同意が要るか(C, 要る|要らない, 箱の条)
+% 呼ぶ側は状態を縛らずに呼んでから比べる（縛ると、日用品の節を飛ばして後ろの「要る」の節に進むため。12/10 dump.py で見つけた）
+補助の同意(C, 要らない, ['17条1項', '13条1項']) :- 欄(日常, C, はい), !.
+補助の同意(C, 要る, ['17条1項']) :- 欄(補助二項, C, はい), !.
+補助の同意(_, 要らない, ['17条1項']).
+
+補助同意の葉(C, As, Ls) :-
+    list_to_set(['16条' | As], As1), maplist(原文規定, As1, Rs),
+    選んだ(補助二項, C, W1), 選んだ(日常, C, W2),
+    append(Rs, [W1, W2], Ls).
+
+%% ---- hojodoi：補助人の同意が要るか（16条・17条1項）----
+補助の答え(hojodoi, C, 段(要る, '行為をするには、補助人の同意を得なければなりません。', As, Ls)) :-
+    補助の同意(C, X, As), X == 要る, !,
+    補助同意の葉(C, As, Ls).
+補助の答え(hojodoi, C, 段(要らない, '行為をするのに、補助人の同意は要りません。', As, Ls)) :- !,
+    補助の同意(C, _, As),
+    補助同意の葉(C, As, Ls0), 否定の約束(Z), append(Ls0, [Z], Ls).
+
+%% ---- hojotori：取り消すことができるか（17条4項）----
+補助の答え(hojotori, C, 段(できる, '行為は、取り消すことができます。', As, Ls)) :-
+    補助の同意(C, X, As0), X == 要る, 欄(補助同意, C, 得ていない), !,
+    append(As0, ['17条4項'], As),
+    補助同意の葉(C, As, Ls0), 選んだ(補助同意, C, W), append(Ls0, [W], Ls).
+補助の答え(hojotori, C, 段(できない, '行為は、取り消すことができません。', As, Ls)) :-
+    補助の同意(C, X, As0), X == 要る, 欄(補助同意, C, 許可), !,
+    append(As0, ['17条3項', '17条4項'], As),
+    補助同意の葉(C, As, Ls0), 選んだ(補助同意, C, W), 否定の約束(Z), append(Ls0, [W, Z], Ls).
+補助の答え(hojotori, C, 段(できない, '行為は、取り消すことができません。', As, Ls)) :- !,
+    補助の同意(C, _, As0),
+    append(As0, ['17条4項'], As),
+    補助同意の葉(C, As, Ls0), 選んだ(補助同意, C, W), 否定の約束(Z), append(Ls0, [W, Z], Ls).
+
+%% ---- hojokaishi：補助開始の審判（15条1項・2項）----
+補助の答え(hojokaishi, C, 段(できる, '家庭裁判所は、補助開始の審判をすることができます。', As, Ls)) :-
+    欄(能力, C, 不十分), 請求できる(C, '15条1項'), \+ 本人の同意が無い(C), !,
+    ( 欄(請求者, C, 本人) -> As = ['15条1項'] ; As = ['15条1項', '15条2項'] ),
+    maplist(原文規定, As, Rs), 選んだ(能力, C, W1), 選んだ(請求者, C, W2), 挙がり方(C, '15条1項', W3), 選んだ(本人同意, C, W4),
+    append(Rs, [W1, W2, W3, W4], Ls).
+% 15条1項ただし書「第七条又は第十一条本文に規定する原因がある者については、この限りでない」は条文の語なので、約束事を付けない
+補助の答え(hojokaishi, C, 段(できない, '家庭裁判所は、補助開始の審判をすることができません。', ['15条1項'], [R, W1, W2, W3, W4])) :-
+    欄(能力, C, X), memberchk(X, [欠く, 著しく]), !,
+    原文規定('15条1項', R), 選んだ(能力, C, W1), 選んだ(請求者, C, W2), 挙がり方(C, '15条1項', W3), 選んだ(本人同意, C, W4).
+% 15条2項「本人の同意がなければならない」も条文の語なので、約束事を付けない
+補助の答え(hojokaishi, C, 段(できない, '家庭裁判所は、補助開始の審判をすることができません。', ['15条1項', '15条2項'], [R1, R2, W1, W2, W3, W4])) :-
+    欄(能力, C, 不十分), 請求できる(C, '15条1項'), !,
+    原文規定('15条1項', R1), 原文規定('15条2項', R2),
+    選んだ(能力, C, W1), 選んだ(請求者, C, W2), 挙がり方(C, '15条1項', W3), 選んだ(本人同意, C, W4).
+補助の答え(hojokaishi, C, 段(できない, '家庭裁判所は、補助開始の審判をすることができません。', ['15条1項'], [R, W1, W2, W3, W4, Z])) :- !,
+    原文規定('15条1項', R), 選んだ(能力, C, W1), 選んだ(請求者, C, W2), 挙がり方(C, '15条1項', W3), 選んだ(本人同意, C, W4), 否定の約束(Z).
+
+%% ---- hojoshinpan：補助人の同意が要る行為を決める審判（17条1項・2項）。前提は、今、補助開始の審判を受けている ----
+補助の答え(hojoshinpan, C, 段(できる, '家庭裁判所は、補助人の同意が要る行為を決める審判をすることができます。', As, Ls)) :-
+    請求できる(C, '17条1項'), \+ 本人の同意が無い(C), !,
+    ( 欄(請求者, C, 本人) -> As = ['17条1項'] ; As = ['17条1項', '17条2項'] ),
+    maplist(原文規定, As, Rs), 選んだ(請求者, C, W1), 挙がり方(C, '17条1項', W2), 選んだ(本人同意, C, W3),
+    append(Rs, [W1, W2, W3], Ls).
+補助の答え(hojoshinpan, C, 段(できない, '家庭裁判所は、補助人の同意が要る行為を決める審判をすることができません。', ['17条1項', '17条2項'], [R1, R2, W1, W2, W3])) :-
+    請求できる(C, '17条1項'), !,
+    原文規定('17条1項', R1), 原文規定('17条2項', R2), 選んだ(請求者, C, W1), 挙がり方(C, '17条1項', W2), 選んだ(本人同意, C, W3).
+補助の答え(hojoshinpan, C, 段(できない, '家庭裁判所は、補助人の同意が要る行為を決める審判をすることができません。', ['17条1項'], [R, W1, W2, W3, Z])) :- !,
+    原文規定('17条1項', R), 選んだ(請求者, C, W1), 挙がり方(C, '17条1項', W2), 選んだ(本人同意, C, W3), 否定の約束(Z).
+
+%% ---- hojokyoka：補助人の同意に代わる許可（17条3項）。前提は、今、補助開始の審判を受けていて、補助人が同意しない ----
+補助の答え(hojokyoka, C, 段(できる, '家庭裁判所は、補助人の同意に代わる許可を与えることができます。', ['17条3項'], [R, W1, W2])) :-
+    欄(許可請求者, C, 本人), 欄(おそれ, C, ない), !,
+    原文規定('17条3項', R), 選んだ(許可請求者, C, W1), 選んだ(おそれ, C, W2).
+補助の答え(hojokyoka, C, 段(できない, '家庭裁判所は、補助人の同意に代わる許可を与えることができません。', ['17条3項'], [R, W1, W2, Z])) :- !,
+    原文規定('17条3項', R), 選んだ(許可請求者, C, W1), 選んだ(おそれ, C, W2), 否定の約束(Z).
+
+%% ---- hojokaishitori：補助開始の審判の取消し（18条1項）。前提は、今、補助開始の審判を受けている ----
+% 「第十五条第一項本文に規定する原因が消滅した」は、能力の欄が「十分」のときと読む（NOTES の読み (t)）
+補助の答え(hojokaishitori, C, 段(しなければならない, '家庭裁判所は、補助開始の審判を取り消さなければなりません。', ['18条1項'], [R, W1, W2, W3])) :-
+    欄(能力, C, 十分), 請求できる(C, '18条1項'), !,
+    原文規定('18条1項', R), 選んだ(能力, C, W1), 選んだ(請求者, C, W2), 挙がり方(C, '18条1項', W3).
+補助の答え(hojokaishitori, C, 段(義務なし, '家庭裁判所に、補助開始の審判を取り消す義務はありません。', ['18条1項'], [R, W1, W2, W3, Z])) :- !,
+    原文規定('18条1項', R), 選んだ(能力, C, W1), 選んだ(請求者, C, W2), 挙がり方(C, '18条1項', W3), 否定の約束(Z).
+
+%% ---- hojoshinpantori：17条1項の審判の取消し（18条2項）。前提は、今、補助開始の審判を受けている ----
+補助の答え(hojoshinpantori, C, 段(できる, '家庭裁判所は、補助人の同意が要る行為を決める審判の全部又は一部を取り消すことができます。', ['18条2項'], [R, W1, W2])) :-
+    請求できる(C, '18条2項'), !,
+    原文規定('18条2項', R), 選んだ(請求者, C, W1), 挙がり方(C, '18条2項', W2).
+補助の答え(hojoshinpantori, C, 段(できない, '家庭裁判所は、補助人の同意が要る行為を決める審判を取り消すことができません。', ['18条2項'], [R, W1, W2, Z])) :- !,
+    原文規定('18条2項', R), 選んだ(請求者, C, W1), 挙がり方(C, '18条2項', W2), 否定の約束(Z).
+</script>
+<script type="text/prolog" data-name="rules_f_torikeshi.pl">% rules/f_torikeshi.pl — 取り消すことができる行為のその後（20条・21条・120条〜126条）
+%   ページ sajutsu・tsuinin・hotei・jiko・saikoku（問い tsuinin_minasu・torikeshi_minasu）・torikeshi・henkan（問い henkan_honnin・henkan_aite）の答え
+%
+%   取消等の答え(問い, in(ページ, 値), 段)。g_hantei.pl の 答え/3 が振り分ける。どの入力でも答えが1つだけ立つ（節ごとに !）。
+%   2026-12-10 問いごとのページに分けた（REVIEW_RULES A8。依頼書 ../task_beaver_a8_split_1209.md）。
+%   前の版（11/22 案A）は 1〜12の欄で行為が取り消すことができる行為のときだけ 13〜25の欄の段を出し、詐術・追認・法定追認・126条・催告で
+%   取り消せなくなったら後ろの段を出さない（止まる/1）作りだった。今はどのページも「行為の時に制限行為能力者がした、取り消すことができる行為」を
+%   前提にし（build.py の PREMISE）、ページの問いに1つずつ答える。ページをまたいだ止め（止まる/1・取消可の文/4）は要らなくなった。
+%   まだ起きていないことを起きた形で言い切らない（B4）：20条の「みなす」は、期間のうちに何も発しなかったときだけ言い、期間がまだ過ぎていなければ
+%   状態 まだ で「まだ…みなされません」と答える（2026-11-22 LLMレビュー 例40）。121条（取り消された行為は初めから無効であったものとみなす）は
+%   どの入力でも同じ文なので答えにせず、henkan の木の「規定：」の行と about の「載せたが判定に使わない条」に置いた（A8）。
+%   要件に当たらないときは、入力を言い直さず、結論を否定の形で答え、木に否定の約束を置く（約束事①）。
+
+:- discontiguous 取消等の答え/3.
+
+%% ---- sajutsu：詐術（21条）----
+取消等の答え(sajutsu, C, 段(できない, '行為は、取り消すことができません。', ['21条'], [R, W])) :-
+    欄(詐術, C, はい), !,
+    原文規定('21条', R), 選んだ(詐術, C, W).
+取消等の答え(sajutsu, C, 段(できなくならない, '行為は、取り消すことができなくなりません。', ['21条'], [R, W, Z])) :- !,
+    原文規定('21条', R), 選んだ(詐術, C, W), 否定の約束(Z).
+
+%% ---- tsuinin：追認（120条1項・122条・124条）。前提は、取り消す前に追認した ----
+% 追認の型(C, 1項か2項か, 2項の号)：124条2項第1号（法定代理人・保佐人・補助人）・第2号（成年被後見人でない本人が同意を得て）は状況の消滅を要しない。
+% 成年被後見人である本人が同意を得たときは、124条2項第2号の括弧で除かれ、124条1項による。取消権を知ることは2項でも要る（NOTES の読み (p)）
+追認の型(C, 二項, '124条2項第1号') :- 欄(追認者, C, 法定代理人等), !.
+追認の型(C, 二項, '124条2項第2号') :- 欄(追認者, C, 同意本人), \+ 欄(本人, C, 成年被後見人), !.
+追認の型(C, 一項, '124条2項第2号') :- 欄(追認者, C, 同意本人), !.
+追認の型(C, 一項, '') :- 欄(追認者, C, 本人).
+
+追認の葉(C, As, Ls) :-
+    原文の葉(As, Rs),
+    選んだ(本人, C, W1), 選んだ(追認者, C, W2), 選んだ(状況, C, W3), 選んだ(知る, C, W4),
+    append(Rs, [W1, W2, W3, W4], Ls).
+
+取消等の答え(tsuinin, C, 段(できなくならない, '行為は、取り消すことができなくなりません。', ['120条1項', '122条'], Ls)) :-
+    欄(追認者, C, それ以外), !,
+    追認の葉(C, ['120条1項', '122条'], Ls0), 否定の約束(Z), append(Ls0, [Z], Ls).
+% 追認が効力を生じたか（以後）、生じないか（できなくならない）で、答えの文・箱の条・葉を作る（葉を作ってから約束事を足す）
+追認の段(C, 以後, As, 段(以後, '行為は、以後、取り消すことができません。', As, Ls)) :- !,
+    追認の葉(C, As, Ls).
+追認の段(C, できなくならない, As, 段(できなくならない, '行為は、取り消すことができなくなりません。', As, Ls)) :-
+    追認の葉(C, As, Ls0), 否定の約束(Z), append(Ls0, [Z], Ls).
+
+取消等の答え(tsuinin, C, S) :-
+    追認の型(C, 二項, Jo), !,
+    (   欄(知る, C, 知っていた)
+    ->  追認の段(C, 以後, ['122条', '124条1項', '124条2項', Jo], S)
+    ;   追認の段(C, できなくならない, ['124条1項', '124条2項', Jo], S)
+    ).
+取消等の答え(tsuinin, C, S) :- !,
+    追認の型(C, 一項, Jo),
+    ( Jo == '' -> As1 = ['124条1項'] ; As1 = ['124条1項', '124条2項', Jo] ),
+    (   欄(状況, C, していた), 欄(知る, C, 知っていた)
+    ->  追認の段(C, 以後, ['122条' | As1], S)
+    ;   追認の段(C, できなくならない, As1, S)
+    ).
+
+%% ---- hotei：法定追認（125条）。前提は、追認をすることができる時以後に、取り消す前に起きたことがある ----
+追認の号(第一号, '125条第1号').
+追認の号(第二号, '125条第2号').
+追認の号(第三号, '125条第3号').
+追認の号(第四号, '125条第4号').
+追認の号(第五号, '125条第5号').
+追認の号(第六号, '125条第6号').
+
+取消等の答え(hotei, C, 段(みなす, '行為は、追認をしたものとみなされます。', ['125条', Jo], [R1, R2, W1, W2])) :-
+    欄(法定, C, G), 追認の号(G, Jo), 欄(異議, C, とどめていない), !,
+    原文規定('125条', R1), 原文規定(Jo, R2), 選んだ(法定, C, W1), 選んだ(異議, C, W2).
+% 125条ただし書「異議をとどめたときは、この限りでない」は条文の語なので、約束事を付けない
+取消等の答え(hotei, C, 段(みなさない, '行為は、追認をしたものとはみなされません。', ['125条', Jo], [R1, R2, W1, W2])) :-
+    欄(法定, C, G), 追認の号(G, Jo), !,
+    原文規定('125条', R1), 原文規定(Jo, R2), 選んだ(法定, C, W1), 選んだ(異議, C, W2).
+取消等の答え(hotei, C, 段(みなさない, '行為は、追認をしたものとはみなされません。', ['125条'], [R, W1, W2, Z])) :- !,
+    原文規定('125条', R), 選んだ(法定, C, W1), 選んだ(異議, C, W2), 否定の約束(Z).
+
+%% ---- jiko：取消権の期間（126条）。前提は、まだ取り消していない ----
+% 126条の「追認をすることができる時」を本人と法定代理人のどちらについて数えるかは書いていないので、経過の欄の1つの期間で答える（NOTES の読み (g)）
+取消等の答え(jiko, C, 段(消滅, '取消権は、時効によって消滅しています。', ['126条'], [R, W])) :-
+    \+ 欄(経過, C, 経っていない), !,
+    原文規定('126条', R), 選んだ(経過, C, W).
+取消等の答え(jiko, C, 段(消滅しない, '取消権は、時効によって消滅していません。', ['126条'], [R, W, Z])) :- !,
+    原文規定('126条', R), 選んだ(経過, C, W), 否定の約束(Z).
+
+%% ---- torikeshi：誰が取り消したか（120条1項・123条）。前提は、相手方に取り消すと伝えた ----
+% 120条1項「に限り、取り消すことができる」は条文の語なので、ほかの人のときに約束事を付けない
+取消等の答え(torikeshi, C, 段(取り消されない, '行為は、取り消されていません。', ['120条1項'], [R, W])) :-
+    欄(取消者, C, それ以外), !,
+    原文規定('120条1項', R), 選んだ(取消者, C, W).
+取消等の答え(torikeshi, C, 段(取り消された, '行為は、取り消されました。', ['120条1項', '123条'], [R1, R2, W])) :- !,
+    原文規定('120条1項', R1), 原文規定('123条', R2), 選んだ(取消者, C, W).
+
+%% ---- henkan：取り消した後に返すもの（121条・121条の2）。前提は、行為が取り消され、行為に基づいて給付を受けていた ----
+% 121条の2第3項後段は「行為の時に制限行為能力者であった者」と書く。前提の行為は、どれも行為の時に制限行為能力者がした行為（NOTES の読み (m)）。
+% 「現に利益を受けている限度」の額は答えない（NOTES の読み (n)）
+取消等の答え(henkan_honnin, C, 段(義務, '本人は、行為によって現に利益を受けている限度において、受けた給付を返す義務を負います。', ['121条の2第1項', '121条の2第3項'], [R0, R1, R3, W])) :-
+    欄(給付, C, X), memberchk(X, [本人, 両方]), !,
+    原文規定('121条', R0), 原文規定('121条の2第1項', R1), 原文規定('121条の2第3項', R3), 選んだ(給付, C, W).
+取消等の答え(henkan_honnin, C, 段(義務なし, '本人は、給付を返す義務を負いません。', ['121条の2第1項'], [R0, R1, W, Z])) :- !,
+    原文規定('121条', R0), 原文規定('121条の2第1項', R1), 選んだ(給付, C, W), 否定の約束(Z).
+取消等の答え(henkan_aite, C, 段(義務, '相手方は、本人を原状に復させる義務を負います。', ['121条の2第1項'], [R0, R1, W])) :-
+    欄(給付, C, X), memberchk(X, [相手方, 両方]), !,
+    原文規定('121条', R0), 原文規定('121条の2第1項', R1), 選んだ(給付, C, W).
+取消等の答え(henkan_aite, C, 段(義務なし, '相手方は、本人を原状に復させる義務を負いません。', ['121条の2第1項'], [R0, R1, W, Z])) :- !,
+    原文規定('121条', R0), 原文規定('121条の2第1項', R1), 選んだ(給付, C, W), 否定の約束(Z).
+
+%% ---- saikoku：相手方の催告（20条）。前提は、相手方が、取り消すことができる行為について催告した ----
+% 催告の結果(C, 追認の答え, 取消しの答え, 箱の条)。答え = みなす | まだ | みなさない。
+% 行為能力者となる前の本人への催告は20条1項・2項・4項に当たらない（NOTES の読み (d)）。権限の外の行為の催告は20条2項に当たらない。
+% 一箇月より短い期間の催告は、20条の「みなす」（1項・2項の追認、3項・4項の取消し）によってはみなされない（NOTES の読み (e)）。
+% 確答を発したときの結論は20条に書いていないので、「みなす」に当たらないとだけ答える（NOTES の読み (o)）
+催告の項(能力者本人, '20条1項').
+催告の項(権限内, '20条2項').
+
+催告の結果(C, みなさない, みなさない, ['20条1項', '20条2項', '20条4項']) :- 欄(催告, C, 前本人), !.
+催告の結果(C, みなさない, みなさない, ['20条2項']) :- 欄(催告, C, 権限外), !.
+催告の結果(C, みなさない, T, ['20条4項']) :- 欄(催告, C, 被保佐人等), !,
+    ( 欄(月, C, 短い) -> T = みなさない ; 欄(発した, C, X), 期間の答え(X, 通知, T) ).
+催告の結果(C, みなさない, T, [Jo, '20条3項']) :- 欄(特別, C, はい), !,
+    欄(催告, C, K), 催告の項(K, Jo),
+    ( 欄(月, C, 短い) -> T = みなさない ; 欄(発した, C, X), 期間の答え(X, 通知, T) ).
+催告の結果(C, T, みなさない, [Jo]) :-
+    欄(催告, C, K), 催告の項(K, Jo),
+    ( 欄(月, C, 短い) -> T = みなさない ; 欄(発した, C, X), 期間の答え(X, 確答, T) ).
+
+% 期間の答え(発したこと, それを発すればみなされない語, 答え)
+期間の答え(まだ, _, まだ) :- !.
+期間の答え(X, X, みなさない) :- !.
+期間の答え(発しなかった, _, みなす) :- !.
+% 20条3項・4項は通知を発しないときに取り消したものとみなすので、確答を発しても通知が無ければみなす（前の版のまま）
+期間の答え(確答, 通知, みなす) :- !.
+
+催告の文(追認, みなす, みなす, '行為は、追認したものとみなされます。').
+催告の文(追認, まだ, まだ, '行為は、まだ追認したものとはみなされません。').
+催告の文(追認, みなさない, みなさない, '行為は、追認したものとはみなされません。').
+催告の文(取消し, みなす, みなす, '行為は、取り消したものとみなされます。').
+催告の文(取消し, まだ, まだ, '行為は、まだ取り消したものとはみなされません。').
+催告の文(取消し, みなさない, みなさない, '行為は、取り消したものとはみなされません。').
+
+催告の段(C, Which, 段(St, M, As, Ls)) :-
+    催告の結果(C, A1, A2, As),
+    ( Which == 追認 -> A = A1 ; A = A2 ),
+    催告の文(Which, A, St, M),
+    maplist(原文規定, As, Rs),
+    選んだ(催告, C, W1), 選んだ(月, C, W2), 選んだ(特別, C, W3), 選んだ(発した, C, W4),
+    ( St == みなさない -> 否定の約束(Z), Zs = [Z] ; Zs = [] ),
+    append([Rs, [W1, W2, W3, W4], Zs], Ls).
+
+取消等の答え(tsuinin_minasu, C, S) :- !, 催告の段(C, 追認, S).
+取消等の答え(torikeshi_minasu, C, S) :- !, 催告の段(C, 取消し, S).
+</script>
+<script type="text/prolog" data-name="rules_g_hantei.pl">% rules/g_hantei.pl — 問いの答えをまとめ、結論の箱・根拠条文・論理の木を作る
+%
+%   judge(in(ページ, 値), r(見出し, 段のリスト, 根拠条文), Trees)
+%     段 = 段(状態, 答えの文, 箱の条, 葉のリスト)　問いごとの段 = s(問いのid, 問いの文, 段)
+%   2026-12-10 問いごとのページに分けた（REVIEW_RULES A8。依頼書 ../task_beaver_a8_split_1209.md。形は minpaku-prolog の 12/10 版の g_hantei.pl と同じ）。
+%   段は そのページの 問い/3 の並びで、問い1つにつき必ず1つ。どれかの問いに答えが立たなければ judge ごと失敗する
+%   （画面は「判定できませんでした」）。答えの出ない問いを説明に書かないための止め。
+%   成り立たない組（schema.pl の 組み合わせなし/4。saikoku の サ だけ）があれば、問いの答えの代わりに「この組み合わせはありません」を1行だけ出す
+%   （REVIEW_RULES C3。kubun-prolog の 12/10 版と同じ形）。
+%   前の版（11/22 案A）の 全部の段（30欄で4条〜21条・120条〜126条を全部当て、入力で出たものだけ並べる）・審判を先に・どれにも当たらない・
+%   組の番号・号の柱書（d_hosa.pl の 柱書を足す へ移した）はやめ、木の印は状態ごとに 印の種類/2 で決める。
+
+%% ---- judge ----
+judge(C, r(Head, Steps, Arts), Trees) :-
+    ctx_valid(C),
+    問いの段(C, Steps),
+    見出し(C, Steps, Head),
+    findall(S, member(s(_, _, S), Steps), Ss),
+    根拠条文(Ss, Arts),
+    木(C, Steps, Trees).
+
+問いの段(C, Steps) :-
+    findall(s(Id, 'この組み合わせはありません', 段(組み合わせなし, 'この組み合わせはありません。', As, Ws)),
+            ( 組み合わせなし(C, K, Ws, As), atom_concat(mujun_, K, Id) ), Steps),
+    Steps \== [], !.
+問いの段(in(P, Vs), Steps) :-
+    findall(Q-T, 問い(P, Q, T), QTs),
+    QTs \== [],
+    maplist(問いの段1(in(P, Vs)), QTs, Steps).
+
+問いの段1(C, Q-T, s(Q, T, S)) :- 答え(Q, C, S), !.
+
+% 答え(問い, C, 段)：ファイルごとに名前を変えた述語へ振り分ける（同じ名前を別のファイルに書くと後の読み込みで消えるため）
+答え(Q, C, S) :- memberchk(Q, [miseinen]), !, 未成年者の答え(Q, C, S), !.
+答え(Q, C, S) :- memberchk(Q, [koken, kokenkaishi, kokentori, sogo]), !, 後見の答え(Q, C, S), !.
+答え(Q, C, S) :- memberchk(Q, [hosadoi, hosatori, hosakaishi, nikou, hosakyoka, hosakaishitori, nikoutori]), !, 保佐の答え(Q, C, S), !.
+答え(Q, C, S) :- memberchk(Q, [hojodoi, hojotori, hojokaishi, hojoshinpan, hojokyoka, hojokaishitori, hojoshinpantori]), !, 補助の答え(Q, C, S), !.
+答え(Q, C, S) :- memberchk(Q, [sajutsu, tsuinin, hotei, jiko, tsuinin_minasu, torikeshi_minasu, torikeshi, henkan_honnin, henkan_aite]), !, 取消等の答え(Q, C, S), !.
+
+%% ---- 結論の箱と節の文 ----
+% 結論の箱には問いの答えだけを短く出す（REVIEW_RULES A1・A2・A8。入力の言い直し・条文の一般論・「判定しません」を付けない）。
+見出し(C, Steps, H) :-
+    見出しの文(C, Steps, Ws),
+    atomic_list_concat(Ws, '。', H).
+
+% 結論の箱の答えを、問いの並びのまま1つずつのリストで返す（2つ以上なら画面で箇条書きにする。REVIEW_RULES A7。web.pl の heads/2 から呼ぶ）
+見出しの文(_, Steps, Ws) :-
+    findall(W, ( member(s(_, _, S), Steps), 問いの答え(S, W) ), Ws).
+
+% 答えの文に箱の条を（）で付ける。条の無い段は付けない（「（）」を画面に出さない。この本の段はどれも条がある）
+問いの答え(S, W) :-
+    S = 段(_, _, As, _),
+    答えの文(S, W0),
+    ( As == [] -> W = W0 ; 条の表記(As, A), format(atom(W), '~w（~w）', [W0, A]) ).
+
+% 節の文：答えの文（条は節のボタンで出す）
+節の文(_, S, W) :- 答えの文(S, W).
+
+% 答えの文(段, 文)：段の文の末尾の「。」を外す
+答えの文(段(_, M, _, _), W) :-
+    ( atom_concat(M0, '。', M) -> W = M0 ; W = M ).
+
+%% ---- 根拠条文 ----
+% 段の順に並べ、重複は1つに
+根拠条文(Ss, Arts) :-
+    findall(A, ( member(段(_, _, As, _), Ss), member(A, As) ), All),
+    list_to_set(All, Arts).
+
+%% ---- 論理の木 ----
+% 問い1つにつき木1本のリストを返す（REVIEW_RULES B5）。並びは結論の箱と同じ。一番上の行は結論の箱の文で、その下に葉（規定の行・起きた事実・約束事）を置く。
+木(_, Steps, Trees) :-
+    findall(T, ( member(s(_, _, S), Steps), 段の木(S, T) ), Trees).
+
+段の木(S, t(K, W, '', Cs)) :-
+    S = 段(St, _, _, Fs),
+    問いの答え(S, W),
+    maplist(葉の行, Fs, Kids),
+    すべて(W, '', Kids, t(_, W, _, Cs)),
+    印(St, K).
+
+% 否定の答え（できない・要らない・みなさない など）は「・」（info）。そのほかは ok。
+% 状態は全部名前で書き、知らない状態は止める（agents/dog/rules.md:96）
+% 前の版の 取消可・取消不可・対象外・不要・足りない・必須・書いていない・同一・自由・当たる・限度・当たらない・判定しない は、名前を問いの答えに合わせて付け直した。
+印(St, K) :- 印の種類(St, K0), !, K = K0.
+印(St, _) :- throw(知らない状態(St)).
+
+印の種類(できる, ok).               % 5条2項・9条・13条4項・17条4項・7条・11条・13条2項・3項・14条2項・15条1項・17条1項・3項・18条2項
+印の種類(要る, ok).                 % 13条1項・2項・17条1項（同意が要る）
+印の種類(以後, ok).                 % 122条（追認によって以後取り消すことができない）
+印の種類(みなす, ok).               % 20条・125条
+印の種類(消滅, ok).                 % 126条
+印の種類(取り消された, ok).         % 120条1項・123条
+印の種類(義務, ok).                 % 121条の2第1項・第3項
+印の種類(しなければならない, ok).   % 10条・14条1項・18条1項・19条
+印の種類(できない, info).           % 5条〜21条の否定（21条の詐術・9条ただし書 など）
+印の種類(できなくならない, info).   % 21条・122条・124条の否定
+印の種類(要らない, info).           % 13条1項ただし書・2項ただし書・17条1項の否定
+印の種類(みなさない, info).         % 20条・125条の否定
+印の種類(まだ, info).               % 20条の催告の期間がまだ過ぎていない（B4）
+印の種類(消滅しない, info).         % 126条の否定
+印の種類(取り消されない, info).     % 120条1項（取り消すことができる人に限る）
+印の種類(義務なし, info).           % 121条の2・10条・14条1項・18条1項・19条の否定
+印の種類(組み合わせなし, info).     % schema.pl の サ
+</script>
+<script type="text/prolog" data-name="web.pl">% web.pl — Webアプリから呼ぶための補助（表示しやすい形で返す）
+%   judge/3 の結果（r(...) + 木）をフラット化して画面に渡す。2026-12-10 入力を in(ページ, 値) にした（問いごとのページ。形は minpaku-prolog の 12/10 版の web.pl と同じ）。
+%   前の版（ctx/30）の形は teikei-prolog と同じだった。
+
+%% ---- 判定本体 ----
+result(C, R) :- judge(C, R, _), !.
+
+%% ---- 結論の箱の答え（問い1つにつき1行。2つ以上なら画面で箇条書きにする。REVIEW_RULES A7・A8）----
+heads(C, L) :-
+    judge(C, r(_, Steps, _), _), !,
+    見出しの文(C, Steps, L).
+
+%% ---- 番号つきの節に出す短い答え（問いのid-文）----
+answers(C, L) :-
+    judge(C, r(_, Steps, _), _), !,
+    findall(Id-W, ( member(s(Id, _, S), Steps), 節の文(Id, S, W) ), L).
+
+%% ---- 木（問い1つにつき1本。木ごとにフラット化したリストのリスト。REVIEW_RULES B5）----
+explain(C, Ls) :-
+    judge(C, _, Trees), !,
+    findall(Lines, ( member(T, Trees), ex_flat(T, 0, Lines) ), Ls).
+
+%% ---- ページの問いの数（画面の説明に挙げた問いの数と比べる。REVIEW_RULES A8 の機械チェック）----
+toi_count(P, N) :- findall(Q, 問い(P, Q, _), Qs), length(Qs, N).
+
+%% ---- 「？」の欄に入る値を全部当てる（2026-12-16 #170。../_shared/hole.js から呼ぶ。全本の web.pl に同じ名前・同じ中身で置く）----
+% hole_rows(C, Ds, Rows)：C は入力で、「？」の欄だけ変数のまま。Ds は 変数-選択肢のリスト（選択肢は画面の select の値）。
+%   選択肢を member で全部当て（memberchk は使わない＝REVIEW_RULES「AI同士で決めた書き方」1）、組み合わせごとに
+%   当てた値のリスト-結論の箱の行（heads/2）を返す。答えが立たない組（数の欄が空 など）と、
+%   「この組み合わせはありません」の組（REVIEW_RULES C3）は外す。使うのは heads/2 だけなので、本ごとの judge の形によらない。
+hole_rows(C, Ds, Rows) :-
+    hole_vars(Ds, Xs),
+    findall(Xs-L, ( hole_fill(Ds), heads(C, L), \+ hole_nashi(L) ), Rows).
+
+hole_vars([], []).
+hole_vars([X-_|Ds], [X|Xs]) :- hole_vars(Ds, Xs).
+
+hole_fill([]).
+hole_fill([X-Ws|Ds]) :- member(X, Ws), hole_fill(Ds).
+
+hole_nashi(L) :- member(H, L), sub_atom(H, 0, _, _, 'この組み合わせはありません'), !.
+</script>
+<script type="application/json" id="law">{"4":{"t":"第四条","c":"（成年）","p":[{"n":"1","s":"年齢十八歳をもって、成年とする。","i":[]}]},"5":{"t":"第五条","c":"（未成年者の法律行為）","p":[{"n":"1","s":"未成年者が法律行為をするには、その法定代理人の同意を得なければならない。ただし、単に権利を得、又は義務を免れる法律行為については、この限りでない。","i":[]},{"n":"2","s":"前項の規定に反する法律行為は、取り消すことができる。","i":[]},{"n":"3","s":"第一項の規定にかかわらず、法定代理人が目的を定めて処分を許した財産は、その目的の範囲内において、未成年者が自由に処分することができる。目的を定めないで処分を許した財産を処分するときも、同様とする。","i":[]}]},"6":{"t":"第六条","c":"（未成年者の営業の許可）","p":[{"n":"1","s":"一種又は数種の営業を許された未成年者は、その営業に関しては、成年者と同一の行為能力を有する。","i":[]},{"n":"2","s":"前項の場合において、未成年者がその営業に堪えることができない事由があるときは、その法定代理人は、第四編（親族）の規定に従い、その許可を取り消し、又はこれを制限することができる。","i":[]}]},"7":{"t":"第七条","c":"（後見開始の審判）","p":[{"n":"1","s":"精神上の障害により事理を弁識する能力を欠く常況にある者については、家庭裁判所は、本人、配偶者、四親等内の親族、未成年後見人、未成年後見監督人、保佐人、保佐監督人、補助人、補助監督人又は検察官の請求により、後見開始の審判をすることができる。","i":[]}]},"8":{"t":"第八条","c":"（成年被後見人及び成年後見人）","p":[{"n":"1","s":"後見開始の審判を受けた者は、成年被後見人とし、これに成年後見人を付する。","i":[]}]},"9":{"t":"第九条","c":"（成年被後見人の法律行為）","p":[{"n":"1","s":"成年被後見人の法律行為は、取り消すことができる。ただし、日用品の購入その他日常生活に関する行為については、この限りでない。","i":[]}]},"10":{"t":"第十条","c":"（後見開始の審判の取消し）","p":[{"n":"1","s":"第七条に規定する原因が消滅したときは、家庭裁判所は、本人、配偶者、四親等内の親族、後見人（未成年後見人及び成年後見人をいう。以下同じ。）、後見監督人（未成年後見監督人及び成年後見監督人をいう。以下同じ。）又は検察官の請求により、後見開始の審判を取り消さなければならない。","i":[]}]},"11":{"t":"第十一条","c":"（保佐開始の審判）","p":[{"n":"1","s":"精神上の障害により事理を弁識する能力が著しく不十分である者については、家庭裁判所は、本人、配偶者、四親等内の親族、後見人、後見監督人、補助人、補助監督人又は検察官の請求により、保佐開始の審判をすることができる。ただし、第七条に規定する原因がある者については、この限りでない。","i":[]}]},"12":{"t":"第十二条","c":"（被保佐人及び保佐人）","p":[{"n":"1","s":"保佐開始の審判を受けた者は、被保佐人とし、これに保佐人を付する。","i":[]}]},"13":{"t":"第十三条","c":"（保佐人の同意を要する行為等）","p":[{"n":"1","s":"被保佐人が次に掲げる行為をするには、その保佐人の同意を得なければならない。ただし、第九条ただし書に規定する行為については、この限りでない。","i":[{"n":"1","t":"一","s":"元本を領収し、又は利用すること。","sub":[]},{"n":"2","t":"二","s":"借財又は保証をすること。","sub":[]},{"n":"3","t":"三","s":"不動産その他重要な財産に関する権利の得喪を目的とする行為をすること。","sub":[]},{"n":"4","t":"四","s":"訴訟行為をすること。","sub":[]},{"n":"5","t":"五","s":"贈与、和解又は仲裁合意（仲裁法（平成十五年法律第百三十八号）第二条第一項に規定する仲裁合意をいう。）をすること。","sub":[]},{"n":"6","t":"六","s":"相続の承認若しくは放棄又は遺産の分割をすること。","sub":[]},{"n":"7","t":"七","s":"贈与の申込みを拒絶し、遺贈を放棄し、負担付贈与の申込みを承諾し、又は負担付遺贈を承認すること。","sub":[]},{"n":"8","t":"八","s":"新築、改築、増築又は大修繕をすること。","sub":[]},{"n":"9","t":"九","s":"第六百二条に定める期間を超える賃貸借をすること。","sub":[]},{"n":"10","t":"十","s":"前各号に掲げる行為を制限行為能力者（未成年者、成年被後見人、被保佐人及び第十七条第一項の審判を受けた被補助人をいう。以下同じ。）の法定代理人としてすること。","sub":[]}]},{"n":"2","s":"家庭裁判所は、第十一条本文に規定する者又は保佐人若しくは保佐監督人の請求により、被保佐人が前項各号に掲げる行為以外の行為をする場合であってもその保佐人の同意を得なければならない旨の審判をすることができる。ただし、第九条ただし書に規定する行為については、この限りでない。","i":[]},{"n":"3","s":"保佐人の同意を得なければならない行為について、保佐人が被保佐人の利益を害するおそれがないにもかかわらず同意をしないときは、家庭裁判所は、被保佐人の請求により、保佐人の同意に代わる許可を与えることができる。","i":[]},{"n":"4","s":"保佐人の同意を得なければならない行為であって、その同意又はこれに代わる許可を得ないでしたものは、取り消すことができる。","i":[]}]},"14":{"t":"第十四条","c":"（保佐開始の審判等の取消し）","p":[{"n":"1","s":"第十一条本文に規定する原因が消滅したときは、家庭裁判所は、本人、配偶者、四親等内の親族、未成年後見人、未成年後見監督人、保佐人、保佐監督人又は検察官の請求により、保佐開始の審判を取り消さなければならない。","i":[]},{"n":"2","s":"家庭裁判所は、前項に規定する者の請求により、前条第二項の審判の全部又は一部を取り消すことができる。","i":[]}]},"15":{"t":"第十五条","c":"（補助開始の審判）","p":[{"n":"1","s":"精神上の障害により事理を弁識する能力が不十分である者については、家庭裁判所は、本人、配偶者、四親等内の親族、後見人、後見監督人、保佐人、保佐監督人又は検察官の請求により、補助開始の審判をすることができる。ただし、第七条又は第十一条本文に規定する原因がある者については、この限りでない。","i":[]},{"n":"2","s":"本人以外の者の請求により補助開始の審判をするには、本人の同意がなければならない。","i":[]},{"n":"3","s":"補助開始の審判は、第十七条第一項の審判又は第八百七十六条の九第一項の審判とともにしなければならない。","i":[]}]},"16":{"t":"第十六条","c":"（被補助人及び補助人）","p":[{"n":"1","s":"補助開始の審判を受けた者は、被補助人とし、これに補助人を付する。","i":[]}]},"17":{"t":"第十七条","c":"（補助人の同意を要する旨の審判等）","p":[{"n":"1","s":"家庭裁判所は、第十五条第一項本文に規定する者又は補助人若しくは補助監督人の請求により、被補助人が特定の法律行為をするにはその補助人の同意を得なければならない旨の審判をすることができる。ただし、その審判によりその同意を得なければならないものとすることができる行為は、第十三条第一項に規定する行為の一部に限る。","i":[]},{"n":"2","s":"本人以外の者の請求により前項の審判をするには、本人の同意がなければならない。","i":[]},{"n":"3","s":"補助人の同意を得なければならない行為について、補助人が被補助人の利益を害するおそれがないにもかかわらず同意をしないときは、家庭裁判所は、被補助人の請求により、補助人の同意に代わる許可を与えることができる。","i":[]},{"n":"4","s":"補助人の同意を得なければならない行為であって、その同意又はこれに代わる許可を得ないでしたものは、取り消すことができる。","i":[]}]},"18":{"t":"第十八条","c":"（補助開始の審判等の取消し）","p":[{"n":"1","s":"第十五条第一項本文に規定する原因が消滅したときは、家庭裁判所は、本人、配偶者、四親等内の親族、未成年後見人、未成年後見監督人、補助人、補助監督人又は検察官の請求により、補助開始の審判を取り消さなければならない。","i":[]},{"n":"2","s":"家庭裁判所は、前項に規定する者の請求により、前条第一項の審判の全部又は一部を取り消すことができる。","i":[]},{"n":"3","s":"前条第一項の審判及び第八百七十六条の九第一項の審判をすべて取り消す場合には、家庭裁判所は、補助開始の審判を取り消さなければならない。","i":[]}]},"19":{"t":"第十九条","c":"（審判相互の関係）","p":[{"n":"1","s":"後見開始の審判をする場合において、本人が被保佐人又は被補助人であるときは、家庭裁判所は、その本人に係る保佐開始又は補助開始の審判を取り消さなければならない。","i":[]},{"n":"2","s":"前項の規定は、保佐開始の審判をする場合において本人が成年被後見人若しくは被補助人であるとき、又は補助開始の審判をする場合において本人が成年被後見人若しくは被保佐人であるときについて準用する。","i":[]}]},"20":{"t":"第二十条","c":"（制限行為能力者の相手方の催告権）","p":[{"n":"1","s":"制限行為能力者の相手方は、その制限行為能力者が行為能力者（行為能力の制限を受けない者をいう。以下同じ。）となった後、その者に対し、一箇月以上の期間を定めて、その期間内にその取り消すことができる行為を追認するかどうかを確答すべき旨の催告をすることができる。この場合において、その者がその期間内に確答を発しないときは、その行為を追認したものとみなす。","i":[]},{"n":"2","s":"制限行為能力者の相手方が、制限行為能力者が行為能力者とならない間に、その法定代理人、保佐人又は補助人に対し、その権限内の行為について前項に規定する催告をした場合において、これらの者が同項の期間内に確答を発しないときも、同項後段と同様とする。","i":[]},{"n":"3","s":"特別の方式を要する行為については、前二項の期間内にその方式を具備した旨の通知を発しないときは、その行為を取り消したものとみなす。","i":[]},{"n":"4","s":"制限行為能力者の相手方は、被保佐人又は第十七条第一項の審判を受けた被補助人に対しては、第一項の期間内にその保佐人又は補助人の追認を得るべき旨の催告をすることができる。この場合において、その被保佐人又は被補助人がその期間内にその追認を得た旨の通知を発しないときは、その行為を取り消したものとみなす。","i":[]}]},"21":{"t":"第二十一条","c":"（制限行為能力者の詐術）","p":[{"n":"1","s":"制限行為能力者が行為能力者であることを信じさせるため詐術を用いたときは、その行為を取り消すことができない。","i":[]}]},"120":{"t":"第百二十条","c":"（取消権者）","p":[{"n":"1","s":"行為能力の制限によって取り消すことができる行為は、制限行為能力者（他の制限行為能力者の法定代理人としてした行為にあっては、当該他の制限行為能力者を含む。）又はその代理人、承継人若しくは同意をすることができる者に限り、取り消すことができる。","i":[]}]},"121":{"t":"第百二十一条","c":"（取消しの効果）","p":[{"n":"1","s":"取り消された行為は、初めから無効であったものとみなす。","i":[]}]},"121_2":{"t":"第百二十一条の二","c":"（原状回復の義務）","p":[{"n":"1","s":"無効な行為に基づく債務の履行として給付を受けた者は、相手方を原状に復させる義務を負う。","i":[]},{"n":"3","s":"第一項の規定にかかわらず、行為の時に意思能力を有しなかった者は、その行為によって現に利益を受けている限度において、返還の義務を負う。行為の時に制限行為能力者であった者についても、同様とする。","i":[]}]},"122":{"t":"第百二十二条","c":"（取り消すことができる行為の追認）","p":[{"n":"1","s":"取り消すことができる行為は、第百二十条に規定する者が追認したときは、以後、取り消すことができない。","i":[]}]},"123":{"t":"第百二十三条","c":"（取消し及び追認の方法）","p":[{"n":"1","s":"取り消すことができる行為の相手方が確定している場合には、その取消し又は追認は、相手方に対する意思表示によってする。","i":[]}]},"124":{"t":"第百二十四条","c":"（追認の要件）","p":[{"n":"1","s":"取り消すことができる行為の追認は、取消しの原因となっていた状況が消滅し、かつ、取消権を有することを知った後にしなければ、その効力を生じない。","i":[]},{"n":"2","s":"次に掲げる場合には、前項の追認は、取消しの原因となっていた状況が消滅した後にすることを要しない。","i":[{"n":"1","t":"一","s":"法定代理人又は制限行為能力者の保佐人若しくは補助人が追認をするとき。","sub":[]},{"n":"2","t":"二","s":"制限行為能力者（成年被後見人を除く。）が法定代理人、保佐人又は補助人の同意を得て追認をするとき。","sub":[]}]}]},"125":{"t":"第百二十五条","c":"（法定追認）","p":[{"n":"1","s":"追認をすることができる時以後に、取り消すことができる行為について次に掲げる事実があったときは、追認をしたものとみなす。ただし、異議をとどめたときは、この限りでない。","i":[{"n":"1","t":"一","s":"全部又は一部の履行","sub":[]},{"n":"2","t":"二","s":"履行の請求","sub":[]},{"n":"3","t":"三","s":"更改","sub":[]},{"n":"4","t":"四","s":"担保の供与","sub":[]},{"n":"5","t":"五","s":"取り消すことができる行為によって取得した権利の全部又は一部の譲渡","sub":[]},{"n":"6","t":"六","s":"強制執行","sub":[]}]}]},"126":{"t":"第百二十六条","c":"（取消権の期間の制限）","p":[{"n":"1","s":"取消権は、追認をすることができる時から五年間行使しないときは、時効によって消滅する。行為の時から二十年を経過したときも、同様とする。","i":[]}]},"602":{"t":"第六百二条","c":"（短期賃貸借）","p":[{"n":"1","s":"処分の権限を有しない者が賃貸借をする場合には、次の各号に掲げる賃貸借は、それぞれ当該各号に定める期間を超えることができない。契約でこれより長い期間を定めたときであっても、その期間は、当該各号に定める期間とする。","i":[{"n":"1","t":"一","s":"樹木の栽植又は伐採を目的とする山林の賃貸借　十年","sub":[]},{"n":"2","t":"二","s":"前号に掲げる賃貸借以外の土地の賃貸借　五年","sub":[]},{"n":"3","t":"三","s":"建物の賃貸借　三年","sub":[]},{"n":"4","t":"四","s":"動産の賃貸借　六箇月","sub":[]}]}]}}</script>
+<script type="application/json" id="cover-data">[{"t":"第一編　総則 第一章　通則","a":[{"k":"1","t":"第一条","c":"（基本原則）","u":0},{"k":"2","t":"第二条","c":"（解釈の基準）","u":0}]},{"t":"第一編　総則 第二章　人","a":[{"k":"3","t":"第三条","c":"","u":0},{"k":"3_2","t":"第三条の二","c":"","u":0},{"k":"4","t":"第四条","c":"（成年）","u":1},{"k":"5","t":"第五条","c":"（未成年者の法律行為）","u":1},{"k":"6","t":"第六条","c":"（未成年者の営業の許可）","u":1},{"k":"7","t":"第七条","c":"（後見開始の審判）","u":1},{"k":"8","t":"第八条","c":"（成年被後見人及び成年後見人）","u":1},{"k":"9","t":"第九条","c":"（成年被後見人の法律行為）","u":1},{"k":"10","t":"第十条","c":"（後見開始の審判の取消し）","u":1},{"k":"11","t":"第十一条","c":"（保佐開始の審判）","u":1},{"k":"12","t":"第十二条","c":"（被保佐人及び保佐人）","u":1},{"k":"13","t":"第十三条","c":"（保佐人の同意を要する行為等）","u":1},{"k":"14","t":"第十四条","c":"（保佐開始の審判等の取消し）","u":1},{"k":"15","t":"第十五条","c":"（補助開始の審判）","u":1},{"k":"16","t":"第十六条","c":"（被補助人及び補助人）","u":1},{"k":"17","t":"第十七条","c":"（補助人の同意を要する旨の審判等）","u":1},{"k":"18","t":"第十八条","c":"（補助開始の審判等の取消し）","u":1},{"k":"19","t":"第十九条","c":"（審判相互の関係）","u":1},{"k":"20","t":"第二十条","c":"（制限行為能力者の相手方の催告権）","u":1},{"k":"21","t":"第二十一条","c":"（制限行為能力者の詐術）","u":1},{"k":"22","t":"第二十二条","c":"（住所）","u":0},{"k":"23","t":"第二十三条","c":"（居所）","u":0},{"k":"24","t":"第二十四条","c":"（仮住所）","u":0},{"k":"25","t":"第二十五条","c":"（不在者の財産の管理）","u":0},{"k":"26","t":"第二十六条","c":"（管理人の改任）","u":0},{"k":"27","t":"第二十七条","c":"（管理人の職務）","u":0},{"k":"28","t":"第二十八条","c":"（管理人の権限）","u":0},{"k":"29","t":"第二十九条","c":"（管理人の担保提供及び報酬）","u":0},{"k":"30","t":"第三十条","c":"（失踪の宣告）","u":0},{"k":"31","t":"第三十一条","c":"（失踪の宣告の効力）","u":0},{"k":"32","t":"第三十二条","c":"（失踪の宣告の取消し）","u":0},{"k":"32_2","t":"第三十二条の二","c":"","u":0}]},{"t":"第一編　総則 第三章　法人","a":[{"k":"33","t":"第三十三条","c":"（法人の成立等）","u":0},{"k":"34","t":"第三十四条","c":"（法人の能力）","u":0},{"k":"35","t":"第三十五条","c":"（外国法人）","u":0},{"k":"36","t":"第三十六条","c":"（登記）","u":0},{"k":"37","t":"第三十七条","c":"（外国法人の登記）","u":0},{"k":"38:84","t":"第三十八条から第八十四条まで","c":"","u":2}]},{"t":"第一編　総則 第四章　物","a":[{"k":"85","t":"第八十五条","c":"（定義）","u":0},{"k":"86","t":"第八十六条","c":"（不動産及び動産）","u":0},{"k":"87","t":"第八十七条","c":"（主物及び従物）","u":0},{"k":"88","t":"第八十八条","c":"（天然果実及び法定果実）","u":0},{"k":"89","t":"第八十九条","c":"（果実の帰属）","u":0}]},{"t":"第一編　総則 第五章　法律行為","a":[{"k":"90","t":"第九十条","c":"（公序良俗）","u":0},{"k":"91","t":"第九十一条","c":"（任意規定と異なる意思表示）","u":0},{"k":"92","t":"第九十二条","c":"（任意規定と異なる慣習）","u":0},{"k":"93","t":"第九十三条","c":"（心裡留保）","u":0},{"k":"94","t":"第九十四条","c":"（虚偽表示）","u":0},{"k":"95","t":"第九十五条","c":"（錯誤）","u":0},{"k":"96","t":"第九十六条","c":"（詐欺又は強迫）","u":0},{"k":"97","t":"第九十七条","c":"（意思表示の効力発生時期等）","u":0},{"k":"98","t":"第九十八条","c":"（公示による意思表示）","u":0},{"k":"98_2","t":"第九十八条の二","c":"（意思表示の受領能力）","u":0},{"k":"99","t":"第九十九条","c":"（代理行為の要件及び効果）","u":0},{"k":"100","t":"第百条","c":"（本人のためにすることを示さない意思表示）","u":0},{"k":"101","t":"第百一条","c":"（代理行為の瑕疵）","u":0},{"k":"102","t":"第百二条","c":"（代理人の行為能力）","u":0},{"k":"103","t":"第百三条","c":"（権限の定めのない代理人の権限）","u":0},{"k":"104","t":"第百四条","c":"（任意代理人による復代理人の選任）","u":0},{"k":"105","t":"第百五条","c":"（法定代理人による復代理人の選任）","u":0},{"k":"106","t":"第百六条","c":"（復代理人の権限等）","u":0},{"k":"107","t":"第百七条","c":"（代理権の濫用）","u":0},{"k":"108","t":"第百八条","c":"（自己契約及び双方代理等）","u":0},{"k":"109","t":"第百九条","c":"（代理権授与の表示による表見代理等）","u":0},{"k":"110","t":"第百十条","c":"（権限外の行為の表見代理）","u":0},{"k":"111","t":"第百十一条","c":"（代理権の消滅事由）","u":0},{"k":"112","t":"第百十二条","c":"（代理権消滅後の表見代理等）","u":0},{"k":"113","t":"第百十三条","c":"（無権代理）","u":0},{"k":"114","t":"第百十四条","c":"（無権代理の相手方の催告権）","u":0},{"k":"115","t":"第百十五条","c":"（無権代理の相手方の取消権）","u":0},{"k":"116","t":"第百十六条","c":"（無権代理行為の追認）","u":0},{"k":"117","t":"第百十七条","c":"（無権代理人の責任）","u":0},{"k":"118","t":"第百十八条","c":"（単独行為の無権代理）","u":0},{"k":"119","t":"第百十九条","c":"（無効な行為の追認）","u":0},{"k":"120","t":"第百二十条","c":"（取消権者）","u":1},{"k":"121","t":"第百二十一条","c":"（取消しの効果）","u":1},{"k":"121_2","t":"第百二十一条の二","c":"（原状回復の義務）","u":1},{"k":"122","t":"第百二十二条","c":"（取り消すことができる行為の追認）","u":1},{"k":"123","t":"第百二十三条","c":"（取消し及び追認の方法）","u":1},{"k":"124","t":"第百二十四条","c":"（追認の要件）","u":1},{"k":"125","t":"第百二十五条","c":"（法定追認）","u":1},{"k":"126","t":"第百二十六条","c":"（取消権の期間の制限）","u":1},{"k":"127","t":"第百二十七条","c":"（条件が成就した場合の効果）","u":0},{"k":"128","t":"第百二十八条","c":"（条件の成否未定の間における相手方の利益の侵害の禁止）","u":0},{"k":"129","t":"第百二十九条","c":"（条件の成否未定の間における権利の処分等）","u":0},{"k":"130","t":"第百三十条","c":"（条件の成就の妨害等）","u":0},{"k":"131","t":"第百三十一条","c":"（既成条件）","u":0},{"k":"132","t":"第百三十二条","c":"（不法条件）","u":0},{"k":"133","t":"第百三十三条","c":"（不能条件）","u":0},{"k":"134","t":"第百三十四条","c":"（随意条件）","u":0},{"k":"135","t":"第百三十五条","c":"（期限の到来の効果）","u":0},{"k":"136","t":"第百三十六条","c":"（期限の利益及びその放棄）","u":0},{"k":"137","t":"第百三十七条","c":"（期限の利益の喪失）","u":0}]},{"t":"第一編　総則 第六章　期間の計算","a":[{"k":"138","t":"第百三十八条","c":"（期間の計算の通則）","u":0},{"k":"139","t":"第百三十九条","c":"（期間の起算）","u":0},{"k":"140","t":"第百四十条","c":"","u":0},{"k":"141","t":"第百四十一条","c":"（期間の満了）","u":0},{"k":"142","t":"第百四十二条","c":"","u":0},{"k":"143","t":"第百四十三条","c":"（暦による期間の計算）","u":0}]},{"t":"第一編　総則 第七章　時効","a":[{"k":"144","t":"第百四十四条","c":"（時効の効力）","u":0},{"k":"145","t":"第百四十五条","c":"（時効の援用）","u":0},{"k":"146","t":"第百四十六条","c":"（時効の利益の放棄）","u":0},{"k":"147","t":"第百四十七条","c":"（裁判上の請求等による時効の完成猶予及び更新）","u":0},{"k":"148","t":"第百四十八条","c":"（強制執行等による時効の完成猶予及び更新）","u":0},{"k":"149","t":"第百四十九条","c":"（仮差押え等による時効の完成猶予）","u":0},{"k":"150","t":"第百五十条","c":"（催告による時効の完成猶予）","u":0},{"k":"151","t":"第百五十一条","c":"（協議を行う旨の合意による時効の完成猶予）","u":0},{"k":"152","t":"第百五十二条","c":"（承認による時効の更新）","u":0},{"k":"153","t":"第百五十三条","c":"（時効の完成猶予又は更新の効力が及ぶ者の範囲）","u":0},{"k":"154","t":"第百五十四条","c":"","u":0},{"k":"155:157","t":"第百五十五条から第百五十七条まで","c":"","u":2},{"k":"158","t":"第百五十八条","c":"（未成年者又は成年被後見人と時効の完成猶予）","u":0},{"k":"159","t":"第百五十九条","c":"（夫婦間の権利の時効の完成猶予）","u":0},{"k":"160","t":"第百六十条","c":"（相続財産に関する時効の完成猶予）","u":0},{"k":"161","t":"第百六十一条","c":"（天災等による時効の完成猶予）","u":0},{"k":"162","t":"第百六十二条","c":"（所有権の取得時効）","u":0},{"k":"163","t":"第百六十三条","c":"（所有権以外の財産権の取得時効）","u":0},{"k":"164","t":"第百六十四条","c":"（占有の中止等による取得時効の中断）","u":0},{"k":"165","t":"第百六十五条","c":"","u":0},{"k":"166","t":"第百六十六条","c":"（債権等の消滅時効）","u":0},{"k":"167","t":"第百六十七条","c":"（人の生命又は身体の侵害による損害賠償請求権の消滅時効）","u":0},{"k":"168","t":"第百六十八条","c":"（定期金債権の消滅時効）","u":0},{"k":"169","t":"第百六十九条","c":"（判決で確定した権利の消滅時効）","u":0},{"k":"170:174","t":"第百七十条から第百七十四条まで","c":"","u":2}]},{"t":"第二編　物権 第一章　総則","a":[{"k":"175","t":"第百七十五条","c":"（物権の創設）","u":0},{"k":"176","t":"第百七十六条","c":"（物権の設定及び移転）","u":0},{"k":"177","t":"第百七十七条","c":"（不動産に関する物権の変動の対抗要件）","u":0},{"k":"178","t":"第百七十八条","c":"（動産に関する物権の譲渡の対抗要件）","u":0},{"k":"179","t":"第百七十九条","c":"（混同）","u":0}]},{"t":"第二編　物権 第二章　占有権","a":[{"k":"180","t":"第百八十条","c":"（占有権の取得）","u":0},{"k":"181","t":"第百八十一条","c":"（代理占有）","u":0},{"k":"182","t":"第百八十二条","c":"（現実の引渡し及び簡易の引渡し）","u":0},{"k":"183","t":"第百八十三条","c":"（占有改定）","u":0},{"k":"184","t":"第百八十四条","c":"（指図による占有移転）","u":0},{"k":"185","t":"第百八十五条","c":"（占有の性質の変更）","u":0},{"k":"186","t":"第百八十六条","c":"（占有の態様等に関する推定）","u":0},{"k":"187","t":"第百八十七条","c":"（占有の承継）","u":0},{"k":"188","t":"第百八十八条","c":"（占有物について行使する権利の適法の推定）","u":0},{"k":"189","t":"第百八十九条","c":"（善意の占有者による果実の取得等）","u":0},{"k":"190","t":"第百九十条","c":"（悪意の占有者による果実の返還等）","u":0},{"k":"191","t":"第百九十一条","c":"（占有者による損害賠償）","u":0},{"k":"192","t":"第百九十二条","c":"（即時取得）","u":0},{"k":"193","t":"第百九十三条","c":"（盗品又は遺失物の回復）","u":0},{"k":"194","t":"第百九十四条","c":"","u":0},{"k":"195","t":"第百九十五条","c":"（動物の占有による権利の取得）","u":0},{"k":"196","t":"第百九十六条","c":"（占有者による費用の償還請求）","u":0},{"k":"197","t":"第百九十七条","c":"（占有の訴え）","u":0},{"k":"198","t":"第百九十八条","c":"（占有保持の訴え）","u":0},{"k":"199","t":"第百九十九条","c":"（占有保全の訴え）","u":0},{"k":"200","t":"第二百条","c":"（占有回収の訴え）","u":0},{"k":"201","t":"第二百一条","c":"（占有の訴えの提起期間）","u":0},{"k":"202","t":"第二百二条","c":"（本権の訴えとの関係）","u":0},{"k":"203","t":"第二百三条","c":"（占有権の消滅事由）","u":0},{"k":"204","t":"第二百四条","c":"（代理占有権の消滅事由）","u":0},{"k":"205","t":"第二百五条","c":"","u":0}]},{"t":"第二編　物権 第三章　所有権","a":[{"k":"206","t":"第二百六条","c":"（所有権の内容）","u":0},{"k":"207","t":"第二百七条","c":"（土地所有権の範囲）","u":0},{"k":"208","t":"第二百八条","c":"","u":2},{"k":"209","t":"第二百九条","c":"（隣地の使用）","u":0},{"k":"210","t":"第二百十条","c":"（公道に至るための他の土地の通行権）","u":0},{"k":"211","t":"第二百十一条","c":"","u":0},{"k":"212","t":"第二百十二条","c":"","u":0},{"k":"213","t":"第二百十三条","c":"","u":0},{"k":"213_2","t":"第二百十三条の二","c":"（継続的給付を受けるための設備の設置権等）","u":0},{"k":"213_3","t":"第二百十三条の三","c":"","u":0},{"k":"214","t":"第二百十四条","c":"（自然水流に対する妨害の禁止）","u":0},{"k":"215","t":"第二百十五条","c":"（水流の障害の除去）","u":0},{"k":"216","t":"第二百十六条","c":"（水流に関する工作物の修繕等）","u":0},{"k":"217","t":"第二百十七条","c":"（費用の負担についての慣習）","u":0},{"k":"218","t":"第二百十八条","c":"（雨水を隣地に注ぐ工作物の設置の禁止）","u":0},{"k":"219","t":"第二百十九条","c":"（水流の変更）","u":0},{"k":"220","t":"第二百二十条","c":"（排水のための低地の通水）","u":0},{"k":"221","t":"第二百二十一条","c":"（通水用工作物の使用）","u":0},{"k":"222","t":"第二百二十二条","c":"（堰の設置及び使用）","u":0},{"k":"223","t":"第二百二十三条","c":"（境界標の設置）","u":0},{"k":"224","t":"第二百二十四条","c":"（境界標の設置及び保存の費用）","u":0},{"k":"225","t":"第二百二十五条","c":"（囲障の設置）","u":0},{"k":"226","t":"第二百二十六条","c":"（囲障の設置及び保存の費用）","u":0},{"k":"227","t":"第二百二十七条","c":"（相隣者の一人による囲障の設置）","u":0},{"k":"228","t":"第二百二十八条","c":"（囲障の設置等に関する慣習）","u":0},{"k":"229","t":"第二百二十九条","c":"（境界標等の共有の推定）","u":0},{"k":"230","t":"第二百三十条","c":"","u":0},{"k":"231","t":"第二百三十一条","c":"（共有の障壁の高さを増す工事）","u":0},{"k":"232","t":"第二百三十二条","c":"","u":0},{"k":"233","t":"第二百三十三条","c":"（竹木の枝の切除及び根の切取り）","u":0},{"k":"234","t":"第二百三十四条","c":"（境界線付近の建築の制限）","u":0},{"k":"235","t":"第二百三十五条","c":"","u":0},{"k":"236","t":"第二百三十六条","c":"（境界線付近の建築に関する慣習）","u":0},{"k":"237","t":"第二百三十七条","c":"（境界線付近の掘削の制限）","u":0},{"k":"238","t":"第二百三十八条","c":"（境界線付近の掘削に関する注意義務）","u":0},{"k":"239","t":"第二百三十九条","c":"（無主物の帰属）","u":0},{"k":"240","t":"第二百四十条","c":"（遺失物の拾得）","u":0},{"k":"241","t":"第二百四十一条","c":"（埋蔵物の発見）","u":0},{"k":"242","t":"第二百四十二条","c":"（不動産の付合）","u":0},{"k":"243","t":"第二百四十三条","c":"（動産の付合）","u":0},{"k":"244","t":"第二百四十四条","c":"","u":0},{"k":"245","t":"第二百四十五条","c":"（混和）","u":0},{"k":"246","t":"第二百四十六条","c":"（加工）","u":0},{"k":"247","t":"第二百四十七条","c":"（付合、混和又は加工の効果）","u":0},{"k":"248","t":"第二百四十八条","c":"（付合、混和又は加工に伴う償金の請求）","u":0},{"k":"249","t":"第二百四十九条","c":"（共有物の使用）","u":0},{"k":"250","t":"第二百五十条","c":"（共有持分の割合の推定）","u":0},{"k":"251","t":"第二百五十一条","c":"（共有物の変更）","u":0},{"k":"252","t":"第二百五十二条","c":"（共有物の管理）","u":0},{"k":"252_2","t":"第二百五十二条の二","c":"（共有物の管理者）","u":0},{"k":"253","t":"第二百五十三条","c":"（共有物に関する負担）","u":0},{"k":"254","t":"第二百五十四条","c":"（共有物についての債権）","u":0},{"k":"255","t":"第二百五十五条","c":"（持分の放棄及び共有者の死亡）","u":0},{"k":"256","t":"第二百五十六条","c":"（共有物の分割請求）","u":0},{"k":"257","t":"第二百五十七条","c":"","u":0},{"k":"258","t":"第二百五十八条","c":"（裁判による共有物の分割）","u":0},{"k":"258_2","t":"第二百五十八条の二","c":"","u":0},{"k":"259","t":"第二百五十九条","c":"（共有に関する債権の弁済）","u":0},{"k":"260","t":"第二百六十条","c":"（共有物の分割への参加）","u":0},{"k":"261","t":"第二百六十一条","c":"（分割における共有者の担保責任）","u":0},{"k":"262","t":"第二百六十二条","c":"（共有物に関する証書）","u":0},{"k":"262_2","t":"第二百六十二条の二","c":"（所在等不明共有者の持分の取得）","u":0},{"k":"262_3","t":"第二百六十二条の三","c":"（所在等不明共有者の持分の譲渡）","u":0},{"k":"263","t":"第二百六十三条","c":"（共有の性質を有する入会権）","u":0},{"k":"264","t":"第二百六十四条","c":"（準共有）","u":0},{"k":"264_2","t":"第二百六十四条の二","c":"（所有者不明土地管理命令）","u":0},{"k":"264_3","t":"第二百六十四条の三","c":"（所有者不明土地管理人の権限）","u":0},{"k":"264_4","t":"第二百六十四条の四","c":"（所有者不明土地等に関する訴えの取扱い）","u":0},{"k":"264_5","t":"第二百六十四条の五","c":"（所有者不明土地管理人の義務）","u":0},{"k":"264_6","t":"第二百六十四条の六","c":"（所有者不明土地管理人の解任及び辞任）","u":0},{"k":"264_7","t":"第二百六十四条の七","c":"（所有者不明土地管理人の報酬等）","u":0},{"k":"264_8","t":"第二百六十四条の八","c":"（所有者不明建物管理命令）","u":0},{"k":"264_9","t":"第二百六十四条の九","c":"（管理不全土地管理命令）","u":0},{"k":"264_10","t":"第二百六十四条の十","c":"（管理不全土地管理人の権限）","u":0},{"k":"264_11","t":"第二百六十四条の十一","c":"（管理不全土地管理人の義務）","u":0},{"k":"264_12","t":"第二百六十四条の十二","c":"（管理不全土地管理人の解任及び辞任）","u":0},{"k":"264_13","t":"第二百六十四条の十三","c":"（管理不全土地管理人の報酬等）","u":0},{"k":"264_14","t":"第二百六十四条の十四","c":"（管理不全建物管理命令）","u":0}]},{"t":"第二編　物権 第四章　地上権","a":[{"k":"265","t":"第二百六十五条","c":"（地上権の内容）","u":0},{"k":"266","t":"第二百六十六条","c":"（地代）","u":0},{"k":"267","t":"第二百六十七条","c":"（相隣関係の規定の準用）","u":0},{"k":"268","t":"第二百六十八条","c":"（地上権の存続期間）","u":0},{"k":"269","t":"第二百六十九条","c":"（工作物等の収去等）","u":0},{"k":"269_2","t":"第二百六十九条の二","c":"（地下又は空間を目的とする地上権）","u":0}]},{"t":"第二編　物権 第五章　永小作権","a":[{"k":"270","t":"第二百七十条","c":"（永小作権の内容）","u":0},{"k":"271","t":"第二百七十一条","c":"（永小作人による土地の変更の制限）","u":0},{"k":"272","t":"第二百七十二条","c":"（永小作権の譲渡又は土地の賃貸）","u":0},{"k":"273","t":"第二百七十三条","c":"（賃貸借に関する規定の準用）","u":0},{"k":"274","t":"第二百七十四条","c":"（小作料の減免）","u":0},{"k":"275","t":"第二百七十五条","c":"（永小作権の放棄）","u":0},{"k":"276","t":"第二百七十六条","c":"（永小作権の消滅請求）","u":0},{"k":"277","t":"第二百七十七条","c":"（永小作権に関する慣習）","u":0},{"k":"278","t":"第二百七十八条","c":"（永小作権の存続期間）","u":0},{"k":"279","t":"第二百七十九条","c":"（工作物等の収去等）","u":0}]},{"t":"第二編　物権 第六章　地役権","a":[{"k":"280","t":"第二百八十条","c":"（地役権の内容）","u":0},{"k":"281","t":"第二百八十一条","c":"（地役権の付従性）","u":0},{"k":"282","t":"第二百八十二条","c":"（地役権の不可分性）","u":0},{"k":"283","t":"第二百八十三条","c":"（地役権の時効取得）","u":0},{"k":"284","t":"第二百八十四条","c":"","u":0},{"k":"285","t":"第二百八十五条","c":"（用水地役権）","u":0},{"k":"286","t":"第二百八十六条","c":"（承役地の所有者の工作物の設置義務等）","u":0},{"k":"287","t":"第二百八十七条","c":"","u":0},{"k":"288","t":"第二百八十八条","c":"（承役地の所有者の工作物の使用）","u":0},{"k":"289","t":"第二百八十九条","c":"（承役地の時効取得による地役権の消滅）","u":0},{"k":"290","t":"第二百九十条","c":"","u":0},{"k":"291","t":"第二百九十一条","c":"（地役権の消滅時効）","u":0},{"k":"292","t":"第二百九十二条","c":"","u":0},{"k":"293","t":"第二百九十三条","c":"","u":0},{"k":"294","t":"第二百九十四条","c":"（共有の性質を有しない入会権）","u":0}]},{"t":"第二編　物権 第七章　留置権","a":[{"k":"295","t":"第二百九十五条","c":"（留置権の内容）","u":0},{"k":"296","t":"第二百九十六条","c":"（留置権の不可分性）","u":0},{"k":"297","t":"第二百九十七条","c":"（留置権者による果実の収取）","u":0},{"k":"298","t":"第二百九十八条","c":"（留置権者による留置物の保管等）","u":0},{"k":"299","t":"第二百九十九条","c":"（留置権者による費用の償還請求）","u":0},{"k":"300","t":"第三百条","c":"（留置権の行使と債権の消滅時効）","u":0},{"k":"301","t":"第三百一条","c":"（担保の供与による留置権の消滅）","u":0},{"k":"302","t":"第三百二条","c":"（占有の喪失による留置権の消滅）","u":0}]},{"t":"第二編　物権 第八章　先取特権","a":[{"k":"303","t":"第三百三条","c":"（先取特権の内容）","u":0},{"k":"304","t":"第三百四条","c":"（物上代位）","u":0},{"k":"305","t":"第三百五条","c":"（先取特権の不可分性）","u":0},{"k":"306","t":"第三百六条","c":"（一般の先取特権）","u":0},{"k":"307","t":"第三百七条","c":"（共益費用の先取特権）","u":0},{"k":"308","t":"第三百八条","c":"（雇用関係の先取特権）","u":0},{"k":"308_2","t":"第三百八条の二","c":"（子の監護費用の先取特権）","u":0},{"k":"309","t":"第三百九条","c":"（葬式費用の先取特権）","u":0},{"k":"310","t":"第三百十条","c":"（日用品供給の先取特権）","u":0},{"k":"311","t":"第三百十一条","c":"（動産の先取特権）","u":0},{"k":"312","t":"第三百十二条","c":"（不動産賃貸の先取特権）","u":0},{"k":"313","t":"第三百十三条","c":"（不動産賃貸の先取特権の目的物の範囲）","u":0},{"k":"314","t":"第三百十四条","c":"","u":0},{"k":"315","t":"第三百十五条","c":"（不動産賃貸の先取特権の被担保債権の範囲）","u":0},{"k":"316","t":"第三百十六条","c":"","u":0},{"k":"317","t":"第三百十七条","c":"（旅館宿泊の先取特権）","u":0},{"k":"318","t":"第三百十八条","c":"（運輸の先取特権）","u":0},{"k":"319","t":"第三百十九条","c":"（即時取得の規定の準用）","u":0},{"k":"320","t":"第三百二十条","c":"（動産保存の先取特権）","u":0},{"k":"321","t":"第三百二十一条","c":"（動産売買の先取特権）","u":0},{"k":"322","t":"第三百二十二条","c":"（種苗又は肥料の供給の先取特権）","u":0},{"k":"323","t":"第三百二十三条","c":"（農業労務の先取特権）","u":0},{"k":"324","t":"第三百二十四条","c":"（工業労務の先取特権）","u":0},{"k":"325","t":"第三百二十五条","c":"（不動産の先取特権）","u":0},{"k":"326","t":"第三百二十六条","c":"（不動産保存の先取特権）","u":0},{"k":"327","t":"第三百二十七条","c":"（不動産工事の先取特権）","u":0},{"k":"328","t":"第三百二十八条","c":"（不動産売買の先取特権）","u":0},{"k":"329","t":"第三百二十九条","c":"（一般の先取特権の順位）","u":0},{"k":"330","t":"第三百三十条","c":"（動産の先取特権の順位）","u":0},{"k":"331","t":"第三百三十一条","c":"（不動産の先取特権の順位）","u":0},{"k":"332","t":"第三百三十二条","c":"（同一順位の先取特権）","u":0},{"k":"333","t":"第三百三十三条","c":"（先取特権と第三取得者）","u":0},{"k":"334","t":"第三百三十四条","c":"（先取特権と動産質権との競合）","u":0},{"k":"335","t":"第三百三十五条","c":"（一般の先取特権の効力）","u":0},{"k":"336","t":"第三百三十六条","c":"（一般の先取特権の対抗力）","u":0},{"k":"337","t":"第三百三十七条","c":"（不動産保存の先取特権の登記）","u":0},{"k":"338","t":"第三百三十八条","c":"（不動産工事の先取特権の登記）","u":0},{"k":"339","t":"第三百三十九条","c":"（登記をした不動産保存又は不動産工事の先取特権）","u":0},{"k":"340","t":"第三百四十条","c":"（不動産売買の先取特権の登記）","u":0},{"k":"341","t":"第三百四十一条","c":"（抵当権に関する規定の準用）","u":0}]},{"t":"第二編　物権 第九章　質権","a":[{"k":"342","t":"第三百四十二条","c":"（質権の内容）","u":0},{"k":"343","t":"第三百四十三条","c":"（質権の目的）","u":0},{"k":"344","t":"第三百四十四条","c":"（質権の設定）","u":0},{"k":"345","t":"第三百四十五条","c":"（質権設定者による代理占有の禁止）","u":0},{"k":"346","t":"第三百四十六条","c":"（質権の被担保債権の範囲）","u":0},{"k":"347","t":"第三百四十七条","c":"（質物の留置）","u":0},{"k":"348","t":"第三百四十八条","c":"（転質）","u":0},{"k":"349","t":"第三百四十九条","c":"（契約による質物の処分の禁止）","u":0},{"k":"350","t":"第三百五十条","c":"（留置権及び先取特権の規定の準用）","u":0},{"k":"351","t":"第三百五十一条","c":"（物上保証人の求償権）","u":0},{"k":"352","t":"第三百五十二条","c":"（動産質の対抗要件）","u":0},{"k":"353","t":"第三百五十三条","c":"（質物の占有の回復）","u":0},{"k":"354","t":"第三百五十四条","c":"（動産質権の実行）","u":0},{"k":"355","t":"第三百五十五条","c":"（動産質権の順位）","u":0},{"k":"356","t":"第三百五十六条","c":"（不動産質権者による使用及び収益）","u":0},{"k":"357","t":"第三百五十七条","c":"（不動産質権者による管理の費用等の負担）","u":0},{"k":"358","t":"第三百五十八条","c":"（不動産質権者による利息の請求の禁止）","u":0},{"k":"359","t":"第三百五十九条","c":"（設定行為に別段の定めがある場合等）","u":0},{"k":"360","t":"第三百六十条","c":"（不動産質権の存続期間）","u":0},{"k":"361","t":"第三百六十一条","c":"（抵当権の規定の準用）","u":0},{"k":"362","t":"第三百六十二条","c":"（権利質の目的等）","u":0},{"k":"363","t":"第三百六十三条","c":"","u":2},{"k":"364","t":"第三百六十四条","c":"（債権を目的とする質権の対抗要件）","u":0},{"k":"365","t":"第三百六十五条","c":"","u":2},{"k":"366","t":"第三百六十六条","c":"（質権者による債権の取立て等）","u":0},{"k":"367:368","t":"第三百六十七条及び第三百六十八条","c":"","u":2}]},{"t":"第二編　物権 第十章　抵当権","a":[{"k":"369","t":"第三百六十九条","c":"（抵当権の内容）","u":0},{"k":"370","t":"第三百七十条","c":"（抵当権の効力の及ぶ範囲）","u":0},{"k":"371","t":"第三百七十一条","c":"","u":0},{"k":"372","t":"第三百七十二条","c":"（留置権等の規定の準用）","u":0},{"k":"373","t":"第三百七十三条","c":"（抵当権の順位）","u":0},{"k":"374","t":"第三百七十四条","c":"（抵当権の順位の変更）","u":0},{"k":"375","t":"第三百七十五条","c":"（抵当権の被担保債権の範囲）","u":0},{"k":"376","t":"第三百七十六条","c":"（抵当権の処分）","u":0},{"k":"377","t":"第三百七十七条","c":"（抵当権の処分の対抗要件）","u":0},{"k":"378","t":"第三百七十八条","c":"（代価弁済）","u":0},{"k":"379","t":"第三百七十九条","c":"（抵当権消滅請求）","u":0},{"k":"380","t":"第三百八十条","c":"","u":0},{"k":"381","t":"第三百八十一条","c":"","u":0},{"k":"382","t":"第三百八十二条","c":"（抵当権消滅請求の時期）","u":0},{"k":"383","t":"第三百八十三条","c":"（抵当権消滅請求の手続）","u":0},{"k":"384","t":"第三百八十四条","c":"（債権者のみなし承諾）","u":0},{"k":"385","t":"第三百八十五条","c":"（競売の申立ての通知）","u":0},{"k":"386","t":"第三百八十六条","c":"（抵当権消滅請求の効果）","u":0},{"k":"387","t":"第三百八十七条","c":"（抵当権者の同意の登記がある場合の賃貸借の対抗力）","u":0},{"k":"388","t":"第三百八十八条","c":"（法定地上権）","u":0},{"k":"389","t":"第三百八十九条","c":"（抵当地の上の建物の競売）","u":0},{"k":"390","t":"第三百九十条","c":"（抵当不動産の第三取得者による買受け）","u":0},{"k":"391","t":"第三百九十一条","c":"（抵当不動産の第三取得者による費用の償還請求）","u":0},{"k":"392","t":"第三百九十二条","c":"（共同抵当における代価の配当）","u":0},{"k":"393","t":"第三百九十三条","c":"（共同抵当における代位の付記登記）","u":0},{"k":"394","t":"第三百九十四条","c":"（抵当不動産以外の財産からの弁済）","u":0},{"k":"395","t":"第三百九十五条","c":"（抵当建物使用者の引渡しの猶予）","u":0},{"k":"396","t":"第三百九十六条","c":"（抵当権の消滅時効）","u":0},{"k":"397","t":"第三百九十七条","c":"（抵当不動産の時効取得による抵当権の消滅）","u":0},{"k":"398","t":"第三百九十八条","c":"（抵当権の目的である地上権等の放棄）","u":0},{"k":"398_2","t":"第三百九十八条の二","c":"（根抵当権）","u":0},{"k":"398_3","t":"第三百九十八条の三","c":"（根抵当権の被担保債権の範囲）","u":0},{"k":"398_4","t":"第三百九十八条の四","c":"（根抵当権の被担保債権の範囲及び債務者の変更）","u":0},{"k":"398_5","t":"第三百九十八条の五","c":"（根抵当権の極度額の変更）","u":0},{"k":"398_6","t":"第三百九十八条の六","c":"（根抵当権の元本確定期日の定め）","u":0},{"k":"398_7","t":"第三百九十八条の七","c":"（根抵当権の被担保債権の譲渡等）","u":0},{"k":"398_8","t":"第三百九十八条の八","c":"（根抵当権者又は債務者の相続）","u":0},{"k":"398_9","t":"第三百九十八条の九","c":"（根抵当権者又は債務者の合併）","u":0},{"k":"398_10","t":"第三百九十八条の十","c":"（根抵当権者又は債務者の会社分割）","u":0},{"k":"398_11","t":"第三百九十八条の十一","c":"（根抵当権の処分）","u":0},{"k":"398_12","t":"第三百九十八条の十二","c":"（根抵当権の譲渡）","u":0},{"k":"398_13","t":"第三百九十八条の十三","c":"（根抵当権の一部譲渡）","u":0},{"k":"398_14","t":"第三百九十八条の十四","c":"（根抵当権の共有）","u":0},{"k":"398_15","t":"第三百九十八条の十五","c":"（抵当権の順位の譲渡又は放棄と根抵当権の譲渡又は一部譲渡）","u":0},{"k":"398_16","t":"第三百九十八条の十六","c":"（共同根抵当）","u":0},{"k":"398_17","t":"第三百九十八条の十七","c":"（共同根抵当の変更等）","u":0},{"k":"398_18","t":"第三百九十八条の十八","c":"（累積根抵当）","u":0},{"k":"398_19","t":"第三百九十八条の十九","c":"（根抵当権の元本の確定請求）","u":0},{"k":"398_20","t":"第三百九十八条の二十","c":"（根抵当権の元本の確定事由）","u":0},{"k":"398_21","t":"第三百九十八条の二十一","c":"（根抵当権の極度額の減額請求）","u":0},{"k":"398_22","t":"第三百九十八条の二十二","c":"（根抵当権の消滅請求）","u":0}]},{"t":"第三編　債権 第一章　総則","a":[{"k":"399","t":"第三百九十九条","c":"（債権の目的）","u":0},{"k":"400","t":"第四百条","c":"（特定物の引渡しの場合の注意義務）","u":0},{"k":"401","t":"第四百一条","c":"（種類債権）","u":0},{"k":"402","t":"第四百二条","c":"（金銭債権）","u":0},{"k":"403","t":"第四百三条","c":"","u":0},{"k":"404","t":"第四百四条","c":"（法定利率）","u":0},{"k":"405","t":"第四百五条","c":"（利息の元本への組入れ）","u":0},{"k":"406","t":"第四百六条","c":"（選択債権における選択権の帰属）","u":0},{"k":"407","t":"第四百七条","c":"（選択権の行使）","u":0},{"k":"408","t":"第四百八条","c":"（選択権の移転）","u":0},{"k":"409","t":"第四百九条","c":"（第三者の選択権）","u":0},{"k":"410","t":"第四百十条","c":"（不能による選択債権の特定）","u":0},{"k":"411","t":"第四百十一条","c":"（選択の効力）","u":0},{"k":"412","t":"第四百十二条","c":"（履行期と履行遅滞）","u":0},{"k":"412_2","t":"第四百十二条の二","c":"（履行不能）","u":0},{"k":"413","t":"第四百十三条","c":"（受領遅滞）","u":0},{"k":"413_2","t":"第四百十三条の二","c":"（履行遅滞中又は受領遅滞中の履行不能と帰責事由）","u":0},{"k":"414","t":"第四百十四条","c":"（履行の強制）","u":0},{"k":"415","t":"第四百十五条","c":"（債務不履行による損害賠償）","u":0},{"k":"416","t":"第四百十六条","c":"（損害賠償の範囲）","u":0},{"k":"417","t":"第四百十七条","c":"（損害賠償の方法）","u":0},{"k":"417_2","t":"第四百十七条の二","c":"（中間利息の控除）","u":0},{"k":"418","t":"第四百十八条","c":"（過失相殺）","u":0},{"k":"419","t":"第四百十九条","c":"（金銭債務の特則）","u":0},{"k":"420","t":"第四百二十条","c":"（賠償額の予定）","u":0},{"k":"421","t":"第四百二十一条","c":"","u":0},{"k":"422","t":"第四百二十二条","c":"（損害賠償による代位）","u":0},{"k":"422_2","t":"第四百二十二条の二","c":"（代償請求権）","u":0},{"k":"423","t":"第四百二十三条","c":"（債権者代位権の要件）","u":0},{"k":"423_2","t":"第四百二十三条の二","c":"（代位行使の範囲）","u":0},{"k":"423_3","t":"第四百二十三条の三","c":"（債権者への支払又は引渡し）","u":0},{"k":"423_4","t":"第四百二十三条の四","c":"（相手方の抗弁）","u":0},{"k":"423_5","t":"第四百二十三条の五","c":"（債務者の取立てその他の処分の権限等）","u":0},{"k":"423_6","t":"第四百二十三条の六","c":"（被代位権利の行使に係る訴えを提起した場合の訴訟告知）","u":0},{"k":"423_7","t":"第四百二十三条の七","c":"（登記又は登録の請求権を保全するための債権者代位権）","u":0},{"k":"424","t":"第四百二十四条","c":"（詐害行為取消請求）","u":0},{"k":"424_2","t":"第四百二十四条の二","c":"（相当の対価を得てした財産の処分行為の特則）","u":0},{"k":"424_3","t":"第四百二十四条の三","c":"（特定の債権者に対する担保の供与等の特則）","u":0},{"k":"424_4","t":"第四百二十四条の四","c":"（過大な代物弁済等の特則）","u":0},{"k":"424_5","t":"第四百二十四条の五","c":"（転得者に対する詐害行為取消請求）","u":0},{"k":"424_6","t":"第四百二十四条の六","c":"（財産の返還又は価額の償還の請求）","u":0},{"k":"424_7","t":"第四百二十四条の七","c":"（被告及び訴訟告知）","u":0},{"k":"424_8","t":"第四百二十四条の八","c":"（詐害行為の取消しの範囲）","u":0},{"k":"424_9","t":"第四百二十四条の九","c":"（債権者への支払又は引渡し）","u":0},{"k":"425","t":"第四百二十五条","c":"（認容判決の効力が及ぶ者の範囲）","u":0},{"k":"425_2","t":"第四百二十五条の二","c":"（債務者の受けた反対給付に関する受益者の権利）","u":0},{"k":"425_3","t":"第四百二十五条の三","c":"（受益者の債権の回復）","u":0},{"k":"425_4","t":"第四百二十五条の四","c":"（詐害行為取消請求を受けた転得者の権利）","u":0},{"k":"426","t":"第四百二十六条","c":"","u":0},{"k":"427","t":"第四百二十七条","c":"（分割債権及び分割債務）","u":0},{"k":"428","t":"第四百二十八条","c":"（不可分債権）","u":0},{"k":"429","t":"第四百二十九条","c":"（不可分債権者の一人との間の更改又は免除）","u":0},{"k":"430","t":"第四百三十条","c":"（不可分債務）","u":0},{"k":"431","t":"第四百三十一条","c":"（可分債権又は可分債務への変更）","u":0},{"k":"432","t":"第四百三十二条","c":"（連帯債権者による履行の請求等）","u":0},{"k":"433","t":"第四百三十三条","c":"（連帯債権者の一人との間の更改又は免除）","u":0},{"k":"434","t":"第四百三十四条","c":"（連帯債権者の一人との間の相殺）","u":0},{"k":"435","t":"第四百三十五条","c":"（連帯債権者の一人との間の混同）","u":0},{"k":"435_2","t":"第四百三十五条の二","c":"（相対的効力の原則）","u":0},{"k":"436","t":"第四百三十六条","c":"（連帯債務者に対する履行の請求）","u":0},{"k":"437","t":"第四百三十七条","c":"（連帯債務者の一人についての法律行為の無効等）","u":0},{"k":"438","t":"第四百三十八条","c":"（連帯債務者の一人との間の更改）","u":0},{"k":"439","t":"第四百三十九条","c":"（連帯債務者の一人による相殺等）","u":0},{"k":"440","t":"第四百四十条","c":"（連帯債務者の一人との間の混同）","u":0},{"k":"441","t":"第四百四十一条","c":"（相対的効力の原則）","u":0},{"k":"442","t":"第四百四十二条","c":"（連帯債務者間の求償権）","u":0},{"k":"443","t":"第四百四十三条","c":"（通知を怠った連帯債務者の求償の制限）","u":0},{"k":"444","t":"第四百四十四条","c":"（償還をする資力のない者の負担部分の分担）","u":0},{"k":"445","t":"第四百四十五条","c":"（連帯債務者の一人との間の免除等と求償権）","u":0},{"k":"446","t":"第四百四十六条","c":"（保証人の責任等）","u":0},{"k":"447","t":"第四百四十七条","c":"（保証債務の範囲）","u":0},{"k":"448","t":"第四百四十八条","c":"（保証人の負担と主たる債務の目的又は態様）","u":0},{"k":"449","t":"第四百四十九条","c":"（取り消すことができる債務の保証）","u":0},{"k":"450","t":"第四百五十条","c":"（保証人の要件）","u":0},{"k":"451","t":"第四百五十一条","c":"（他の担保の供与）","u":0},{"k":"452","t":"第四百五十二条","c":"（催告の抗弁）","u":0},{"k":"453","t":"第四百五十三条","c":"（検索の抗弁）","u":0},{"k":"454","t":"第四百五十四条","c":"（連帯保証の場合の特則）","u":0},{"k":"455","t":"第四百五十五条","c":"（催告の抗弁及び検索の抗弁の効果）","u":0},{"k":"456","t":"第四百五十六条","c":"（数人の保証人がある場合）","u":0},{"k":"457","t":"第四百五十七条","c":"（主たる債務者について生じた事由の効力）","u":0},{"k":"458","t":"第四百五十八条","c":"（連帯保証人について生じた事由の効力）","u":0},{"k":"458_2","t":"第四百五十八条の二","c":"（主たる債務の履行状況に関する情報の提供義務）","u":0},{"k":"458_3","t":"第四百五十八条の三","c":"（主たる債務者が期限の利益を喪失した場合における情報の提供義務）","u":0},{"k":"459","t":"第四百五十九条","c":"（委託を受けた保証人の求償権）","u":0},{"k":"459_2","t":"第四百五十九条の二","c":"（委託を受けた保証人が弁済期前に弁済等をした場合の求償権）","u":0},{"k":"460","t":"第四百六十条","c":"（委託を受けた保証人の事前の求償権）","u":0},{"k":"461","t":"第四百六十一条","c":"（主たる債務者が保証人に対して償還をする場合）","u":0},{"k":"462","t":"第四百六十二条","c":"（委託を受けない保証人の求償権）","u":0},{"k":"463","t":"第四百六十三条","c":"（通知を怠った保証人の求償の制限等）","u":0},{"k":"464","t":"第四百六十四条","c":"（連帯債務又は不可分債務の保証人の求償権）","u":0},{"k":"465","t":"第四百六十五条","c":"（共同保証人間の求償権）","u":0},{"k":"465_2","t":"第四百六十五条の二","c":"（個人根保証契約の保証人の責任等）","u":0},{"k":"465_3","t":"第四百六十五条の三","c":"（個人貸金等根保証契約の元本確定期日）","u":0},{"k":"465_4","t":"第四百六十五条の四","c":"（個人根保証契約の元本の確定事由）","u":0},{"k":"465_5","t":"第四百六十五条の五","c":"（保証人が法人である根保証契約の求償権）","u":0},{"k":"465_6","t":"第四百六十五条の六","c":"（公正証書の作成と保証の効力）","u":0},{"k":"465_7","t":"第四百六十五条の七","c":"（保証に係る公正証書の方式の特則）","u":0},{"k":"465_8","t":"第四百六十五条の八","c":"（公正証書の作成と求償権についての保証の効力）","u":0},{"k":"465_9","t":"第四百六十五条の九","c":"（公正証書の作成と保証の効力に関する規定の適用除外）","u":0},{"k":"465_10","t":"第四百六十五条の十","c":"（契約締結時の情報の提供義務）","u":0},{"k":"466","t":"第四百六十六条","c":"（債権の譲渡性）","u":0},{"k":"466_2","t":"第四百六十六条の二","c":"（譲渡制限の意思表示がされた債権に係る債務者の供託）","u":0},{"k":"466_3","t":"第四百六十六条の三","c":"","u":0},{"k":"466_4","t":"第四百六十六条の四","c":"（譲渡制限の意思表示がされた債権の差押え）","u":0},{"k":"466_5","t":"第四百六十六条の五","c":"（預金債権又は貯金債権に係る譲渡制限の意思表示の効力）","u":0},{"k":"466_6","t":"第四百六十六条の六","c":"（将来債権の譲渡性）","u":0},{"k":"467","t":"第四百六十七条","c":"（債権の譲渡の対抗要件）","u":0},{"k":"468","t":"第四百六十八条","c":"（債権の譲渡における債務者の抗弁）","u":0},{"k":"469","t":"第四百六十九条","c":"（債権の譲渡における相殺権）","u":0},{"k":"470","t":"第四百七十条","c":"（併存的債務引受の要件及び効果）","u":0},{"k":"471","t":"第四百七十一条","c":"（併存的債務引受における引受人の抗弁等）","u":0},{"k":"472","t":"第四百七十二条","c":"（免責的債務引受の要件及び効果）","u":0},{"k":"472_2","t":"第四百七十二条の二","c":"（免責的債務引受における引受人の抗弁等）","u":0},{"k":"472_3","t":"第四百七十二条の三","c":"（免責的債務引受における引受人の求償権）","u":0},{"k":"472_4","t":"第四百七十二条の四","c":"（免責的債務引受による担保の移転）","u":0},{"k":"473","t":"第四百七十三条","c":"（弁済）","u":0},{"k":"474","t":"第四百七十四条","c":"（第三者の弁済）","u":0},{"k":"475","t":"第四百七十五条","c":"（弁済として引き渡した物の取戻し）","u":0},{"k":"476","t":"第四百七十六条","c":"（弁済として引き渡した物の消費又は譲渡がされた場合の弁済の効力等）","u":0},{"k":"477","t":"第四百七十七条","c":"（預金又は貯金の口座に対する払込みによる弁済）","u":0},{"k":"478","t":"第四百七十八条","c":"（受領権者としての外観を有する者に対する弁済）","u":0},{"k":"479","t":"第四百七十九条","c":"（受領権者以外の者に対する弁済）","u":0},{"k":"480","t":"第四百八十条","c":"","u":2},{"k":"481","t":"第四百八十一条","c":"（差押えを受けた債権の第三債務者の弁済）","u":0},{"k":"482","t":"第四百八十二条","c":"（代物弁済）","u":0},{"k":"483","t":"第四百八十三条","c":"（特定物の現状による引渡し）","u":0},{"k":"484","t":"第四百八十四条","c":"（弁済の場所及び時間）","u":0},{"k":"485","t":"第四百八十五条","c":"（弁済の費用）","u":0},{"k":"486","t":"第四百八十六条","c":"（受取証書の交付請求等）","u":0},{"k":"487","t":"第四百八十七条","c":"（債権証書の返還請求）","u":0},{"k":"488","t":"第四百八十八条","c":"（同種の給付を目的とする数個の債務がある場合の充当）","u":0},{"k":"489","t":"第四百八十九条","c":"（元本、利息及び費用を支払うべき場合の充当）","u":0},{"k":"490","t":"第四百九十条","c":"（合意による弁済の充当）","u":0},{"k":"491","t":"第四百九十一条","c":"（数個の給付をすべき場合の充当）","u":0},{"k":"492","t":"第四百九十二条","c":"（弁済の提供の効果）","u":0},{"k":"493","t":"第四百九十三条","c":"（弁済の提供の方法）","u":0},{"k":"494","t":"第四百九十四条","c":"（供託）","u":0},{"k":"495","t":"第四百九十五条","c":"（供託の方法）","u":0},{"k":"496","t":"第四百九十六条","c":"（供託物の取戻し）","u":0},{"k":"497","t":"第四百九十七条","c":"（供託に適しない物等）","u":0},{"k":"498","t":"第四百九十八条","c":"（供託物の還付請求等）","u":0},{"k":"499","t":"第四百九十九条","c":"（弁済による代位の要件）","u":0},{"k":"500","t":"第五百条","c":"","u":0},{"k":"501","t":"第五百一条","c":"（弁済による代位の効果）","u":0},{"k":"502","t":"第五百二条","c":"（一部弁済による代位）","u":0},{"k":"503","t":"第五百三条","c":"（債権者による債権証書の交付等）","u":0},{"k":"504","t":"第五百四条","c":"（債権者による担保の喪失等）","u":0},{"k":"505","t":"第五百五条","c":"（相殺の要件等）","u":0},{"k":"506","t":"第五百六条","c":"（相殺の方法及び効力）","u":0},{"k":"507","t":"第五百七条","c":"（履行地の異なる債務の相殺）","u":0},{"k":"508","t":"第五百八条","c":"（時効により消滅した債権を自働債権とする相殺）","u":0},{"k":"509","t":"第五百九条","c":"（不法行為等により生じた債権を受働債権とする相殺の禁止）","u":0},{"k":"510","t":"第五百十条","c":"（差押禁止債権を受働債権とする相殺の禁止）","u":0},{"k":"511","t":"第五百十一条","c":"（差押えを受けた債権を受働債権とする相殺の禁止）","u":0},{"k":"512","t":"第五百十二条","c":"（相殺の充当）","u":0},{"k":"512_2","t":"第五百十二条の二","c":"","u":0},{"k":"513","t":"第五百十三条","c":"（更改）","u":0},{"k":"514","t":"第五百十四条","c":"（債務者の交替による更改）","u":0},{"k":"515","t":"第五百十五条","c":"（債権者の交替による更改）","u":0},{"k":"516:517","t":"第五百十六条及び第五百十七条","c":"","u":2},{"k":"518","t":"第五百十八条","c":"（更改後の債務への担保の移転）","u":0},{"k":"519","t":"第五百十九条","c":"","u":0},{"k":"520","t":"第五百二十条","c":"","u":0},{"k":"520_2","t":"第五百二十条の二","c":"（指図証券の譲渡）","u":0},{"k":"520_3","t":"第五百二十条の三","c":"（指図証券の裏書の方式）","u":0},{"k":"520_4","t":"第五百二十条の四","c":"（指図証券の所持人の権利の推定）","u":0},{"k":"520_5","t":"第五百二十条の五","c":"（指図証券の善意取得）","u":0},{"k":"520_6","t":"第五百二十条の六","c":"（指図証券の譲渡における債務者の抗弁の制限）","u":0},{"k":"520_7","t":"第五百二十条の七","c":"（指図証券の質入れ）","u":0},{"k":"520_8","t":"第五百二十条の八","c":"（指図証券の弁済の場所）","u":0},{"k":"520_9","t":"第五百二十条の九","c":"（指図証券の提示と履行遅滞）","u":0},{"k":"520_10","t":"第五百二十条の十","c":"（指図証券の債務者の調査の権利等）","u":0},{"k":"520_11","t":"第五百二十条の十一","c":"（指図証券の喪失）","u":0},{"k":"520_12","t":"第五百二十条の十二","c":"（指図証券喪失の場合の権利行使方法）","u":0},{"k":"520_13","t":"第五百二十条の十三","c":"（記名式所持人払証券の譲渡）","u":0},{"k":"520_14","t":"第五百二十条の十四","c":"（記名式所持人払証券の所持人の権利の推定）","u":0},{"k":"520_15","t":"第五百二十条の十五","c":"（記名式所持人払証券の善意取得）","u":0},{"k":"520_16","t":"第五百二十条の十六","c":"（記名式所持人払証券の譲渡における債務者の抗弁の制限）","u":0},{"k":"520_17","t":"第五百二十条の十七","c":"（記名式所持人払証券の質入れ）","u":0},{"k":"520_18","t":"第五百二十条の十八","c":"（指図証券の規定の準用）","u":0},{"k":"520_19","t":"第五百二十条の十九","c":"","u":0},{"k":"520_20","t":"第五百二十条の二十","c":"","u":0}]},{"t":"第三編　債権 第二章　契約","a":[{"k":"521","t":"第五百二十一条","c":"（契約の締結及び内容の自由）","u":0},{"k":"522","t":"第五百二十二条","c":"（契約の成立と方式）","u":0},{"k":"523","t":"第五百二十三条","c":"（承諾の期間の定めのある申込み）","u":0},{"k":"524","t":"第五百二十四条","c":"（遅延した承諾の効力）","u":0},{"k":"525","t":"第五百二十五条","c":"（承諾の期間の定めのない申込み）","u":0},{"k":"526","t":"第五百二十六条","c":"（申込者の死亡等）","u":0},{"k":"527","t":"第五百二十七条","c":"（承諾の通知を必要としない場合における契約の成立時期）","u":0},{"k":"528","t":"第五百二十八条","c":"（申込みに変更を加えた承諾）","u":0},{"k":"529","t":"第五百二十九条","c":"（懸賞広告）","u":0},{"k":"529_2","t":"第五百二十九条の二","c":"（指定した行為をする期間の定めのある懸賞広告）","u":0},{"k":"529_3","t":"第五百二十九条の三","c":"（指定した行為をする期間の定めのない懸賞広告）","u":0},{"k":"530","t":"第五百三十条","c":"（懸賞広告の撤回の方法）","u":0},{"k":"531","t":"第五百三十一条","c":"（懸賞広告の報酬を受ける権利）","u":0},{"k":"532","t":"第五百三十二条","c":"（優等懸賞広告）","u":0},{"k":"533","t":"第五百三十三条","c":"（同時履行の抗弁）","u":0},{"k":"534:535","t":"第五百三十四条及び第五百三十五条","c":"","u":2},{"k":"536","t":"第五百三十六条","c":"（債務者の危険負担等）","u":0},{"k":"537","t":"第五百三十七条","c":"（第三者のためにする契約）","u":0},{"k":"538","t":"第五百三十八条","c":"（第三者の権利の確定）","u":0},{"k":"539","t":"第五百三十九条","c":"（債務者の抗弁）","u":0},{"k":"539_2","t":"第五百三十九条の二","c":"","u":0},{"k":"540","t":"第五百四十条","c":"（解除権の行使）","u":0},{"k":"541","t":"第五百四十一条","c":"（催告による解除）","u":0},{"k":"542","t":"第五百四十二条","c":"（催告によらない解除）","u":0},{"k":"543","t":"第五百四十三条","c":"（債権者の責めに帰すべき事由による場合）","u":0},{"k":"544","t":"第五百四十四条","c":"（解除権の不可分性）","u":0},{"k":"545","t":"第五百四十五条","c":"（解除の効果）","u":0},{"k":"546","t":"第五百四十六条","c":"（契約の解除と同時履行）","u":0},{"k":"547","t":"第五百四十七条","c":"（催告による解除権の消滅）","u":0},{"k":"548","t":"第五百四十八条","c":"（解除権者の故意による目的物の損傷等による解除権の消滅）","u":0},{"k":"548_2","t":"第五百四十八条の二","c":"（定型約款の合意）","u":0},{"k":"548_3","t":"第五百四十八条の三","c":"（定型約款の内容の表示）","u":0},{"k":"548_4","t":"第五百四十八条の四","c":"（定型約款の変更）","u":0},{"k":"549","t":"第五百四十九条","c":"（贈与）","u":0},{"k":"550","t":"第五百五十条","c":"（書面によらない贈与の解除）","u":0},{"k":"551","t":"第五百五十一条","c":"（贈与者の引渡義務等）","u":0},{"k":"552","t":"第五百五十二条","c":"（定期贈与）","u":0},{"k":"553","t":"第五百五十三条","c":"（負担付贈与）","u":0},{"k":"554","t":"第五百五十四条","c":"（死因贈与）","u":0},{"k":"555","t":"第五百五十五条","c":"（売買）","u":0},{"k":"556","t":"第五百五十六条","c":"（売買の一方の予約）","u":0},{"k":"557","t":"第五百五十七条","c":"（手付）","u":0},{"k":"558","t":"第五百五十八条","c":"（売買契約に関する費用）","u":0},{"k":"559","t":"第五百五十九条","c":"（有償契約への準用）","u":0},{"k":"560","t":"第五百六十条","c":"（権利移転の対抗要件に係る売主の義務）","u":0},{"k":"561","t":"第五百六十一条","c":"（他人の権利の売買における売主の義務）","u":0},{"k":"562","t":"第五百六十二条","c":"（買主の追完請求権）","u":0},{"k":"563","t":"第五百六十三条","c":"（買主の代金減額請求権）","u":0},{"k":"564","t":"第五百六十四条","c":"（買主の損害賠償請求及び解除権の行使）","u":0},{"k":"565","t":"第五百六十五条","c":"（移転した権利が契約の内容に適合しない場合における売主の担保責任）","u":0},{"k":"566","t":"第五百六十六条","c":"（目的物の種類又は品質に関する担保責任の期間の制限）","u":0},{"k":"567","t":"第五百六十七条","c":"（目的物の滅失等についての危険の移転）","u":0},{"k":"568","t":"第五百六十八条","c":"（競売における担保責任等）","u":0},{"k":"569","t":"第五百六十九条","c":"（債権の売主の担保責任）","u":0},{"k":"570","t":"第五百七十条","c":"（抵当権等がある場合の買主による費用の償還請求）","u":0},{"k":"571","t":"第五百七十一条","c":"","u":2},{"k":"572","t":"第五百七十二条","c":"（担保責任を負わない旨の特約）","u":0},{"k":"573","t":"第五百七十三条","c":"（代金の支払期限）","u":0},{"k":"574","t":"第五百七十四条","c":"（代金の支払場所）","u":0},{"k":"575","t":"第五百七十五条","c":"（果実の帰属及び代金の利息の支払）","u":0},{"k":"576","t":"第五百七十六条","c":"（権利を取得することができない等のおそれがある場合の買主による代金の支払の拒絶）","u":0},{"k":"577","t":"第五百七十七条","c":"（抵当権等の登記がある場合の買主による代金の支払の拒絶）","u":0},{"k":"578","t":"第五百七十八条","c":"（売主による代金の供託の請求）","u":0},{"k":"579","t":"第五百七十九条","c":"（買戻しの特約）","u":0},{"k":"580","t":"第五百八十条","c":"（買戻しの期間）","u":0},{"k":"581","t":"第五百八十一条","c":"（買戻しの特約の対抗力）","u":0},{"k":"582","t":"第五百八十二条","c":"（買戻権の代位行使）","u":0},{"k":"583","t":"第五百八十三条","c":"（買戻しの実行）","u":0},{"k":"584","t":"第五百八十四条","c":"（共有持分の買戻特約付売買）","u":0},{"k":"585","t":"第五百八十五条","c":"","u":0},{"k":"586","t":"第五百八十六条","c":"","u":0},{"k":"587","t":"第五百八十七条","c":"（消費貸借）","u":0},{"k":"587_2","t":"第五百八十七条の二","c":"（書面でする消費貸借等）","u":0},{"k":"588","t":"第五百八十八条","c":"（準消費貸借）","u":0},{"k":"589","t":"第五百八十九条","c":"（利息）","u":0},{"k":"590","t":"第五百九十条","c":"（貸主の引渡義務等）","u":0},{"k":"591","t":"第五百九十一条","c":"（返還の時期）","u":0},{"k":"592","t":"第五百九十二条","c":"（価額の償還）","u":0},{"k":"593","t":"第五百九十三条","c":"（使用貸借）","u":0},{"k":"593_2","t":"第五百九十三条の二","c":"（借用物受取り前の貸主による使用貸借の解除）","u":0},{"k":"594","t":"第五百九十四条","c":"（借主による使用及び収益）","u":0},{"k":"595","t":"第五百九十五条","c":"（借用物の費用の負担）","u":0},{"k":"596","t":"第五百九十六条","c":"（貸主の引渡義務等）","u":0},{"k":"597","t":"第五百九十七条","c":"（期間満了等による使用貸借の終了）","u":0},{"k":"598","t":"第五百九十八条","c":"（使用貸借の解除）","u":0},{"k":"599","t":"第五百九十九条","c":"（借主による収去等）","u":0},{"k":"600","t":"第六百条","c":"（損害賠償及び費用の償還の請求権についての期間の制限）","u":0},{"k":"601","t":"第六百一条","c":"（賃貸借）","u":0},{"k":"602","t":"第六百二条","c":"（短期賃貸借）","u":1},{"k":"603","t":"第六百三条","c":"（短期賃貸借の更新）","u":0},{"k":"604","t":"第六百四条","c":"（賃貸借の存続期間）","u":0},{"k":"605","t":"第六百五条","c":"（不動産賃貸借の対抗力）","u":0},{"k":"605_2","t":"第六百五条の二","c":"（不動産の賃貸人たる地位の移転）","u":0},{"k":"605_3","t":"第六百五条の三","c":"（合意による不動産の賃貸人たる地位の移転）","u":0},{"k":"605_4","t":"第六百五条の四","c":"（不動産の賃借人による妨害の停止の請求等）","u":0},{"k":"606","t":"第六百六条","c":"（賃貸人による修繕等）","u":0},{"k":"607","t":"第六百七条","c":"（賃借人の意思に反する保存行為）","u":0},{"k":"607_2","t":"第六百七条の二","c":"（賃借人による修繕）","u":0},{"k":"608","t":"第六百八条","c":"（賃借人による費用の償還請求）","u":0},{"k":"609","t":"第六百九条","c":"（減収による賃料の減額請求）","u":0},{"k":"610","t":"第六百十条","c":"（減収による解除）","u":0},{"k":"611","t":"第六百十一条","c":"（賃借物の一部滅失等による賃料の減額等）","u":0},{"k":"612","t":"第六百十二条","c":"（賃借権の譲渡及び転貸の制限）","u":0},{"k":"613","t":"第六百十三条","c":"（転貸の効果）","u":0},{"k":"614","t":"第六百十四条","c":"（賃料の支払時期）","u":0},{"k":"615","t":"第六百十五条","c":"（賃借人の通知義務）","u":0},{"k":"616","t":"第六百十六条","c":"（賃借人による使用及び収益）","u":0},{"k":"616_2","t":"第六百十六条の二","c":"（賃借物の全部滅失等による賃貸借の終了）","u":0},{"k":"617","t":"第六百十七条","c":"（期間の定めのない賃貸借の解約の申入れ）","u":0},{"k":"618","t":"第六百十八条","c":"（期間の定めのある賃貸借の解約をする権利の留保）","u":0},{"k":"619","t":"第六百十九条","c":"（賃貸借の更新の推定等）","u":0},{"k":"620","t":"第六百二十条","c":"（賃貸借の解除の効力）","u":0},{"k":"621","t":"第六百二十一条","c":"（賃借人の原状回復義務）","u":0},{"k":"622","t":"第六百二十二条","c":"（使用貸借の規定の準用）","u":0},{"k":"622_2","t":"第六百二十二条の二","c":"","u":0},{"k":"623","t":"第六百二十三条","c":"（雇用）","u":0},{"k":"624","t":"第六百二十四条","c":"（報酬の支払時期）","u":0},{"k":"624_2","t":"第六百二十四条の二","c":"（履行の割合に応じた報酬）","u":0},{"k":"625","t":"第六百二十五条","c":"（使用者の権利の譲渡の制限等）","u":0},{"k":"626","t":"第六百二十六条","c":"（期間の定めのある雇用の解除）","u":0},{"k":"627","t":"第六百二十七条","c":"（期間の定めのない雇用の解約の申入れ）","u":0},{"k":"628","t":"第六百二十八条","c":"（やむを得ない事由による雇用の解除）","u":0},{"k":"629","t":"第六百二十九条","c":"（雇用の更新の推定等）","u":0},{"k":"630","t":"第六百三十条","c":"（雇用の解除の効力）","u":0},{"k":"631","t":"第六百三十一条","c":"（使用者についての破産手続の開始による解約の申入れ）","u":0},{"k":"632","t":"第六百三十二条","c":"（請負）","u":0},{"k":"633","t":"第六百三十三条","c":"（報酬の支払時期）","u":0},{"k":"634","t":"第六百三十四条","c":"（注文者が受ける利益の割合に応じた報酬）","u":0},{"k":"635","t":"第六百三十五条","c":"","u":2},{"k":"636","t":"第六百三十六条","c":"（請負人の担保責任の制限）","u":0},{"k":"637","t":"第六百三十七条","c":"（目的物の種類又は品質に関する担保責任の期間の制限）","u":0},{"k":"638:640","t":"第六百三十八条から第六百四十条まで","c":"","u":2},{"k":"641","t":"第六百四十一条","c":"（注文者による契約の解除）","u":0},{"k":"642","t":"第六百四十二条","c":"（注文者についての破産手続の開始による解除）","u":0},{"k":"643","t":"第六百四十三条","c":"（委任）","u":0},{"k":"644","t":"第六百四十四条","c":"（受任者の注意義務）","u":0},{"k":"644_2","t":"第六百四十四条の二","c":"（復受任者の選任等）","u":0},{"k":"645","t":"第六百四十五条","c":"（受任者による報告）","u":0},{"k":"646","t":"第六百四十六条","c":"（受任者による受取物の引渡し等）","u":0},{"k":"647","t":"第六百四十七条","c":"（受任者の金銭の消費についての責任）","u":0},{"k":"648","t":"第六百四十八条","c":"（受任者の報酬）","u":0},{"k":"648_2","t":"第六百四十八条の二","c":"（成果等に対する報酬）","u":0},{"k":"649","t":"第六百四十九条","c":"（受任者による費用の前払請求）","u":0},{"k":"650","t":"第六百五十条","c":"（受任者による費用等の償還請求等）","u":0},{"k":"651","t":"第六百五十一条","c":"（委任の解除）","u":0},{"k":"652","t":"第六百五十二条","c":"（委任の解除の効力）","u":0},{"k":"653","t":"第六百五十三条","c":"（委任の終了事由）","u":0},{"k":"654","t":"第六百五十四条","c":"（委任の終了後の処分）","u":0},{"k":"655","t":"第六百五十五条","c":"（委任の終了の対抗要件）","u":0},{"k":"656","t":"第六百五十六条","c":"（準委任）","u":0},{"k":"657","t":"第六百五十七条","c":"（寄託）","u":0},{"k":"657_2","t":"第六百五十七条の二","c":"（寄託物受取り前の寄託者による寄託の解除等）","u":0},{"k":"658","t":"第六百五十八条","c":"（寄託物の使用及び第三者による保管）","u":0},{"k":"659","t":"第六百五十九条","c":"（無報酬の受寄者の注意義務）","u":0},{"k":"660","t":"第六百六十条","c":"（受寄者の通知義務等）","u":0},{"k":"661","t":"第六百六十一条","c":"（寄託者による損害賠償）","u":0},{"k":"662","t":"第六百六十二条","c":"（寄託者による返還請求等）","u":0},{"k":"663","t":"第六百六十三条","c":"（寄託物の返還の時期）","u":0},{"k":"664","t":"第六百六十四条","c":"（寄託物の返還の場所）","u":0},{"k":"664_2","t":"第六百六十四条の二","c":"（損害賠償及び費用の償還の請求権についての期間の制限）","u":0},{"k":"665","t":"第六百六十五条","c":"（委任の規定の準用）","u":0},{"k":"665_2","t":"第六百六十五条の二","c":"（混合寄託）","u":0},{"k":"666","t":"第六百六十六条","c":"（消費寄託）","u":0},{"k":"667","t":"第六百六十七条","c":"（組合契約）","u":0},{"k":"667_2","t":"第六百六十七条の二","c":"（他の組合員の債務不履行）","u":0},{"k":"667_3","t":"第六百六十七条の三","c":"（組合員の一人についての意思表示の無効等）","u":0},{"k":"668","t":"第六百六十八条","c":"（組合財産の共有）","u":0},{"k":"669","t":"第六百六十九条","c":"（金銭出資の不履行の責任）","u":0},{"k":"670","t":"第六百七十条","c":"（業務の決定及び執行の方法）","u":0},{"k":"670_2","t":"第六百七十条の二","c":"（組合の代理）","u":0},{"k":"671","t":"第六百七十一条","c":"（委任の規定の準用）","u":0},{"k":"672","t":"第六百七十二条","c":"（業務執行組合員の辞任及び解任）","u":0},{"k":"673","t":"第六百七十三条","c":"（組合員の組合の業務及び財産状況に関する検査）","u":0},{"k":"674","t":"第六百七十四条","c":"（組合員の損益分配の割合）","u":0},{"k":"675","t":"第六百七十五条","c":"（組合の債権者の権利の行使）","u":0},{"k":"676","t":"第六百七十六条","c":"（組合員の持分の処分及び組合財産の分割）","u":0},{"k":"677","t":"第六百七十七条","c":"（組合財産に対する組合員の債権者の権利の行使の禁止）","u":0},{"k":"677_2","t":"第六百七十七条の二","c":"（組合員の加入）","u":0},{"k":"678","t":"第六百七十八条","c":"（組合員の脱退）","u":0},{"k":"679","t":"第六百七十九条","c":"","u":0},{"k":"680","t":"第六百八十条","c":"（組合員の除名）","u":0},{"k":"680_2","t":"第六百八十条の二","c":"（脱退した組合員の責任等）","u":0},{"k":"681","t":"第六百八十一条","c":"（脱退した組合員の持分の払戻し）","u":0},{"k":"682","t":"第六百八十二条","c":"（組合の解散事由）","u":0},{"k":"683","t":"第六百八十三条","c":"（組合の解散の請求）","u":0},{"k":"684","t":"第六百八十四条","c":"（組合契約の解除の効力）","u":0},{"k":"685","t":"第六百八十五条","c":"（組合の清算及び清算人の選任）","u":0},{"k":"686","t":"第六百八十六条","c":"（清算人の業務の決定及び執行の方法）","u":0},{"k":"687","t":"第六百八十七条","c":"（組合員である清算人の辞任及び解任）","u":0},{"k":"688","t":"第六百八十八条","c":"（清算人の職務及び権限並びに残余財産の分割方法）","u":0},{"k":"689","t":"第六百八十九条","c":"（終身定期金契約）","u":0},{"k":"690","t":"第六百九十条","c":"（終身定期金の計算）","u":0},{"k":"691","t":"第六百九十一条","c":"（終身定期金契約の解除）","u":0},{"k":"692","t":"第六百九十二条","c":"（終身定期金契約の解除と同時履行）","u":0},{"k":"693","t":"第六百九十三条","c":"（終身定期金債権の存続の宣告）","u":0},{"k":"694","t":"第六百九十四条","c":"（終身定期金の遺贈）","u":0},{"k":"695","t":"第六百九十五条","c":"（和解）","u":0},{"k":"696","t":"第六百九十六条","c":"（和解の効力）","u":0}]},{"t":"第三編　債権 第三章　事務管理","a":[{"k":"697","t":"第六百九十七条","c":"（事務管理）","u":0},{"k":"698","t":"第六百九十八条","c":"（緊急事務管理）","u":0},{"k":"699","t":"第六百九十九条","c":"（管理者の通知義務）","u":0},{"k":"700","t":"第七百条","c":"（管理者による事務管理の継続）","u":0},{"k":"701","t":"第七百一条","c":"（委任の規定の準用）","u":0},{"k":"702","t":"第七百二条","c":"（管理者による費用の償還請求等）","u":0}]},{"t":"第三編　債権 第四章　不当利得","a":[{"k":"703","t":"第七百三条","c":"（不当利得の返還義務）","u":0},{"k":"704","t":"第七百四条","c":"（悪意の受益者の返還義務等）","u":0},{"k":"705","t":"第七百五条","c":"（債務の不存在を知ってした弁済）","u":0},{"k":"706","t":"第七百六条","c":"（期限前の弁済）","u":0},{"k":"707","t":"第七百七条","c":"（他人の債務の弁済）","u":0},{"k":"708","t":"第七百八条","c":"（不法原因給付）","u":0}]},{"t":"第三編　債権 第五章　不法行為","a":[{"k":"709","t":"第七百九条","c":"（不法行為による損害賠償）","u":0},{"k":"710","t":"第七百十条","c":"（財産以外の損害の賠償）","u":0},{"k":"711","t":"第七百十一条","c":"（近親者に対する損害の賠償）","u":0},{"k":"712","t":"第七百十二条","c":"（責任能力）","u":0},{"k":"713","t":"第七百十三条","c":"","u":0},{"k":"714","t":"第七百十四条","c":"（責任無能力者の監督義務者等の責任）","u":0},{"k":"715","t":"第七百十五条","c":"（使用者等の責任）","u":0},{"k":"716","t":"第七百十六条","c":"（注文者の責任）","u":0},{"k":"717","t":"第七百十七条","c":"（土地の工作物等の占有者及び所有者の責任）","u":0},{"k":"718","t":"第七百十八条","c":"（動物の占有者等の責任）","u":0},{"k":"719","t":"第七百十九条","c":"（共同不法行為者の責任）","u":0},{"k":"720","t":"第七百二十条","c":"（正当防衛及び緊急避難）","u":0},{"k":"721","t":"第七百二十一条","c":"（損害賠償請求権に関する胎児の権利能力）","u":0},{"k":"722","t":"第七百二十二条","c":"（損害賠償の方法、中間利息の控除及び過失相殺）","u":0},{"k":"723","t":"第七百二十三条","c":"（名誉毀損における原状回復）","u":0},{"k":"724","t":"第七百二十四条","c":"（不法行為による損害賠償請求権の消滅時効）","u":0},{"k":"724_2","t":"第七百二十四条の二","c":"（人の生命又は身体を害する不法行為による損害賠償請求権の消滅時効）","u":0}]},{"t":"第四編　親族 第一章　総則","a":[{"k":"725","t":"第七百二十五条","c":"（親族の範囲）","u":0},{"k":"726","t":"第七百二十六条","c":"（親等の計算）","u":0},{"k":"727","t":"第七百二十七条","c":"（縁組による親族関係の発生）","u":0},{"k":"728","t":"第七百二十八条","c":"（離婚等による姻族関係の終了）","u":0},{"k":"729","t":"第七百二十九条","c":"（離縁による親族関係の終了）","u":0},{"k":"730","t":"第七百三十条","c":"（親族間の扶け合い）","u":0}]},{"t":"第四編　親族 第二章　婚姻","a":[{"k":"731","t":"第七百三十一条","c":"（婚姻適齢）","u":0},{"k":"732","t":"第七百三十二条","c":"（重婚の禁止）","u":0},{"k":"733","t":"第七百三十三条","c":"","u":2},{"k":"734","t":"第七百三十四条","c":"（近親者間の婚姻の禁止）","u":0},{"k":"735","t":"第七百三十五条","c":"（直系姻族間の婚姻の禁止）","u":0},{"k":"736","t":"第七百三十六条","c":"（養親子等の間の婚姻の禁止）","u":0},{"k":"737","t":"第七百三十七条","c":"","u":2},{"k":"738","t":"第七百三十八条","c":"（成年被後見人の婚姻）","u":0},{"k":"739","t":"第七百三十九条","c":"（婚姻の届出）","u":0},{"k":"740","t":"第七百四十条","c":"（婚姻の届出の受理）","u":0},{"k":"741","t":"第七百四十一条","c":"（外国に在る日本人間の婚姻の方式）","u":0},{"k":"742","t":"第七百四十二条","c":"（婚姻の無効）","u":0},{"k":"743","t":"第七百四十三条","c":"（婚姻の取消し）","u":0},{"k":"744","t":"第七百四十四条","c":"（不適法な婚姻の取消し）","u":0},{"k":"745","t":"第七百四十五条","c":"（不適齢者の婚姻の取消し）","u":0},{"k":"746","t":"第七百四十六条","c":"","u":2},{"k":"747","t":"第七百四十七条","c":"（詐欺又は強迫による婚姻の取消し）","u":0},{"k":"748","t":"第七百四十八条","c":"（婚姻の取消しの効力）","u":0},{"k":"749","t":"第七百四十九条","c":"（離婚の規定の準用）","u":0},{"k":"750","t":"第七百五十条","c":"（夫婦の氏）","u":0},{"k":"751","t":"第七百五十一条","c":"（生存配偶者の復氏等）","u":0},{"k":"752","t":"第七百五十二条","c":"（同居、協力及び扶助の義務）","u":0},{"k":"753:754","t":"第七百五十三条及び第七百五十四条","c":"","u":2},{"k":"755","t":"第七百五十五条","c":"（夫婦の財産関係）","u":0},{"k":"756","t":"第七百五十六条","c":"（夫婦財産契約の対抗要件）","u":0},{"k":"757","t":"第七百五十七条","c":"","u":2},{"k":"758","t":"第七百五十八条","c":"（夫婦の財産関係の変更の制限等）","u":0},{"k":"759","t":"第七百五十九条","c":"（財産の管理者の変更及び共有財産の分割の対抗要件）","u":0},{"k":"760","t":"第七百六十条","c":"（婚姻費用の分担）","u":0},{"k":"761","t":"第七百六十一条","c":"（日常の家事に関する債務の連帯責任）","u":0},{"k":"762","t":"第七百六十二条","c":"（夫婦間における財産の帰属）","u":0},{"k":"763","t":"第七百六十三条","c":"（協議上の離婚）","u":0},{"k":"764","t":"第七百六十四条","c":"（婚姻の規定の準用）","u":0},{"k":"765","t":"第七百六十五条","c":"（離婚の届出の受理）","u":0},{"k":"766","t":"第七百六十六条","c":"（離婚後の子の監護に関する事項の定め等）","u":0},{"k":"766_2","t":"第七百六十六条の二","c":"（審判による父母以外の親族と子との交流の定め）","u":0},{"k":"766_3","t":"第七百六十六条の三","c":"（子の監護に要する費用の分担の定めがない場合の特例）","u":0},{"k":"767","t":"第七百六十七条","c":"（離婚による復氏等）","u":0},{"k":"768","t":"第七百六十八条","c":"（財産分与）","u":0},{"k":"769","t":"第七百六十九条","c":"（離婚による復氏の際の権利の承継）","u":0},{"k":"770","t":"第七百七十条","c":"（裁判上の離婚）","u":0},{"k":"771","t":"第七百七十一条","c":"（協議上の離婚の規定の準用）","u":0}]},{"t":"第四編　親族 第三章　親子","a":[{"k":"772","t":"第七百七十二条","c":"（嫡出の推定）","u":0},{"k":"773","t":"第七百七十三条","c":"（父を定めることを目的とする訴え）","u":0},{"k":"774","t":"第七百七十四条","c":"（嫡出の否認）","u":0},{"k":"775","t":"第七百七十五条","c":"（嫡出否認の訴え）","u":0},{"k":"776","t":"第七百七十六条","c":"（嫡出の承認）","u":0},{"k":"777","t":"第七百七十七条","c":"（嫡出否認の訴えの出訴期間）","u":0},{"k":"778","t":"第七百七十八条","c":"","u":0},{"k":"778_2","t":"第七百七十八条の二","c":"","u":0},{"k":"778_3","t":"第七百七十八条の三","c":"（子の監護に要した費用の償還の制限）","u":0},{"k":"778_4","t":"第七百七十八条の四","c":"（相続の開始後に新たに子と推定された者の価額の支払請求権）","u":0},{"k":"779","t":"第七百七十九条","c":"（認知）","u":0},{"k":"780","t":"第七百八十条","c":"（認知能力）","u":0},{"k":"781","t":"第七百八十一条","c":"（認知の方式）","u":0},{"k":"782","t":"第七百八十二条","c":"（成年の子の認知）","u":0},{"k":"783","t":"第七百八十三条","c":"（胎児又は死亡した子の認知）","u":0},{"k":"784","t":"第七百八十四条","c":"（認知の効力）","u":0},{"k":"785","t":"第七百八十五条","c":"（認知の取消しの禁止）","u":0},{"k":"786","t":"第七百八十六条","c":"（認知の無効の訴え）","u":0},{"k":"787","t":"第七百八十七条","c":"（認知の訴え）","u":0},{"k":"788","t":"第七百八十八条","c":"（認知後の子の監護に関する事項の定め等）","u":0},{"k":"789","t":"第七百八十九条","c":"（準正）","u":0},{"k":"790","t":"第七百九十条","c":"（子の氏）","u":0},{"k":"791","t":"第七百九十一条","c":"（子の氏の変更）","u":0},{"k":"792","t":"第七百九十二条","c":"（養親となる者の年齢）","u":0},{"k":"793","t":"第七百九十三条","c":"（尊属又は年長者を養子とすることの禁止）","u":0},{"k":"794","t":"第七百九十四条","c":"（後見人が被後見人を養子とする縁組）","u":0},{"k":"795","t":"第七百九十五条","c":"（配偶者のある者が未成年者を養子とする縁組）","u":0},{"k":"796","t":"第七百九十六条","c":"（配偶者のある者の縁組）","u":0},{"k":"797","t":"第七百九十七条","c":"（十五歳未満の者を養子とする縁組）","u":0},{"k":"798","t":"第七百九十八条","c":"（未成年者を養子とする縁組）","u":0},{"k":"799","t":"第七百九十九条","c":"（婚姻の規定の準用）","u":0},{"k":"800","t":"第八百条","c":"（縁組の届出の受理）","u":0},{"k":"801","t":"第八百一条","c":"（外国に在る日本人間の縁組の方式）","u":0},{"k":"802","t":"第八百二条","c":"（縁組の無効）","u":0},{"k":"803","t":"第八百三条","c":"（縁組の取消し）","u":0},{"k":"804","t":"第八百四条","c":"（養親が二十歳未満の者である場合の縁組の取消し）","u":0},{"k":"805","t":"第八百五条","c":"（養子が尊属又は年長者である場合の縁組の取消し）","u":0},{"k":"806","t":"第八百六条","c":"（後見人と被後見人との間の無許可縁組の取消し）","u":0},{"k":"806_2","t":"第八百六条の二","c":"（配偶者の同意のない縁組等の取消し）","u":0},{"k":"806_3","t":"第八百六条の三","c":"（子の監護をすべき者の同意のない縁組等の取消し）","u":0},{"k":"807","t":"第八百七条","c":"（養子が未成年者である場合の無許可縁組の取消し）","u":0},{"k":"808","t":"第八百八条","c":"（婚姻の取消し等の規定の準用）","u":0},{"k":"809","t":"第八百九条","c":"（嫡出子の身分の取得）","u":0},{"k":"810","t":"第八百十条","c":"（養子の氏）","u":0},{"k":"811","t":"第八百十一条","c":"（協議上の離縁等）","u":0},{"k":"811_2","t":"第八百十一条の二","c":"（夫婦である養親と未成年者との離縁）","u":0},{"k":"812","t":"第八百十二条","c":"（婚姻の規定の準用）","u":0},{"k":"813","t":"第八百十三条","c":"（離縁の届出の受理）","u":0},{"k":"814","t":"第八百十四条","c":"（裁判上の離縁）","u":0},{"k":"815","t":"第八百十五条","c":"（養子が十五歳未満である場合の離縁の訴えの当事者）","u":0},{"k":"816","t":"第八百十六条","c":"（離縁による復氏等）","u":0},{"k":"817","t":"第八百十七条","c":"（離縁による復氏の際の権利の承継）","u":0},{"k":"817_2","t":"第八百十七条の二","c":"（特別養子縁組の成立）","u":0},{"k":"817_3","t":"第八百十七条の三","c":"（養親の夫婦共同縁組）","u":0},{"k":"817_4","t":"第八百十七条の四","c":"（養親となる者の年齢）","u":0},{"k":"817_5","t":"第八百十七条の五","c":"（養子となる者の年齢）","u":0},{"k":"817_6","t":"第八百十七条の六","c":"（父母の同意）","u":0},{"k":"817_7","t":"第八百十七条の七","c":"（子の利益のための特別の必要性）","u":0},{"k":"817_8","t":"第八百十七条の八","c":"（監護の状況）","u":0},{"k":"817_9","t":"第八百十七条の九","c":"（実方との親族関係の終了）","u":0},{"k":"817_10","t":"第八百十七条の十","c":"（特別養子縁組の離縁）","u":0},{"k":"817_11","t":"第八百十七条の十一","c":"（離縁による実方との親族関係の回復）","u":0},{"k":"817_12","t":"第八百十七条の十二","c":"（親の責務等）","u":0},{"k":"817_13","t":"第八百十七条の十三","c":"（親子の交流等）","u":0}]},{"t":"第四編　親族 第四章　親権","a":[{"k":"818","t":"第八百十八条","c":"（親権）","u":0},{"k":"819","t":"第八百十九条","c":"（離婚又は認知の場合の親権者）","u":0},{"k":"820","t":"第八百二十条","c":"（監護及び教育の権利義務）","u":0},{"k":"821","t":"第八百二十一条","c":"（子の人格の尊重等）","u":0},{"k":"822","t":"第八百二十二条","c":"（居所の指定）","u":0},{"k":"823","t":"第八百二十三条","c":"（職業の許可）","u":0},{"k":"824","t":"第八百二十四条","c":"（財産の管理及び代表）","u":0},{"k":"824_2","t":"第八百二十四条の二","c":"（親権の行使方法等）","u":0},{"k":"824_3","t":"第八百二十四条の三","c":"（監護者の権利義務）","u":0},{"k":"825","t":"第八百二十五条","c":"（父母の一方が共同の名義でした行為の効力）","u":0},{"k":"826","t":"第八百二十六条","c":"（利益相反行為）","u":0},{"k":"827","t":"第八百二十七条","c":"（財産の管理における注意義務）","u":0},{"k":"828","t":"第八百二十八条","c":"（財産の管理の計算）","u":0},{"k":"829","t":"第八百二十九条","c":"","u":0},{"k":"830","t":"第八百三十条","c":"（第三者が無償で子に与えた財産の管理）","u":0},{"k":"831","t":"第八百三十一条","c":"（委任の規定の準用）","u":0},{"k":"832","t":"第八百三十二条","c":"（財産の管理について生じた親子間の債権の消滅時効）","u":0},{"k":"833","t":"第八百三十三条","c":"（子に代わる親権の行使）","u":0},{"k":"834","t":"第八百三十四条","c":"（親権喪失の審判）","u":0},{"k":"834_2","t":"第八百三十四条の二","c":"（親権停止の審判）","u":0},{"k":"835","t":"第八百三十五条","c":"（管理権喪失の審判）","u":0},{"k":"836","t":"第八百三十六条","c":"（親権喪失、親権停止又は管理権喪失の審判の取消し）","u":0},{"k":"837","t":"第八百三十七条","c":"（親権又は管理権の辞任及び回復）","u":0}]},{"t":"第四編　親族 第五章　後見","a":[{"k":"838","t":"第八百三十八条","c":"","u":0},{"k":"839","t":"第八百三十九条","c":"（未成年後見人の指定）","u":0},{"k":"840","t":"第八百四十条","c":"（未成年後見人の選任）","u":0},{"k":"841","t":"第八百四十一条","c":"（父母による未成年後見人の選任の請求）","u":0},{"k":"842","t":"第八百四十二条","c":"","u":2},{"k":"843","t":"第八百四十三条","c":"（成年後見人の選任）","u":0},{"k":"844","t":"第八百四十四条","c":"（後見人の辞任）","u":0},{"k":"845","t":"第八百四十五条","c":"（辞任した後見人による新たな後見人の選任の請求）","u":0},{"k":"846","t":"第八百四十六条","c":"（後見人の解任）","u":0},{"k":"847","t":"第八百四十七条","c":"（後見人の欠格事由）","u":0},{"k":"848","t":"第八百四十八条","c":"（未成年後見監督人の指定）","u":0},{"k":"849","t":"第八百四十九条","c":"（後見監督人の選任）","u":0},{"k":"850","t":"第八百五十条","c":"（後見監督人の欠格事由）","u":0},{"k":"851","t":"第八百五十一条","c":"（後見監督人の職務）","u":0},{"k":"852","t":"第八百五十二条","c":"（委任及び後見人の規定の準用）","u":0},{"k":"853","t":"第八百五十三条","c":"（財産の調査及び目録の作成）","u":0},{"k":"854","t":"第八百五十四条","c":"（財産の目録の作成前の権限）","u":0},{"k":"855","t":"第八百五十五条","c":"（後見人の被後見人に対する債権又は債務の申出義務）","u":0},{"k":"856","t":"第八百五十六条","c":"（被後見人が包括財産を取得した場合についての準用）","u":0},{"k":"857","t":"第八百五十七条","c":"（未成年被後見人の身上の監護に関する権利義務）","u":0},{"k":"857_2","t":"第八百五十七条の二","c":"（未成年後見人が数人ある場合の権限の行使等）","u":0},{"k":"858","t":"第八百五十八条","c":"（成年被後見人の意思の尊重及び身上の配慮）","u":0},{"k":"859","t":"第八百五十九条","c":"（財産の管理及び代表）","u":0},{"k":"859_2","t":"第八百五十九条の二","c":"（成年後見人が数人ある場合の権限の行使等）","u":0},{"k":"859_3","t":"第八百五十九条の三","c":"（成年被後見人の居住用不動産の処分についての許可）","u":0},{"k":"860","t":"第八百六十条","c":"（利益相反行為）","u":0},{"k":"860_2","t":"第八百六十条の二","c":"（成年後見人による郵便物等の管理）","u":0},{"k":"860_3","t":"第八百六十条の三","c":"","u":0},{"k":"861","t":"第八百六十一条","c":"（支出金額の予定及び後見の事務の費用）","u":0},{"k":"862","t":"第八百六十二条","c":"（後見人の報酬）","u":0},{"k":"863","t":"第八百六十三条","c":"（後見の事務の監督）","u":0},{"k":"864","t":"第八百六十四条","c":"（後見監督人の同意を要する行為）","u":0},{"k":"865","t":"第八百六十五条","c":"","u":0},{"k":"866","t":"第八百六十六条","c":"（被後見人の財産等の譲受けの取消し）","u":0},{"k":"867","t":"第八百六十七条","c":"（未成年被後見人に代わる親権の行使）","u":0},{"k":"868","t":"第八百六十八条","c":"（財産に関する権限のみを有する未成年後見人）","u":0},{"k":"869","t":"第八百六十九条","c":"（委任及び親権の規定の準用）","u":0},{"k":"870","t":"第八百七十条","c":"（後見の計算）","u":0},{"k":"871","t":"第八百七十一条","c":"","u":0},{"k":"872","t":"第八百七十二条","c":"（未成年被後見人と未成年後見人等との間の契約等の取消し）","u":0},{"k":"873","t":"第八百七十三条","c":"（返還金に対する利息の支払等）","u":0},{"k":"873_2","t":"第八百七十三条の二","c":"（成年被後見人の死亡後の成年後見人の権限）","u":0},{"k":"874","t":"第八百七十四条","c":"（委任の規定の準用）","u":0},{"k":"875","t":"第八百七十五条","c":"（後見に関して生じた債権の消滅時効）","u":0}]},{"t":"第四編　親族 第六章　保佐及び補助","a":[{"k":"876","t":"第八百七十六条","c":"（保佐の開始）","u":0},{"k":"876_2","t":"第八百七十六条の二","c":"（保佐人及び臨時保佐人の選任等）","u":0},{"k":"876_3","t":"第八百七十六条の三","c":"（保佐監督人）","u":0},{"k":"876_4","t":"第八百七十六条の四","c":"（保佐人に代理権を付与する旨の審判）","u":0},{"k":"876_5","t":"第八百七十六条の五","c":"（保佐の事務及び保佐人の任務の終了等）","u":0},{"k":"876_6","t":"第八百七十六条の六","c":"（補助の開始）","u":0},{"k":"876_7","t":"第八百七十六条の七","c":"（補助人及び臨時補助人の選任等）","u":0},{"k":"876_8","t":"第八百七十六条の八","c":"（補助監督人）","u":0},{"k":"876_9","t":"第八百七十六条の九","c":"（補助人に代理権を付与する旨の審判）","u":0},{"k":"876_10","t":"第八百七十六条の十","c":"（補助の事務及び補助人の任務の終了等）","u":0}]},{"t":"第四編　親族 第七章　扶養","a":[{"k":"877","t":"第八百七十七条","c":"（扶養義務者）","u":0},{"k":"878","t":"第八百七十八条","c":"（扶養の順位）","u":0},{"k":"879","t":"第八百七十九条","c":"（扶養の程度又は方法）","u":0},{"k":"880","t":"第八百八十条","c":"（扶養に関する協議又は審判の変更又は取消し）","u":0},{"k":"881","t":"第八百八十一条","c":"（扶養請求権の処分の禁止）","u":0}]},{"t":"第五編　相続 第一章　総則","a":[{"k":"882","t":"第八百八十二条","c":"（相続開始の原因）","u":0},{"k":"883","t":"第八百八十三条","c":"（相続開始の場所）","u":0},{"k":"884","t":"第八百八十四条","c":"（相続回復請求権）","u":0},{"k":"885","t":"第八百八十五条","c":"（相続財産に関する費用）","u":0}]},{"t":"第五編　相続 第二章　相続人","a":[{"k":"886","t":"第八百八十六条","c":"（相続に関する胎児の権利能力）","u":0},{"k":"887","t":"第八百八十七条","c":"（子及びその代襲者等の相続権）","u":0},{"k":"888","t":"第八百八十八条","c":"","u":2},{"k":"889","t":"第八百八十九条","c":"（直系尊属及び兄弟姉妹の相続権）","u":0},{"k":"890","t":"第八百九十条","c":"（配偶者の相続権）","u":0},{"k":"891","t":"第八百九十一条","c":"（相続人の欠格事由）","u":0},{"k":"892","t":"第八百九十二条","c":"（推定相続人の廃除）","u":0},{"k":"893","t":"第八百九十三条","c":"（遺言による推定相続人の廃除）","u":0},{"k":"894","t":"第八百九十四条","c":"（推定相続人の廃除の取消し）","u":0},{"k":"895","t":"第八百九十五条","c":"（推定相続人の廃除に関する審判確定前の遺産の管理）","u":0}]},{"t":"第五編　相続 第三章　相続の効力","a":[{"k":"896","t":"第八百九十六条","c":"（相続の一般的効力）","u":0},{"k":"897","t":"第八百九十七条","c":"（祭祀に関する権利の承継）","u":0},{"k":"897_2","t":"第八百九十七条の二","c":"（相続財産の保存）","u":0},{"k":"898","t":"第八百九十八条","c":"（共同相続の効力）","u":0},{"k":"899","t":"第八百九十九条","c":"","u":0},{"k":"899_2","t":"第八百九十九条の二","c":"（共同相続における権利の承継の対抗要件）","u":0},{"k":"900","t":"第九百条","c":"（法定相続分）","u":0},{"k":"901","t":"第九百一条","c":"（代襲相続人の相続分）","u":0},{"k":"902","t":"第九百二条","c":"（遺言による相続分の指定）","u":0},{"k":"902_2","t":"第九百二条の二","c":"（相続分の指定がある場合の債権者の権利の行使）","u":0},{"k":"903","t":"第九百三条","c":"（特別受益者の相続分）","u":0},{"k":"904","t":"第九百四条","c":"","u":0},{"k":"904_2","t":"第九百四条の二","c":"（寄与分）","u":0},{"k":"904_3","t":"第九百四条の三","c":"（期間経過後の遺産の分割における相続分）","u":0},{"k":"905","t":"第九百五条","c":"（相続分の取戻権）","u":0},{"k":"906","t":"第九百六条","c":"（遺産の分割の基準）","u":0},{"k":"906_2","t":"第九百六条の二","c":"（遺産の分割前に遺産に属する財産が処分された場合の遺産の範囲）","u":0},{"k":"907","t":"第九百七条","c":"（遺産の分割の協議又は審判）","u":0},{"k":"908","t":"第九百八条","c":"（遺産の分割の方法の指定及び遺産の分割の禁止）","u":0},{"k":"909","t":"第九百九条","c":"（遺産の分割の効力）","u":0},{"k":"909_2","t":"第九百九条の二","c":"（遺産の分割前における預貯金債権の行使）","u":0},{"k":"910","t":"第九百十条","c":"（相続の開始後に認知された者の価額の支払請求権）","u":0},{"k":"911","t":"第九百十一条","c":"（共同相続人間の担保責任）","u":0},{"k":"912","t":"第九百十二条","c":"（遺産の分割によって受けた債権についての担保責任）","u":0},{"k":"913","t":"第九百十三条","c":"（資力のない共同相続人がある場合の担保責任の分担）","u":0},{"k":"914","t":"第九百十四条","c":"（遺言による担保責任の定め）","u":0}]},{"t":"第五編　相続 第四章　相続の承認及び放棄","a":[{"k":"915","t":"第九百十五条","c":"（相続の承認又は放棄をすべき期間）","u":0},{"k":"916","t":"第九百十六条","c":"","u":0},{"k":"917","t":"第九百十七条","c":"","u":0},{"k":"918","t":"第九百十八条","c":"（相続人による管理）","u":0},{"k":"919","t":"第九百十九条","c":"（相続の承認及び放棄の撤回及び取消し）","u":0},{"k":"920","t":"第九百二十条","c":"（単純承認の効力）","u":0},{"k":"921","t":"第九百二十一条","c":"（法定単純承認）","u":0},{"k":"922","t":"第九百二十二条","c":"（限定承認）","u":0},{"k":"923","t":"第九百二十三条","c":"（共同相続人の限定承認）","u":0},{"k":"924","t":"第九百二十四条","c":"（限定承認の方式）","u":0},{"k":"925","t":"第九百二十五条","c":"（限定承認をしたときの権利義務）","u":0},{"k":"926","t":"第九百二十六条","c":"（限定承認者による管理）","u":0},{"k":"927","t":"第九百二十七条","c":"（相続債権者及び受遺者に対する公告及び催告）","u":0},{"k":"928","t":"第九百二十八条","c":"（公告期間満了前の弁済の拒絶）","u":0},{"k":"929","t":"第九百二十九条","c":"（公告期間満了後の弁済）","u":0},{"k":"930","t":"第九百三十条","c":"（期限前の債務等の弁済）","u":0},{"k":"931","t":"第九百三十一条","c":"（受遺者に対する弁済）","u":0},{"k":"932","t":"第九百三十二条","c":"（弁済のための相続財産の換価）","u":0},{"k":"933","t":"第九百三十三条","c":"（相続債権者及び受遺者の換価手続への参加）","u":0},{"k":"934","t":"第九百三十四条","c":"（不当な弁済をした限定承認者の責任等）","u":0},{"k":"935","t":"第九百三十五条","c":"（公告期間内に申出をしなかった相続債権者及び受遺者）","u":0},{"k":"936","t":"第九百三十六条","c":"（相続人が数人ある場合の相続財産の清算人）","u":0},{"k":"937","t":"第九百三十七条","c":"（法定単純承認の事由がある場合の相続債権者）","u":0},{"k":"938","t":"第九百三十八条","c":"（相続の放棄の方式）","u":0},{"k":"939","t":"第九百三十九条","c":"（相続の放棄の効力）","u":0},{"k":"940","t":"第九百四十条","c":"（相続の放棄をした者による管理）","u":0}]},{"t":"第五編　相続 第五章　財産分離","a":[{"k":"941","t":"第九百四十一条","c":"（相続債権者又は受遺者の請求による財産分離）","u":0},{"k":"942","t":"第九百四十二条","c":"（財産分離の効力）","u":0},{"k":"943","t":"第九百四十三条","c":"（財産分離の請求後の相続財産の管理）","u":0},{"k":"944","t":"第九百四十四条","c":"（財産分離の請求後の相続人による管理）","u":0},{"k":"945","t":"第九百四十五条","c":"（不動産についての財産分離の対抗要件）","u":0},{"k":"946","t":"第九百四十六条","c":"（物上代位の規定の準用）","u":0},{"k":"947","t":"第九百四十七条","c":"（相続債権者及び受遺者に対する弁済）","u":0},{"k":"948","t":"第九百四十八条","c":"（相続人の固有財産からの弁済）","u":0},{"k":"949","t":"第九百四十九条","c":"（財産分離の請求の防止等）","u":0},{"k":"950","t":"第九百五十条","c":"（相続人の債権者の請求による財産分離）","u":0}]},{"t":"第五編　相続 第六章　相続人の不存在","a":[{"k":"951","t":"第九百五十一条","c":"（相続財産法人の成立）","u":0},{"k":"952","t":"第九百五十二条","c":"（相続財産の清算人の選任）","u":0},{"k":"953","t":"第九百五十三条","c":"（不在者の財産の管理人に関する規定の準用）","u":0},{"k":"954","t":"第九百五十四条","c":"（相続財産の清算人の報告）","u":0},{"k":"955","t":"第九百五十五条","c":"（相続財産法人の不成立）","u":0},{"k":"956","t":"第九百五十六条","c":"（相続財産の清算人の代理権の消滅）","u":0},{"k":"957","t":"第九百五十七条","c":"（相続債権者及び受遺者に対する弁済）","u":0},{"k":"958","t":"第九百五十八条","c":"（権利を主張する者がない場合）","u":0},{"k":"958_2","t":"第九百五十八条の二","c":"（特別縁故者に対する相続財産の分与）","u":0},{"k":"959","t":"第九百五十九条","c":"（残余財産の国庫への帰属）","u":0}]},{"t":"第五編　相続 第七章　遺言","a":[{"k":"960","t":"第九百六十条","c":"（遺言の方式）","u":0},{"k":"961","t":"第九百六十一条","c":"（遺言能力）","u":0},{"k":"962","t":"第九百六十二条","c":"","u":0},{"k":"963","t":"第九百六十三条","c":"","u":0},{"k":"964","t":"第九百六十四条","c":"（包括遺贈及び特定遺贈）","u":0},{"k":"965","t":"第九百六十五条","c":"（相続人に関する規定の準用）","u":0},{"k":"966","t":"第九百六十六条","c":"（被後見人の遺言の制限）","u":0},{"k":"967","t":"第九百六十七条","c":"（普通の方式による遺言の種類）","u":0},{"k":"968","t":"第九百六十八条","c":"（自筆証書遺言）","u":0},{"k":"969","t":"第九百六十九条","c":"（公正証書遺言）","u":0},{"k":"969_2","t":"第九百六十九条の二","c":"（公正証書遺言の方式の特則）","u":0},{"k":"970","t":"第九百七十条","c":"（秘密証書遺言）","u":0},{"k":"971","t":"第九百七十一条","c":"（方式に欠ける秘密証書遺言の効力）","u":0},{"k":"972","t":"第九百七十二条","c":"（秘密証書遺言の方式の特則）","u":0},{"k":"973","t":"第九百七十三条","c":"（成年被後見人の遺言）","u":0},{"k":"974","t":"第九百七十四条","c":"（証人及び立会人の欠格事由）","u":0},{"k":"975","t":"第九百七十五条","c":"（共同遺言の禁止）","u":0},{"k":"976","t":"第九百七十六条","c":"（死亡の危急に迫った者の遺言）","u":0},{"k":"977","t":"第九百七十七条","c":"（伝染病隔離者の遺言）","u":0},{"k":"978","t":"第九百七十八条","c":"（在船者の遺言）","u":0},{"k":"979","t":"第九百七十九条","c":"（船舶遭難者の遺言）","u":0},{"k":"980","t":"第九百八十条","c":"（遺言関係者の署名及び押印）","u":0},{"k":"981","t":"第九百八十一条","c":"（署名又は押印が不能の場合）","u":0},{"k":"982","t":"第九百八十二条","c":"（普通の方式による遺言の規定の準用）","u":0},{"k":"983","t":"第九百八十三条","c":"（特別の方式による遺言の効力）","u":0},{"k":"984","t":"第九百八十四条","c":"（外国に在る日本人の遺言の方式）","u":0},{"k":"985","t":"第九百八十五条","c":"（遺言の効力の発生時期）","u":0},{"k":"986","t":"第九百八十六条","c":"（遺贈の放棄）","u":0},{"k":"987","t":"第九百八十七条","c":"（受遺者に対する遺贈の承認又は放棄の催告）","u":0},{"k":"988","t":"第九百八十八条","c":"（受遺者の相続人による遺贈の承認又は放棄）","u":0},{"k":"989","t":"第九百八十九条","c":"（遺贈の承認及び放棄の撤回及び取消し）","u":0},{"k":"990","t":"第九百九十条","c":"（包括受遺者の権利義務）","u":0},{"k":"991","t":"第九百九十一条","c":"（受遺者による担保の請求）","u":0},{"k":"992","t":"第九百九十二条","c":"（受遺者による果実の取得）","u":0},{"k":"993","t":"第九百九十三条","c":"（遺贈義務者による費用の償還請求）","u":0},{"k":"994","t":"第九百九十四条","c":"（受遺者の死亡による遺贈の失効）","u":0},{"k":"995","t":"第九百九十五条","c":"（遺贈の無効又は失効の場合の財産の帰属）","u":0},{"k":"996","t":"第九百九十六条","c":"（相続財産に属しない権利の遺贈）","u":0},{"k":"997","t":"第九百九十七条","c":"","u":0},{"k":"998","t":"第九百九十八条","c":"（遺贈義務者の引渡義務）","u":0},{"k":"999","t":"第九百九十九条","c":"（遺贈の物上代位）","u":0},{"k":"1000","t":"第千条","c":"","u":2},{"k":"1001","t":"第千一条","c":"（債権の遺贈の物上代位）","u":0},{"k":"1002","t":"第千二条","c":"（負担付遺贈）","u":0},{"k":"1003","t":"第千三条","c":"（負担付遺贈の受遺者の免責）","u":0},{"k":"1004","t":"第千四条","c":"（遺言書の検認）","u":0},{"k":"1005","t":"第千五条","c":"（過料）","u":0},{"k":"1006","t":"第千六条","c":"（遺言執行者の指定）","u":0},{"k":"1007","t":"第千七条","c":"（遺言執行者の任務の開始）","u":0},{"k":"1008","t":"第千八条","c":"（遺言執行者に対する就職の催告）","u":0},{"k":"1009","t":"第千九条","c":"（遺言執行者の欠格事由）","u":0},{"k":"1010","t":"第千十条","c":"（遺言執行者の選任）","u":0},{"k":"1011","t":"第千十一条","c":"（相続財産の目録の作成）","u":0},{"k":"1012","t":"第千十二条","c":"（遺言執行者の権利義務）","u":0},{"k":"1013","t":"第千十三条","c":"（遺言の執行の妨害行為の禁止）","u":0},{"k":"1014","t":"第千十四条","c":"（特定財産に関する遺言の執行）","u":0},{"k":"1015","t":"第千十五条","c":"（遺言執行者の行為の効果）","u":0},{"k":"1016","t":"第千十六条","c":"（遺言執行者の復任権）","u":0},{"k":"1017","t":"第千十七条","c":"（遺言執行者が数人ある場合の任務の執行）","u":0},{"k":"1018","t":"第千十八条","c":"（遺言執行者の報酬）","u":0},{"k":"1019","t":"第千十九条","c":"（遺言執行者の解任及び辞任）","u":0},{"k":"1020","t":"第千二十条","c":"（委任の規定の準用）","u":0},{"k":"1021","t":"第千二十一条","c":"（遺言の執行に関する費用の負担）","u":0},{"k":"1022","t":"第千二十二条","c":"（遺言の撤回）","u":0},{"k":"1023","t":"第千二十三条","c":"（前の遺言と後の遺言との抵触等）","u":0},{"k":"1024","t":"第千二十四条","c":"（遺言書又は遺贈の目的物の破棄）","u":0},{"k":"1025","t":"第千二十五条","c":"（撤回された遺言の効力）","u":0},{"k":"1026","t":"第千二十六条","c":"（遺言の撤回権の放棄の禁止）","u":0},{"k":"1027","t":"第千二十七条","c":"（負担付遺贈に係る遺言の取消し）","u":0}]},{"t":"第五編　相続 第八章　配偶者の居住の権利","a":[{"k":"1028","t":"第千二十八条","c":"（配偶者居住権）","u":0},{"k":"1029","t":"第千二十九条","c":"（審判による配偶者居住権の取得）","u":0},{"k":"1030","t":"第千三十条","c":"（配偶者居住権の存続期間）","u":0},{"k":"1031","t":"第千三十一条","c":"（配偶者居住権の登記等）","u":0},{"k":"1032","t":"第千三十二条","c":"（配偶者による使用及び収益）","u":0},{"k":"1033","t":"第千三十三条","c":"（居住建物の修繕等）","u":0},{"k":"1034","t":"第千三十四条","c":"（居住建物の費用の負担）","u":0},{"k":"1035","t":"第千三十五条","c":"（居住建物の返還等）","u":0},{"k":"1036","t":"第千三十六条","c":"（使用貸借及び賃貸借の規定の準用）","u":0},{"k":"1037","t":"第千三十七条","c":"（配偶者短期居住権）","u":0},{"k":"1038","t":"第千三十八条","c":"（配偶者による使用）","u":0},{"k":"1039","t":"第千三十九条","c":"（配偶者居住権の取得による配偶者短期居住権の消滅）","u":0},{"k":"1040","t":"第千四十条","c":"（居住建物の返還等）","u":0},{"k":"1041","t":"第千四十一条","c":"（使用貸借等の規定の準用）","u":0}]},{"t":"第五編　相続 第九章　遺留分","a":[{"k":"1042","t":"第千四十二条","c":"（遺留分の帰属及びその割合）","u":0},{"k":"1043","t":"第千四十三条","c":"（遺留分を算定するための財産の価額）","u":0},{"k":"1044","t":"第千四十四条","c":"","u":0},{"k":"1045","t":"第千四十五条","c":"","u":0},{"k":"1046","t":"第千四十六条","c":"（遺留分侵害額の請求）","u":0},{"k":"1047","t":"第千四十七条","c":"（受遺者又は受贈者の負担額）","u":0},{"k":"1048","t":"第千四十八条","c":"（遺留分侵害額請求権の期間の制限）","u":0},{"k":"1049","t":"第千四十九条","c":"（遺留分の放棄）","u":0}]},{"t":"第五編　相続 第十章　特別の寄与","a":[{"k":"1050","t":"第千五十条","c":"","u":0}]}]</script>
+<script src="https://cdn.jsdelivr.net/npm/swipl-wasm@8.2.1/dist/swipl/swipl-bundle.js"></script>
+<script>
+// ==== 共有ここから（別ページでも同じ部品を使う） ====
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+let pl = null;
+const errBuf = [];
+
+function T(x){
+  if (x && typeof x === "object" && x.$t === "t"){
+    const k = typeof x.functor === "string" ? x.functor : Object.keys(x).find(k => k !== "$t" && k !== "functor");
+    return { f: k, args: x[k][0] };
+  }
+  return x;
+}
+const atom = a => "'" + String(a).replace(/\\/g,"\\\\").replace(/'/g,"\\'") + "'";
+function once(q){ const r = pl.prolog.query(q).once(); if (r && r.error) throw new Error(r.message); return r && r.$tag === "bindings" ? r : null; }
+
+// ---------- 条文と根拠の木 ----------
+let LAW = {};
+try{ LAW = JSON.parse(document.getElementById("law").textContent); }catch(e){}
+function parseArt(a){
+  // '466条2項' '466条1項本文' '509条第1号' '466条の2第1項' '469条2項第1号' '469条2項ただし書' のような形。複数条が「・」で区切られることもある → 最初の条だけ見る
+  const first = String(a).split("・")[0];
+  const m = first.match(/^(\d+)条((?:の\d+)*)(?:第?(\d+)項)?(?:第?(\d+)号((?:の\d+)*))?([イロハニホ])?/);
+  if (!m) return null;
+  return { key: m[1] + m[2].replace(/の/g, "_"), para: m[3] || null, item: m[4] ? m[4] + (m[5] || "").replace(/の/g, "_") : null, sub: m[6] || null };
+}
+function lawHTML(a){
+  const r = parseArt(a), art = r && LAW[r.key];
+  if (!art) return `<div class="lawtext"><p class="hint">この条文の原文は収録していません（${esc(a)}）。</p></div>`;
+  let ps = art.p;
+  if (r.para) ps = ps.filter(p => p.n === r.para);
+  // 号まで指定があれば、項の本文とその号だけ出す
+  if (r.item) ps = ps.filter(p => p.i.some(it => it.n === r.item));
+  const body = ps.map(p => {
+    const head = art.p.length > 1 ? `第${p.n}項　` : "";
+    const list = r.item ? p.i.filter(it => it.n === r.item) : p.i;
+    const its = list.map(it => `<p class="it">${esc(it.t)}　${esc(it.s)}${it.sub.map(x => r.sub && x.startsWith(r.sub + " ") ? `<br><span class="hit">　${esc(x)}</span>` : `<br>　${esc(x)}`).join("")}</p>`).join("");
+    return `<p>${esc(head + p.s)}</p>${its}`;
+  }).join("");
+  return `<div class="lawtext"><h4>${esc(art.t)}${esc(art.c)}</h4>${body}</div>`;
+}
+const MARK = { ok: "◯", info: "・", and: "かつ", or: "または" };
+const LEGEND = `<p class="legend">読み方：下の行が上の行の理由です。<span class="sw and"></span><b class="c-and">青い線</b>＝下の行が全部そろって、<span class="sw or"></span><b class="c-or">オレンジの線</b>＝下の行のどれか1つで、上の行になります。<span class="yk">アプリの約束事</span>＝条文ではなく、このアプリの決め事（収録範囲・仕組みのページに一覧）。</p>`;
+// 凡例は最初の木の上に1回だけ出す（legend＝false で外す。koshisetsu-prolog と同じ。2026-11-25 案Aで木を結論ごとにしたため）
+function treeHTML(lines, legend = true){
+  const root = [], st = [{ d: -1, c: root }];
+  for (const l of lines){
+    while (st[st.length - 1].d >= l[0]) st.pop();
+    const n = { l, c: [] }; st[st.length - 1].c.push(n); st.push({ d: l[0], c: n.c });
+  }
+  const fold = ns => ns.map(n => {
+    if (n.c.length === 1 && ["and","or"].includes(n.c[0].l[1]) && !["and","or"].includes(n.l[1])){ n.conn = n.c[0].l; n.op = n.c[0].l[1]; n.c = n.c[0].c; }
+    else if (["and","or"].includes(n.l[1])) n.op = n.l[1];
+    else if (n.c.length === 1) n.op = "and";
+    n.c = fold(n.c); return n;
+  });
+  const rows = [];
+  const walk = (ns, rails, op) => ns.forEach((n, i) => {
+    const last = i === ns.length - 1;
+    rows.push({ n, cells: rails.length ? [...rails.slice(1), { k: last ? "l" : "t", op }] : [] });
+    walk(n.c, [...rails, { k: last ? "e" : "v", op }], n.op);
+  });
+  walk(fold(root), [], null);
+  const conn = (c, n) => {
+    if (!c) return "";
+    const k = n.c.length, tsu = k < 10 ? `${k}つ` : `${k}個`, title = String(c[2]);
+    const msg = !title.startsWith("次の") ? title
+      : c[1] === "and" ? `下の${tsu}がすべて成り立つ必要がある` : `下の${tsu}のうちどれか1つが成り立てばよい`;
+    return `<span class="conn c-${c[1]}">${esc(msg)}</span>`;
+  };
+  return (legend ? LEGEND : "") + `<div class="tree-wrap"><div class="tree">` + rows.map(({ n, cells }) => {
+    const [d, k0, t, a] = n.l;
+    const k = k0;
+    return `<div class="tr">${cells.map(c => `<span class="pc r${c.k} o-${c.op || "none"}"></span>`).join("")}${cells.length ? `<span class="m"></span>` : `<span class="m ${k}">${MARK[k] ?? ""}</span>`}<span class="t ${k}${cells.length ? "" : " top"}">${esc(t)}${a === "@約束事" ? ` <span class="yk">アプリの約束事</span>` : a ? ` <button type="button" class="law" data-art="${esc(a)}">${esc(a)}</button>` : ""}${conn(n.conn, n)}</span></div>`;
+  }).join("") + `</div></div>`;
+}
+// ==== 共有ここまで ====
+
+async function boot(){
+  try{
+    pl = await SWIPL({ arguments: ["-q"], print: () => {}, printErr: s => errBuf.push(s) });
+    const files = [...document.querySelectorAll("script[type='text/prolog']")];
+    for (const f of files) pl.FS.writeFile("/" + f.dataset.name, f.textContent);
+    for (const f of files) once(`consult('/${f.dataset.name}')`);
+    const need = ["result/2", "explain/2", "heads/2", "answers/2"].filter(p => !once(`current_predicate(${p})`));
+    if (need.length) throw new Error(`Prologの読み込みが不完全です（${need.join("・")} がありません）。${errBuf.slice(-3).join(" ")}`);
+    const v = once("current_prolog_flag(version, V)").V;
+    $("status").classList.add("ready");
+    $("status").querySelector("span").textContent = `SWI-Prolog ${Math.floor(v/10000)}.${Math.floor(v/100)%100}.${v%100} が動作中`;
+    ask();
+  } catch(e){
+    $("status").classList.add("err"); $("status").querySelector("span").textContent = "エラー：" + e.message;
+    $("answer").innerHTML = `<p class="loading err">エラー：${esc(e.message)}</p>`;
+  }
+}
+
+// ---- 入力 → in(ページ, 値) の文字 ----
+// 欄はいつも全部出し、出し消ししない（REVIEW_RULES C5）。並びは schema.pl の ページの欄/2 の並び（build.py が埋める）。
+// 1ページの欄は、そのページの全部の問いの答えに効くものだけ（A8。2026-12-10 問いごとのページに分けた。kyoyu-prolog と同じ形。数の欄は無い）。
+const PAGE = "hosadoi";
+const IDS = ["koi", "tac", "nik", "nic"];
+function buildCtx(){
+  return `in(${PAGE},[${IDS.map(id => atom($(id).value)).join(",")}])`;
+}
+
+// 「？」の欄（../_shared/hole.js を build.py が差し込む。2026-12-16 #170）
+// ==== 「？」の欄（_shared/hole.js。各本の build.py が template.html の「// __HOLE_JS__」に差し込む。2026-12-16 #170） ====
+// 選ぶ欄（#slots の select）すべての先頭に「？（何なら）」を足す。数を入れる欄（input）には付けない（値が無限にあるため）。欄は出し消ししない（REVIEW_RULES C5）。
+// 「？」の欄が1つでもあれば、ask() の先頭の `if (HOLE.ask()) return;` でここが引き受け、web.pl の hole_rows/3 で
+// 「？」の欄の選択肢を全部当てた組み合わせを、結論の文ごとに一覧にする（見本は青切符の本の template.html の 259〜260・480〜490・526行）。
+// 使う側（template.html）が先に持っているもの：$・esc・atom・once・T・buildCtx()・HEAD・ask()。
+// buildCtx() は select の値を atom() で '…' に包んで入れる前提。「？」の欄は '？' として出てくるので、それを変数に置き換える。
+// どの '？' がどの欄かは、欄を1つずつ本当の値にして buildCtx() を作り直し、消えた '？' の位置で決める（本ごとに buildCtx の並びが違ってよい）。
+// 「？」にできる欄の数に上限を置きたい本は、template.html で HOLE_MAX = 2 のように先に決めておく（置かなければ上限なし）。
+// buildCtx() が select の値を atom() 以外で包む本（数字だけの値は整数で渡す など）は、template.html に同じ包み方の HOLE_TERM（値 → 項の文字）を置く（置かなければ atom）。
+const HOLE = (() => {
+  const Q = "？", QA = "'？'", STEP = 60, MORE = 120;
+  const max = typeof HOLE_MAX === "number" ? HOLE_MAX : Infinity;
+  let want = null, limit = STEP, last = null;
+  // id のある select だけ（日付の欄の「ヶ月前・日前」の単位の select（.rd-u）は id が無く、欄ではないので「？」を付けない。2026-12-16）
+  const sels = () => [...document.querySelectorAll("#slots select[id]")];
+  for (const s of sels()){
+    const v = s.value;
+    s.insertAdjacentHTML("afterbegin", `<option value="${Q}">？（何なら）</option>`);
+    s.value = v;   // 先頭に足すと選択が「？」に移るので、元の値に戻す（初期表示は今のまま）
+  }
+  const wantBox = document.createElement("div");
+  wantBox.className = "want"; wantBox.id = "want"; wantBox.hidden = true;
+  $("slots").insertAdjacentElement("afterend", wantBox);
+
+  const label = s => { const l = document.querySelector(`label[for="${s.id}"]`); return l ? l.textContent.trim() : s.id; };
+  const text = (s, v) => { const o = [...s.options].find(o => o.value === v); return o ? o.textContent : v; };
+  const at = (str, sub) => { const r = []; for (let i = str.indexOf(sub); i >= 0; i = str.indexOf(sub, i + 1)) r.push(i); return r; };
+
+  // 「？」の欄ごとに、buildCtx() の何番目の '？' かを決める
+  function order(holes, c){
+    const base = at(c, QA);
+    if (base.length !== holes.length) return null;
+    return holes.map(s => {
+      const keep = s.value; s.value = s.options[1].value;
+      const now = at(buildCtx(), QA); s.value = keep;
+      const j = base.findIndex((p, k) => now[k] !== p);
+      return j < 0 ? base.length - 1 : j;
+    });
+  }
+
+  function holeAsk(){
+    const holes = sels().filter(s => s.value === Q);
+    for (const s of sels()) s.closest(".slot")?.classList.toggle("q", s.value === Q);
+    wantBox.hidden = holes.length === 0;
+    if (!holes.length){ last = null; return false; }
+    if (holes.length > max){
+      wantBox.innerHTML = "";
+      $("answer").innerHTML = `<div class="results"><div class="vhead">${HEAD}<p class="count">「？」は${max}つまでです</p></div></div>`;
+      return true;
+    }
+    const c = buildCtx(), idx = order(holes, c);
+    if (!idx || new Set(idx).size !== idx.length){ $("answer").innerHTML = `<p class="hint">エラー：「？」の欄を Prolog への問いに置き換えられませんでした。</p>`; return true; }
+    const vars = holes.map((_, i) => "H" + (i + 1));
+    let k = 0;
+    const cq = c.replace(/'？'/g, () => vars[idx.indexOf(k++)]);
+    const term = typeof HOLE_TERM === "function" ? HOLE_TERM : atom;   // 選択肢の値を Prolog の項にする（buildCtx と同じ包み方）
+    const ds = `[${holes.map((s, i) => `${vars[i]}-[${[...s.options].slice(1).map(o => term(o.value)).join(",")}]`).join(",")}]`;
+    $("qline").textContent = `?- hole_rows(${cq}, ${ds}, Rows).`;
+    if (!pl) return true;
+    try{
+      const r = once(`hole_rows(${cq}, ${ds}, Rows)`);
+      const rows = (r && Array.isArray(r.Rows) ? r.Rows : []).map(T).map(t => t.args).map(([vs, hs]) => ({ vs: vs.map(String), key: hs.map(String).join(" ／ ") }));
+      const keys = [...new Set(rows.map(x => x.key))];
+      if (!keys.includes(want)) want = keys[0] ?? null;
+      wantBox.innerHTML = keys.length ? `<span class="hint">「？」に出すもの</span><span class="seg">${keys.map(x => `<button type="button" data-hwant="${esc(x)}" aria-pressed="${x === want}">${esc(x)}</button>`).join("")}</span>` : "";
+      const hit = rows.filter(x => x.key === want), shown = hit.slice(0, limit);
+      last = { holes, shown };
+      const what = x => holes.map((s, i) => `${esc(label(s))}：<span class="v">${esc(text(s, x.vs[i]))}</span>`).join(" ・ ");
+      $("answer").innerHTML = hit.length
+        ? `<div class="results"><div class="vhead">${HEAD}<p class="count">「${esc(want)}」になる組み合わせ：${hit.length}件（全部）</p></div>
+          <ul class="rows">${shown.map((x, i) => `<li><button type="button" class="hrow" data-hrow="${i}"><span class="what">${what(x)}</span><span class="to">→ ${esc(x.key)}</span></button></li>`).join("")}</ul>
+          ${hit.length > shown.length ? `<button type="button" class="more" id="hole-more">もっと見る</button>` : ""}</div>`
+        : `<div class="results"><div class="vhead">${HEAD}<p class="count">当てはまる組み合わせはありません</p></div></div>`;
+    } catch(e){ $("answer").innerHTML = `<p class="hint">エラー：${esc(e.message)}</p>`; }
+    return true;
+  }
+
+  // 欄を変えたら最初の60件から（template.html の change より先に登録される）
+  document.addEventListener("change", e => { if (e.target.closest("#slots")) limit = STEP; });
+  document.addEventListener("click", e => {
+    const b = e.target.closest("button"); if (!b) return;
+    if (b.dataset.hwant !== undefined){ want = b.dataset.hwant; limit = STEP; holeAsk(); }
+    else if (b.id === "hole-more"){ limit += MORE; holeAsk(); }
+    else if (b.dataset.hrow !== undefined && last){   // 行を押すと、その値を欄に入れて通常の判定を出す
+      const x = last.shown[+b.dataset.hrow];
+      last.holes.forEach((s, i) => { s.value = x.vs[i]; });
+      limit = STEP; ask();   // template.html の ask()（「？」が無くなったので通常の判定になる）
+    }
+  });
+  return { ask: holeAsk };
+})();
+// ==== 「？」の欄ここまで ====
+
+
+// ---- 判定と表示 ----
+const HEAD = `<div class="densuke-bubble"><img src="densuke_icon.svg" width="56" height="56" alt="でんすけ"><span class="bubble-label">でんすけの判定</span></div>`;
+const lawBtn = a => a === "@約束事" ? `<span class="yk">アプリの約束事</span>` : (a ? `<button type="button" class="law" data-art="${esc(a)}">${esc(a)}</button>` : "");
+const artsHTML = as => as.map(String).map(lawBtn).join(" ");
+// 断り書き（当てはめは判定しない・本人の考えのとおりに答える・条文だけを読む・別の法律は読まない・取得した版）と、意思表示・代理のページへのリンクは about.html に置く（REVIEW_RULES A1・A5）。頭の注意は見本の1文だけ（A3）。
+// 問いごとに、答えの節を1つずつ並べる（問いの並びは schema.pl の 問い/3 の並び）
+
+// 段(状態, 葉の文, 条) を1段ぶんの行にする。文は短い答え（answers/2）。起きた事実と条文の読みは論理の木に出る
+function stepHTML(id, title, s, ans){
+  const [st, , as] = T(s).args;
+  return `<p class="sec">${esc(title)}</p><p class="step" id="${id}" data-st="${esc(st)}">${esc(ans)}。 ${artsHTML(as)}</p>`;
+}
+
+function ask(){
+  if (HOLE.ask()) return;   // 「？」の欄があれば、組み合わせの一覧を出す（_shared/hole.js）
+  const c = buildCtx();
+  $("qline").textContent = `?- result(${c}, R).`;
+  if (!pl) return;
+  try{
+    // 木は結論1つにつき1本（結論の箱と同じ並び）。凡例は最初の木の上に1回だけ（REVIEW_RULES B5）
+    const lr = once(`explain(${c}, Lines)`);
+    const trees = lr ? lr.Lines.map(ls => ls.map(T).map(t => t.args)) : [];
+    const r = once(`result(${c}, r(Head,Steps,Arts))`);
+    if (!r){
+      // 答えが立たないのは、欄の値が選択肢に無いとき（schema.pl の ctx_valid）。画面の select からは起きない
+      $("answer").innerHTML = `<div class="verdict"><div class="vhead">${HEAD}<div class="big">判定できませんでした</div></div><p class="hint">欄の選択肢を選び直してください。</p></div>`;
+      return;
+    }
+    const ar = once(`answers(${c}, L)`);
+    const ans = Object.fromEntries((ar ? ar.L : []).map(T).map(t => t.args));
+    const steps = r.Steps.map(T).map(t => t.args).filter(([id]) => ans[id] !== undefined);
+    // 答えが2つ以上なら箇条書き、1つなら1文のまま（REVIEW_RULES A7）
+    const hr = once(`heads(${c}, L)`);
+    const hs = hr ? hr.L.map(String) : [];
+    const big = hs.length > 1 ? `<ul>${hs.map(h => `<li>${esc(h)}</li>`).join("")}</ul>` : esc(r.Head);
+    $("answer").innerHTML = `<div class="verdict"><div class="vhead">${HEAD}<div class="big">${big}</div></div>
+      ${steps.map(([id, title, s], i) => stepHTML("st-" + id, `${i + 1}　${title}`, s, ans[id])).join("")}
+      <p class="sec">根拠条文</p><p class="arts" id="arts">${r.Arts.length ? artsHTML(r.Arts) : "当てはまる条文はありません。"}</p>
+      ${trees.length ? `<p class="sec">なぜそうなるか（論理の木）</p>${trees.map((ls, i) => treeHTML(ls, i === 0)).join("")}` : ""}</div>`;
+  } catch(e){ $("answer").innerHTML = `<p class="hint">エラー：${esc(e.message)}</p>`; }
+}
+
+// 例のボタンは置かない（2026-12-10 ページを問いごとに分け、欄が1〜5個になったため。初期表示は各欄の1つ目の選択肢）
+
+document.addEventListener("change", e => { if (e.target.closest("#slots")) ask(); });
+document.addEventListener("click", e => {
+  const b = e.target.closest("button"); if (!b) return;
+  if (b.dataset.art && pl){
+    const host = b.closest(".tr") || b.closest("li") || b.parentElement, nx = host.nextElementSibling;
+    if (nx && nx.classList.contains("lawtext") && nx.dataset.for === b.dataset.art) nx.remove();
+    else { host.insertAdjacentHTML("afterend", lawHTML(b.dataset.art)); host.nextElementSibling.dataset.for = b.dataset.art; }
+  }
+});
+
+if (typeof SWIPL === "function") boot();
+else { $("status").classList.add("err"); $("status").querySelector("span").textContent = "Prolog（swipl-wasm）を読み込めませんでした。"; $("answer").innerHTML = `<p class="loading err">Prolog（swipl-wasm）を読み込めませんでした。ページを再読み込みしてください。</p>`; }
+</script>

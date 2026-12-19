@@ -1,0 +1,1134 @@
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="description" content="ハローワークが紹介した仕事や、指示された職業訓練を断ったとき、断った日から1か月間、基本手当が支給されなくなるかを、雇用保険法の32条1項から条文番号つきでPrologが判定します。">
+<title>紹介された仕事や指示された職業訓練を断ると、基本手当は1か月間支給されない？｜失業手当（基本手当）：受ける資格・日数・支給されない場合を判定</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=BIZ+UDPMincho:wght@700&family=BIZ+UDPGothic:wght@400;700&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+/* 見た目の方針：道路交通法版（自転車の青切符）・公選法版と同じ書式感に統一。
+   色は 墨・青・赤 の3つ（論理の木の かつ=青／または=橙 はそのまま）。角丸なし・影なし・罫線で区切る。 */
+:root{
+  --bg:#ffffff; --paper:#ffffff; --ink:#141414; --muted:#5b5b5b; --line:#141414; --hair:#cccccc; --soft:#ececec;
+  --blue:#1c3f94; --red:#c4161c; --q-soft:#dfe5f3;
+  --and:#1f5fb4; --or:#d0650a; --yk:#6b5a1e; --field:#fff;
+  --ok:#1e7344; --ng:#c4161c;
+  --f-body:"BIZ UDPGothic","Hiragino Sans","Yu Gothic",sans-serif;
+  --f-law:"BIZ UDPMincho","Hiragino Mincho ProN","Yu Mincho",serif;
+  --f-mono:"IBM Plex Mono",ui-monospace,Menlo,monospace;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#101112; --paper:#17191b; --ink:#ecebe6; --muted:#a3a29c; --line:#ecebe6; --hair:#34373a; --soft:#222528;
+  --blue:#7d9cf0; --red:#ff6b62; --q-soft:#1d2840;
+  --and:#7fb0f0; --or:#f2a65a; --yk:#d8c27a; --field:#0b0c0d;
+  --ok:#6fcf98; --ng:#f0867c; color-scheme:dark}}
+*{box-sizing:border-box}
+[hidden]{display:none !important}
+body{background:var(--bg);color:var(--ink);font-family:var(--f-body);font-size:15px;line-height:1.7;margin:0}
+body::before{content:"";display:block;height:8px;background:linear-gradient(90deg,var(--blue) 0 33.4%,var(--ink) 33.4% 66.7%,var(--red) 66.7%)}
+.wrap{max-width:1040px;margin:0 auto;padding-inline:20px;padding-block:22px 80px;display:grid;grid-template-columns:minmax(0,1fr);gap:34px}
+h1{font-family:var(--f-body);margin:0}
+p{margin:0}
+.hint{color:var(--muted);font-size:.84rem}
+a{color:var(--blue)}
+:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+
+/* ── 頭 ── */
+.mast{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:0 28px;border-bottom:3px solid var(--line);padding-bottom:18px}
+h1{grid-column:1;grid-row:1;font-size:clamp(2.4rem,9vw,4.8rem);line-height:1.02;letter-spacing:-.03em;font-weight:700}
+h1 .ao{color:var(--blue);display:inline-block}
+.lead{grid-column:1;margin-top:14px;font-size:1rem;font-weight:700}
+.judge-plate{grid-column:2;grid-row:1 / span 2;align-self:end;display:grid;grid-template-columns:auto auto;align-items:center;border:2px solid var(--line);background:var(--paper)}
+.judge-plate .jp-k{grid-column:1 / -1;font-size:.7rem;letter-spacing:.3em;padding:2px 8px;background:var(--ink);color:var(--paper)}
+.judge-plate img{width:64px;height:64px;object-fit:contain;border-right:1px solid var(--line);display:block}
+.judge-plate .jp-v{padding:0 14px;font-weight:700;font-size:1.15rem;line-height:1.3}
+.judge-plate .jp-v small{display:block;font-weight:400;font-size:.72rem;color:var(--muted)}
+.caution{grid-column:1 / -1;margin-top:16px;display:flex;border:1.5px solid var(--red);background:var(--paper);font-size:.88rem;line-height:1.6}
+.caution b{flex:0 0 auto;background:var(--red);color:#fff;padding:8px 12px;letter-spacing:.2em;display:flex;align-items:center}
+.caution span{padding:8px 12px}
+.caution .aboutlink{margin-left:.6em;font-weight:700;white-space:nowrap}
+@media (max-width:640px){
+  .mast{grid-template-columns:minmax(0,1fr)}
+  .judge-plate{grid-column:1;grid-row:auto;justify-self:start;margin-top:14px}
+}
+.techline{display:flex;flex-wrap:wrap;gap:4px 16px;font-family:var(--f-mono);font-size:.74rem;letter-spacing:.04em;border-top:1px solid var(--line);padding-top:8px}
+.loading{color:var(--muted);font-size:.9rem;border:2px dashed var(--hair);padding:18px}
+.loading.err{color:var(--red);border-color:var(--red)}
+.status{display:inline-flex;align-items:center;gap:6px}
+.status i{width:8px;height:8px;background:var(--muted)}
+.status.ready i{background:var(--blue)} .status.err i{background:var(--red)}
+.status.err{color:var(--red)}
+
+/* ── 入力 ── */
+.ask{display:grid;grid-template-columns:minmax(0,1fr);gap:18px}
+.sec-h{font-size:.74rem;font-family:var(--f-mono);letter-spacing:.08em;color:var(--muted);border-bottom:1px solid var(--line);padding-bottom:4px}
+.slots{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));border-top:2px solid var(--line);border-left:2px solid var(--line);background:var(--paper);counter-reset:slot}
+@media (max-width:600px){.slots{grid-template-columns:minmax(0,1fr)}}
+.slot{display:grid;grid-template-columns:minmax(0,1fr);align-content:start;min-width:0;background:var(--soft);border-right:2px solid var(--line);border-bottom:2px solid var(--line);counter-increment:slot}
+.slot label{font-size:.78rem;font-weight:700;color:var(--ink);padding:6px 10px 0;letter-spacing:.04em}
+.slot label::before{content:counter(slot) "　";font-family:var(--f-mono);font-weight:500;color:var(--muted)}
+.field{position:relative;display:block;margin:4px 10px 6px;border:2px solid var(--line);background:var(--field);min-width:0}
+.field::after{content:"▼";position:absolute;top:0;right:0;bottom:0;width:2.3rem;display:flex;align-items:center;justify-content:center;font-size:.72rem;background:var(--ink);color:var(--paper);pointer-events:none}
+.field select{appearance:none;-webkit-appearance:none;font:inherit;font-size:1rem;font-weight:700;line-height:1.4;color:var(--ink);background:transparent;border:0;border-radius:0;padding:7px 2.9rem 7px 10px;min-width:0;width:100%;cursor:pointer;text-overflow:ellipsis}
+.field select:focus-visible{outline:none}
+.field:hover{border-color:var(--blue)} .field:hover::after{background:var(--blue);color:#fff}
+.field:focus-within{outline:3px solid var(--blue);outline-offset:1px}
+.field select option,.field select optgroup{background:var(--paper);color:var(--ink)}
+.slot .desc{font-size:.74rem;line-height:1.45;color:var(--muted);padding:0 10px 8px}
+.full-slot{grid-column:1 / -1}
+.qline{font-family:var(--f-mono);font-size:.78rem;color:var(--muted);padding:6px 0;border-top:1px dashed var(--hair);overflow-x:auto;white-space:nowrap}
+
+/* ── 判定 ── */
+.verdict{display:grid;gap:10px;border:2px solid var(--line);background:var(--paper);padding:0 18px 18px}
+.vhead{margin:0 -18px 6px;display:grid;grid-template-columns:auto minmax(0,1fr);align-items:stretch;border-bottom:2px solid var(--line);background:var(--ink);color:var(--paper)}
+.densuke-bubble{display:flex;align-items:center;border-right:2px solid var(--line);background:var(--paper)}
+.densuke-bubble img{flex:0 0 auto;width:56px;height:56px;object-fit:contain;display:block}
+.densuke-bubble .bubble-label{font-weight:700;font-size:.78rem;color:var(--ink);padding:0 12px 0 4px;white-space:nowrap}
+.vhead .big{font-weight:700;padding:12px 16px;display:flex;flex-wrap:wrap;align-items:center;gap:6px 14px;font-size:clamp(1.1rem,3.5vw,1.6rem);line-height:1.3}
+.vhead .big ul{margin:0;padding-left:1.2em;display:grid;gap:6px}
+@media (max-width:640px){
+  .vhead{grid-template-columns:minmax(0,1fr)}
+  .densuke-bubble{border-right:0;border-bottom:2px solid var(--line)}
+}
+.law{font-family:var(--f-mono);font-size:.8rem;background:transparent;border:1px solid var(--hair);padding:0 6px;white-space:nowrap}
+button.law{cursor:pointer;color:var(--blue);font:inherit;font-family:var(--f-mono);font-size:.78rem}
+button.law:hover{border-color:var(--blue)}
+.sec{margin-top:12px;font-size:.8rem;font-weight:700;letter-spacing:.06em;border-bottom:1px solid var(--line);padding-bottom:3px}
+.step.off{color:var(--muted)}
+.flow{margin:0;padding-left:1.2em}
+.arts{line-height:2}
+.tree{margin-top:6px;font-size:.88rem}
+.tree .tr{display:flex;align-items:stretch}
+.tree .pc{flex:0 0 1.15em;position:relative}
+.tree .pc.rv::before,.tree .pc.rt::before,.tree .pc.rl::before{content:"";position:absolute;left:1.35em;top:0;bottom:0;border-left:1.5px solid var(--muted);opacity:.6}
+.tree .pc.rl::before{bottom:auto;height:.95em}
+.tree .pc.rt::after,.tree .pc.rl::after{content:"";position:absolute;left:1.35em;top:.95em;width:.5em;border-top:1.5px solid var(--muted);opacity:.6}
+.tree .m{flex:0 0 auto;font-weight:700;min-width:1.2em;text-align:right;padding-top:2px}
+.tree .m.ok{color:var(--ok)} .tree .m.info{color:var(--muted)}
+.tree .t{flex:1 1 auto;min-width:10em;overflow-wrap:anywhere;padding:2px 0 3px 3px}
+.tree .t.top{font-weight:700}
+.tree-wrap{overflow-x:auto;padding-bottom:4px}
+.conn{display:block;margin-top:2px;font-size:.8rem;color:var(--muted);font-weight:400}
+.tree .pc.o-and::before,.tree .pc.o-and::after{border-color:var(--and);border-width:2.5px;opacity:1}
+.tree .pc.o-or::before,.tree .pc.o-or::after{border-color:var(--or);border-width:2.5px;opacity:1}
+.c-and{color:var(--and)} .c-or{color:var(--or)}
+.sw{display:inline-block;width:1.4em;height:0;vertical-align:middle;margin:0 3px 0 6px}
+.sw.and{border-top:2.5px solid var(--and)} .sw.or{border-top:2.5px solid var(--or)}
+.m.and,.m.or{display:inline-block;font-size:.72rem;font-weight:700;line-height:1.5;padding:0 6px;white-space:nowrap}
+.m.and{color:var(--and);border:2px solid var(--and)} .m.or{color:var(--or);border:2px solid var(--or)}
+.tree .t.and,.tree .t.or{color:var(--muted);font-size:.84rem}
+.legend{font-size:.8rem;color:var(--muted);margin:4px 0 2px}
+.lawtext{background:var(--bg);border-top:1px solid var(--line);border-bottom:1px solid var(--line);padding:10px 12px;font-family:var(--f-law);font-size:.88rem;line-height:1.85;margin:4px 0 6px}
+.lawtext h4{margin:0 0 4px;font-size:.9rem}
+.lawtext p{margin:0 0 4px}
+.lawtext .hint{font-family:var(--f-body)}
+.lawtext .hit{background:var(--q-soft)}
+.lawtext .it{padding-left:1.2em}
+.yk{display:inline-block;font-size:.72rem;font-weight:700;line-height:1.5;padding:0 7px;white-space:nowrap;vertical-align:middle;color:var(--yk);border:1.5px dashed var(--yk)}
+.disclaimer-inline{margin-top:10px;font-size:.78rem;color:var(--muted);border-top:1px solid var(--hair);padding-top:8px;line-height:1.65}
+
+/* ── 付録（about.html 共通スタイル）── */
+.appendix{display:grid;border-top:3px solid var(--line)}
+details.box{border-bottom:1px solid var(--line)}
+details.box[open]{padding-bottom:16px}
+details.box > summary{cursor:pointer;font-weight:700;list-style:none;padding:12px 0;display:flex;gap:12px;align-items:baseline}
+details.box > summary::-webkit-details-marker{display:none}
+details.box > summary::before{content:"＋";font-family:var(--f-mono);color:var(--blue);flex:0 0 auto}
+details.box[open] > summary::before{content:"－"}
+summary{cursor:pointer;font-weight:700}
+.scope{font-size:.86rem;line-height:1.75;display:grid;gap:8px;max-width:76ch}
+.scope a{color:var(--blue);overflow-wrap:anywhere}
+.cover-ch{margin-top:10px}
+.cover-ch h4{margin:0 0 4px;font-size:.84rem;font-weight:700;display:flex;gap:8px;flex-wrap:wrap;align-items:baseline}
+.cover-ch h4 span{font-weight:400;color:var(--muted);font-size:.78rem}
+.cells{display:flex;flex-wrap:wrap;gap:2px}
+.cell{display:inline-block;width:13px;height:13px;border:1px solid var(--hair);background:var(--paper);vertical-align:middle;cursor:pointer;padding:0}
+.cell.u1{background:var(--blue);border-color:var(--blue)}
+.cell.u2{background:repeating-linear-gradient(45deg,var(--soft),var(--soft) 2px,var(--paper) 2px,var(--paper) 4px)}
+.cover-total{font-weight:700;margin-top:6px}
+#cover-pick{margin-top:8px}
+.srcfile{margin-top:6px}
+.srcfile summary{font-weight:400;font-family:var(--f-mono);font-size:.84rem}
+.tbl{overflow-x:auto;margin-top:10px}
+table{border-collapse:collapse;font-size:.85rem;width:100%;border-top:2px solid var(--line)}
+th,td{padding:5px 8px;border-bottom:1px solid var(--hair);text-align:left;white-space:nowrap;vertical-align:top}
+th{color:var(--muted);font-weight:400;font-size:.78rem}
+textarea{width:100%;min-height:4rem;font-family:var(--f-mono);font-size:.8rem;background:var(--paper);color:var(--ink);border:1px solid var(--line);padding:8px;margin-top:8px}
+pre{font-family:var(--f-mono);font-size:.76rem;background:var(--paper);border:1px solid var(--line);padding:10px;overflow:auto;max-height:24rem;margin:8px 0 0;white-space:pre-wrap;word-break:break-all}
+.btn{font:inherit;font-size:.85rem;cursor:pointer;border:2px solid var(--ink);background:var(--ink);color:var(--paper);padding:4px 16px;font-weight:700;margin-top:6px}
+.foot{font-size:.78rem;color:var(--muted);max-width:76ch}
+
+/* ── 別ページ about.html ── */
+.wrap.about{max-width:1040px;grid-template-columns:minmax(0,1fr)}
+.mast.sub{display:block}
+.mast.sub h1{font-size:clamp(1.9rem,7vw,2.8rem);line-height:1.15;margin-top:6px}
+.mast.sub .lead{margin-top:10px}
+.backlink{font-size:.88rem;font-weight:700}
+.backlink a{text-decoration:none;border-bottom:1px solid currentColor}
+.wrap > .backlink{margin-bottom:-22px}
+
+/* ── 問いごとのページ（2026-12-09 REVIEW_RULES A8）── */
+.mast h1.page{font-size:clamp(1.4rem,5.2vw,2.1rem);line-height:1.35;letter-spacing:0;word-break:auto-phrase;text-wrap:pretty}
+.lead .toi{border-bottom:2px solid var(--blue)}
+ul.toi-list{grid-column:1;margin:6px 0 0;padding-left:1.4em;font-weight:700;display:grid;gap:2px}
+
+/* ── 問いの一覧 index.html ── */
+.pages{display:grid;border-top:3px solid var(--line)}
+.pages .pg{border-bottom:1px solid var(--line);padding:12px 0}
+.pages .pg h2{margin:0;font-size:1.05rem}
+.pages .pg ul{margin:4px 0 0;padding-left:1.4em;font-size:.9rem}
+/* 原文と言い換えを横に並べる（狭い画面では縦に）。強調は枠全体で、左の縦線は使わない */
+.pair{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:0 14px;align-items:start;margin-top:6px}
+@media (max-width:640px){.pair{grid-template-columns:minmax(0,1fr)}}
+.heii{font-size:.9rem;line-height:1.8;border:1px solid var(--hair);background:var(--paper);padding:10px 12px;margin:4px 0 6px}
+.heii b{display:block;font-size:.78rem;color:var(--muted);font-weight:700}
+/* ── 「？」の欄（_shared/hole.css。各本の build.py が template.html の「/* __HOLE_CSS__ *\/」に差し込む。2026-12-16 #170）──
+   見た目は青切符版（青切符の本の template.html の .slot.q・.want・.rows・.more）にそろえる（REVIEW_RULES E3）。左だけの色線は使わない（E1） */
+.slot.q{background:var(--blue)}
+.slot.q label,.slot.q label::before,.slot.q .desc{color:#fff}
+.slot.q .field{border-color:#fff}
+.slot.q .field select{color:var(--blue)}
+.slot.q .field::after{background:#fff;color:var(--blue)}
+.want{display:flex;flex-wrap:wrap;gap:10px;align-items:center;font-size:.88rem}
+.want .seg{display:inline-flex;flex-wrap:wrap;border:2px solid var(--line)}
+.want button{font:inherit;font-size:.85rem;cursor:pointer;border:0;background:transparent;color:var(--ink);padding:4px 14px;text-align:left}
+.want button + button{border-left:2px solid var(--line)}
+.want button[aria-pressed="true"]{background:var(--ink);color:var(--paper);font-weight:700}
+.results{display:grid;gap:10px;border:2px solid var(--line);background:var(--paper);padding:0 18px 18px}
+.vhead .count{font-weight:700;padding:12px 16px;display:flex;flex-wrap:wrap;align-items:center;font-size:1rem;line-height:1.4}
+.rows{list-style:none;margin:0;padding:0;display:grid}
+.rows li{border-bottom:1px solid var(--hair)}
+.rows .hrow{font:inherit;width:100%;text-align:left;cursor:pointer;border:0;background:transparent;color:var(--ink);padding:9px 0;display:grid;gap:2px}
+.rows .hrow:hover .what{text-decoration:underline}
+.rows .what{font-weight:700;min-width:0;overflow-wrap:anywhere}
+.rows .what .v{color:var(--blue)}
+.rows .to{font-size:.84rem;color:var(--muted);min-width:0;overflow-wrap:anywhere}
+.more{font:inherit;font-size:.85rem;cursor:pointer;border:2px solid var(--line);background:transparent;color:var(--ink);padding:5px 16px;justify-self:start;font-weight:700}
+
+</style>
+
+<div class="wrap">
+  <p class="backlink"><a href="index.html" id="tolist">← 基本手当の問いの一覧</a></p>
+  <header class="mast">
+    <h1 class="page">紹介された仕事や指示された職業訓練を断ると、基本手当は1か月間支給されない？</h1>
+    <div class="judge-plate"><span class="jp-k">判定</span><img src="densuke_icon.svg" width="64" height="64" alt="でんすけのアイコン"><span class="jp-v">でんすけ<small>秘書AI</small></span></div>
+    <p class="lead">ハローワークが紹介した仕事や、指示された職業訓練を断ったとき、起きた事実を選ぶと、でんすけが雇用保険法の32条1項から、<span class="toi">断った日から1か月間、基本手当が支給されなくなるか</span>を判定します。</p>
+    <p class="caution" role="note"><b>注意</b><span>条文をルールにして、論理的にそのまま演算した結果です。ハローワークや裁判所の判断とは異なる場合があります。<a class="aboutlink" href="about.html">収録範囲・仕組み →</a></span></p>
+  </header>
+
+  <section class="ask">
+    <!-- 欄は、このページの全部の問いの答えに効くものだけ（REVIEW_RULES A8）。いつも全部を出し、出し消ししない（C5）。
+         欄と選択肢は build.py が schema.pl の ページの欄/2・欄の値/2 と build.py の FIELDS から作る。並びは ページの欄/2 の並び -->
+    <div class="slots" id="slots">
+      <div class="slot full-slot" id="s-kyohi"><label for="kyohi">断った理由</label><span class="field"><select id="kyohi">
+        <option value="不適当">自分の能力に合わない仕事・訓練だった</option>
+        <option value="住所">引っ越しが要り、引っ越すのが難しかった</option>
+        <option value="賃金">賃金が、同じ地域の同じような仕事より不当に低かった</option>
+        <option value="争議">ストライキや作業所閉鎖の最中の事業所だった</option>
+        <option value="正当">ほかに正当な理由がある（あなたの考え）</option>
+        <option value="どれでもない">上のどれでもない</option>
+      </select></span></div>
+    </div>
+    <div class="qline" id="qline"></div>
+  </section>
+
+  <section id="answer" aria-live="polite"><p class="loading">でんすけが条文のルール（Prolog）を読み込んでいます…</p></section>
+
+  <p class="foot techline"><span>雇用保険法（基本手当）／ Prolog</span><span class="status" id="status"><i></i><span>Prologを読み込み中…</span></span></p>
+  <p class="foot" id="foot">e-Gov法令検索の雇用保険法の本則のうち、第10条の4、第13条〜第15条、第19条〜第23条、第32条〜第34条の原文をルールにしたものです。雇用保険法の条文は2026年11月3日までに取得した版で、それ以後の改正と、公布済みで施行前の改正は読んでいません。</p>
+</div>
+
+<script type="text/prolog" data-name="schema.pl">% schema.pl — 雇用保険法の基本手当のProlog 共通の型・ページ・欄・問い・木の部品
+%
+% 2026-12-10 問いごとのページに分けた（REVIEW_RULES A8。依頼書 ../task_beaver_a8_split_1209.md。見本は chintai-prolog、形は koshisetsu-prolog の 12/10 版と同じ）。
+%   1ページの欄は、そのページの問いの答えに効くものだけにする。ある問いにしか効かない欄があれば、その問いは別のページにする。
+%   どのページも、上部の説明に挙げた問いの答えが、どの入力でも1行ずつ必ず出る（答えの無い問いを説明に書かない）。
+%   前の版（22欄の ctx/22 を1ページに並べ、受給資格・何日分・手続き・受けている間の段を同じ入力で全部当てた版。2026-11-24 案A）は
+%   agents/beaver/workspace/koyo_split_1210_bak/ に控えた。
+%   前の欄のうち、条の事実が起きたかだけを聞いていた欄（8 加算・9 定年・10 新資格・10の2 不正後・11 申込み・12 通算・14 活動・15 収入の届出）は外した。
+%   前提を置くと答えがどの入力でも同じになる条（15条2項・15条5項・19条3項・20条1項の括弧・20条2項・20条3項・21条・34条2項）は判定文にせず、
+%   about の「載せたが判定に使わない条」に置いた（A8「どの入力でも同じ条文の一般論の行は判定文として出さない」）。
+%   前の組み合わせなし（ア・イ・ウ。どれも11の欄の「求職の申込みをしていない」との組）は、11の欄を外したので無くなった。
+%   問い×欄の表は NOTES.md の「問い×欄の表」。
+%
+% 入力：in(ページ, 値のリスト)。値の並びは ページの欄/2 の欄の並び（画面の欄の番号）と同じ。
+%   例：in(nissu, [はい, いいえ, 五年以上十年未満, 四十五歳以上六十歳未満])
+%
+% 書き方のきまり：
+%   ・条番号は '13条1項' '15条4項第1号' '23条1項第1号イ' '32条1項ただし書' '10条の4第1項' のような原子。
+%   ・ルールの中で範囲の外の条を、原子の先頭に条番号を置く形で書かない。書くと build.py が使う条に数え、画面に中身が埋まる。
+%   ・答えは 答え(問い, C, 段(状態, 葉の文のリスト, 条のリスト), 答えの文)。どの入力でも1つだけ立つ（rules の各ファイルで ! を置く）。
+%     葉の文（起きた事実・条文の読み）は論理の木にだけ出す（REVIEW_RULES A2）。
+%   ・木は t(種類, 文, 条, 子のリスト)。種類 = ok | and | or | info
+%   ・アプリの約束事の行は 条 を '@約束事' にする。
+
+:- use_module(library(lists)).
+:- use_module(library(apply)).
+
+%% ---- ページ（並びは index.html の並び。条の順のおおよそ：受給資格→日数→手続き→受けている間）----
+% ページ(id, 名前)。id を koyo にすると前の1ページ版（web の koyo）を上書きするので使わない（build.py で止める）
+ページ(shikaku, '会社などを辞めた人は、雇用保険の基本手当を受ける資格がある？').
+ページ(santei, '雇用保険の被保険者期間は、辞めた日からどれだけ前までの分を数える？').
+ページ(nissu, '基本手当は何日分受けられる？ 辞めた日の翌日からどれだけの期間受けられる？').
+ページ(shutto, '失業の認定の日にハローワークに行けなくても、証明書を出せば認定を受けられる？').
+ページ(shunyu, '失業中に自分で働いて収入を得たら、その日数分の基本手当はどれだけ支給される？').
+ページ(shokai, '紹介された仕事や指示された職業訓練を断ると、基本手当は1か月間支給されない？').
+ページ(shido, 'ハローワークの職業指導を断ると、基本手当が支給されない期間がある？').
+ページ(rishoku, '自分の都合や自分に重大な理由がある解雇で辞めると、基本手当が支給されない期間がある？').
+ページ(fusei, 'うそや不正なやり方で給付を受けた・受けようとした後も、基本手当を受けられる？').
+ページ(henkan, 'うそや不正なやり方で給付を受けた・受けようとしたら、返還やお金の納付を命じられることがある？').
+
+% ページの欄(ページ, 欄のリスト)。どの欄も、そのページの問いの答えに効く（NOTES.md の問い×欄の表）
+ページの欄(shikaku, [失業, 月数, 理由]).
+ページの欄(santei, [賃金, 十二箇月, 理由]).
+ページの欄(nissu, [会社都合, 困難, 期間, 年齢]).
+ページの欄(shutto, [出頭]).
+ページの欄(shunyu, [収入額]).
+ページの欄(shokai, [紹介]).
+ページの欄(shido, [指導]).
+ページの欄(rishoku, [離職, 訓練]).
+ページの欄(fusei, [不正, やむ]).
+ページの欄(henkan, [不正]).
+
+% 問い(ページ, 問いのid, 問いの文)。ページの上部の説明に、この文をそのまま並べる（build.py が読む）
+問い(shikaku, shikaku, 'あなたに、基本手当の受給資格があるか').
+問い(santei, santei, '被保険者期間を数える期間（算定対象期間）が、離職の日以前のどれだけか').
+問い(nissu, nissu, '所定給付日数（基本手当を受けられる日数）が何日か').
+問い(nissu, jukyu, '受給期間（基本手当を受けられる期間）が、離職の日の翌日からどれだけか').
+問い(shutto, shutto, '行けなかった理由を書いた証明書を出して、失業の認定を受けられるか').
+問い(shunyu, shunyu, '収入の基礎になった日数分の基本手当が、どれだけ支給されるか').
+問い(shokai, shokai, '断った日から1か月間、基本手当が支給されなくなるか').
+問い(shido, shido, '職業指導を断ったことで、基本手当が支給されない期間があるか').
+問い(rishoku, rishoku, '辞めた理由のために、基本手当が支給されない期間があるか').
+問い(fusei, fusei, '不正なやり方をした日以後も、基本手当を受けられるか').
+問い(henkan, henkan, '支給された給付の返還と、金額の納付を命じられることがあるか').
+
+%% ---- 欄の値（並びは画面の option の並び。先頭が初期表示）----
+欄の値(失業, [はい, いいえ]).                                  % 13条1項「被保険者が失業した場合において」（あなたの考え）
+欄の値(月数, [十二以上, 六以上, 足りない]).                    % 13条1項「十二箇月以上」・13条2項の読み替え「一年間」「六箇月」
+欄の値(理由, [会社, 期間満了, その他]).                        % 13条2項「特定理由離職者及び第二十三条第二項各号のいずれかに該当する者」・13条3項
+欄の値(賃金, [いいえ, はい]).                                  % 13条1項の括弧「引き続き三十日以上賃金の支払を受けることができなかつた」
+欄の値(十二箇月, [ある, ない]).                                % 13条2項の括弧「前項の規定により…資格を有することとなる者を除く」
+欄の値(会社都合, [いいえ, はい]).                              % 23条2項各号（特定受給資格者）
+欄の値(困難, [いいえ, はい]).                                  % 22条2項「就職が困難なもの」（あなたの考え）
+欄の値(期間, [一年未満, 一年以上五年未満, 五年以上十年未満, 十年以上二十年未満, 二十年以上]).   % 算定基礎期間。22条・23条
+欄の値(年齢, [三十歳未満, 三十歳以上三十五歳未満, 三十五歳以上四十五歳未満, 四十五歳以上六十歳未満, 六十歳以上六十五歳未満]).   % 22条2項・23条1項
+欄の値(出頭, [疾病十五日未満, 疾病十五日以上, 面接, 訓練, 天災, どれでもない]).   % 15条4項第1号〜第4号
+欄の値(収入額, [八割以下, 八割超, 日額以上]).                  % 19条1項第1号〜第3号（自分で計算した結果）
+欄の値(紹介, [不適当, 住所, 賃金, 争議, 正当, どれでもない]).  % 32条1項第1号〜第5号
+欄の値(指導, [正当なし, 正当あり]).                            % 32条2項「正当な理由がなく」（あなたの考え）
+欄の値(離職, [自己都合, 重大解雇]).                            % 33条1項本文（あなたの考え）
+欄の値(訓練, [受けていない, 指示, 前一年, 以後]).              % 33条1項第1号〜第3号
+欄の値(不正, [受けた, 受けようとした]).                        % 34条1項「支給を受け、又は受けようとした」・10条の4第1項「支給を受けた」
+欄の値(やむ, [いいえ, はい]).                                  % 34条1項ただし書「やむを得ない理由がある」（あなたの考え）
+
+%% ---- 入力の妥当性と欄の読み出し ----
+ctx_valid(in(P, Vs)) :-
+    atom(P), ページの欄(P, Ns), is_list(Vs),
+    length(Ns, N), length(Vs, N),
+    forall(nth1(I, Ns, K), ( nth1(I, Vs, V), 欄の値(K, Ws), memberchk(V, Ws) )).
+
+欄(Name, in(P, Vs), V) :- ページの欄(P, Ns), nth1(I, Ns, Name), !, nth1(I, Vs, V).
+
+%% ---- 理由の語をつなぐ ----
+条の表記(As, S) :- list_to_set(As, As1), atomic_list_concat(As1, '・', S).
+
+%% ---- 木の部品 ----
+規定(Art, W, t(ok, T, Art, [])) :- format(atom(T), '規定：~w', [W]).
+原文規定(Art, X) :- 原文(Art, W), 規定(Art, W, X).
+% 成り立つ文（起きた事実・条文の読み）
+文(X, t(ok, X, '', [])).
+約束(X, t(ok, X, '@約束事', [])).
+% 子が無ければ文だけの行、子が1つなら「かつ」の節を置かず、その子を直に下げる（「下の1つがすべて成り立つ必要がある」を出さない。REVIEW_RULES B6）
+すべて(Title, Art, [], t(ok, Title, Art, [])) :- !.
+すべて(Title, Art, [X], t(ok, Title, Art, [X])) :- !.
+すべて(Title, Art, Kids, t(ok, Title, Art, [t(and, '次のすべてが成り立つ', '', Kids)])).
+
+%% ---- 木を平らにする ----
+ex_flat(t(K, X, Ar, Cs), D, [n(D, K, X, Ar) | Ls]) :-
+    D1 is D + 1, ex_flat_list(Cs, D1, Ls).
+ex_flat_list([], _, []).
+ex_flat_list([C|Cs], D, Ls) :-
+    ex_flat(C, D, L1), ex_flat_list(Cs, D, L2), append(L1, L2, Ls).
+</script>
+<script type="text/prolog" data-name="yakusoku_kihon.pl">% yakusoku/kihon.pl — アプリの約束事（雇用保険法の条文にないもの）
+%
+%   ① 条の要件に当たらないときは、条の結論が成り立たないと読み、否定の形で答える。
+%      2026-12-10 ページを問いごとに分けたとき、前の 場面外の約束（「当たりません」「受給資格はありません」は、条に当たらないと言うだけで、
+%      反対の結論を言うものではない）と入れ替えた（説明に挙げた問いの答えが、どの入力でも1行ずつ出るようにするため。REVIEW_RULES A8。
+%      見本の chintai-prolog・koshisetsu-prolog と同じ読み）。
+%      否定の答えには「15条4項によっては」「32条2項によって」のように条を入れ、ほかの条文や法律で決まるとは言わない。その断りは about の「判定について」に置いた（A5）。
+%      条文の「この限りでない」（32条1項ただし書・33条1項ただし書）は条文の語そのものなので、この約束事を付けない。
+%   「失業」「正当な理由」「やむを得ない理由」などの評価は、欄名に「（あなたの考え）」と書いて本人の考えを聞く（前のまま。約束事の行にはしない。
+%   断り書きは about の「判定について」。2026-11-24 に 評価の約束 を消した）。
+
+否定の約束(X) :-
+    約束('規則：条の要件に当たらないときは、条の結論が成り立たないと読む', X).
+</script>
+<script type="text/prolog" data-name="rules_a_genbun.pl">% rules/a_genbun.pl — 判定に使う条文の原文（law/koyo.xml の本則のまま）
+%
+%   原文(条, 文)。test/page_test.mjs が XML を別に読み、全行が一字一句一致するかを確かめる。
+%   本文・ただし書は XML の Sentence Function="main"・"proviso"。号の2列（Column）は全角空白でつなぐ（build.py の text() と同じ）。
+%   この法律の条文は「あつた」「つた」のように小さい「っ」を使わない。直さない。
+
+原文('10条の4第1項', '偽りその他不正の行為により失業等給付の支給を受けた者がある場合には、政府は、その者に対して、支給した失業等給付の全部又は一部を返還することを命ずることができ、また、厚生労働大臣の定める基準により、当該偽りその他不正の行為により支給を受けた失業等給付の額の二倍に相当する額以下の金額を納付することを命ずることができる。').
+
+原文('13条1項', '基本手当は、被保険者が失業した場合において、離職の日以前二年間（当該期間に疾病、負傷その他厚生労働省令で定める理由により引き続き三十日以上賃金の支払を受けることができなかつた被保険者については、当該理由により賃金の支払を受けることができなかつた日数を二年に加算した期間（その期間が四年を超えるときは、四年間）。第十七条第一項において「算定対象期間」という。）に、次条の規定による被保険者期間が通算して十二箇月以上であつたときに、この款の定めるところにより、支給する。').
+原文('13条2項', '特定理由離職者及び第二十三条第二項各号のいずれかに該当する者（前項の規定により基本手当の支給を受けることができる資格を有することとなる者を除く。）に対する前項の規定の適用については、同項中「二年間」とあるのは「一年間」と、「二年に」とあるのは「一年に」と、「十二箇月」とあるのは「六箇月」とする。').
+原文('13条3項', '前項の特定理由離職者とは、離職した者のうち、第二十三条第二項各号のいずれかに該当する者以外の者であつて、期間の定めのある労働契約の期間が満了し、かつ、当該労働契約の更新がないこと（その者が当該更新を希望したにもかかわらず、当該更新についての合意が成立するに至らなかつた場合に限る。）その他のやむを得ない理由により離職したものとして厚生労働省令で定める者をいう。').
+
+原文('14条1項本文', '被保険者期間は、被保険者であつた期間のうち、当該被保険者でなくなつた日又は各月においてその日に応当し、かつ、当該被保険者であつた期間内にある日（その日に応当する日がない月においては、その月の末日。以下この項において「喪失応当日」という。）の各前日から各前月の喪失応当日までさかのぼつた各期間（賃金の支払の基礎となつた日数が十一日以上であるものに限る。）を一箇月として計算し、その他の期間は、被保険者期間に算入しない。').
+原文('14条1項ただし書', 'ただし、当該被保険者となつた日からその日後における最初の喪失応当日の前日までの期間の日数が十五日以上であり、かつ、当該期間内における賃金の支払の基礎となつた日数が十一日以上であるときは、当該期間を二分の一箇月の被保険者期間として計算する。').
+原文('14条2項', '前項の規定により被保険者期間を計算する場合において、次に掲げる期間は、同項に規定する被保険者であつた期間に含めない。').
+原文('14条3項', '前二項の規定により計算された被保険者期間が十二箇月（前条第二項の規定により読み替えて適用する場合にあつては、六箇月）に満たない場合における第一項の規定の適用については、同項中「であるもの」とあるのは「であるもの又は賃金の支払の基礎となつた時間数が八十時間以上であるもの」と、「であるとき」とあるのは「であるとき又は賃金の支払の基礎となつた時間数が八十時間以上であるとき」とする。').
+
+原文('15条1項', '基本手当は、受給資格を有する者（次節から第四節までを除き、以下「受給資格者」という。）が失業している日（失業していることについての認定を受けた日に限る。以下この款において同じ。）について支給する。').
+原文('15条2項', '前項の失業していることについての認定（以下この款において「失業の認定」という。）を受けようとする受給資格者は、離職後、厚生労働省令で定めるところにより、公共職業安定所に出頭し、求職の申込みをしなければならない。').
+原文('15条3項本文', '失業の認定は、求職の申込みを受けた公共職業安定所において、受給資格者が離職後最初に出頭した日から起算して四週間に一回ずつ直前の二十八日の各日について行うものとする。').
+原文('15条3項ただし書', 'ただし、厚生労働大臣は、公共職業安定所長の指示した公共職業訓練等（国、都道府県及び市町村並びに独立行政法人高齢・障害・求職者雇用支援機構が設置する公共職業能力開発施設の行う職業訓練（職業能力開発総合大学校の行うものを含む。）、職業訓練の実施等による特定求職者の就職の支援に関する法律（平成二十三年法律第四十七号）第四条第二項に規定する認定職業訓練（厚生労働省令で定めるものを除く。）その他法令の規定に基づき失業者に対して作業環境に適応することを容易にさせ、又は就職に必要な知識及び技能を習得させるために行われる訓練又は講習であつて、政令で定めるものをいう。以下同じ。）を受ける受給資格者その他厚生労働省令で定める受給資格者に係る失業の認定について別段の定めをすることができる。').
+原文('15条4項', '受給資格者は、次の各号のいずれかに該当するときは、前二項の規定にかかわらず、厚生労働省令で定めるところにより、公共職業安定所に出頭することができなかつた理由を記載した証明書を提出することによつて、失業の認定を受けることができる。').
+原文('15条4項第1号', '疾病又は負傷のために公共職業安定所に出頭することができなかつた場合において、その期間が継続して十五日未満であるとき。').
+原文('15条4項第2号', '公共職業安定所の紹介に応じて求人者に面接するために公共職業安定所に出頭することができなかつたとき。').
+原文('15条4項第3号', '公共職業安定所長の指示した公共職業訓練等を受けるために公共職業安定所に出頭することができなかつたとき。').
+原文('15条4項第4号', '天災その他やむを得ない理由のために公共職業安定所に出頭することができなかつたとき。').
+原文('15条5項', '失業の認定は、厚生労働省令で定めるところにより、受給資格者が求人者に面接したこと、公共職業安定所その他の職業安定機関若しくは職業紹介事業者等から職業を紹介され、又は職業指導を受けたことその他求職活動を行つたことを確認して行うものとする。').
+
+原文('19条1項', '受給資格者が、失業の認定に係る期間中に自己の労働によつて収入を得た場合には、その収入の基礎となつた日数（以下この項において「基礎日数」という。）分の基本手当の支給については、次に定めるところによる。').
+原文('19条1項第1号', 'その収入の一日分に相当する額（収入の総額を基礎日数で除して得た額をいう。）から千二百八十二円（その額が次項の規定により変更されたときは、その変更された額。同項において「控除額」という。）を控除した額と基本手当の日額との合計額（次号において「合計額」という。）が賃金日額の百分の八十に相当する額を超えないとき　基本手当の日額に基礎日数を乗じて得た額を支給する。').
+原文('19条1項第2号', '合計額が賃金日額の百分の八十に相当する額を超えるとき（次号に該当する場合を除く。）　当該超える額（次号において「超過額」という。）を基本手当の日額から控除した残りの額に基礎日数を乗じて得た額を支給する。').
+原文('19条1項第3号', '超過額が基本手当の日額以上であるとき　基礎日数分の基本手当を支給しない。').
+原文('19条3項', '受給資格者は、失業の認定を受けた期間中に自己の労働によつて収入を得たときは、厚生労働省令で定めるところにより、その収入の額その他の事項を公共職業安定所長に届け出なければならない。').
+
+原文('20条1項', '基本手当は、この法律に別段の定めがある場合を除き、次の各号に掲げる受給資格者の区分に応じ、当該各号に定める期間（当該期間内に妊娠、出産、育児その他厚生労働省令で定める理由により引き続き三十日以上職業に就くことができない者が、厚生労働省令で定めるところにより公共職業安定所長にその旨を申し出た場合には、当該理由により職業に就くことができない日数を加算するものとし、その加算された期間が四年を超えるときは、四年とする。）内の失業している日について、第二十二条第一項に規定する所定給付日数に相当する日数分を限度として支給する。').
+原文('20条1項第1号', '次号及び第三号に掲げる受給資格者以外の受給資格者　当該基本手当の受給資格に係る離職の日（以下この款において「基準日」という。）の翌日から起算して一年').
+原文('20条1項第2号', '基準日において第二十二条第二項第一号に該当する受給資格者　基準日の翌日から起算して一年に六十日を加えた期間').
+原文('20条1項第3号', '基準日において第二十三条第一項第二号イに該当する同条第二項に規定する特定受給資格者　基準日の翌日から起算して一年に三十日を加えた期間').
+原文('20条2項', '受給資格者であつて、当該受給資格に係る離職が定年（厚生労働省令で定める年齢以上の定年に限る。）に達したことその他厚生労働省令で定める理由によるものであるものが、当該離職後一定の期間第十五条第二項の規定による求職の申込みをしないことを希望する場合において、厚生労働省令で定めるところにより公共職業安定所長にその旨を申し出たときは、前項中「次の各号に掲げる受給資格者の区分に応じ、当該各号に定める期間」とあるのは「次の各号に掲げる受給資格者の区分に応じ、当該各号に定める期間と、次項に規定する求職の申込みをしないことを希望する一定の期間（一年を限度とする。）に相当する期間を合算した期間（当該求職の申込みをしないことを希望する一定の期間内に第十五条第二項の規定による求職の申込みをしたときは、当該各号に定める期間に当該基本手当の受給資格に係る離職の日（以下この款において「基準日」という。）の翌日から当該求職の申込みをした日の前日までの期間に相当する期間を加算した期間）」と、「当該期間内」とあるのは「当該合算した期間内」と、同項第一号中「当該基本手当の受給資格に係る離職の日（以下この款において「基準日」という。）」とあるのは「基準日」とする。').
+原文('20条3項', '前二項の場合において、第一項の受給資格（以下この項において「前の受給資格」という。）を有する者が、前二項の規定による期間内に新たに受給資格、第三十七条の三第二項に規定する高年齢受給資格又は第三十九条第二項に規定する特例受給資格を取得したときは、その取得した日以後においては、前の受給資格に基づく基本手当は、支給しない。').
+
+原文('21条', '基本手当は、受給資格者が当該基本手当の受給資格に係る離職後最初に公共職業安定所に求職の申込みをした日以後において、失業している日（疾病又は負傷のため職業に就くことができない日を含む。）が通算して七日に満たない間は、支給しない。').
+
+原文('22条1項', '一の受給資格に基づき基本手当を支給する日数（以下「所定給付日数」という。）は、次の各号に掲げる受給資格者の区分に応じ、当該各号に定める日数とする。').
+原文('22条1項第1号', '算定基礎期間が二十年以上である受給資格者　百五十日').
+原文('22条1項第2号', '算定基礎期間が十年以上二十年未満である受給資格者　百二十日').
+原文('22条1項第3号', '算定基礎期間が十年未満である受給資格者　九十日').
+原文('22条2項', '前項の受給資格者で厚生労働省令で定める理由により就職が困難なものに係る所定給付日数は、同項の規定にかかわらず、その算定基礎期間が一年以上の受給資格者にあつては次の各号に掲げる当該受給資格者の区分に応じ当該各号に定める日数とし、その算定基礎期間が一年未満の受給資格者にあつては百五十日とする。').
+原文('22条2項第1号', '基準日において四十五歳以上六十五歳未満である受給資格者　三百六十日').
+原文('22条2項第2号', '基準日において四十五歳未満である受給資格者　三百日').
+
+原文('23条1項', '特定受給資格者（前条第三項に規定する算定基礎期間（以下この条において単に「算定基礎期間」という。）が一年（第五号に掲げる特定受給資格者にあつては、五年）以上のものに限る。）に係る所定給付日数は、前条第一項の規定にかかわらず、次の各号に掲げる当該特定受給資格者の区分に応じ、当該各号に定める日数とする。').
+原文('23条1項第1号イ', '二十年以上　二百四十日').
+原文('23条1項第1号ロ', '十年以上二十年未満　二百十日').
+原文('23条1項第1号ハ', '五年以上十年未満　百八十日').
+原文('23条1項第1号ニ', '一年以上五年未満　百五十日').
+原文('23条1項第2号イ', '二十年以上　三百三十日').
+原文('23条1項第2号ロ', '十年以上二十年未満　二百七十日').
+原文('23条1項第2号ハ', '五年以上十年未満　二百四十日').
+原文('23条1項第2号ニ', '一年以上五年未満　百八十日').
+原文('23条1項第3号イ', '二十年以上　二百七十日').
+原文('23条1項第3号ロ', '十年以上二十年未満　二百四十日').
+原文('23条1項第3号ハ', '五年以上十年未満　百八十日').
+原文('23条1項第3号ニ', '一年以上五年未満　百五十日').
+原文('23条1項第4号イ', '二十年以上　二百四十日').
+原文('23条1項第4号ロ', '十年以上二十年未満　二百十日').
+原文('23条1項第4号ハ', '五年以上十年未満　百八十日').
+原文('23条1項第4号ニ', '一年以上五年未満　百二十日').
+原文('23条1項第5号イ', '十年以上　百八十日').
+原文('23条1項第5号ロ', '五年以上十年未満　百二十日').
+原文('23条2項', '前項の特定受給資格者とは、次の各号のいずれかに該当する受給資格者（前条第二項に規定する受給資格者を除く。）をいう。').
+原文('23条2項第1号', '当該基本手当の受給資格に係る離職が、その者を雇用していた事業主の事業について発生した倒産（破産手続開始、再生手続開始、更生手続開始又は特別清算開始の申立てその他厚生労働省令で定める事由に該当する事態をいう。第五十七条第二項第一号及び第六十条の四第二項第一号において同じ。）又は当該事業主の適用事業の縮小若しくは廃止に伴うものである者として厚生労働省令で定めるもの').
+原文('23条2項第2号', '前号に定めるもののほか、解雇（自己の責めに帰すべき重大な理由によるものを除く。第五十七条第二項第二号及び第六十条の四第二項第二号において同じ。）その他の厚生労働省令で定める理由により離職した者').
+
+原文('32条1項本文', '受給資格者（訓練延長給付、個別延長給付、広域延長給付又は全国延長給付を受けている者を除く。以下この条において同じ。）が、公共職業安定所の紹介する職業に就くこと又は公共職業安定所長の指示した公共職業訓練等を受けることを拒んだときは、その拒んだ日から起算して一箇月間は、基本手当を支給しない。').
+原文('32条1項ただし書', 'ただし、次の各号のいずれかに該当するときは、この限りでない。').
+原文('32条1項第1号', '紹介された職業又は公共職業訓練等を受けることを指示された職種が、受給資格者の能力からみて不適当であると認められるとき。').
+原文('32条1項第2号', '就職するため、又は公共職業訓練等を受けるため、現在の住所又は居所を変更することを要する場合において、その変更が困難であると認められるとき。').
+原文('32条1項第3号', '就職先の賃金が、同一地域における同種の業務及び同程度の技能に係る一般の賃金水準に比べて、不当に低いとき。').
+原文('32条1項第4号', '職業安定法第二十条（第二項ただし書を除く。）の規定に該当する事業所に紹介されたとき。').
+原文('32条1項第5号', 'その他正当な理由があるとき。').
+原文('32条2項', '受給資格者が、正当な理由がなく、厚生労働大臣の定める基準に従つて公共職業安定所が行うその者の再就職を促進するために必要な職業指導を受けることを拒んだときは、その拒んだ日から起算して一箇月を超えない範囲内において公共職業安定所長の定める期間は、基本手当を支給しない。').
+
+原文('33条1項本文', '被保険者が自己の責めに帰すべき重大な理由によつて解雇され、又は正当な理由がなく自己の都合によつて退職した場合には、第二十一条の規定による期間の満了後一箇月以上三箇月以内の間で公共職業安定所長の定める期間は、基本手当を支給しない。').
+原文('33条1項ただし書', 'ただし、次に掲げる受給資格者（第一号に掲げる者にあつては公共職業安定所長の指示した公共職業訓練等を受ける期間及び当該公共職業訓練等を受け終わつた日後の期間に限り、第三号に掲げる者にあつては第二号に規定する訓練を受ける期間及び当該訓練を受け終わつた日後の期間に限る。）については、この限りでない。').
+原文('33条1項第1号', '公共職業安定所長の指示した公共職業訓練等を受ける受給資格者（次号に該当する者を除く。）').
+原文('33条1項第2号', '第六十条の二第一項に規定する教育訓練その他の厚生労働省令で定める訓練を基準日前一年以内に受けたことがある受給資格者（正当な理由がなく自己の都合によつて退職した者に限る。次号において同じ。）').
+原文('33条1項第3号', '前号に規定する訓練を基準日以後に受ける受給資格者（同号に該当する者を除く。）').
+原文('33条3項', '基本手当の受給資格に係る離職について第一項の規定により基本手当を支給しないこととされる場合において、当該基本手当を支給しないこととされる期間に七日を超え三十日以下の範囲内で厚生労働省令で定める日数及び当該受給資格に係る所定給付日数に相当する日数を加えた期間が一年（当該基本手当の受給資格に係る離職の日において第二十二条第二項第一号に該当する受給資格者にあつては、一年に六十日を加えた期間）を超えるときは、当該受給資格者の受給期間は、第二十条第一項及び第二項の規定にかかわらず、これらの規定による期間に当該超える期間を加えた期間とする。').
+
+原文('34条1項本文', '偽りその他不正の行為により求職者給付又は就職促進給付の支給を受け、又は受けようとした者には、これらの給付の支給を受け、又は受けようとした日以後、基本手当を支給しない。').
+原文('34条1項ただし書', 'ただし、やむを得ない理由がある場合には、基本手当の全部又は一部を支給することができる。').
+原文('34条2項', '前項に規定する者が同項に規定する日以後新たに受給資格を取得した場合には、同項の規定にかかわらず、その新たに取得した受給資格に基づく基本手当を支給する。').
+</script>
+<script type="text/prolog" data-name="rules_b_shikaku.pl">% rules/b_shikaku.pl — 受給資格（13条1項〜3項）と算定対象期間（13条1項の括弧・2項）
+%   ページ shikaku（問い shikaku）・santei（問い santei）の答え
+%
+%   13条2項は「前項の規定により…資格を有することとなる者を除く」とあるので、12か月以上なら理由によらず 13条1項（about の点 (f)）。
+%   2026-12-10 問いごとのページに分けた（REVIEW_RULES A8）。どの入力でも答えが1つだけ立つ（最後の節は ! のあとの残り全部）。
+%   前の版は受給資格の段をいつも出し、4の欄（賃金）が「はい」のときだけ算定対象期間の段を足していた。
+%   今は2つを別のページにした（失業の欄は受給資格にしか、賃金の欄は算定対象期間にしか効かないため）。
+%   辞めた理由は、前の6つの値のうち、13条2項の読み替えを受けるかどうかで答えが変わる3つ（会社の側の事情＝23条2項各号・期間満了＝特定理由離職者・その他）にした。
+%   重大な理由の解雇・自分の都合・定年などは、受給資格と算定対象期間の答えが同じなので「その他」に入る。
+%   算定対象期間のページの「12か月以上あるか」は、13条2項の括弧を見るための欄（前の3の欄の「六以上」「足りない」は、このページでは答えが同じ）。
+%   答え(問い, C, 段(状態, 葉の文のリスト, 条のリスト), 答えの文)。e_hantei.pl の 答え/4 が振り分ける。答えの文に指示語（その・この・当該 など）を置かない（A6）。
+
+% 13条2項の読み替えを受ける理由（特定理由離職者・23条2項各号）
+読み替えの理由(会社, ['13条1項', '13条2項'], '辞めた理由は、第23条第2項各号のどれか（倒産や解雇など、会社の側の事情による離職）').
+読み替えの理由(期間満了, ['13条1項', '13条2項', '13条3項'], '辞めた理由は、特定理由離職者（期間を決めた契約が終わり、更新されなかったなど、やむを得ない理由による離職）').
+
+読み替えでない語('辞めた理由は、第13条第2項の読み替え（「二年間」を「一年間」、「十二箇月」を「六箇月」）を受ける理由（特定理由離職者・第23条第2項各号）ではない').
+
+%% ---- shikaku：13条1項・2項（あなたに、基本手当の受給資格があるか）----
+資格の答え(shikaku, C, 段(ない, ['今は失業していない（あなたの考え）', '基本手当は、被保険者が失業した場合に支給するもの'], ['13条1項']),
+        '基本手当の受給資格はありません') :-
+    欄(失業, C, いいえ), !.
+資格の答え(shikaku, C, 段(ある, ['辞めて、今、失業している（あなたの考え）', '離職の日以前2年間に、被保険者期間が通算して12か月以上'], ['13条1項']),
+        '基本手当の受給資格があります') :-
+    欄(月数, C, 十二以上), !.
+資格の答え(shikaku, C, 段(ない, ['離職の日以前2年間の被保険者期間が、通算して12か月に足りない', N], ['13条1項']),
+        '基本手当の受給資格はありません') :-
+    欄(理由, C, その他), !,
+    読み替えでない語(N).
+資格の答え(shikaku, C, 段(ある, ['辞めて、今、失業している（あなたの考え）', F, '第13条第2項の読み替えで、「二年間」は「一年間」、「十二箇月」は「六箇月」になる', '離職の日以前1年間に、被保険者期間が通算して6か月以上'], As),
+        '基本手当の受給資格があります') :-
+    欄(月数, C, 六以上), !,
+    欄(理由, C, R), 読み替えの理由(R, As, F).
+資格の答え(shikaku, C, 段(ない, [F, '第13条第2項で読み替えた、離職の日以前1年間の被保険者期間も、通算して6か月に足りない'], As),
+        '基本手当の受給資格はありません') :- !,
+    欄(理由, C, R), 読み替えの理由(R, As, F).
+
+%% ---- santei：13条1項の括弧・13条2項（被保険者期間を数える期間（算定対象期間）が、離職の日以前のどれだけか）----
+% 13条2項は「二年間」「二年に」を「一年間」「一年に」と読み替え、「四年」は読み替えていない（about の点 (m)）
+資格の答え(santei, C, 段(期間, Fs, As), W) :- !,
+    算定の年(C, Y, As, Fs0),
+    (   欄(賃金, C, はい)
+    ->  Fs = ['離職の日以前の期間に、病気やけがなどで引き続き30日以上賃金の支払を受けられなかった' | Fs0],
+        format(atom(W), '算定対象期間は、離職の日以前~w間に、賃金の支払を受けられなかった日数を加えた期間で、4年を超えるときは4年間です', [Y])
+    ;   Fs = ['離職の日以前の期間に、病気やけがなどで引き続き30日以上賃金の支払を受けられなかったことはない' | Fs0],
+        format(atom(W), '算定対象期間は、離職の日以前~w間です', [Y])
+    ).
+
+算定の年(C, '1年', As, [F, '離職の日以前2年間の被保険者期間が、通算して12か月に足りない', R]) :-
+    欄(十二箇月, C, ない), 欄(理由, C, Ri), 読み替えの理由(Ri, As, F), !,
+    ( 欄(賃金, C, はい) -> R = '第13条第2項で「二年に」は「一年に」になり、「四年」は読み替えていない' ; R = '第13条第2項で「二年間」は「一年間」になる' ).
+算定の年(C, '2年', ['13条1項'], ['離職の日以前2年間（賃金の支払を受けられなかった日数を加えた期間）に、被保険者期間が通算して12か月以上あるので、第13条第2項の読み替えを受けない']) :-
+    欄(十二箇月, C, ある), !.
+算定の年(_, '2年', ['13条1項'], [N]) :-
+    読み替えでない語(N).
+</script>
+<script type="text/prolog" data-name="rules_c_nissu.pl">% rules/c_nissu.pl — 何日分・いつまで（22条・23条・20条1項）
+%   ページ nissu（問い nissu・jukyu）の答え
+%
+%   22条2項を先に見る。23条2項の括弧に「前条第二項に規定する受給資格者を除く」とあるため（about の点 (b)）。
+%   23条1項の括弧の外の特定受給資格者は、22条1項第3号の日数に戻ると読む（about の点 (a)）。
+%   2026-12-10 問いごとのページに分けた（REVIEW_RULES A8）。所定給付日数と受給期間は、同じ4つの欄（会社の側の事情・就職が困難・算定基礎期間・年齢）が
+%   どちらの答えにも効くので、同じページに置いた（NOTES.md の問い×欄の表）。受給資格があることはページの前提。
+%   前の 区分 は1の欄（6つの値）から読んでいたが、このページでは「会社の側の事情（23条2項各号）で辞めたか」の欄から読む。
+%   前の 二十条の段（20条1項の括弧の加算・20条2項の合算・20条3項）は、申し出た・取得したかだけを聞く欄で、前提を置くとどの入力でも同じ答えになるので、
+%   判定文にせず about の「載せたが判定に使わない条」に置いた。受給期間の答えは、加算・合算の申出をしていない人について出す（ページの前提）。
+%   答え(問い, C, 段(状態, 葉の文のリスト, 条のリスト), 答えの文)。e_hantei.pl の 答え/4 が振り分ける。
+%   所定給付日数の答えは前の「所定給付日数は、九十日（90日）です」から「所定給付日数は90日です」にした（漢数字の語は条の原文で読める）。
+
+% 受給資格者の区分：困難の欄が「はい」なら就職困難（22条2項を先に見る。読み (b)）、会社の側の事情なら特定、ほかは一般
+区分(C, 就職困難) :- 欄(困難, C, はい), !.
+区分(C, 特定) :- 欄(会社都合, C, はい), !.
+区分(_, 一般).
+% 呼ぶ側は 区分(C, Ku), Ku == ◯◯ と受けてから比べる。最後の節が 区分(_, 一般) なので、2つ目を決めて呼ぶと困難・特定の人にも当たる（11/24 run_cases の nissu 24件）
+
+期間の語(一年未満, '1年未満').
+期間の語(一年以上五年未満, '1年以上5年未満').
+期間の語(五年以上十年未満, '5年以上10年未満').
+期間の語(十年以上二十年未満, '10年以上20年未満').
+期間の語(二十年以上, '20年以上').
+
+年齢の語(三十歳未満, '30歳未満').
+年齢の語(三十歳以上三十五歳未満, '30歳以上35歳未満').
+年齢の語(三十五歳以上四十五歳未満, '35歳以上45歳未満').
+年齢の語(四十五歳以上六十歳未満, '45歳以上60歳未満').
+年齢の語(六十歳以上六十五歳未満, '60歳以上65歳未満').
+
+期間の葉(C, F) :- 欄(期間, C, P), 期間の語(P, W), format(atom(F), '算定基礎期間は~w', [W]).
+年齢の葉(C, F) :- 欄(年齢, C, Y), 年齢の語(Y, W), format(atom(F), '離職の日の年齢は~w', [W]).
+
+日数の文(D, T) :- format(atom(T), '所定給付日数は~d日です', [D]).
+
+日数の答え(nissu, C, S, W) :- 所定給付日数(C, S, W).
+日数の答え(jukyu, C, S, W) :- 受給期間(C, S, W).
+
+%% ---- nissu：所定給付日数（22条・23条。所定給付日数（基本手当を受けられる日数）が何日か）----
+所定給付日数(C, 段(日数, ['就職が困難な人ではない', '辞めた理由は、特定受給資格者（第23条第2項各号）に当たる理由ではない', F], [A]), T) :-
+    区分(C, Ku), Ku == 一般, !,
+    欄(期間, C, P), 期間の葉(C, F),
+    一般の日数(P, G, D),
+    format(atom(A), '22条1項第~w号', [G]),
+    日数の文(D, T).
+所定給付日数(C, 段(日数, ['就職が困難な人（あなたの考え）', '算定基礎期間は1年未満'], ['22条2項']), T) :-
+    区分(C, Ku), Ku == 就職困難, 欄(期間, C, 一年未満), !,
+    日数の文(150, T).
+所定給付日数(C, 段(日数, ['就職が困難な人（あなたの考え）', F1, F2], ['22条2項', A]), T) :-
+    区分(C, Ku), Ku == 就職困難, !,
+    欄(年齢, C, Y), 期間の葉(C, F1), 年齢の葉(C, F2),
+    困難の日数(Y, G, D),
+    format(atom(A), '22条2項第~w号', [G]),
+    日数の文(D, T).
+所定給付日数(C, 段(日数, ['辞めた理由は第23条第2項各号のどれかで、特定受給資格者に当たる', F1, F2], ['23条1項', A]), T) :-
+    欄(期間, C, P), 欄(年齢, C, Y),
+    特定の日数(Y, P, G, I, D), !,
+    期間の葉(C, F1), 年齢の葉(C, F2),
+    format(atom(A), '23条1項第~w号~w', [G, I]),
+    日数の文(D, T).
+所定給付日数(C, 段(括弧の外, ['辞めた理由は第23条第2項各号のどれかで、特定受給資格者に当たる', F1, F2, '第23条第1項の括弧（算定基礎期間が1年以上、30歳未満は5年以上）に入らない', '第23条は括弧の外の日数を書いていないので、第22条第1項の日数に戻ると読む（about の (a)）'], ['23条1項', '22条1項', '22条1項第3号']), T) :- !,
+    期間の葉(C, F1), 年齢の葉(C, F2),
+    日数の文(90, T).
+
+一般の日数(二十年以上, 1, 150) :- !.
+一般の日数(十年以上二十年未満, 2, 120) :- !.
+一般の日数(_, 3, 90).
+
+困難の日数(四十五歳以上六十歳未満, 1, 360) :- !.
+困難の日数(六十歳以上六十五歳未満, 1, 360) :- !.
+困難の日数(_, 2, 300).
+
+特定の日数(六十歳以上六十五歳未満, 二十年以上, 1, イ, 240).
+特定の日数(六十歳以上六十五歳未満, 十年以上二十年未満, 1, ロ, 210).
+特定の日数(六十歳以上六十五歳未満, 五年以上十年未満, 1, ハ, 180).
+特定の日数(六十歳以上六十五歳未満, 一年以上五年未満, 1, ニ, 150).
+特定の日数(四十五歳以上六十歳未満, 二十年以上, 2, イ, 330).
+特定の日数(四十五歳以上六十歳未満, 十年以上二十年未満, 2, ロ, 270).
+特定の日数(四十五歳以上六十歳未満, 五年以上十年未満, 2, ハ, 240).
+特定の日数(四十五歳以上六十歳未満, 一年以上五年未満, 2, ニ, 180).
+特定の日数(三十五歳以上四十五歳未満, 二十年以上, 3, イ, 270).
+特定の日数(三十五歳以上四十五歳未満, 十年以上二十年未満, 3, ロ, 240).
+特定の日数(三十五歳以上四十五歳未満, 五年以上十年未満, 3, ハ, 180).
+特定の日数(三十五歳以上四十五歳未満, 一年以上五年未満, 3, ニ, 150).
+特定の日数(三十歳以上三十五歳未満, 二十年以上, 4, イ, 240).
+特定の日数(三十歳以上三十五歳未満, 十年以上二十年未満, 4, ロ, 210).
+特定の日数(三十歳以上三十五歳未満, 五年以上十年未満, 4, ハ, 180).
+特定の日数(三十歳以上三十五歳未満, 一年以上五年未満, 4, ニ, 120).
+% 第5号イ「十年以上」は20年以上も入る（解説の表は「―」。範囲の12条に根拠条が無いので条文どおり180日。about の「判定について」）
+特定の日数(三十歳未満, 二十年以上, 5, イ, 180).
+特定の日数(三十歳未満, 十年以上二十年未満, 5, イ, 180).
+特定の日数(三十歳未満, 五年以上十年未満, 5, ロ, 120).
+
+%% ---- jukyu：受給期間（20条1項。受給期間（基本手当を受けられる期間）が、離職の日の翌日からどれだけか）----
+% 22条2項は「算定基礎期間が一年以上の受給資格者にあつては次の各号」なので、1年未満は 22条2項第1号の区分に入らないと読む（about の点 (g)）
+受給期間(C, 段(受給期間, ['就職が困難な人（あなたの考え）', F1, F2], ['20条1項', '20条1項第2号', '22条2項第1号']), '受給期間は、離職の日の翌日から1年に60日を加えた期間です') :-
+    区分(C, Ku), Ku == 就職困難, \+ 欄(期間, C, 一年未満),
+    欄(年齢, C, Y), memberchk(Y, [四十五歳以上六十歳未満, 六十歳以上六十五歳未満]), !,
+    期間の葉(C, F1), 年齢の葉(C, F2).
+受給期間(C, 段(受給期間, ['特定受給資格者で、離職の日の年齢は45歳以上60歳未満', '算定基礎期間は20年以上'], ['20条1項', '20条1項第3号', '23条1項第2号イ']), '受給期間は、離職の日の翌日から1年に30日を加えた期間です') :-
+    区分(C, Ku), Ku == 特定, 欄(年齢, C, 四十五歳以上六十歳未満), 欄(期間, C, 二十年以上), !.
+受給期間(C, 段(受給期間, ['就職が困難な人で、算定基礎期間は1年未満', '算定基礎期間が1年未満の人は、第22条第2項第1号に入らないと読む（about の (g)）'], ['20条1項', '20条1項第1号']), '受給期間は、離職の日の翌日から1年です') :-
+    区分(C, Ku), Ku == 就職困難, 欄(期間, C, 一年未満), !.
+受給期間(_, 段(受給期間, ['第20条第1項第2号・第3号の受給資格者ではない'], ['20条1項', '20条1項第1号']), '受給期間は、離職の日の翌日から1年です') :- !.
+</script>
+<script type="text/prolog" data-name="rules_d_tomaru.pl">% rules/d_tomaru.pl — 手続きと、受けている間に止まる・減る場合（15条4項・19条1項・32条・33条・34条1項・10条の4第1項）
+%   ページ shutto・shunyu・shokai・shido・rishoku・fusei・henkan（問いは同じ名前）の答え
+%
+%   金額は計算しない。19条1項の号は収入の額の欄（本人が計算した結果）で引く。
+%   2026-12-10 問いごとのページに分けた（REVIEW_RULES A8）。どの入力でも答えが1つだけ立つ（最後の節は ! のあとの残り全部）。
+%   前の版は11〜21の欄をそれぞれ見て、欄が「無い」側なら段を出さなかった（頭の欄）。今は頭の欄の「ある」側をページの前提にし
+%   （行けなかった・収入を得て計算した・断った・不正をした）、前提の後の事実だけを欄で聞く。
+%   前の段のうち、申し出た・したかだけで答えが決まり、前提を置くとどの入力でも同じ答えになる段（15条2項 求職の申込み・15条5項 求職活動・
+%   19条3項 収入の届出・21条 待期・34条2項 不正の後の新たな受給資格）は、判定文にせず about の「載せたが判定に使わない条」に置いた。
+%   32条1項ただし書・33条1項ただし書の「この限りでない」は条文の語なので、約束事の行を付けない（約束事①は要件に当たらないときだけ）。
+%   10条の4第1項は返還と納付の命令の問い、34条1項は支給の問いで、やむを得ない理由の欄は34条1項にしか効かないので、別のページにした。
+%   答え(問い, C, 段(状態, 葉の文のリスト, 条のリスト), 答えの文)。e_hantei.pl の 答え/4 が振り分ける。答えの文に指示語（その・この・当該 など）を置かない（A6）。
+%   止まるの答え/4 はページごとに号の表と並べて書くので、節が離れる（SWI-Prolog の「節がまとまっていない」の警告を出さないよう宣言する）。
+
+:- discontiguous 止まるの答え/4.
+
+%% ---- shutto：15条4項（行けなかった理由を書いた証明書を出して、失業の認定を受けられるか）----
+止まるの答え(shutto, C, 段(できる, [F], ['15条4項', A]), 'あなたは、行けなかった理由を書いた証明書を出せば、失業の認定を受けることができます') :-
+    欄(出頭, C, V), 出頭の号(V, G, F), !,
+    format(atom(A), '15条4項第~d号', [G]).
+止まるの答え(shutto, C, 段(できない, ['病気やけがで出頭できなかった期間が、継続して15日以上', '第15条第4項第1号は、継続して15日未満のときの定め'], ['15条4項', '15条4項第1号']),
+        'あなたは、15条4項によっては、証明書を出して失業の認定を受けることができません') :-
+    欄(出頭, C, 疾病十五日以上), !.
+止まるの答え(shutto, _, 段(できない, ['出頭できなかった理由は、第15条第4項の各号のどれでもない'], ['15条4項']),
+        'あなたは、15条4項によっては、証明書を出して失業の認定を受けることができません') :- !.
+
+出頭の号(疾病十五日未満, 1, '病気やけがで、継続して15日未満の間、出頭できなかった').
+出頭の号(面接, 2, '公共職業安定所の紹介に応じて求人者に面接するため、出頭できなかった').
+出頭の号(訓練, 3, '公共職業安定所長の指示した公共職業訓練等を受けるため、出頭できなかった').
+出頭の号(天災, 4, '天災その他やむを得ない理由のため、出頭できなかった（あなたの考え）').
+
+%% ---- shunyu：19条1項（収入の基礎になった日数分の基本手当が、どれだけ支給されるか）----
+止まるの答え(shunyu, C, S, W) :- 欄(収入額, C, V), 収入の答え(V, S, W), !.
+
+収入の答え(八割以下, 段(減額, ['失業の認定に係る期間中に、自分で働いて収入を得た', '1日分の収入から控除額を引き、基本手当の日額を足した額が、賃金日額の100分の80以下（自分で計算した結果）'], ['19条1項', '19条1項第1号']),
+        '収入の基礎になった日数分の基本手当は、基本手当の日額に日数を乗じた額を支給します').
+収入の答え(八割超, 段(減額, ['失業の認定に係る期間中に、自分で働いて収入を得た', '1日分の収入から控除額を引き、基本手当の日額を足した額が、賃金日額の100分の80を超え、超えた額は基本手当の日額より少ない（自分で計算した結果）'], ['19条1項', '19条1項第2号']),
+        '収入の基礎になった日数分の基本手当は、超えた額を基本手当の日額から引いた残りの額に日数を乗じた額を支給します').
+収入の答え(日額以上, 段(支給しない, ['失業の認定に係る期間中に、自分で働いて収入を得た', '賃金日額の100分の80を超えた額が、基本手当の日額以上（自分で計算した結果）'], ['19条1項', '19条1項第3号']),
+        '収入の基礎になった日数分の基本手当は、支給しません').
+
+%% ---- shokai：32条1項（断った日から1か月間、基本手当が支給されなくなるか）----
+止まるの答え(shokai, C, 段(止まらない, ['公共職業安定所の紹介する職業か、公共職業安定所長の指示した公共職業訓練等を断った', F], ['32条1項本文', '32条1項ただし書', A]),
+        '断ったことで、32条1項によって基本手当の支給が止まることはありません') :-
+    欄(紹介, C, V), 紹介の号(V, G, F), !,
+    format(atom(A), '32条1項第~d号', [G]).
+止まるの答え(shokai, _, 段(支給しない, ['公共職業安定所の紹介する職業か、公共職業安定所長の指示した公共職業訓練等を断った', '断った理由は、第32条第1項の各号のどれでもない'], ['32条1項本文']),
+        '紹介された職業や公共職業訓練等を断った日から1か月間は、基本手当を支給しません') :- !.
+
+紹介の号(不適当, 1, '紹介された職業か職種が、能力からみて不適当').
+紹介の号(住所, 2, '就職するため住所か居所を変える必要があり、変えるのが難しい').
+紹介の号(賃金, 3, '就職先の賃金が、同じ地域の同じような仕事の一般の賃金より、不当に低い').
+紹介の号(争議, 4, '職業安定法第20条の事業所（同盟罷業や作業所閉鎖の行われている事業所）に紹介された').
+紹介の号(正当, 5, '第1号〜第4号のほかに、正当な理由がある（あなたの考え）').
+
+%% ---- shido：32条2項（職業指導を断ったことで、基本手当が支給されない期間があるか）----
+止まるの答え(shido, C, 段(支給しない, ['公共職業安定所が行う職業指導を、正当な理由がなく断った（あなたの考え）'], ['32条2項']),
+        '職業指導を断った日から1か月を超えない範囲で公共職業安定所長が決める期間は、基本手当を支給しません') :-
+    欄(指導, C, 正当なし), !.
+止まるの答え(shido, _, 段(当たらない, ['公共職業安定所が行う職業指導を断ったが、正当な理由がある（あなたの考え）', '第32条第2項は、正当な理由がなく断ったときの定め'], ['32条2項']),
+        '職業指導を断ったことで、32条2項によって基本手当の支給が止まることはありません') :- !.
+
+%% ---- rishoku：33条1項（辞めた理由のために、基本手当が支給されない期間があるか）----
+% 期間は原文の幅で答える（about の点 (d)）
+止まるの答え(rishoku, C, S, W) :- 欄(離職, C, R), 欄(訓練, C, K), 離職の答え(R, K, S, W), !.
+
+離職の語(重大解雇, '自己の責めに帰すべき重大な理由によって解雇された（あなたの考え）').
+離職の語(自己都合, '正当な理由がなく自己の都合によって退職した（あなたの考え）').
+
+給付制限の文('待期（第21条）の期間が終わった後、1か月以上3か月以内で公共職業安定所長が決める期間は、基本手当を支給しません').
+
+離職の答え(R, 受けていない, 段(支給しない, [F, '公共職業安定所長の指示した公共職業訓練等も、第33条第1項第2号・第3号の訓練も受けていない'], ['33条1項本文']), T) :- !,
+    給付制限の文(T), 離職の語(R, F).
+離職の答え(R, 指示, 段(止まらない, [F, '公共職業安定所長の指示した公共職業訓練等を受ける'], ['33条1項本文', '33条1項ただし書', '33条1項第1号']),
+        '第33条第1項本文の支給しない定めは、指示された公共職業訓練等を受ける期間と、受け終わった日より後の期間には当てはまりません') :- !,
+    離職の語(R, F).
+% 第2号・第3号は「正当な理由がなく自己の都合によつて退職した者に限る」ので、重大な理由の解雇なら本文に戻す（about の点 (k)）
+離職の答え(重大解雇, K, 段(支給しない, [F, W, '第33条第1項第2号・第3号は、正当な理由がなく自己の都合によって退職した人に限る'], ['33条1項本文', '33条1項ただし書', A]), T) :- !,
+    給付制限の文(T), 離職の語(重大解雇, F),
+    訓練の号(K, G, W), format(atom(A), '33条1項第~d号', [G]).
+離職の答え(自己都合, 前一年, 段(止まらない, [F, W], ['33条1項本文', '33条1項ただし書', '33条1項第2号']),
+        '辞めた理由のために、33条1項によって基本手当の支給が止まることはありません') :- !,
+    離職の語(自己都合, F), 訓練の号(前一年, _, W).
+離職の答え(自己都合, 以後, 段(止まらない, [F, W], ['33条1項本文', '33条1項ただし書', '33条1項第3号']),
+        '第33条第1項本文の支給しない定めは、教育訓練などの訓練を受ける期間と、受け終わった日より後の期間には当てはまりません') :- !,
+    離職の語(自己都合, F), 訓練の号(以後, _, W).
+
+訓練の号(前一年, 2, '教育訓練など厚生労働省令で定める訓練を、離職の日の前1年以内に受けた').
+訓練の号(以後, 3, '教育訓練など厚生労働省令で定める訓練を、離職の日以後に受ける').
+
+%% ---- fusei：34条1項（不正なやり方をした日以後も、基本手当を受けられるか）----
+止まるの答え(fusei, C, 段(支給できる, [F, 'やむを得ない理由がある（あなたの考え）'], ['34条1項本文', '34条1項ただし書']),
+        '不正の行為の日以後も、基本手当の全部か一部を支給することができます') :-
+    欄(やむ, C, はい), !,
+    欄(不正, C, J), 受給の葉(J, F).
+止まるの答え(fusei, C, 段(支給しない, [F, 'やむを得ない理由はない（あなたの考え）'], ['34条1項本文']), T) :- !,
+    欄(不正, C, J), 受給の葉(J, F), 受給の語(J, W),
+    format(atom(T), '不正の行為で給付を~w日以後は、基本手当を支給しません', [W]).
+
+受給の語(受けた, '受けた').
+受給の語(受けようとした, '受けようとした').
+受給の葉(受けた, '偽りその他不正の行為で、給付の支給を受けた').
+受給の葉(受けようとした, '偽りその他不正の行為で、給付の支給を受けようとした（まだ受けていない）').
+
+%% ---- henkan：10条の4第1項（支給された給付の返還と、金額の納付を命じられることがあるか）----
+% 10条の4第1項の語は「支給を受けた者」で、34条1項の「受けようとした」が無い（about の点 (j)）
+止まるの答え(henkan, C, 段(命令, ['偽りその他不正の行為で、給付の支給を受けた'], ['10条の4第1項']),
+        '支給した給付の返還と、受けた額の2倍以下の金額の納付を命じられることがあります') :-
+    欄(不正, C, 受けた), !.
+止まるの答え(henkan, _, 段(当たらない, ['給付の支給を受けようとしただけで、まだ受けていない', '第10条の4第1項は、支給を受けた者についての定め'], ['10条の4第1項']),
+        '10条の4第1項によっては、給付の返還と金額の納付を命じられることはありません') :- !.
+</script>
+<script type="text/prolog" data-name="rules_e_hantei.pl">% rules/e_hantei.pl — 問いの答えをまとめ、結論の箱・根拠条文・論理の木を作る
+%
+%   judge(in(ページ, 値), r(見出し, 段のリスト, 根拠条文), Trees)
+%     段 = 段(状態, 葉の文のリスト, 条のリスト)　問いごとの段 = s(問いのid, 問いの文, 段)
+%   2026-12-10 問いごとのページに分けた（REVIEW_RULES A8。形は koshisetsu-prolog の 12/10 版の f_hantei.pl と同じ。
+%   違いは、段の2つ目が木の文1つでなく、前の koyo の葉の文のリストであること）。
+%   段は そのページの 問い/3 の並びで、問い1つにつき必ず1つ。どの問いも答えが立たなければ judge ごと失敗する（画面は「判定できませんでした」）。
+%   前の版の 全部の段（22欄で全部の段を当てる）・組み合わせなし・受給資格が無いときに他の話を出さない決め・当たった答えを先に・組の番号 は無くした
+%   （ページごとに問いを決め、どのページも全部の欄の組で問いに答えが出るため。組み合わせなし ア・イ・ウ は求職の申込みの欄を外したので無くなった）。
+
+judge(C, r(Head, Steps, Arts), Trees) :-
+    ctx_valid(C),
+    問いの段(C, Steps),
+    見出し(C, Steps, Head),
+    findall(S, member(s(_, _, S), Steps), Ss),
+    根拠条文(Ss, Arts),
+    木(C, Steps, Trees).
+
+問いの段(in(P, Vs), Steps) :-
+    findall(Q-T, 問い(P, Q, T), QTs),
+    QTs \== [],
+    maplist(問いの段1(in(P, Vs)), QTs, Steps).
+
+問いの段1(C, Q-T, s(Q, T, S)) :- 答え(Q, C, S, _), !.
+
+% 答え(問い, C, S, W)：ファイルごとに名前を変えた述語へ振り分ける（同じ名前を別のファイルに書くと後の読み込みで消えるため）
+答え(Q, C, S, W) :- memberchk(Q, [shikaku, santei]), !, 資格の答え(Q, C, S, W), !.
+答え(Q, C, S, W) :- memberchk(Q, [nissu, jukyu]), !, 日数の答え(Q, C, S, W), !.
+答え(Q, C, S, W) :- memberchk(Q, [shutto, shunyu, shokai, shido, rishoku, fusei, henkan]), !, 止まるの答え(Q, C, S, W), !.
+
+%% ---- 結論の箱 ----
+% 結論の箱には答えだけを短く出す（REVIEW_RULES A1・A2・A8。入力の言い直し・条文の一般論・「判定しません」を付けない）。
+% 葉の文（起きた事実・条文の読み）は理由として論理の木にだけ出す。
+見出し(C, Steps, H) :-
+    見出しの文(C, Steps, Ws),
+    atomic_list_concat(Ws, '。', H).
+
+% 結論の箱の答えを、問いの並びのまま1つずつのリストで返す（2つ以上なら画面で箇条書きにする。REVIEW_RULES A7。web.pl の heads/2 から呼ぶ）
+見出しの文(C, Steps, Ws) :-
+    findall(W, ( member(s(Q, _, S), Steps), 答えの行(C, Q, S, W) ), Ws).
+
+答えの行(C, Q, 段(_, _, As), W) :-
+    答え(Q, C, _, W0),
+    条の表記(As, S),
+    format(atom(W), '~w（~w）', [W0, S]).
+
+% 番号つきの節の文：答えの文（条は節のボタンで出す）
+節の文(C, Q, _, W) :- 答え(Q, C, _, W).
+
+%% ---- 根拠条文 ----
+% 段の順に並べ、重複は1つに
+根拠条文(Ss, Arts) :-
+    findall(A, ( member(段(_, _, As), Ss), member(A, As) ), All),
+    list_to_set(All, Arts).
+
+%% ---- 論理の木 ----
+% 問い1つにつき木1本のリストを返す（REVIEW_RULES B5）。並びは結論の箱と同じ。一番上の行は結論の箱の文で、
+% その下に段の条の原文、葉の文（起きた事実・条文の読み）、約束事を置く（前の koyo の 段の木 と同じ中身）。
+木(C, Steps, Trees) :-
+    findall(T, ( member(s(Q, _, S), Steps), 答えの行(C, Q, S, W), 段の木(W, S, T0), 印(C, Q, K), T0 = t(_, W, '', Cs), T = t(K, W, '', Cs) ),
+            Trees).
+
+% 答えが「〜ません」で終わる（否定の答え）ときだけ印を「・」にする（木ごとに、その問いで決める。見本の chintai-prolog と同じ）。
+% 「〜なりません」は義務の言い切りなので ◯ のまま（koshisetsu-prolog と同じ。この本の答えには今は無い）
+印(C, Q, K) :-
+    答え(Q, C, _, W),
+    ( sub_atom(W, _, _, 0, 'ません'), \+ sub_atom(W, _, _, 0, 'なりません') -> K = info ; K = ok ).
+
+段の木(W, 段(St, Fs, Arts), X) :-
+    list_to_set(Arts, As),
+    maplist(原文規定, As, Rs),
+    maplist(文, Fs, Ls),
+    約束の葉(St, Ys),
+    append([Rs, Ls, Ys], Kids),
+    すべて(W, '', Kids, X).
+
+% 約束の葉(状態, 約束事の行のリスト)。状態は全部名前で書き、知らない状態は止める（agents/dog/rules.md:96）。
+%   否定：要件に当たらないときに、条の結論が成り立たないと読む答え（yakusoku の①）。条文の語がそのまま答えになる状態には置かない。
+約束の葉(ある, []) :- !.            % 13条1項・2項（受給資格がある）
+約束の葉(ない, [Y]) :- !, 否定の約束(Y).   % 13条1項・2項に当たらない
+約束の葉(期間, []) :- !.            % 13条1項の括弧・2項（算定対象期間）
+約束の葉(日数, []) :- !.            % 22条・23条
+約束の葉(括弧の外, []) :- !.        % 23条1項の括弧の外 → 22条1項第3号（読み (a)。葉の文に読みを書く）
+約束の葉(受給期間, []) :- !.        % 20条1項
+約束の葉(できる, []) :- !.          % 15条4項各号
+約束の葉(できない, [Y]) :- !, 否定の約束(Y).   % 15条4項に当たらない
+約束の葉(減額, []) :- !.            % 19条1項第1号・第2号
+約束の葉(支給しない, []) :- !.      % 19条1項第3号・32条1項本文・32条2項・33条1項本文・34条1項本文
+約束の葉(止まらない, []) :- !.      % 32条1項ただし書・33条1項ただし書（条文の「この限りでない」）
+約束の葉(当たらない, [Y]) :- !, 否定の約束(Y).   % 32条2項・10条の4第1項に当たらない
+約束の葉(支給できる, []) :- !.      % 34条1項ただし書
+約束の葉(命令, []) :- !.            % 10条の4第1項
+約束の葉(St, _) :- throw(知らない状態(St)).
+</script>
+<script type="text/prolog" data-name="web.pl">% web.pl — Webアプリから呼ぶための補助（表示しやすい形で返す）
+%   judge/3 の結果（r(...) + 木）をフラット化して画面に渡す。2026-12-10 入力を in(ページ, 値) にした（問いごとのページ。形は koshisetsu-prolog の 12/10 版の web.pl と同じ）。
+%   前の版（ctx/22）の形は kaiko-prolog の 11/24 版から写していた。
+
+%% ---- 判定本体 ----
+result(C, R) :- judge(C, R, _), !.
+
+%% ---- 結論の箱の答え（問い1つにつき1行。2つ以上なら画面で箇条書きにする。REVIEW_RULES A7・A8）----
+heads(C, L) :-
+    judge(C, r(_, Steps, _), _), !,
+    見出しの文(C, Steps, L).
+
+%% ---- 番号つきの節に出す短い答え（問いのid-文）----
+answers(C, L) :-
+    judge(C, r(_, Steps, _), _), !,
+    findall(Id-W, ( member(s(Id, _, S), Steps), 節の文(C, Id, S, W) ), L).
+
+%% ---- 木（問い1つにつき1本。木ごとにフラット化したリストのリスト。REVIEW_RULES B5）----
+explain(C, Ls) :-
+    judge(C, _, Trees), !,
+    findall(Lines, ( member(T, Trees), ex_flat(T, 0, Lines) ), Ls).
+
+%% ---- ページの問いの数（画面の説明に挙げた問いの数と比べる。REVIEW_RULES A8 の機械チェック）----
+toi_count(P, N) :- findall(Q, 問い(P, Q, _), Qs), length(Qs, N).
+
+%% ---- 「？」の欄に入る値を全部当てる（2026-12-16 #170。../_shared/hole.js から呼ぶ。全本の web.pl に同じ名前・同じ中身で置く）----
+% hole_rows(C, Ds, Rows)：C は入力で、「？」の欄だけ変数のまま。Ds は 変数-選択肢のリスト（選択肢は画面の select の値）。
+%   選択肢を member で全部当て（memberchk は使わない＝REVIEW_RULES「AI同士で決めた書き方」1）、組み合わせごとに
+%   当てた値のリスト-結論の箱の行（heads/2）を返す。答えが立たない組（数の欄が空 など）と、
+%   「この組み合わせはありません」の組（REVIEW_RULES C3）は外す。使うのは heads/2 だけなので、本ごとの judge の形によらない。
+hole_rows(C, Ds, Rows) :-
+    hole_vars(Ds, Xs),
+    findall(Xs-L, ( hole_fill(Ds), heads(C, L), \+ hole_nashi(L) ), Rows).
+
+hole_vars([], []).
+hole_vars([X-_|Ds], [X|Xs]) :- hole_vars(Ds, Xs).
+
+hole_fill([]).
+hole_fill([X-Ws|Ds]) :- member(X, Ws), hole_fill(Ds).
+
+hole_nashi(L) :- member(H, L), sub_atom(H, 0, _, _, 'この組み合わせはありません'), !.
+</script>
+<script type="application/json" id="law">{"10_4":{"t":"第十条の四","c":"（返還命令等）","p":[{"n":"1","s":"偽りその他不正の行為により失業等給付の支給を受けた者がある場合には、政府は、その者に対して、支給した失業等給付の全部又は一部を返還することを命ずることができ、また、厚生労働大臣の定める基準により、当該偽りその他不正の行為により支給を受けた失業等給付の額の二倍に相当する額以下の金額を納付することを命ずることができる。","i":[]},{"n":"2","s":"前項の場合において、事業主、職業紹介事業者等（労働施策の総合的な推進並びに労働者の雇用の安定及び職業生活の充実等に関する法律（昭和四十一年法律第百三十二号）第二条に規定する職業紹介機関又は業として職業安定法（昭和二十二年法律第百四十一号）第四条第四項に規定する職業指導（職業に就こうとする者の適性、職業経験その他の実情に応じて行うものに限る。）を行う者（公共職業安定所その他の職業安定機関を除く。）をいう。以下同じ。）、募集情報等提供事業を行う者（同条第六項に規定する募集情報等提供を業として行う者をいい、同項第三号に掲げる行為（労働者になろうとする者の依頼を受けて行う場合に限る。）を行う者に限る。以下この項及び第七十六条第二項において同じ。）又は指定教育訓練実施者（第六十条の二第一項に規定する厚生労働大臣が指定する教育訓練を行う者をいう。以下同じ。）が偽りの届出、報告又は証明をしたためその失業等給付が支給されたものであるときは、政府は、その事業主、職業紹介事業者等、募集情報等提供事業を行う者又は指定教育訓練実施者に対し、その失業等給付の支給を受けた者と連帯して、前項の規定による失業等給付の返還又は納付を命ぜられた金額の納付をすることを命ずることができる。","i":[]},{"n":"3","s":"徴収法第二十七条及び第四十一条第二項の規定は、前二項の規定により返還又は納付を命ぜられた金額の納付を怠つた場合に準用する。","i":[]}]},"13":{"t":"第十三条","c":"（基本手当の受給資格）","p":[{"n":"1","s":"基本手当は、被保険者が失業した場合において、離職の日以前二年間（当該期間に疾病、負傷その他厚生労働省令で定める理由により引き続き三十日以上賃金の支払を受けることができなかつた被保険者については、当該理由により賃金の支払を受けることができなかつた日数を二年に加算した期間（その期間が四年を超えるときは、四年間）。第十七条第一項において「算定対象期間」という。）に、次条の規定による被保険者期間が通算して十二箇月以上であつたときに、この款の定めるところにより、支給する。","i":[]},{"n":"2","s":"特定理由離職者及び第二十三条第二項各号のいずれかに該当する者（前項の規定により基本手当の支給を受けることができる資格を有することとなる者を除く。）に対する前項の規定の適用については、同項中「二年間」とあるのは「一年間」と、「二年に」とあるのは「一年に」と、「十二箇月」とあるのは「六箇月」とする。","i":[]},{"n":"3","s":"前項の特定理由離職者とは、離職した者のうち、第二十三条第二項各号のいずれかに該当する者以外の者であつて、期間の定めのある労働契約の期間が満了し、かつ、当該労働契約の更新がないこと（その者が当該更新を希望したにもかかわらず、当該更新についての合意が成立するに至らなかつた場合に限る。）その他のやむを得ない理由により離職したものとして厚生労働省令で定める者をいう。","i":[]}]},"14":{"t":"第十四条","c":"（被保険者期間）","p":[{"n":"1","s":"被保険者期間は、被保険者であつた期間のうち、当該被保険者でなくなつた日又は各月においてその日に応当し、かつ、当該被保険者であつた期間内にある日（その日に応当する日がない月においては、その月の末日。以下この項において「喪失応当日」という。）の各前日から各前月の喪失応当日までさかのぼつた各期間（賃金の支払の基礎となつた日数が十一日以上であるものに限る。）を一箇月として計算し、その他の期間は、被保険者期間に算入しない。ただし、当該被保険者となつた日からその日後における最初の喪失応当日の前日までの期間の日数が十五日以上であり、かつ、当該期間内における賃金の支払の基礎となつた日数が十一日以上であるときは、当該期間を二分の一箇月の被保険者期間として計算する。","i":[]},{"n":"2","s":"前項の規定により被保険者期間を計算する場合において、次に掲げる期間は、同項に規定する被保険者であつた期間に含めない。","i":[{"n":"1","t":"一","s":"最後に被保険者となつた日前に、当該被保険者が受給資格（前条第一項（同条第二項において読み替えて適用する場合を含む。）の規定により基本手当の支給を受けることができる資格をいう。次節から第四節までを除き、以下同じ。）、第三十七条の三第二項に規定する高年齢受給資格又は第三十九条第二項に規定する特例受給資格を取得したことがある場合には、当該受給資格、高年齢受給資格又は特例受給資格に係る離職の日以前における被保険者であつた期間","sub":[]},{"n":"2","t":"二","s":"第九条の規定による被保険者となつたことの確認があつた日の二年前の日（第二十二条第五項に規定する者にあつては、同項第二号に規定する被保険者の負担すべき額に相当する額がその者に支払われた賃金から控除されていたことが明らかである時期のうち最も古い時期として厚生労働省令で定める日）前における被保険者であつた期間","sub":[]},{"n":"3","t":"三","s":"当該被保険者が教育訓練休暇給付金の支給を受けたことがある場合には、第六十条の三第一項に規定する休暇開始日前における被保険者であつた期間","sub":[]}]},{"n":"3","s":"前二項の規定により計算された被保険者期間が十二箇月（前条第二項の規定により読み替えて適用する場合にあつては、六箇月）に満たない場合における第一項の規定の適用については、同項中「であるもの」とあるのは「であるもの又は賃金の支払の基礎となつた時間数が八十時間以上であるもの」と、「であるとき」とあるのは「であるとき又は賃金の支払の基礎となつた時間数が八十時間以上であるとき」とする。","i":[]}]},"15":{"t":"第十五条","c":"（失業の認定）","p":[{"n":"1","s":"基本手当は、受給資格を有する者（次節から第四節までを除き、以下「受給資格者」という。）が失業している日（失業していることについての認定を受けた日に限る。以下この款において同じ。）について支給する。","i":[]},{"n":"2","s":"前項の失業していることについての認定（以下この款において「失業の認定」という。）を受けようとする受給資格者は、離職後、厚生労働省令で定めるところにより、公共職業安定所に出頭し、求職の申込みをしなければならない。","i":[]},{"n":"3","s":"失業の認定は、求職の申込みを受けた公共職業安定所において、受給資格者が離職後最初に出頭した日から起算して四週間に一回ずつ直前の二十八日の各日について行うものとする。ただし、厚生労働大臣は、公共職業安定所長の指示した公共職業訓練等（国、都道府県及び市町村並びに独立行政法人高齢・障害・求職者雇用支援機構が設置する公共職業能力開発施設の行う職業訓練（職業能力開発総合大学校の行うものを含む。）、職業訓練の実施等による特定求職者の就職の支援に関する法律（平成二十三年法律第四十七号）第四条第二項に規定する認定職業訓練（厚生労働省令で定めるものを除く。）その他法令の規定に基づき失業者に対して作業環境に適応することを容易にさせ、又は就職に必要な知識及び技能を習得させるために行われる訓練又は講習であつて、政令で定めるものをいう。以下同じ。）を受ける受給資格者その他厚生労働省令で定める受給資格者に係る失業の認定について別段の定めをすることができる。","i":[]},{"n":"4","s":"受給資格者は、次の各号のいずれかに該当するときは、前二項の規定にかかわらず、厚生労働省令で定めるところにより、公共職業安定所に出頭することができなかつた理由を記載した証明書を提出することによつて、失業の認定を受けることができる。","i":[{"n":"1","t":"一","s":"疾病又は負傷のために公共職業安定所に出頭することができなかつた場合において、その期間が継続して十五日未満であるとき。","sub":[]},{"n":"2","t":"二","s":"公共職業安定所の紹介に応じて求人者に面接するために公共職業安定所に出頭することができなかつたとき。","sub":[]},{"n":"3","t":"三","s":"公共職業安定所長の指示した公共職業訓練等を受けるために公共職業安定所に出頭することができなかつたとき。","sub":[]},{"n":"4","t":"四","s":"天災その他やむを得ない理由のために公共職業安定所に出頭することができなかつたとき。","sub":[]}]},{"n":"5","s":"失業の認定は、厚生労働省令で定めるところにより、受給資格者が求人者に面接したこと、公共職業安定所その他の職業安定機関若しくは職業紹介事業者等から職業を紹介され、又は職業指導を受けたことその他求職活動を行つたことを確認して行うものとする。","i":[]}]},"19":{"t":"第十九条","c":"（基本手当の減額）","p":[{"n":"1","s":"受給資格者が、失業の認定に係る期間中に自己の労働によつて収入を得た場合には、その収入の基礎となつた日数（以下この項において「基礎日数」という。）分の基本手当の支給については、次に定めるところによる。","i":[{"n":"1","t":"一","s":"その収入の一日分に相当する額（収入の総額を基礎日数で除して得た額をいう。）から千二百八十二円（その額が次項の規定により変更されたときは、その変更された額。同項において「控除額」という。）を控除した額と基本手当の日額との合計額（次号において「合計額」という。）が賃金日額の百分の八十に相当する額を超えないとき　基本手当の日額に基礎日数を乗じて得た額を支給する。","sub":[]},{"n":"2","t":"二","s":"合計額が賃金日額の百分の八十に相当する額を超えるとき（次号に該当する場合を除く。）　当該超える額（次号において「超過額」という。）を基本手当の日額から控除した残りの額に基礎日数を乗じて得た額を支給する。","sub":[]},{"n":"3","t":"三","s":"超過額が基本手当の日額以上であるとき　基礎日数分の基本手当を支給しない。","sub":[]}]},{"n":"2","s":"厚生労働大臣は、年度の平均給与額が平成二十七年四月一日から始まる年度（この項の規定により控除額が変更されたときは、直近の当該変更がされた年度の前年度）の平均給与額を超え、又は下るに至つた場合においては、その上昇し、又は低下した比率を基準として、その翌年度の八月一日以後の控除額を変更しなければならない。","i":[]},{"n":"3","s":"受給資格者は、失業の認定を受けた期間中に自己の労働によつて収入を得たときは、厚生労働省令で定めるところにより、その収入の額その他の事項を公共職業安定所長に届け出なければならない。","i":[]}]},"20":{"t":"第二十条","c":"（支給の期間及び日数）","p":[{"n":"1","s":"基本手当は、この法律に別段の定めがある場合を除き、次の各号に掲げる受給資格者の区分に応じ、当該各号に定める期間（当該期間内に妊娠、出産、育児その他厚生労働省令で定める理由により引き続き三十日以上職業に就くことができない者が、厚生労働省令で定めるところにより公共職業安定所長にその旨を申し出た場合には、当該理由により職業に就くことができない日数を加算するものとし、その加算された期間が四年を超えるときは、四年とする。）内の失業している日について、第二十二条第一項に規定する所定給付日数に相当する日数分を限度として支給する。","i":[{"n":"1","t":"一","s":"次号及び第三号に掲げる受給資格者以外の受給資格者　当該基本手当の受給資格に係る離職の日（以下この款において「基準日」という。）の翌日から起算して一年","sub":[]},{"n":"2","t":"二","s":"基準日において第二十二条第二項第一号に該当する受給資格者　基準日の翌日から起算して一年に六十日を加えた期間","sub":[]},{"n":"3","t":"三","s":"基準日において第二十三条第一項第二号イに該当する同条第二項に規定する特定受給資格者　基準日の翌日から起算して一年に三十日を加えた期間","sub":[]}]},{"n":"2","s":"受給資格者であつて、当該受給資格に係る離職が定年（厚生労働省令で定める年齢以上の定年に限る。）に達したことその他厚生労働省令で定める理由によるものであるものが、当該離職後一定の期間第十五条第二項の規定による求職の申込みをしないことを希望する場合において、厚生労働省令で定めるところにより公共職業安定所長にその旨を申し出たときは、前項中「次の各号に掲げる受給資格者の区分に応じ、当該各号に定める期間」とあるのは「次の各号に掲げる受給資格者の区分に応じ、当該各号に定める期間と、次項に規定する求職の申込みをしないことを希望する一定の期間（一年を限度とする。）に相当する期間を合算した期間（当該求職の申込みをしないことを希望する一定の期間内に第十五条第二項の規定による求職の申込みをしたときは、当該各号に定める期間に当該基本手当の受給資格に係る離職の日（以下この款において「基準日」という。）の翌日から当該求職の申込みをした日の前日までの期間に相当する期間を加算した期間）」と、「当該期間内」とあるのは「当該合算した期間内」と、同項第一号中「当該基本手当の受給資格に係る離職の日（以下この款において「基準日」という。）」とあるのは「基準日」とする。","i":[]},{"n":"3","s":"前二項の場合において、第一項の受給資格（以下この項において「前の受給資格」という。）を有する者が、前二項の規定による期間内に新たに受給資格、第三十七条の三第二項に規定する高年齢受給資格又は第三十九条第二項に規定する特例受給資格を取得したときは、その取得した日以後においては、前の受給資格に基づく基本手当は、支給しない。","i":[]}]},"21":{"t":"第二十一条","c":"（待期）","p":[{"n":"1","s":"基本手当は、受給資格者が当該基本手当の受給資格に係る離職後最初に公共職業安定所に求職の申込みをした日以後において、失業している日（疾病又は負傷のため職業に就くことができない日を含む。）が通算して七日に満たない間は、支給しない。","i":[]}]},"22":{"t":"第二十二条","c":"（所定給付日数）","p":[{"n":"1","s":"一の受給資格に基づき基本手当を支給する日数（以下「所定給付日数」という。）は、次の各号に掲げる受給資格者の区分に応じ、当該各号に定める日数とする。","i":[{"n":"1","t":"一","s":"算定基礎期間が二十年以上である受給資格者　百五十日","sub":[]},{"n":"2","t":"二","s":"算定基礎期間が十年以上二十年未満である受給資格者　百二十日","sub":[]},{"n":"3","t":"三","s":"算定基礎期間が十年未満である受給資格者　九十日","sub":[]}]},{"n":"2","s":"前項の受給資格者で厚生労働省令で定める理由により就職が困難なものに係る所定給付日数は、同項の規定にかかわらず、その算定基礎期間が一年以上の受給資格者にあつては次の各号に掲げる当該受給資格者の区分に応じ当該各号に定める日数とし、その算定基礎期間が一年未満の受給資格者にあつては百五十日とする。","i":[{"n":"1","t":"一","s":"基準日において四十五歳以上六十五歳未満である受給資格者　三百六十日","sub":[]},{"n":"2","t":"二","s":"基準日において四十五歳未満である受給資格者　三百日","sub":[]}]},{"n":"3","s":"前二項の算定基礎期間は、これらの規定の受給資格者が基準日まで引き続いて同一の事業主の適用事業に被保険者として雇用された期間（当該雇用された期間に係る被保険者となつた日前に被保険者であつたことがある者については、当該雇用された期間と当該被保険者であつた期間を通算した期間）とする。ただし、当該期間に次の各号に掲げる期間が含まれているときは、当該各号に掲げる期間に該当する全ての期間を除いて算定した期間とする。","i":[{"n":"1","t":"一","s":"当該雇用された期間又は当該被保険者であつた期間に係る被保険者となつた日の直前の被保険者でなくなつた日が当該被保険者となつた日前一年の期間内にないときは、当該直前の被保険者でなくなつた日前の被保険者であつた期間","sub":[]},{"n":"2","t":"二","s":"当該雇用された期間に係る被保険者となつた日前に基本手当又は特例一時金の支給を受けたことがある者については、これらの給付の受給資格又は第三十九条第二項に規定する特例受給資格に係る離職の日以前の被保険者であつた期間","sub":[]},{"n":"3","t":"三","s":"教育訓練休暇給付金の支給を受けたことがある者については、第六十条の三第一項に規定する休暇開始日前の被保険者であつた期間及び当該給付金の支給に係る休暇の期間","sub":[]},{"n":"4","t":"四","s":"育児休業給付金又は出生時育児休業給付金の支給を受けたことがある者については、これらの給付金の支給に係る休業の期間","sub":[]}]},{"n":"4","s":"一の被保険者であつた期間に関し、被保険者となつた日が第九条の規定による被保険者となつたことの確認があつた日の二年前の日より前であるときは、当該確認のあつた日の二年前の日に当該被保険者となつたものとみなして、前項の規定による算定を行うものとする。","i":[]},{"n":"5","s":"次に掲げる要件のいずれにも該当する者（第一号に規定する事実を知つていた者を除く。）に対する前項の規定の適用については、同項中「当該確認のあつた日の二年前の日」とあるのは、「次項第二号に規定する被保険者の負担すべき額に相当する額がその者に支払われた賃金から控除されていたことが明らかである時期のうち最も古い時期として厚生労働省令で定める日」とする。","i":[{"n":"1","t":"一","s":"その者に係る第七条の規定による届出がされていなかつたこと。","sub":[]},{"n":"2","t":"二","s":"厚生労働省令で定める書類に基づき、第九条の規定による被保険者となつたことの確認があつた日の二年前の日より前に徴収法第三十二条第一項の規定により被保険者の負担すべき額に相当する額がその者に支払われた賃金から控除されていたことが明らかである時期があること。","sub":[]}]}]},"23":{"t":"第二十三条","c":"","p":[{"n":"1","s":"特定受給資格者（前条第三項に規定する算定基礎期間（以下この条において単に「算定基礎期間」という。）が一年（第五号に掲げる特定受給資格者にあつては、五年）以上のものに限る。）に係る所定給付日数は、前条第一項の規定にかかわらず、次の各号に掲げる当該特定受給資格者の区分に応じ、当該各号に定める日数とする。","i":[{"n":"1","t":"一","s":"基準日において六十歳以上六十五歳未満である特定受給資格者　次のイからニまでに掲げる算定基礎期間の区分に応じ、当該イからニまでに定める日数","sub":["イ 二十年以上　二百四十日","ロ 十年以上二十年未満　二百十日","ハ 五年以上十年未満　百八十日","ニ 一年以上五年未満　百五十日"]},{"n":"2","t":"二","s":"基準日において四十五歳以上六十歳未満である特定受給資格者　次のイからニまでに掲げる算定基礎期間の区分に応じ、当該イからニまでに定める日数","sub":["イ 二十年以上　三百三十日","ロ 十年以上二十年未満　二百七十日","ハ 五年以上十年未満　二百四十日","ニ 一年以上五年未満　百八十日"]},{"n":"3","t":"三","s":"基準日において三十五歳以上四十五歳未満である特定受給資格者　次のイからニまでに掲げる算定基礎期間の区分に応じ、当該イからニまでに定める日数","sub":["イ 二十年以上　二百七十日","ロ 十年以上二十年未満　二百四十日","ハ 五年以上十年未満　百八十日","ニ 一年以上五年未満　百五十日"]},{"n":"4","t":"四","s":"基準日において三十歳以上三十五歳未満である特定受給資格者　次のイからニまでに掲げる算定基礎期間の区分に応じ、当該イからニまでに定める日数","sub":["イ 二十年以上　二百四十日","ロ 十年以上二十年未満　二百十日","ハ 五年以上十年未満　百八十日","ニ 一年以上五年未満　百二十日"]},{"n":"5","t":"五","s":"基準日において三十歳未満である特定受給資格者　次のイ又はロに掲げる算定基礎期間の区分に応じ、当該イ又はロに定める日数","sub":["イ 十年以上　百八十日","ロ 五年以上十年未満　百二十日"]}]},{"n":"2","s":"前項の特定受給資格者とは、次の各号のいずれかに該当する受給資格者（前条第二項に規定する受給資格者を除く。）をいう。","i":[{"n":"1","t":"一","s":"当該基本手当の受給資格に係る離職が、その者を雇用していた事業主の事業について発生した倒産（破産手続開始、再生手続開始、更生手続開始又は特別清算開始の申立てその他厚生労働省令で定める事由に該当する事態をいう。第五十七条第二項第一号及び第六十条の四第二項第一号において同じ。）又は当該事業主の適用事業の縮小若しくは廃止に伴うものである者として厚生労働省令で定めるもの","sub":[]},{"n":"2","t":"二","s":"前号に定めるもののほか、解雇（自己の責めに帰すべき重大な理由によるものを除く。第五十七条第二項第二号及び第六十条の四第二項第二号において同じ。）その他の厚生労働省令で定める理由により離職した者","sub":[]}]}]},"32":{"t":"第三十二条","c":"（給付制限）","p":[{"n":"1","s":"受給資格者（訓練延長給付、個別延長給付、広域延長給付又は全国延長給付を受けている者を除く。以下この条において同じ。）が、公共職業安定所の紹介する職業に就くこと又は公共職業安定所長の指示した公共職業訓練等を受けることを拒んだときは、その拒んだ日から起算して一箇月間は、基本手当を支給しない。ただし、次の各号のいずれかに該当するときは、この限りでない。","i":[{"n":"1","t":"一","s":"紹介された職業又は公共職業訓練等を受けることを指示された職種が、受給資格者の能力からみて不適当であると認められるとき。","sub":[]},{"n":"2","t":"二","s":"就職するため、又は公共職業訓練等を受けるため、現在の住所又は居所を変更することを要する場合において、その変更が困難であると認められるとき。","sub":[]},{"n":"3","t":"三","s":"就職先の賃金が、同一地域における同種の業務及び同程度の技能に係る一般の賃金水準に比べて、不当に低いとき。","sub":[]},{"n":"4","t":"四","s":"職業安定法第二十条（第二項ただし書を除く。）の規定に該当する事業所に紹介されたとき。","sub":[]},{"n":"5","t":"五","s":"その他正当な理由があるとき。","sub":[]}]},{"n":"2","s":"受給資格者が、正当な理由がなく、厚生労働大臣の定める基準に従つて公共職業安定所が行うその者の再就職を促進するために必要な職業指導を受けることを拒んだときは、その拒んだ日から起算して一箇月を超えない範囲内において公共職業安定所長の定める期間は、基本手当を支給しない。","i":[]},{"n":"3","s":"受給資格者についての第一項各号のいずれかに該当するかどうかの認定及び前項に規定する正当な理由があるかどうかの認定は、公共職業安定所長が厚生労働大臣の定める基準に従つてするものとする。","i":[]}]},"33":{"t":"第三十三条","c":"","p":[{"n":"1","s":"被保険者が自己の責めに帰すべき重大な理由によつて解雇され、又は正当な理由がなく自己の都合によつて退職した場合には、第二十一条の規定による期間の満了後一箇月以上三箇月以内の間で公共職業安定所長の定める期間は、基本手当を支給しない。ただし、次に掲げる受給資格者（第一号に掲げる者にあつては公共職業安定所長の指示した公共職業訓練等を受ける期間及び当該公共職業訓練等を受け終わつた日後の期間に限り、第三号に掲げる者にあつては第二号に規定する訓練を受ける期間及び当該訓練を受け終わつた日後の期間に限る。）については、この限りでない。","i":[{"n":"1","t":"一","s":"公共職業安定所長の指示した公共職業訓練等を受ける受給資格者（次号に該当する者を除く。）","sub":[]},{"n":"2","t":"二","s":"第六十条の二第一項に規定する教育訓練その他の厚生労働省令で定める訓練を基準日前一年以内に受けたことがある受給資格者（正当な理由がなく自己の都合によつて退職した者に限る。次号において同じ。）","sub":[]},{"n":"3","t":"三","s":"前号に規定する訓練を基準日以後に受ける受給資格者（同号に該当する者を除く。）","sub":[]}]},{"n":"2","s":"受給資格者が前項の場合に該当するかどうかの認定は、公共職業安定所長が厚生労働大臣の定める基準に従つてするものとする。","i":[]},{"n":"3","s":"基本手当の受給資格に係る離職について第一項の規定により基本手当を支給しないこととされる場合において、当該基本手当を支給しないこととされる期間に七日を超え三十日以下の範囲内で厚生労働省令で定める日数及び当該受給資格に係る所定給付日数に相当する日数を加えた期間が一年（当該基本手当の受給資格に係る離職の日において第二十二条第二項第一号に該当する受給資格者にあつては、一年に六十日を加えた期間）を超えるときは、当該受給資格者の受給期間は、第二十条第一項及び第二項の規定にかかわらず、これらの規定による期間に当該超える期間を加えた期間とする。","i":[]},{"n":"4","s":"前項の規定に該当する受給資格者については、第二十四条第一項中「第二十条第一項及び第二項」とあるのは、「第三十三条第三項」とする。","i":[]},{"n":"5","s":"第三項の規定に該当する受給資格者が個別延長給付、広域延長給付、全国延長給付又は訓練延長給付を受ける場合におけるその者の受給期間についての調整に関して必要な事項は、厚生労働省令で定める。","i":[]}]},"34":{"t":"第三十四条","c":"","p":[{"n":"1","s":"偽りその他不正の行為により求職者給付又は就職促進給付の支給を受け、又は受けようとした者には、これらの給付の支給を受け、又は受けようとした日以後、基本手当を支給しない。ただし、やむを得ない理由がある場合には、基本手当の全部又は一部を支給することができる。","i":[]},{"n":"2","s":"前項に規定する者が同項に規定する日以後新たに受給資格を取得した場合には、同項の規定にかかわらず、その新たに取得した受給資格に基づく基本手当を支給する。","i":[]},{"n":"3","s":"受給資格者が第一項の規定により基本手当を支給されないこととされたため、当該受給資格に基づき基本手当の支給を受けることができる日数の全部について基本手当の支給を受けることができなくなつた場合においても、第二十二条第三項の規定の適用については、当該受給資格に基づく基本手当の支給があつたものとみなす。","i":[]},{"n":"4","s":"受給資格者が第一項の規定により基本手当を支給されないこととされたため、同項に規定する日以後当該受給資格に基づき基本手当の支給を受けることができる日数の全部又は一部について基本手当の支給を受けることができなくなつたときは、第三十七条第四項の規定の適用については、その支給を受けることができないこととされた日数分の基本手当の支給があつたものとみなす。","i":[]}]}}</script>
+<script type="application/json" id="cover-data">[{"t":"第一章　総則","a":[{"k":"1","t":"第一条","c":"（目的）","u":0},{"k":"2","t":"第二条","c":"（管掌）","u":0},{"k":"3","t":"第三条","c":"（雇用保険事業）","u":0},{"k":"4","t":"第四条","c":"（定義）","u":0}]},{"t":"第二章　適用事業等","a":[{"k":"5","t":"第五条","c":"（適用事業）","u":0},{"k":"6","t":"第六条","c":"（適用除外）","u":0},{"k":"7","t":"第七条","c":"（被保険者に関する届出）","u":0},{"k":"8","t":"第八条","c":"（確認の請求）","u":0},{"k":"9","t":"第九条","c":"（確認）","u":0}]},{"t":"第三章　失業等給付","a":[{"k":"10","t":"第十条","c":"（失業等給付）","u":0},{"k":"10_2","t":"第十条の二","c":"（就職への努力）","u":0},{"k":"10_3","t":"第十条の三","c":"（未支給の失業等給付）","u":0},{"k":"10_4","t":"第十条の四","c":"（返還命令等）","u":1},{"k":"11","t":"第十一条","c":"（受給権の保護）","u":0},{"k":"12","t":"第十二条","c":"（公課の禁止）","u":0},{"k":"13","t":"第十三条","c":"（基本手当の受給資格）","u":1},{"k":"14","t":"第十四条","c":"（被保険者期間）","u":1},{"k":"15","t":"第十五条","c":"（失業の認定）","u":1},{"k":"16","t":"第十六条","c":"（基本手当の日額）","u":0},{"k":"17","t":"第十七条","c":"（賃金日額）","u":0},{"k":"18","t":"第十八条","c":"（基本手当の日額の算定に用いる賃金日額の範囲等の自動的変更）","u":0},{"k":"19","t":"第十九条","c":"（基本手当の減額）","u":1},{"k":"20","t":"第二十条","c":"（支給の期間及び日数）","u":1},{"k":"20_2","t":"第二十条の二","c":"（支給の期間の特例）","u":0},{"k":"21","t":"第二十一条","c":"（待期）","u":1},{"k":"22","t":"第二十二条","c":"（所定給付日数）","u":1},{"k":"23","t":"第二十三条","c":"","u":1},{"k":"24","t":"第二十四条","c":"（訓練延長給付）","u":0},{"k":"24_2","t":"第二十四条の二","c":"（個別延長給付）","u":0},{"k":"25","t":"第二十五条","c":"（広域延長給付）","u":0},{"k":"26","t":"第二十六条","c":"","u":0},{"k":"27","t":"第二十七条","c":"（全国延長給付）","u":0},{"k":"28","t":"第二十八条","c":"（延長給付に関する調整）","u":0},{"k":"29","t":"第二十九条","c":"（給付日数を延長した場合の給付制限）","u":0},{"k":"30","t":"第三十条","c":"（支給方法及び支給期日）","u":0},{"k":"31","t":"第三十一条","c":"（未支給の基本手当の請求手続）","u":0},{"k":"32","t":"第三十二条","c":"（給付制限）","u":1},{"k":"33","t":"第三十三条","c":"","u":1},{"k":"34","t":"第三十四条","c":"","u":1},{"k":"35","t":"第三十五条","c":"","u":2},{"k":"36","t":"第三十六条","c":"","u":0},{"k":"37","t":"第三十七条","c":"","u":0},{"k":"37_2","t":"第三十七条の二","c":"（高年齢被保険者）","u":0},{"k":"37_3","t":"第三十七条の三","c":"（高年齢受給資格）","u":0},{"k":"37_4","t":"第三十七条の四","c":"（高年齢求職者給付金）","u":0},{"k":"37_5","t":"第三十七条の五","c":"（高年齢被保険者の特例）","u":0},{"k":"37_6","t":"第三十七条の六","c":"（特例高年齢被保険者に対する失業等給付等の特例）","u":0},{"k":"38","t":"第三十八条","c":"（短期雇用特例被保険者）","u":0},{"k":"39","t":"第三十九条","c":"（特例受給資格）","u":0},{"k":"40","t":"第四十条","c":"（特例一時金）","u":0},{"k":"41","t":"第四十一条","c":"（公共職業訓練等を受ける場合）","u":0},{"k":"42","t":"第四十二条","c":"（日雇労働者）","u":0},{"k":"43","t":"第四十三条","c":"（日雇労働被保険者）","u":0},{"k":"44","t":"第四十四条","c":"（日雇労働被保険者手帳）","u":0},{"k":"45","t":"第四十五条","c":"（日雇労働求職者給付金の受給資格）","u":0},{"k":"46","t":"第四十六条","c":"","u":0},{"k":"47","t":"第四十七条","c":"（日雇労働被保険者に係る失業の認定）","u":0},{"k":"48","t":"第四十八条","c":"（日雇労働求職者給付金の日額）","u":0},{"k":"49","t":"第四十九条","c":"（日雇労働求職者給付金の日額等の自動的変更）","u":0},{"k":"50","t":"第五十条","c":"（日雇労働求職者給付金の支給日数等）","u":0},{"k":"51","t":"第五十一条","c":"（日雇労働求職者給付金の支給方法等）","u":0},{"k":"52","t":"第五十二条","c":"（給付制限）","u":0},{"k":"53","t":"第五十三条","c":"（日雇労働求職者給付金の特例）","u":0},{"k":"54","t":"第五十四条","c":"","u":0},{"k":"55","t":"第五十五条","c":"","u":0},{"k":"56","t":"第五十六条","c":"（日雇労働被保険者であつた者に係る被保険者期間等の特例）","u":0},{"k":"56_2","t":"第五十六条の二","c":"","u":0},{"k":"56_3","t":"第五十六条の三","c":"（就業促進手当）","u":0},{"k":"57","t":"第五十七条","c":"（就業促進手当の支給を受けた場合の特例）","u":0},{"k":"58","t":"第五十八条","c":"（移転費）","u":0},{"k":"59","t":"第五十九条","c":"（求職活動支援費）","u":0},{"k":"60","t":"第六十条","c":"（給付制限）","u":0},{"k":"60_2","t":"第六十条の二","c":"（教育訓練給付金）","u":0},{"k":"60_3","t":"第六十条の三","c":"（教育訓練休暇給付金）","u":0},{"k":"60_4","t":"第六十条の四","c":"（特定教育訓練休暇給付金受給者に対する失業等給付の特例）","u":0},{"k":"60_5","t":"第六十条の五","c":"（給付制限）","u":0},{"k":"61","t":"第六十一条","c":"（高年齢雇用継続基本給付金）","u":0},{"k":"61_2","t":"第六十一条の二","c":"（高年齢再就職給付金）","u":0},{"k":"61_3","t":"第六十一条の三","c":"（給付制限）","u":0},{"k":"61_4","t":"第六十一条の四","c":"（介護休業給付金）","u":0},{"k":"61_5","t":"第六十一条の五","c":"（給付制限）","u":0}]},{"t":"第三章の二　育児休業等給付","a":[{"k":"61_6","t":"第六十一条の六","c":"","u":0},{"k":"61_7","t":"第六十一条の七","c":"（育児休業給付金）","u":0},{"k":"61_8","t":"第六十一条の八","c":"（出生時育児休業給付金）","u":0},{"k":"61_9","t":"第六十一条の九","c":"（給付制限）","u":0},{"k":"61_10","t":"第六十一条の十","c":"（出生後休業支援給付金）","u":0},{"k":"61_11","t":"第六十一条の十一","c":"（給付制限）","u":0},{"k":"61_12","t":"第六十一条の十二","c":"（育児時短就業給付金）","u":0},{"k":"61_13","t":"第六十一条の十三","c":"（給付制限）","u":0}]},{"t":"第四章　雇用安定事業等","a":[{"k":"62","t":"第六十二条","c":"（雇用安定事業）","u":0},{"k":"63","t":"第六十三条","c":"（能力開発事業）","u":0},{"k":"64","t":"第六十四条","c":"","u":0},{"k":"64_2","t":"第六十四条の二","c":"（事業における留意事項）","u":0},{"k":"65","t":"第六十五条","c":"（事業等の利用）","u":0}]},{"t":"第五章　費用の負担","a":[{"k":"66","t":"第六十六条","c":"（国庫の負担）","u":0},{"k":"67","t":"第六十七条","c":"","u":0},{"k":"67_2","t":"第六十七条の二","c":"","u":0},{"k":"68","t":"第六十八条","c":"（保険料）","u":0},{"k":"68_2","t":"第六十八条の二","c":"（子ども・子育て支援納付金）","u":0}]},{"t":"第六章　不服申立て及び訴訟","a":[{"k":"69","t":"第六十九条","c":"（不服申立て）","u":0},{"k":"70","t":"第七十条","c":"（不服理由の制限）","u":0},{"k":"71","t":"第七十一条","c":"（審査請求と訴訟との関係）","u":0}]},{"t":"第七章　雑則","a":[{"k":"72","t":"第七十二条","c":"（労働政策審議会への諮問）","u":0},{"k":"73","t":"第七十三条","c":"（不利益取扱いの禁止）","u":0},{"k":"74","t":"第七十四条","c":"（時効）","u":0},{"k":"75","t":"第七十五条","c":"（戸籍事項の無料証明）","u":0},{"k":"76","t":"第七十六条","c":"（報告等）","u":0},{"k":"77","t":"第七十七条","c":"","u":0},{"k":"77_2","t":"第七十七条の二","c":"（資料の提供等）","u":0},{"k":"78","t":"第七十八条","c":"（診断）","u":0},{"k":"79","t":"第七十九条","c":"（立入検査）","u":0},{"k":"79_2","t":"第七十九条の二","c":"（船員に関する特例）","u":0},{"k":"79_3","t":"第七十九条の三","c":"","u":0},{"k":"80","t":"第八十条","c":"（経過措置の命令への委任）","u":0},{"k":"81","t":"第八十一条","c":"（権限の委任）","u":0},{"k":"82","t":"第八十二条","c":"（厚生労働省令への委任）","u":0}]},{"t":"第八章　罰則","a":[{"k":"83","t":"第八十三条","c":"","u":0},{"k":"84","t":"第八十四条","c":"","u":0},{"k":"85","t":"第八十五条","c":"","u":0},{"k":"86","t":"第八十六条","c":"","u":0}]}]</script>
+<script src="https://cdn.jsdelivr.net/npm/swipl-wasm@8.2.1/dist/swipl/swipl-bundle.js"></script>
+<script>
+// ==== 共有ここから（別ページでも同じ部品を使う） ====
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+let pl = null;
+const errBuf = [];
+
+function T(x){
+  if (x && typeof x === "object" && x.$t === "t"){
+    const k = typeof x.functor === "string" ? x.functor : Object.keys(x).find(k => k !== "$t" && k !== "functor");
+    return { f: k, args: x[k][0] };
+  }
+  return x;
+}
+const atom = a => "'" + String(a).replace(/\\/g,"\\\\").replace(/'/g,"\\'") + "'";
+function once(q){ const r = pl.prolog.query(q).once(); if (r && r.error) throw new Error(r.message); return r && r.$tag === "bindings" ? r : null; }
+
+// ---------- 条文と根拠の木 ----------
+let LAW = {};
+try{ LAW = JSON.parse(document.getElementById("law").textContent); }catch(e){}
+function parseArt(a){
+  // '466条2項' '466条1項本文' '509条第1号' '466条の2第1項' '469条2項第1号' '469条2項ただし書' のような形。複数条が「・」で区切られることもある → 最初の条だけ見る
+  const first = String(a).split("・")[0];
+  const m = first.match(/^(\d+)条((?:の\d+)*)(?:第?(\d+)項)?(?:第?(\d+)号((?:の\d+)*))?([イロハニホ])?/);
+  if (!m) return null;
+  return { key: m[1] + m[2].replace(/の/g, "_"), para: m[3] || null, item: m[4] ? m[4] + (m[5] || "").replace(/の/g, "_") : null, sub: m[6] || null };
+}
+function lawHTML(a){
+  const r = parseArt(a), art = r && LAW[r.key];
+  if (!art) return `<div class="lawtext"><p class="hint">この条文の原文は収録していません（${esc(a)}）。</p></div>`;
+  let ps = art.p;
+  if (r.para) ps = ps.filter(p => p.n === r.para);
+  // 号まで指定があれば、項の本文とその号だけ出す
+  if (r.item) ps = ps.filter(p => p.i.some(it => it.n === r.item));
+  const body = ps.map(p => {
+    const head = art.p.length > 1 ? `第${p.n}項　` : "";
+    const list = r.item ? p.i.filter(it => it.n === r.item) : p.i;
+    const its = list.map(it => `<p class="it">${esc(it.t)}　${esc(it.s)}${it.sub.map(x => r.sub && x.startsWith(r.sub + " ") ? `<br><span class="hit">　${esc(x)}</span>` : `<br>　${esc(x)}`).join("")}</p>`).join("");
+    return `<p>${esc(head + p.s)}</p>${its}`;
+  }).join("");
+  return `<div class="lawtext"><h4>${esc(art.t)}${esc(art.c)}</h4>${body}</div>`;
+}
+const MARK = { ok: "◯", info: "・", and: "かつ", or: "または" };
+const LEGEND = `<p class="legend">読み方：下の行が上の行の理由です。<span class="sw and"></span><b class="c-and">青い線</b>＝下の行が全部そろって、<span class="sw or"></span><b class="c-or">オレンジの線</b>＝下の行のどれか1つで、上の行になります。<span class="yk">アプリの約束事</span>＝条文ではなく、このアプリの決め事（収録範囲・仕組みのページに一覧）。</p>`;
+function treeHTML(lines, legend = true){
+  const root = [], st = [{ d: -1, c: root }];
+  for (const l of lines){
+    while (st[st.length - 1].d >= l[0]) st.pop();
+    const n = { l, c: [] }; st[st.length - 1].c.push(n); st.push({ d: l[0], c: n.c });
+  }
+  const fold = ns => ns.map(n => {
+    if (n.c.length === 1 && ["and","or"].includes(n.c[0].l[1]) && !["and","or"].includes(n.l[1])){ n.conn = n.c[0].l; n.op = n.c[0].l[1]; n.c = n.c[0].c; }
+    else if (["and","or"].includes(n.l[1])) n.op = n.l[1];
+    else if (n.c.length === 1) n.op = "and";
+    n.c = fold(n.c); return n;
+  });
+  const rows = [];
+  const walk = (ns, rails, op) => ns.forEach((n, i) => {
+    const last = i === ns.length - 1;
+    rows.push({ n, cells: rails.length ? [...rails.slice(1), { k: last ? "l" : "t", op }] : [] });
+    walk(n.c, [...rails, { k: last ? "e" : "v", op }], n.op);
+  });
+  walk(fold(root), [], null);
+  const conn = (c, n) => {
+    if (!c) return "";
+    const k = n.c.length, tsu = k < 10 ? `${k}つ` : `${k}個`, title = String(c[2]);
+    const msg = !title.startsWith("次の") ? title
+      : c[1] === "and" ? `下の${tsu}がすべて成り立つ必要がある` : `下の${tsu}のうちどれか1つが成り立てばよい`;
+    return `<span class="conn c-${c[1]}">${esc(msg)}</span>`;
+  };
+  return (legend ? LEGEND : "") + `<div class="tree-wrap"><div class="tree">` + rows.map(({ n, cells }) => {
+    const [d, k0, t, a] = n.l;
+    const k = k0;
+    return `<div class="tr">${cells.map(c => `<span class="pc r${c.k} o-${c.op || "none"}"></span>`).join("")}${cells.length ? `<span class="m"></span>` : `<span class="m ${k}">${MARK[k] ?? ""}</span>`}<span class="t ${k}${cells.length ? "" : " top"}">${esc(t)}${a === "@約束事" ? ` <span class="yk">アプリの約束事</span>` : a ? ` <button type="button" class="law" data-art="${esc(a)}">${esc(a)}</button>` : ""}${conn(n.conn, n)}</span></div>`;
+  }).join("") + `</div></div>`;
+}
+// ==== 共有ここまで ====
+
+async function boot(){
+  try{
+    pl = await SWIPL({ arguments: ["-q"], print: () => {}, printErr: s => errBuf.push(s) });
+    const files = [...document.querySelectorAll("script[type='text/prolog']")];
+    for (const f of files) pl.FS.writeFile("/" + f.dataset.name, f.textContent);
+    for (const f of files) once(`consult('/${f.dataset.name}')`);
+    const need = ["result/2", "explain/2", "heads/2", "answers/2"].filter(p => !once(`current_predicate(${p})`));
+    if (need.length) throw new Error(`Prologの読み込みが不完全です（${need.join("・")} がありません）。${errBuf.slice(-3).join(" ")}`);
+    const v = once("current_prolog_flag(version, V)").V;
+    $("status").classList.add("ready");
+    $("status").querySelector("span").textContent = `SWI-Prolog ${Math.floor(v/10000)}.${Math.floor(v/100)%100}.${v%100} が動作中`;
+    ask();
+  } catch(e){
+    $("status").classList.add("err"); $("status").querySelector("span").textContent = "エラー：" + e.message;
+    $("answer").innerHTML = `<p class="loading err">エラー：${esc(e.message)}</p>`;
+  }
+}
+
+
+// ---- 入力 → in(ページ, 値) の文字 ----
+// 欄はいつも全部出し、出し消ししない（REVIEW_RULES C5）。並びは schema.pl の ページの欄/2 の並び（build.py が埋める）。
+// 1ページの欄は、そのページの全部の問いの答えに効くものだけ（A8。2026-12-10 問いごとのページに分けた）
+const PAGE = "shokai";
+const IDS = ["kyohi"];
+function buildCtx(){
+  return `in(${PAGE},[${IDS.map(id => atom($(id).value)).join(",")}])`;
+}
+
+// 「？」の欄（../_shared/hole.js を build.py が差し込む。2026-12-16 #170）
+// ==== 「？」の欄（_shared/hole.js。各本の build.py が template.html の「// __HOLE_JS__」に差し込む。2026-12-16 #170） ====
+// 選ぶ欄（#slots の select）すべての先頭に「？（何なら）」を足す。数を入れる欄（input）には付けない（値が無限にあるため）。欄は出し消ししない（REVIEW_RULES C5）。
+// 「？」の欄が1つでもあれば、ask() の先頭の `if (HOLE.ask()) return;` でここが引き受け、web.pl の hole_rows/3 で
+// 「？」の欄の選択肢を全部当てた組み合わせを、結論の文ごとに一覧にする（見本は青切符の本の template.html の 259〜260・480〜490・526行）。
+// 使う側（template.html）が先に持っているもの：$・esc・atom・once・T・buildCtx()・HEAD・ask()。
+// buildCtx() は select の値を atom() で '…' に包んで入れる前提。「？」の欄は '？' として出てくるので、それを変数に置き換える。
+// どの '？' がどの欄かは、欄を1つずつ本当の値にして buildCtx() を作り直し、消えた '？' の位置で決める（本ごとに buildCtx の並びが違ってよい）。
+// 「？」にできる欄の数に上限を置きたい本は、template.html で HOLE_MAX = 2 のように先に決めておく（置かなければ上限なし）。
+// buildCtx() が select の値を atom() 以外で包む本（数字だけの値は整数で渡す など）は、template.html に同じ包み方の HOLE_TERM（値 → 項の文字）を置く（置かなければ atom）。
+const HOLE = (() => {
+  const Q = "？", QA = "'？'", STEP = 60, MORE = 120;
+  const max = typeof HOLE_MAX === "number" ? HOLE_MAX : Infinity;
+  let want = null, limit = STEP, last = null;
+  // id のある select だけ（日付の欄の「ヶ月前・日前」の単位の select（.rd-u）は id が無く、欄ではないので「？」を付けない。2026-12-16）
+  const sels = () => [...document.querySelectorAll("#slots select[id]")];
+  for (const s of sels()){
+    const v = s.value;
+    s.insertAdjacentHTML("afterbegin", `<option value="${Q}">？（何なら）</option>`);
+    s.value = v;   // 先頭に足すと選択が「？」に移るので、元の値に戻す（初期表示は今のまま）
+  }
+  const wantBox = document.createElement("div");
+  wantBox.className = "want"; wantBox.id = "want"; wantBox.hidden = true;
+  $("slots").insertAdjacentElement("afterend", wantBox);
+
+  const label = s => { const l = document.querySelector(`label[for="${s.id}"]`); return l ? l.textContent.trim() : s.id; };
+  const text = (s, v) => { const o = [...s.options].find(o => o.value === v); return o ? o.textContent : v; };
+  const at = (str, sub) => { const r = []; for (let i = str.indexOf(sub); i >= 0; i = str.indexOf(sub, i + 1)) r.push(i); return r; };
+
+  // 「？」の欄ごとに、buildCtx() の何番目の '？' かを決める
+  function order(holes, c){
+    const base = at(c, QA);
+    if (base.length !== holes.length) return null;
+    return holes.map(s => {
+      const keep = s.value; s.value = s.options[1].value;
+      const now = at(buildCtx(), QA); s.value = keep;
+      const j = base.findIndex((p, k) => now[k] !== p);
+      return j < 0 ? base.length - 1 : j;
+    });
+  }
+
+  function holeAsk(){
+    const holes = sels().filter(s => s.value === Q);
+    for (const s of sels()) s.closest(".slot")?.classList.toggle("q", s.value === Q);
+    wantBox.hidden = holes.length === 0;
+    if (!holes.length){ last = null; return false; }
+    if (holes.length > max){
+      wantBox.innerHTML = "";
+      $("answer").innerHTML = `<div class="results"><div class="vhead">${HEAD}<p class="count">「？」は${max}つまでです</p></div></div>`;
+      return true;
+    }
+    const c = buildCtx(), idx = order(holes, c);
+    if (!idx || new Set(idx).size !== idx.length){ $("answer").innerHTML = `<p class="hint">エラー：「？」の欄を Prolog への問いに置き換えられませんでした。</p>`; return true; }
+    const vars = holes.map((_, i) => "H" + (i + 1));
+    let k = 0;
+    const cq = c.replace(/'？'/g, () => vars[idx.indexOf(k++)]);
+    const term = typeof HOLE_TERM === "function" ? HOLE_TERM : atom;   // 選択肢の値を Prolog の項にする（buildCtx と同じ包み方）
+    const ds = `[${holes.map((s, i) => `${vars[i]}-[${[...s.options].slice(1).map(o => term(o.value)).join(",")}]`).join(",")}]`;
+    $("qline").textContent = `?- hole_rows(${cq}, ${ds}, Rows).`;
+    if (!pl) return true;
+    try{
+      const r = once(`hole_rows(${cq}, ${ds}, Rows)`);
+      const rows = (r && Array.isArray(r.Rows) ? r.Rows : []).map(T).map(t => t.args).map(([vs, hs]) => ({ vs: vs.map(String), key: hs.map(String).join(" ／ ") }));
+      const keys = [...new Set(rows.map(x => x.key))];
+      if (!keys.includes(want)) want = keys[0] ?? null;
+      wantBox.innerHTML = keys.length ? `<span class="hint">「？」に出すもの</span><span class="seg">${keys.map(x => `<button type="button" data-hwant="${esc(x)}" aria-pressed="${x === want}">${esc(x)}</button>`).join("")}</span>` : "";
+      const hit = rows.filter(x => x.key === want), shown = hit.slice(0, limit);
+      last = { holes, shown };
+      const what = x => holes.map((s, i) => `${esc(label(s))}：<span class="v">${esc(text(s, x.vs[i]))}</span>`).join(" ・ ");
+      $("answer").innerHTML = hit.length
+        ? `<div class="results"><div class="vhead">${HEAD}<p class="count">「${esc(want)}」になる組み合わせ：${hit.length}件（全部）</p></div>
+          <ul class="rows">${shown.map((x, i) => `<li><button type="button" class="hrow" data-hrow="${i}"><span class="what">${what(x)}</span><span class="to">→ ${esc(x.key)}</span></button></li>`).join("")}</ul>
+          ${hit.length > shown.length ? `<button type="button" class="more" id="hole-more">もっと見る</button>` : ""}</div>`
+        : `<div class="results"><div class="vhead">${HEAD}<p class="count">当てはまる組み合わせはありません</p></div></div>`;
+    } catch(e){ $("answer").innerHTML = `<p class="hint">エラー：${esc(e.message)}</p>`; }
+    return true;
+  }
+
+  // 欄を変えたら最初の60件から（template.html の change より先に登録される）
+  document.addEventListener("change", e => { if (e.target.closest("#slots")) limit = STEP; });
+  document.addEventListener("click", e => {
+    const b = e.target.closest("button"); if (!b) return;
+    if (b.dataset.hwant !== undefined){ want = b.dataset.hwant; limit = STEP; holeAsk(); }
+    else if (b.id === "hole-more"){ limit += MORE; holeAsk(); }
+    else if (b.dataset.hrow !== undefined && last){   // 行を押すと、その値を欄に入れて通常の判定を出す
+      const x = last.shown[+b.dataset.hrow];
+      last.holes.forEach((s, i) => { s.value = x.vs[i]; });
+      limit = STEP; ask();   // template.html の ask()（「？」が無くなったので通常の判定になる）
+    }
+  });
+  return { ask: holeAsk };
+})();
+// ==== 「？」の欄ここまで ====
+
+
+// ---- 判定と表示 ----
+const HEAD = `<div class="densuke-bubble"><img src="densuke_icon.svg" width="56" height="56" alt="でんすけ"><span class="bubble-label">でんすけの判定</span></div>`;
+const lawBtn = a => a === "@約束事" ? `<span class="yk">アプリの約束事</span>` : (a ? `<button type="button" class="law" data-art="${esc(a)}">${esc(a)}</button>` : "");
+const artsHTML = as => as.map(String).map(lawBtn).join(" ");
+// 断り書き（当てはめは判定しない・金額は計算しない・ほかの条での扱いは言わない）は about.html に置く
+// （REVIEW_RULES A1・A5。2026-11-21 から同じ）
+// 問いごとに、答えの節を1つずつ並べる（問いの並びは schema.pl の 問い/3 の並び）
+
+// 段(状態, 文, 条のリスト) を1段ぶんの行にする。文は短い答え（answers/2）。段の長い文は論理の木に出る
+function stepHTML(id, title, s, ans){
+  const [st, , as] = T(s).args;
+  return `<p class="sec">${esc(title)}</p><p class="step" id="${id}" data-st="${esc(st)}">${esc(ans)}。 ${artsHTML(as)}</p>`;
+}
+
+// 条文の原文は根拠条文・木のボタンで開く（この本は前の版から 言い換え/2 の表を持たないので、原文と言い換えを並べる欄は置かない）
+
+function ask(){
+  if (HOLE.ask()) return;   // 「？」の欄があれば、組み合わせの一覧を出す（_shared/hole.js）
+  const c = buildCtx();
+  $("qline").textContent = `?- result(${c}, R).`;
+  if (!pl) return;
+  try{
+    // 木は結論1つにつき1本（結論の箱と同じ並び）。凡例は最初の木の上に1回だけ（REVIEW_RULES B5）
+    const lr = once(`explain(${c}, Lines)`);
+    const trees = lr ? lr.Lines.map(ls => ls.map(T).map(t => t.args)) : [];
+    const r = once(`result(${c}, r(Head,Steps,Arts))`);
+    if (!r){
+      $("answer").innerHTML = `<div class="verdict"><div class="vhead">${HEAD}<div class="big">判定できませんでした</div></div><p class="hint">入力を確かめてください。</p></div>`;
+      return;
+    }
+    const ar = once(`answers(${c}, L)`);
+    const ans = Object.fromEntries((ar ? ar.L : []).map(T).map(t => t.args));
+    const steps = r.Steps.map(T).map(t => t.args).filter(([id]) => ans[id] !== undefined);
+    // 答えが2つ以上なら箇条書き、1つなら1文のまま（REVIEW_RULES A7）
+    const hr = once(`heads(${c}, L)`);
+    const hs = hr ? hr.L.map(String) : [];
+    const big = hs.length > 1 ? `<ul>${hs.map(h => `<li>${esc(h)}</li>`).join("")}</ul>` : esc(r.Head);
+    $("answer").innerHTML = `<div class="verdict"><div class="vhead">${HEAD}<div class="big">${big}</div></div>
+      ${steps.map(([id, title, s], i) => stepHTML("st-" + id, `${i + 1}　${title}`, s, ans[id])).join("")}
+      <p class="sec">根拠条文</p><p class="arts" id="arts">${r.Arts.length ? artsHTML(r.Arts) : "当てはまる条文はありません。"}</p>
+      ${trees.length ? `<p class="sec">なぜそうなるか（論理の木）</p>${trees.map((ls, i) => treeHTML(ls, i === 0)).join("")}` : ""}</div>`;
+  } catch(e){ $("answer").innerHTML = `<p class="hint">エラー：${esc(e.message)}</p>`; }
+}
+
+// 例のボタンは置かない（2026-12-10 ページを問いごとに分け、1ページの欄が1〜4個になったため。初期表示は各欄の1つ目の選択肢）。
+// 前の版の例（presetList）と既定値（setDefaults）は、ページを分けたので置かない
+
+document.addEventListener("change", e => { if (e.target.closest("#slots")) ask(); });
+document.addEventListener("click", e => {
+  const b = e.target.closest("button"); if (!b) return;
+  if (b.dataset.art && pl){
+    const host = b.closest(".tr") || b.closest("li") || b.parentElement, nx = host.nextElementSibling;
+    if (nx && nx.classList.contains("lawtext") && nx.dataset.for === b.dataset.art) nx.remove();
+    else { host.insertAdjacentHTML("afterend", lawHTML(b.dataset.art)); host.nextElementSibling.dataset.for = b.dataset.art; }
+  }
+});
+
+if (typeof SWIPL === "function") boot();
+else { $("status").classList.add("err"); $("status").querySelector("span").textContent = "Prolog（swipl-wasm）を読み込めませんでした。"; $("answer").innerHTML = `<p class="loading err">Prolog（swipl-wasm）を読み込めませんでした。ページを再読み込みしてください。</p>`; }
+</script>

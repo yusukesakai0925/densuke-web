@@ -1,0 +1,891 @@
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="description" content="役所が、命じられたことを済ませない人に代わって行う代執行（第2条）をするとき、役所は、戒告と代執行令書の手続を経ないで、代執行をすることができるかを、行政代執行法の第3条第3項から条文番号つきでPrologが判定します。">
+<title>急ぐとき、役所は戒告と代執行令書の手続きを省いて代執行をできる？｜行政代執行：役所が代わりに行い、費用を取れる条件と手続を判定</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=BIZ+UDPMincho:wght@700&family=BIZ+UDPGothic:wght@400;700&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+/* 2026-12-09 問いごとのページに分けた（REVIEW_RULES A8）。形は akiya-prolog の template.html（同じ日の版。見本 chintai-prolog を写したもの）にそろえた。
+   前の版（16欄・例26個・小見出し4つ）は agents/beaver/workspace/daishikko_split_1209_bak/web/template.html に控えた。 */
+/* 見た目の方針：道路交通法版（自転車の青切符）・公選法版と同じ書式感に統一。
+   色は 墨・青・赤 の3つ（論理の木の かつ=青／または=橙 はそのまま）。角丸なし・影なし・罫線で区切る。 */
+:root{
+  --bg:#ffffff; --paper:#ffffff; --ink:#141414; --muted:#5b5b5b; --line:#141414; --hair:#cccccc; --soft:#ececec;
+  --blue:#1c3f94; --red:#c4161c; --q-soft:#dfe5f3;
+  --and:#1f5fb4; --or:#d0650a; --yk:#6b5a1e; --field:#fff;
+  --ok:#1e7344; --ng:#c4161c;
+  --f-body:"BIZ UDPGothic","Hiragino Sans","Yu Gothic",sans-serif;
+  --f-law:"BIZ UDPMincho","Hiragino Mincho ProN","Yu Mincho",serif;
+  --f-mono:"IBM Plex Mono",ui-monospace,Menlo,monospace;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#101112; --paper:#17191b; --ink:#ecebe6; --muted:#a3a29c; --line:#ecebe6; --hair:#34373a; --soft:#222528;
+  --blue:#7d9cf0; --red:#ff6b62; --q-soft:#1d2840;
+  --and:#7fb0f0; --or:#f2a65a; --yk:#d8c27a; --field:#0b0c0d;
+  --ok:#6fcf98; --ng:#f0867c; color-scheme:dark}}
+*{box-sizing:border-box}
+[hidden]{display:none !important}
+body{background:var(--bg);color:var(--ink);font-family:var(--f-body);font-size:15px;line-height:1.7;margin:0}
+body::before{content:"";display:block;height:8px;background:linear-gradient(90deg,var(--blue) 0 33.4%,var(--ink) 33.4% 66.7%,var(--red) 66.7%)}
+.wrap{max-width:1040px;margin:0 auto;padding-inline:20px;padding-block:22px 80px;display:grid;grid-template-columns:minmax(0,1fr);gap:34px}
+h1{font-family:var(--f-body);margin:0}
+p{margin:0}
+.hint{color:var(--muted);font-size:.84rem}
+a{color:var(--blue)}
+:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+
+/* ── 頭 ── */
+.mast{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:0 28px;border-bottom:3px solid var(--line);padding-bottom:18px}
+h1{grid-column:1;grid-row:1;font-size:clamp(2.4rem,9vw,4.8rem);line-height:1.02;letter-spacing:-.03em;font-weight:700}
+h1 .ao{color:var(--blue);display:inline-block}
+.lead{grid-column:1;margin-top:14px;font-size:1rem;font-weight:700}
+.judge-plate{grid-column:2;grid-row:1 / span 2;align-self:end;display:grid;grid-template-columns:auto auto;align-items:center;border:2px solid var(--line);background:var(--paper)}
+.judge-plate .jp-k{grid-column:1 / -1;font-size:.7rem;letter-spacing:.3em;padding:2px 8px;background:var(--ink);color:var(--paper)}
+.judge-plate img{width:64px;height:64px;object-fit:contain;border-right:1px solid var(--line);display:block}
+.judge-plate .jp-v{padding:0 14px;font-weight:700;font-size:1.15rem;line-height:1.3}
+.judge-plate .jp-v small{display:block;font-weight:400;font-size:.72rem;color:var(--muted)}
+.caution{grid-column:1 / -1;margin-top:16px;display:flex;border:1.5px solid var(--red);background:var(--paper);font-size:.88rem;line-height:1.6}
+.caution b{flex:0 0 auto;background:var(--red);color:#fff;padding:8px 12px;letter-spacing:.2em;display:flex;align-items:center}
+.caution span{padding:8px 12px}
+.caution .aboutlink{margin-left:.6em;font-weight:700;white-space:nowrap}
+@media (max-width:640px){
+  .mast{grid-template-columns:minmax(0,1fr)}
+  .judge-plate{grid-column:1;grid-row:auto;justify-self:start;margin-top:14px}
+}
+.techline{display:flex;flex-wrap:wrap;gap:4px 16px;font-family:var(--f-mono);font-size:.74rem;letter-spacing:.04em;border-top:1px solid var(--line);padding-top:8px}
+.loading{color:var(--muted);font-size:.9rem;border:2px dashed var(--hair);padding:18px}
+.loading.err{color:var(--red);border-color:var(--red)}
+.status{display:inline-flex;align-items:center;gap:6px}
+.status i{width:8px;height:8px;background:var(--muted)}
+.status.ready i{background:var(--blue)} .status.err i{background:var(--red)}
+.status.err{color:var(--red)}
+
+/* ── 入力 ── */
+.ask{display:grid;grid-template-columns:minmax(0,1fr);gap:18px}
+.sec-h{font-size:.74rem;font-family:var(--f-mono);letter-spacing:.08em;color:var(--muted);border-bottom:1px solid var(--line);padding-bottom:4px}
+.slots{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));border-top:2px solid var(--line);border-left:2px solid var(--line);background:var(--paper);counter-reset:slot}
+@media (max-width:600px){.slots{grid-template-columns:minmax(0,1fr)}}
+.slot{display:grid;grid-template-columns:minmax(0,1fr);align-content:start;min-width:0;background:var(--soft);border-right:2px solid var(--line);border-bottom:2px solid var(--line);counter-increment:slot}
+.slot label{font-size:.78rem;font-weight:700;color:var(--ink);padding:6px 10px 0;letter-spacing:.04em}
+.slot label::before{content:counter(slot) "　";font-family:var(--f-mono);font-weight:500;color:var(--muted)}
+.field{position:relative;display:block;margin:4px 10px 6px;border:2px solid var(--line);background:var(--field);min-width:0}
+.field::after{content:"▼";position:absolute;top:0;right:0;bottom:0;width:2.3rem;display:flex;align-items:center;justify-content:center;font-size:.72rem;background:var(--ink);color:var(--paper);pointer-events:none}
+.field select{appearance:none;-webkit-appearance:none;font:inherit;font-size:1rem;font-weight:700;line-height:1.4;color:var(--ink);background:transparent;border:0;border-radius:0;padding:7px 2.9rem 7px 10px;min-width:0;width:100%;cursor:pointer;text-overflow:ellipsis}
+.field select:focus-visible{outline:none}
+.field:hover{border-color:var(--blue)} .field:hover::after{background:var(--blue);color:#fff}
+.field:focus-within{outline:3px solid var(--blue);outline-offset:1px}
+.field select option,.field select optgroup{background:var(--paper);color:var(--ink)}
+.slot .desc{font-size:.74rem;line-height:1.45;color:var(--muted);padding:0 10px 8px}
+.full-slot{grid-column:1 / -1}
+.qline{font-family:var(--f-mono);font-size:.78rem;color:var(--muted);padding:6px 0;border-top:1px dashed var(--hair);overflow-x:auto;white-space:nowrap}
+
+/* ── 判定 ── */
+.verdict{display:grid;gap:10px;border:2px solid var(--line);background:var(--paper);padding:0 18px 18px}
+.vhead{margin:0 -18px 6px;display:grid;grid-template-columns:auto minmax(0,1fr);align-items:stretch;border-bottom:2px solid var(--line);background:var(--ink);color:var(--paper)}
+.densuke-bubble{display:flex;align-items:center;border-right:2px solid var(--line);background:var(--paper)}
+.densuke-bubble img{flex:0 0 auto;width:56px;height:56px;object-fit:contain;display:block}
+.densuke-bubble .bubble-label{font-weight:700;font-size:.78rem;color:var(--ink);padding:0 12px 0 4px;white-space:nowrap}
+.vhead .big{font-weight:700;padding:12px 16px;display:flex;flex-wrap:wrap;align-items:center;gap:6px 14px;font-size:clamp(1.1rem,3.5vw,1.6rem);line-height:1.3}
+.vhead .big ul{margin:0;padding-left:1.2em;display:grid;gap:6px}
+@media (max-width:640px){
+  .vhead{grid-template-columns:minmax(0,1fr)}
+  .densuke-bubble{border-right:0;border-bottom:2px solid var(--line)}
+}
+.law{font-family:var(--f-mono);font-size:.8rem;background:transparent;border:1px solid var(--hair);padding:0 6px;white-space:nowrap}
+button.law{cursor:pointer;color:var(--blue);font:inherit;font-family:var(--f-mono);font-size:.78rem}
+button.law:hover{border-color:var(--blue)}
+.sec{margin-top:12px;font-size:.8rem;font-weight:700;letter-spacing:.06em;border-bottom:1px solid var(--line);padding-bottom:3px}
+.arts{line-height:2}
+.tree{margin-top:6px;font-size:.88rem}
+.tree .tr{display:flex;align-items:stretch}
+.tree .pc{flex:0 0 1.15em;position:relative}
+.tree .pc.rv::before,.tree .pc.rt::before,.tree .pc.rl::before{content:"";position:absolute;left:1.35em;top:0;bottom:0;border-left:1.5px solid var(--muted);opacity:.6}
+.tree .pc.rl::before{bottom:auto;height:.95em}
+.tree .pc.rt::after,.tree .pc.rl::after{content:"";position:absolute;left:1.35em;top:.95em;width:.5em;border-top:1.5px solid var(--muted);opacity:.6}
+.tree .m{flex:0 0 auto;font-weight:700;min-width:1.2em;text-align:right;padding-top:2px}
+.tree .m.ok{color:var(--ok)} .tree .m.info{color:var(--muted)}
+.tree .t{flex:1 1 auto;min-width:10em;overflow-wrap:anywhere;padding:2px 0 3px 3px}
+.tree .t.top{font-weight:700}
+.tree-wrap{overflow-x:auto;padding-bottom:4px}
+.conn{display:block;margin-top:2px;font-size:.8rem;color:var(--muted);font-weight:400}
+.tree .pc.o-and::before,.tree .pc.o-and::after{border-color:var(--and);border-width:2.5px;opacity:1}
+.tree .pc.o-or::before,.tree .pc.o-or::after{border-color:var(--or);border-width:2.5px;opacity:1}
+.c-and{color:var(--and)} .c-or{color:var(--or)}
+.sw{display:inline-block;width:1.4em;height:0;vertical-align:middle;margin:0 3px 0 6px}
+.sw.and{border-top:2.5px solid var(--and)} .sw.or{border-top:2.5px solid var(--or)}
+.m.and,.m.or{display:inline-block;font-size:.72rem;font-weight:700;line-height:1.5;padding:0 6px;white-space:nowrap}
+.m.and{color:var(--and);border:2px solid var(--and)} .m.or{color:var(--or);border:2px solid var(--or)}
+.tree .t.and,.tree .t.or{color:var(--muted);font-size:.84rem}
+.legend{font-size:.8rem;color:var(--muted);margin:4px 0 2px}
+.lawtext{background:var(--bg);border-top:1px solid var(--line);border-bottom:1px solid var(--line);padding:10px 12px;font-family:var(--f-law);font-size:.88rem;line-height:1.85;margin:4px 0 6px}
+.lawtext h4{margin:0 0 4px;font-size:.9rem}
+.lawtext p{margin:0 0 4px}
+.lawtext .hint{font-family:var(--f-body)}
+.lawtext .hit{background:var(--q-soft)}
+.lawtext .it{padding-left:1.2em}
+.yk{display:inline-block;font-size:.72rem;font-weight:700;line-height:1.5;padding:0 7px;white-space:nowrap;vertical-align:middle;color:var(--yk);border:1.5px dashed var(--yk)}
+
+/* ── 付録（about.html 共通スタイル）── */
+.appendix{display:grid;border-top:3px solid var(--line)}
+details.box{border-bottom:1px solid var(--line)}
+details.box[open]{padding-bottom:16px}
+details.box > summary{cursor:pointer;font-weight:700;list-style:none;padding:12px 0;display:flex;gap:12px;align-items:baseline}
+details.box > summary::-webkit-details-marker{display:none}
+details.box > summary::before{content:"＋";font-family:var(--f-mono);color:var(--blue);flex:0 0 auto}
+details.box[open] > summary::before{content:"－"}
+summary{cursor:pointer;font-weight:700}
+.scope{font-size:.86rem;line-height:1.75;display:grid;gap:8px;max-width:76ch}
+.scope a{color:var(--blue);overflow-wrap:anywhere}
+.cover-ch{margin-top:10px}
+.cover-ch h4{margin:0 0 4px;font-size:.84rem;font-weight:700;display:flex;gap:8px;flex-wrap:wrap;align-items:baseline}
+.cover-ch h4 span{font-weight:400;color:var(--muted);font-size:.78rem}
+.cells{display:flex;flex-wrap:wrap;gap:2px}
+.cell{display:inline-block;width:13px;height:13px;border:1px solid var(--hair);background:var(--paper);vertical-align:middle;cursor:pointer;padding:0}
+.cell.u1{background:var(--blue);border-color:var(--blue)}
+.cell.u2{background:repeating-linear-gradient(45deg,var(--soft),var(--soft) 2px,var(--paper) 2px,var(--paper) 4px)}
+.cover-total{font-weight:700;margin-top:6px}
+#cover-pick{margin-top:8px}
+.srcfile{margin-top:6px}
+.srcfile summary{font-weight:400;font-family:var(--f-mono);font-size:.84rem}
+.tbl{overflow-x:auto;margin-top:10px}
+table{border-collapse:collapse;font-size:.85rem;width:100%;border-top:2px solid var(--line)}
+th,td{padding:5px 8px;border-bottom:1px solid var(--hair);text-align:left;white-space:nowrap;vertical-align:top}
+th{color:var(--muted);font-weight:400;font-size:.78rem}
+textarea{width:100%;min-height:4rem;font-family:var(--f-mono);font-size:.8rem;background:var(--paper);color:var(--ink);border:1px solid var(--line);padding:8px;margin-top:8px}
+pre{font-family:var(--f-mono);font-size:.76rem;background:var(--paper);border:1px solid var(--line);padding:10px;overflow:auto;max-height:24rem;margin:8px 0 0;white-space:pre-wrap;word-break:break-all}
+.btn{font:inherit;font-size:.85rem;cursor:pointer;border:2px solid var(--ink);background:var(--ink);color:var(--paper);padding:4px 16px;font-weight:700;margin-top:6px}
+.foot{font-size:.78rem;color:var(--muted);max-width:76ch}
+
+/* ── 別ページ about.html ── */
+.wrap.about{max-width:1040px;grid-template-columns:minmax(0,1fr)}
+.mast.sub{display:block}
+.mast.sub h1{font-size:clamp(1.9rem,7vw,2.8rem);line-height:1.15;margin-top:6px}
+.mast.sub .lead{margin-top:10px}
+.backlink{font-size:.88rem;font-weight:700}
+.backlink a{text-decoration:none;border-bottom:1px solid currentColor}
+.wrap > .backlink{margin-bottom:-22px}
+
+/* ── 問いごとのページ（2026-12-09 REVIEW_RULES A8）── */
+.mast h1.page{font-size:clamp(1.4rem,5.2vw,2.1rem);line-height:1.35;letter-spacing:0;word-break:auto-phrase;text-wrap:pretty}
+.lead .toi{border-bottom:2px solid var(--blue)}
+ul.toi-list{grid-column:1;margin:6px 0 0;padding-left:1.4em;font-weight:700;display:grid;gap:2px}
+
+/* ── 問いの一覧 index.html ── */
+.pages{display:grid;border-top:3px solid var(--line)}
+.pages .pg{border-bottom:1px solid var(--line);padding:12px 0}
+.pages .pg h2{margin:0;font-size:1.05rem}
+.pages .pg ul{margin:4px 0 0;padding-left:1.4em;font-size:.9rem}
+/* ── 「？」の欄（_shared/hole.css。各本の build.py が template.html の「/* __HOLE_CSS__ *\/」に差し込む。2026-12-16 #170）──
+   見た目は青切符版（青切符の本の template.html の .slot.q・.want・.rows・.more）にそろえる（REVIEW_RULES E3）。左だけの色線は使わない（E1） */
+.slot.q{background:var(--blue)}
+.slot.q label,.slot.q label::before,.slot.q .desc{color:#fff}
+.slot.q .field{border-color:#fff}
+.slot.q .field select{color:var(--blue)}
+.slot.q .field::after{background:#fff;color:var(--blue)}
+.want{display:flex;flex-wrap:wrap;gap:10px;align-items:center;font-size:.88rem}
+.want .seg{display:inline-flex;flex-wrap:wrap;border:2px solid var(--line)}
+.want button{font:inherit;font-size:.85rem;cursor:pointer;border:0;background:transparent;color:var(--ink);padding:4px 14px;text-align:left}
+.want button + button{border-left:2px solid var(--line)}
+.want button[aria-pressed="true"]{background:var(--ink);color:var(--paper);font-weight:700}
+.results{display:grid;gap:10px;border:2px solid var(--line);background:var(--paper);padding:0 18px 18px}
+.vhead .count{font-weight:700;padding:12px 16px;display:flex;flex-wrap:wrap;align-items:center;font-size:1rem;line-height:1.4}
+.rows{list-style:none;margin:0;padding:0;display:grid}
+.rows li{border-bottom:1px solid var(--hair)}
+.rows .hrow{font:inherit;width:100%;text-align:left;cursor:pointer;border:0;background:transparent;color:var(--ink);padding:9px 0;display:grid;gap:2px}
+.rows .hrow:hover .what{text-decoration:underline}
+.rows .what{font-weight:700;min-width:0;overflow-wrap:anywhere}
+.rows .what .v{color:var(--blue)}
+.rows .to{font-size:.84rem;color:var(--muted);min-width:0;overflow-wrap:anywhere}
+.more{font:inherit;font-size:.85rem;cursor:pointer;border:2px solid var(--line);background:transparent;color:var(--ink);padding:5px 16px;justify-self:start;font-weight:700}
+
+</style>
+
+<div class="wrap">
+  <p class="backlink"><a href="index.html" id="tolist">← 行政代執行法の問いの一覧</a></p>
+  <header class="mast">
+    <h1 class="page">急ぐとき、役所は戒告と代執行令書の手続きを省いて代執行をできる？</h1>
+    <div class="judge-plate"><span class="jp-k">判定</span><img src="densuke_icon.svg" width="64" height="64" alt="でんすけのアイコン"><span class="jp-v">でんすけ<small>秘書AI</small></span></div>
+    <p class="lead">役所が、命じられたことを済ませない人に代わって行う代執行（第2条）をするとき、起きた事実を選ぶと、でんすけが行政代執行法の第3条第3項から、<span class="toi">役所は、戒告と代執行令書の手続を経ないで、代執行をすることができるか</span>を判定します。</p>
+    <p class="caution" role="note"><b>注意</b><span>条文をルールにして、論理的にそのまま演算した結果です。役所や裁判所の判断とは異なる場合があります。<a class="aboutlink" href="about.html">収録範囲・仕組み →</a></span></p>
+  </header>
+
+  <section class="ask">
+    <!-- 欄は、このページの全部の問いの答えに効くものだけ（REVIEW_RULES A8）。いつも全部を出し、出し消ししない（C5）。
+         欄と選択肢は build.py が schema.pl の ページの欄/2・欄の値/2 と build.py の FIELDS から作る。並びは ページの欄/2 の並び。
+         前の小見出し4つ・例26個・16欄は、ページを分けたのでやめた -->
+    <div class="slots" id="slots">
+      <div class="slot full-slot" id="s-hijo"><label for="hijo">今は非常の時か、危険が迫っているか（あなたの考え）</label><span class="field"><select id="hijo">
+        <option value="はい">はい</option>
+        <option value="いいえ">いいえ</option>
+      </select></span></div>
+      <div class="slot full-slot" id="s-kinkyu"><label for="kinkyu">すぐに実施しなければならない差し迫った必要（あなたの考え）</label><span class="field"><select id="kinkyu">
+        <option value="ある">ある</option>
+        <option value="ない">ない</option>
+      </select></span></div>
+      <div class="slot full-slot" id="s-hima"><label for="hima">戒告と代執行令書の手続をとる時間（あなたの考え）</label><span class="field"><select id="hima">
+        <option value="ない">ない</option>
+        <option value="ある">ある</option>
+      </select></span></div>
+    </div>
+    <div class="qline" id="qline"></div>
+  </section>
+
+  <section id="answer" aria-live="polite"><p class="loading">でんすけが条文のルール（Prolog）を読み込んでいます…</p></section>
+
+  <p class="foot techline"><span>行政代執行法 第1条〜第6条／ Prolog</span><span class="status" id="status"><i></i><span>Prologを読み込み中…</span></span></p>
+  <p class="foot" id="foot">e-Gov法令検索の行政代執行法（昭和二十三年法律第四十三号）の本則の原文から、第2条〜第4条・第6条第3項をルールにしたものです。条文は2026年11月4日に取得した版で、それ以後の改正と、公布済みで施行前の改正は読んでいません。</p>
+</div>
+
+<script type="text/prolog" data-name="schema.pl">% schema.pl — 行政代執行法のProlog 共通の型・ページ・欄・問い・木の部品
+%
+% 2026-12-09 問いごとのページに分けた（REVIEW_RULES A8。依頼書 ../task_beaver_a8_split_1209.md。見本は chintai-prolog の 2026-12-09 版、
+%   形は同じ日に直した chokusetsu-prolog・akiya-prolog の schema.pl を写した）。
+%   1ページの欄は、そのページの全部の問いの答えに効くものだけにする。ある問いにしか効かない欄があれば、その問いは別のページにする。
+%   どのページも、上部の説明に挙げた問いの答えが、どの入力でも1行必ず出る（答えの無い問いを説明に書かない）。
+%   入力で答えが変わらない条（3条3項の省けるもの・4条の携帯・5条・6条1項・6条2項）は判定文にせず、about の「入力で答えが変わらない条」に書く。
+%   問い×欄の表は NOTES.md の「問い×欄の表」。
+%   前は ctx(根拠, 行為, 済み, 困難, 公益, 戒告, 期限, 令書, 非常, 緊急, 暇, 来た人, 証票, 費用, 払った, 所属) の16欄の1ページで
+%   （2026-11-25 案A）、2条が成り立つときだけ3条〜6条の段を同じ入力で当て、成り立たない組（ア：まだ誰も来ていない×証票を求めた）を
+%   「この組み合わせはありません」にしていた。前の版は agents/beaver/workspace/daishikko_split_1209_bak/schema.pl に控えた。
+%   今は、1の欄（どの値でも2条に入る）・14と15の欄（5条・6条1項・6条2項はどの入力でも同じ文）をやめ、6と7の欄を「戒告」1つにまとめ、
+%   12の欄の「まだ誰も来ていない」はページの前提で除いた（アは無くなった）。
+%
+% 入力：in(ページ, 値のリスト)。値の並びは ページの欄/2 の欄の並び（画面の欄の番号）と同じ。
+%   例：in(dekiru, [代われる, まだ, 難しい, 認めた])　in(tetsuzuki, [過ぎた, 受けた])
+%
+% 書き方のきまり：
+%   ・条番号は '2条' '3条1項' のような原子。この法律に号は無い。
+%   ・ルールの中で範囲の外の条を、原子の先頭に条番号を置く形で書かない。書くと build.py が使う条に数え、画面に中身が埋まる。
+%   ・答えは 答え(問い, C, 段(状態, 答えの文, 箱の条, 葉のリスト))。どの入力でも1つだけ立つ（rules の各ファイルで ! を置く）。
+%     答えの文は本題だけを書き、入力の言い直しは葉に置く（REVIEW_RULES A2。葉は論理の木にだけ出る）。
+%     葉は文（原子）か、木の行 t(...) そのもの（規定・約束の行）。
+%   ・木は t(種類, 文, 条, 子のリスト)。種類 = ok | and | or | info
+%   ・アプリの約束事の行は 条 を '@約束事' にする。
+
+:- use_module(library(lists)).
+:- use_module(library(apply)).
+
+%% ---- ページ（並びは index.html の並び）----
+% ページ(id, 名前)。前の web/daishikko.html を上書きしないよう、どのページの id にも daishikko を使わない
+ページ(dekiru,    '役所は、義務を果たさない人に代わって実行し、費用をその人から取れる？').
+ページ(kinkyu,    '急ぐとき、役所は戒告と代執行令書の手続きを省いて代執行をできる？').
+ページ(tetsuzuki, '代執行の前に必要な、文書の戒告と代執行令書の手続きは済んでいる？').
+ページ(shohyo,    '代執行の現場に来た役所の人は、立場を示す証票を見せる義務がある？').
+ページ(ikisaki,   '役所が義務者から集めた代執行の費用は、どこの収入になる？').
+
+% ページの欄(ページ, 欄のリスト)。どの欄も、そのページの全部の問いの答えに効く（NOTES.md の問い×欄の表）
+ページの欄(dekiru,    [行為, 済み, 困難, 公益]).
+ページの欄(kinkyu,    [非常, 緊急, 暇]).
+ページの欄(tetsuzuki, [戒告, 令書]).
+ページの欄(shohyo,    [来た人, 証票]).
+ページの欄(ikisaki,   [所属]).
+
+% 問い(ページ, 問いのid, 問いの文)。ページの上部の説明に、この文をそのまま並べる（build.py が読む）
+問い(dekiru,    dai2,      '役所は、代わりに行って、費用を義務者から取ることができるか').
+問い(kinkyu,    kinkyu,    '役所は、戒告と代執行令書の手続を経ないで、代執行をすることができるか').
+問い(tetsuzuki, tetsuzuki, '代執行の前の、文書の戒告と代執行令書の手続は済んでいるか').
+問い(shohyo,    shohyo,    '現場に来た人は、証票を見せなければならないか').
+問い(ikisaki,   ikisaki,   '集めた費用は、どこの収入になるか').
+
+%% ---- 欄の値（並びは画面の option の並び。先頭が初期表示）----
+欄の値(行為, [代われる, 本人だけ]).                           % 2条（他人が代つてなすことのできる行為。あなたの考え）
+欄の値(済み, [まだ, 済ませた]).                               % 2条（義務者がこれを履行しない）
+欄の値(困難, [難しい, 難しくない]).                           % 2条（他の手段…困難。あなたの考え）
+欄の値(公益, [認めた, 認めていない]).                         % 2条（著しく公益に反すると認められる。役所が認めたか）
+欄の値(戒告, [過ぎた, 期限前, 期限なし, 口頭, 受けていない]). % 3条1項・2項（前の6の欄と7の欄をまとめた）
+欄の値(令書, [受けた, 受けていない]).                         % 3条2項
+欄の値(非常, [はい, いいえ]).                                 % 3条3項（非常の場合又は危険切迫の場合。あなたの考え）
+欄の値(緊急, [ある, ない]).                                   % 3条3項（緊急の必要。あなたの考え）
+欄の値(暇, [ない, ある]).                                     % 3条3項（手続をとる暇がない。あなたの考え）
+欄の値(来た人, [執行責任者, 他の人]).                         % 4条
+欄の値(証票, [求めた, 求めていない]).                         % 4条（要求があるときは）
+欄の値(所属, [国, 地方公共団体]).                             % 6条3項（事務費の所属）
+
+%% ---- 入力の妥当性と欄の読み出し ----
+ctx_valid(in(P, Vs)) :-
+    atom(P), ページの欄(P, Ns), is_list(Vs),
+    length(Ns, N), length(Vs, N),
+    forall(nth1(I, Ns, K), ( nth1(I, Vs, V), 欄の値(K, Ws), memberchk(V, Ws) )).
+
+欄(Name, in(P, Vs), V) :- ページの欄(P, Ns), nth1(I, Ns, Name), !, nth1(I, Vs, V).
+
+%% ---- 木の葉に出す欄の値の言葉（画面の選択肢と同じ語。build.py の FIELDS と同じ文）----
+% 葉の語(欄, 値, 選択肢の語)
+葉の語(行為, 代われる, '本人でない人（業者など）が代わりにできること').
+葉の語(行為, 本人だけ, '本人しかできないこと・何かをしないこと').
+葉の語(済み, まだ, 'まだ済ませていない').
+葉の語(済み, 済ませた, '済ませた').
+葉の語(困難, 難しい, '難しい').
+葉の語(困難, 難しくない, '難しくない').
+葉の語(公益, 認めた, 'みんなの利益（公益）に大きく反すると認めた').
+葉の語(公益, 認めていない, '認めていない').
+葉の語(戒告, 過ぎた, '文書で受け、書かれた期限はもう過ぎた').
+葉の語(戒告, 期限前, '文書で受け、書かれた期限はまだ来ていない').
+葉の語(戒告, 期限なし, '文書で受けたが、期限が書いていない').
+葉の語(戒告, 口頭, '口頭だけで受けた').
+葉の語(戒告, 受けていない, '受けていない').
+葉の語(令書, 受けた, '受けた').
+葉の語(令書, 受けていない, '受けていない').
+葉の語(非常, はい, 'はい').
+葉の語(非常, いいえ, 'いいえ').
+葉の語(緊急, ある, 'ある').
+葉の語(緊急, ない, 'ない').
+葉の語(暇, ない, 'ない').
+葉の語(暇, ある, 'ある').
+葉の語(来た人, 執行責任者, '執行責任者（現場の責任者）').
+葉の語(来た人, 他の人, '執行責任者でない人').
+葉の語(証票, 求めた, '求めた').
+葉の語(証票, 求めていない, '求めていない').
+葉の語(所属, 国, '国').
+葉の語(所属, 地方公共団体, '地方公共団体').
+
+% 入力の葉：「Nの欄で、◯◯を選んだ」。N はそのページの欄の番号（画面の欄の番号と同じ）
+選んだ(Name, C, W) :-
+    C = in(P, _), ページの欄(P, Ns), nth1(N, Ns, Name), !,
+    欄(Name, C, V), 葉の語(Name, V, VW),
+    format(atom(W), '~wの欄で、~wを選んだ', [N, VW]).
+
+%% ---- 理由の語をつなぐ ----
+条の表記(As, S) :- list_to_set(As, As1), atomic_list_concat(As1, '・', S).
+
+%% ---- 木の部品 ----
+規定(Art, W, t(ok, T, Art, [])) :- format(atom(T), '規定：~w', [W]).
+原文規定(Art, X) :- 原文(Art, W), 規定(Art, W, X).
+% 成り立つ文（起きた事実・条文の読み）
+文(X, t(ok, X, '', [])).
+約束(X, t(ok, X, '@約束事', [])).
+% 葉の行：木の行 t(...) はそのまま、文はそのまま1行（schema の「書き方のきまり」）
+葉の行(t(K, X, A, Cs), t(K, X, A, Cs)) :- !.
+葉の行(W, X) :- 文(W, X).
+% 否定の答えの葉：欠けた条件が1つならその文だけ、2つ以上なら「または」の節にまとめる（条件はどれか1つ欠ければ否定になるため。
+%   2026-12-12 でんすけの全文読みで直した。前は欠けた条件を「かつ」の下に並べ、「下の4つがすべて成り立つ必要がある」と出ていた）
+欠けた葉([W], [W]) :- !.
+欠けた葉(Ws, [t(or, '次のどれか1つが成り立つ', '', Ts)]) :- Ws = [_, _ | _], maplist(文, Ws, Ts).
+% 子が無ければ文だけの行、子が1つなら「かつ」の節を置かず、その子を直に下げる（「下の1つがすべて成り立つ必要がある」を出さない。REVIEW_RULES B6）
+すべて(Title, Art, [], t(ok, Title, Art, [])) :- !.
+すべて(Title, Art, [X], t(ok, Title, Art, [X])) :- !.
+すべて(Title, Art, Kids, t(ok, Title, Art, [t(and, '次のすべてが成り立つ', '', Kids)])).
+
+%% ---- 木を平らにする ----
+ex_flat(t(K, X, Ar, Cs), D, [n(D, K, X, Ar) | Ls]) :-
+    D1 is D + 1, ex_flat_list(Cs, D1, Ls).
+ex_flat_list([], _, []).
+ex_flat_list([C|Cs], D, Ls) :-
+    ex_flat(C, D, L1), ex_flat_list(Cs, D, L2), append(L1, L2, Ls).
+</script>
+<script type="text/prolog" data-name="yakusoku_kihon.pl">% yakusoku/kihon.pl — アプリの約束事（行政代執行法の条文にないもの）
+%
+%   ① 2条「他人が代つてなすことのできる行為」「他の手段によつてその履行を確保することが困難」と、
+%      3条3項「非常の場合又は危険切迫の場合」「緊急の必要」「手続をとる暇がない」は、条文に中身が書いていない。
+%      欄で「（あなたの考え）」として聞き、当てはめはしない。
+%      2条「著しく公益に反すると認められるとき」は役所の認定が要件なので、役所が認めたかを事実として聞く（決め3）。
+%      3条1項「相当の履行期限」は「相当」かを聞かず、戒告の欄で期限が書いてあるか・過ぎたかだけを聞く。
+%      ①は about の約束事①にだけ置き、木には出さない（2026-11-25 案A。A5）。
+%   ② 条の要件に当たらないときは、条の結論が成り立たないと読み、否定の形で答える（「できません」「済んでいません」「負いません」）。
+%      2026-12-09 ページを問いごとに分けたとき、前の②「「当たりません」は、その条に当たらないと言うだけで、反対の結論を言うものではない」と入れ替えた
+%      （説明に挙げた問いの答えが、どの入力でも1行出るようにするため。REVIEW_RULES A8。見本の chintai-prolog・同じ日の chokusetsu-prolog の約束事と同じ文）。
+%      答えが「〜ません」で終わる木にだけ出す（rules の各ファイルが葉に置く）。
+
+否定の約束(X) :-
+    約束('規則：条の要件に当たらないときは、条の結論が成り立たないと読む', X).
+</script>
+<script type="text/prolog" data-name="rules_a_genbun.pl">% rules/a_genbun.pl — 判定に使う条文の原文（law/daishikko.xml の本則のまま）
+%
+%   原文(条, 文)。test/page_test.mjs が XML を別に読み、全行が一字一句一致するかを確かめる。
+%   本則の全6条で、項の中の Sentence はどれも1つ。号と Column は無い（XML を読んで確かめた）。
+%   「代つて」「基く」「なさしめ」「もつて」「暇」は原文の字のまま。
+%   1条は段・木・根拠条文では使わず、about の収録範囲に置いた（2026-11-25 案A・決め4。gyosos-prolog の a_genbun.pl と同じ扱い）。
+%   原文の表には残し、全条文の地図で使っている条のマスに出す。
+
+原文('1条', '行政上の義務の履行確保に関しては、別に法律で定めるものを除いては、この法律の定めるところによる。').
+原文('2条', '法律（法律の委任に基く命令、規則及び条例を含む。以下同じ。）により直接に命ぜられ、又は法律に基き行政庁により命ぜられた行為（他人が代つてなすことのできる行為に限る。）について義務者がこれを履行しない場合、他の手段によつてその履行を確保することが困難であり、且つその不履行を放置することが著しく公益に反すると認められるときは、当該行政庁は、自ら義務者のなすべき行為をなし、又は第三者をしてこれをなさしめ、その費用を義務者から徴収することができる。').
+原文('3条1項', '前条の規定による処分（代執行）をなすには、相当の履行期限を定め、その期限までに履行がなされないときは、代執行をなすべき旨を、予め文書で戒告しなければならない。').
+原文('3条2項', '義務者が、前項の戒告を受けて、指定の期限までにその義務を履行しないときは、当該行政庁は、代執行令書をもつて、代執行をなすべき時期、代執行のために派遣する執行責任者の氏名及び代執行に要する費用の概算による見積額を義務者に通知する。').
+原文('3条3項', '非常の場合又は危険切迫の場合において、当該行為の急速な実施について緊急の必要があり、前二項に規定する手続をとる暇がないときは、その手続を経ないで代執行をすることができる。').
+原文('4条', '代執行のために現場に派遣される執行責任者は、その者が執行責任者たる本人であることを示すべき証票を携帯し、要求があるときは、何時でもこれを呈示しなければならない。').
+原文('5条', '代執行に要した費用の徴収については、実際に要した費用の額及びその納期日を定め、義務者に対し、文書をもつてその納付を命じなければならない。').
+原文('6条1項', '代執行に要した費用は、国税滞納処分の例により、これを徴収することができる。').
+原文('6条2項', '代執行に要した費用については、行政庁は、国税及び地方税に次ぐ順位の先取特権を有する。').
+原文('6条3項', '代執行に要した費用を徴収したときは、その徴収金は、事務費の所属に従い、国庫又は地方公共団体の経済の収入となる。').
+</script>
+<script type="text/prolog" data-name="rules_b_dekiru.pl">% rules/b_dekiru.pl — 役所が代わりに行って費用を取れるか：2条（ページ dekiru）
+%
+%   2条は、他人が代わってできる行為について、履行しない・他の手段で確保するのが困難・放置が著しく公益に反すると認められる、
+%   の4つが揃ったときだけ。行為・済み・困難・公益の欄から当てる。欠けた欄は全部葉に並べる（決め2）。
+%   2026-12-09 問いごとのページに分けた（REVIEW_RULES A8）。前の1の欄（命じられたことを決めたもの）は、どの値でも2条に入り答えを変えないので
+%   欄をやめ、ページの前提（build.py の PREMISE）にした。前の 二条が成り立つ/1（3条〜6条の段を当てる前提。決め2）は、
+%   3条〜6条が別のページになり、ページの前提「役所が第2条の代執行をするとき」に置き換わったので消した。
+%   否定の答えには約束事②（否定で読む）の葉を置く。
+%   前は入口「できるか」の中で、欠けた条件を欄の順に1つだけ見て止め（前の読み (6)）、法律の委任に基づかない条例は 判定しない で止めていた。
+%   段の文の「〜ので」（入力の言い直し）と根拠の語は葉へ移した（A2）。「条文は「できる」で、必ずやるとは書いていません」は about へ（A5）。
+
+できるかの答え(dai2, C, 段(St, M, ['2条'], [R | Ws])) :-
+    原文規定('2条', R),
+    findall(W, ( 二条の条件(K, V), \+ 欄(K, C, V), 選んだ(K, C, W) ), Ws0),
+    ( Ws0 == [] ->
+        findall(W, ( 二条の条件(K, _), 選んだ(K, C, W) ), Ws),
+        St = できる, M = '役所は、自分で行うか第三者にさせて、費用を義務者から取ることができます。'
+    ; 否定の約束(Z), 欠けた葉(Ws0, Ks), append(Ks, [Z], Ws),
+      St = できない, M = '役所は、代わりに行って費用を取ることができません。' ), !.
+
+% 2条が成り立つための欄の値（欄の順）
+二条の条件(行為, 代われる).
+二条の条件(済み, まだ).
+二条の条件(困難, 難しい).
+二条の条件(公益, 認めた).
+</script>
+<script type="text/prolog" data-name="rules_c_tetsuzuki.pl">% rules/c_tetsuzuki.pl — 戒告と代執行令書・現場：3条・4条（ページ kinkyu・tetsuzuki・shohyo）
+%
+%   2026-12-09 問いごとのページに分けた（REVIEW_RULES A8）。どの問いも、どの入力でも答えが1つだけ立つ（各問いの最後の節は ! のあとの残り全部）。
+%   前は6〜13の欄から、3条3項（kinkyu・habu）・3条1項（kaikoku）・3条2項（reisho）・3条1項と2項（sumi）・4条（shohyo）の段を同じ入力で当て、
+%   9の欄が「いいえ」なら3条3項の段を出さず、9〜11の欄がそろえば6〜8の欄を見ず、12の欄が「まだ誰も来ていない」なら4条の段を出さなかった。
+%   今は問いを3つにし、ページを分けた：
+%     kinkyu    3条3項：戒告と代執行令書の手続を経ないで代執行をすることができるか（非常・緊急・暇の欄）
+%     tetsuzuki 3条1項・2項：文書の戒告と代執行令書の手続は済んでいるか（戒告・令書の欄。前の6の欄と7の欄を「戒告」1つにまとめた）
+%     shohyo    4条：現場に来た人は、証票を見せなければならないか（来た人・証票の欄。「まだ誰も来ていない」はページの前提で除いた）
+%   前の habu（省けるのは戒告と代執行令書の手続だけ）と、4条の携帯（持っていなければなりません）は、どの入力でも同じ文なので
+%   about の「入力で答えが変わらない条」へ移した（A8「条文の一般論の行は判定文として出さない」）。
+%   前の「当たりません」の段（kinkyu・reisho・shohyo）と、「要る」「足りる」の段（戒告しなければなりません・戒告は文書で・期限を決めなければ・
+%   文書の戒告は済んでいます・代執行令書で通知します）は、問いの答え（できます／できません・済んでいます／済んでいません・
+%   見せなければなりません／見せる義務を負いません）にまとめた。何が欠けたかは葉（選んだ欄の値）で木に出る。
+%   否定の答えには約束事②（否定で読む）の葉を置く。
+%   答えの文には、画面の上で指す先の無い指示語を置かない（A6）。
+
+:- discontiguous 手続の答え/3.
+
+%% ---- kinkyu：3条3項 ----
+手続の答え(kinkyu, C, 段(できる, '役所は、戒告と代執行令書の手続を経ないで代執行をすることができます。', ['3条3項'], [R | Ws])) :-
+    \+ ( 緊急の条件(K, V), \+ 欄(K, C, V) ), !,
+    原文規定('3条3項', R),
+    findall(W, ( 緊急の条件(K, _), 選んだ(K, C, W) ), Ws).
+手続の答え(kinkyu, C, 段(できない, '役所は、戒告と代執行令書の手続を経ないで代執行をすることができません。', ['3条3項'], [R | Ws])) :-
+    原文規定('3条3項', R),
+    findall(W, ( 緊急の条件(K, V), \+ 欄(K, C, V), 選んだ(K, C, W) ), Ws0),
+    否定の約束(Z), 欠けた葉(Ws0, Ks), append(Ks, [Z], Ws), !.
+
+% 3条3項が成り立つための欄の値（欄の順）。3つとも「あなたの考え」（約束事①）
+緊急の条件(非常, はい).
+緊急の条件(緊急, ある).
+緊急の条件(暇, ない).
+
+%% ---- tetsuzuki：3条1項・2項 ----
+% 済んでいるのは、文書の戒告に書かれた期限が過ぎ（3条1項）、そのあと代執行令書を受けた（3条2項）ときだけ。
+% 文書の戒告が無い（受けていない・口頭だけ・期限が書いていない）なら3条1項、期限前か代執行令書を受けていないなら3条2項で、済んでいない。
+% 戒告を受けずに・期限前に代執行令書が来たときも、起きうる事実なので答えで出す（前の読み (12)・(15)）。
+手続の答え(tetsuzuki, C, 段(済んでいる, '戒告と代執行令書の手続は済んでいます。', ['3条1項', '3条2項'], [R1, R2, W1, W2])) :-
+    欄(戒告, C, 過ぎた), 欄(令書, C, 受けた), !,
+    原文規定('3条1項', R1), 原文規定('3条2項', R2), 選んだ(戒告, C, W1), 選んだ(令書, C, W2).
+手続の答え(tetsuzuki, C, 段(済んでいない, '戒告と代執行令書の手続は済んでいません。', ['3条1項'], [R, W, Z])) :-
+    欄(戒告, C, K), memberchk(K, [期限なし, 口頭, 受けていない]), !,
+    原文規定('3条1項', R), 選んだ(戒告, C, W), 否定の約束(Z).
+手続の答え(tetsuzuki, C, 段(済んでいない, '戒告と代執行令書の手続は済んでいません。', ['3条2項'], [R | Ws])) :-
+    原文規定('3条2項', R),
+    findall(W, ( member(K-V, [戒告-過ぎた, 令書-受けた]), \+ 欄(K, C, V), 選んだ(K, C, W) ), Ws0),
+    否定の約束(Z), 欠けた葉(Ws0, Ks), append(Ks, [Z], Ws), !.
+
+%% ---- shohyo：4条 ----
+% 見せなければならないのは、執行責任者が、見せるよう求められたとき（4条「要求があるときは、何時でもこれを呈示しなければならない」）
+手続の答え(shohyo, C, 段(しなければならない, '現場に来た人は、証票を見せなければなりません。', ['4条'], [R, W1, W2])) :-
+    欄(来た人, C, 執行責任者), 欄(証票, C, 求めた), !,
+    原文規定('4条', R), 選んだ(来た人, C, W1), 選んだ(証票, C, W2).
+手続の答え(shohyo, C, 段(負わない, '現場に来た人は、証票を見せる義務を負いません。', ['4条'], [R | Ws])) :-
+    原文規定('4条', R),
+    findall(W, ( member(K-V, [来た人-執行責任者, 証票-求めた]), \+ 欄(K, C, V), 選んだ(K, C, W) ), Ws0),
+    否定の約束(Z), 欠けた葉(Ws0, Ks), append(Ks, [Z], Ws), !.
+</script>
+<script type="text/prolog" data-name="rules_d_hiyo.pl">% rules/d_hiyo.pl — 費用：6条3項（ページ ikisaki）
+%
+%   2026-12-09 問いごとのページに分けた（REVIEW_RULES A8）。前は14〜16の欄から nofu（5条）・gaku（5条・3条2項）・choshu（6条1項）・
+%   juni（6条2項）・ikisaki（6条3項）の段を同じ入力で当てていた。nofu は14の欄の言い直し（命令はまだ→命じなければなりません、
+%   口頭→文書で命じなければなりません、文書→文書で命じる形になっています）、gaku・choshu・juni はどの入力でも同じ文だったので、
+%   about の「入力で答えが変わらない条」へ移し、14の欄（代執行と費用の命令）・15の欄（払ったか）はやめた。
+%   残る問いは6条3項（集めた費用は、どこの収入になるか）だけで、欄は所属（前の16の欄）だけ。ページの前提は「役所が費用を集めたとき」。
+
+費用の答え(ikisaki, C, 段(収入になる, M, ['6条3項'], [R, W])) :-
+    欄(所属, C, P), 行き先の答え(P, M), !,
+    原文規定('6条3項', R), 選んだ(所属, C, W).
+
+行き先の答え(国, '集めた費用は、国庫の収入になります。').
+行き先の答え(地方公共団体, '集めた費用は、地方公共団体の収入になります。').
+</script>
+<script type="text/prolog" data-name="rules_g_hantei.pl">% rules/g_hantei.pl — 問いの答えをまとめ、結論の箱・根拠条文・論理の木を作る
+%
+%   judge(in(ページ, 値), r(見出し, 段のリスト, 根拠条文), Trees)
+%     段 = 段(状態, 答えの文, 箱の条, 葉のリスト)　問いごとの段 = s(問いのid, 問いの文, 段)
+%   2026-12-09 問いごとのページに分けた（REVIEW_RULES A8。依頼書 ../task_beaver_a8_split_1209.md。形は chokusetsu-prolog の c_hantei.pl を写した）。
+%   段は そのページの 問い/3 の並びで、問い1つにつき必ず1つ（どのページも問いは1つ）。
+%   どの問いも答えが立たなければ judge ごと失敗する（画面は「判定できませんでした」）。答えの出ない問いを説明に書かないための止め。
+%   前の版（2026-11-25 案A）は 全部の段 が16欄の入力から段を15種類当て、2条が成り立つときだけ3条〜6条の段を足し、
+%   組の番号（止まる1・当たった2・当たりません4。知らない状態は throw）で並べ替え、成り立たない組（ア）があればその組だけを
+%   「この組み合わせはありません」の段にしていた。今は問いごとに答えが1つだけ立つので、並べ替え・組の番号・組み合わせなしは無くした。
+%   答えの文には、画面の上で指す先の無い指示語（その・この・同項・当該 など）を置かず、指すものを名詞で書く（REVIEW_RULES A6）。
+
+%% ---- judge ----
+judge(C, r(Head, Steps, Arts), Trees) :-
+    ctx_valid(C),
+    問いの段(C, Steps),
+    見出し(C, Steps, Head),
+    findall(S, member(s(_, _, S), Steps), Ss),
+    根拠条文(Ss, Arts),
+    木(C, Steps, Trees).
+
+問いの段(in(P, Vs), Steps) :-
+    findall(Q-T, 問い(P, Q, T), QTs),
+    QTs \== [],
+    maplist(問いの段1(in(P, Vs)), QTs, Steps).
+
+問いの段1(C, Q-T, s(Q, T, S)) :- 答え(Q, C, S), !.
+
+% 答え(問い, C, 段)：ファイルごとに名前を変えた述語へ振り分ける（同じ名前を別のファイルに書くと後の読み込みで消えるため）
+答え(dai2, C, S) :- !, できるかの答え(dai2, C, S), !.
+答え(Q, C, S) :- memberchk(Q, [kinkyu, tetsuzuki, shohyo]), !, 手続の答え(Q, C, S), !.
+答え(ikisaki, C, S) :- !, 費用の答え(ikisaki, C, S), !.
+
+%% ---- 結論の箱 ----
+% 結論の箱には答えだけを短く出す（REVIEW_RULES A1・A2・A8。入力の言い直し・条文の一般論・「判定しません」を付けない）。
+見出し(C, Steps, H) :-
+    見出しの文(C, Steps, Ws),
+    atomic_list_concat(Ws, '。', H).
+
+% 結論の箱の答えを、問いの並びのまま1つずつのリストで返す（2つ以上なら画面で箇条書きにする。REVIEW_RULES A7。web.pl の heads/2 から呼ぶ）
+見出しの文(_, Steps, Ws) :-
+    findall(W, ( member(s(_, _, S), Steps), 答えの行(S, W) ), Ws).
+
+% 答えの文の末尾の「。」を外し、箱の条を（）で付ける
+答えの行(S, W) :-
+    S = 段(_, _, As, _),
+    答えの文(S, W0),
+    条の表記(As, A), format(atom(W), '~w（~w）', [W0, A]).
+
+% 番号つきの節の文：答えの文（条は節のボタンで出す）
+節の文(_, S, W) :- 答えの文(S, W).
+
+答えの文(段(_, M, _, _), W) :-
+    ( atom_concat(M0, '。', M) -> W = M0 ; W = M ).
+
+%% ---- 根拠条文 ----
+% 段の順に並べ、重複は1つに
+根拠条文(Ss, Arts) :-
+    findall(A, ( member(段(_, _, As, _), Ss), member(A, As) ), All),
+    list_to_set(All, Arts).
+
+%% ---- 論理の木 ----
+% 問い1つにつき木1本のリストを返す（REVIEW_RULES B5）。並びは結論の箱と同じ。一番上の行は結論の箱の文で、その下に葉（規定の行・起きた事実・約束事）を置く。
+木(_, Steps, Trees) :-
+    findall(T, ( member(s(_, _, S), Steps), 段の木(S, T) ), Trees).
+
+段の木(S, t(K, W, '', Cs)) :-
+    S = 段(_, _, _, Fs),
+    答えの行(S, W),
+    maplist(葉の行, Fs, Kids),
+    すべて(W, '', Kids, t(_, W, _, Cs)),
+    印(S, K).
+
+% 否定の答え（約束事②で否定で読んだ答え）のときだけ印を「・」にする。
+% 答えの文が「ません」で終わるかでは決めない（「見せなければなりません」は肯定の答えでも「ません」で終わる。2026-12-09 page_test で見つけた）
+印(段(St, _, _, _), K) :- ( memberchk(St, [できない, 済んでいない, 負わない]) -> K = info ; K = ok ).
+</script>
+<script type="text/prolog" data-name="web.pl">% web.pl — Webアプリから呼ぶための補助（表示しやすい形で返す）
+%   judge/3 の結果（r(...) + 木）をフラット化して画面に渡す。2026-12-09 入力を in(ページ, 値) にした（問いごとのページ。chokusetsu-prolog の web.pl を写した）。
+%   前は ctx(16欄) を受け、「この組み合わせはありません」も段の1つにしていた。
+
+%% ---- 判定本体 ----
+result(C, R) :- judge(C, R, _), !.
+
+%% ---- 結論の箱の答え（問い1つにつき1行。2つ以上なら画面で箇条書きにする。REVIEW_RULES A7・A8）----
+heads(C, L) :-
+    judge(C, r(_, Steps, _), _), !,
+    見出しの文(C, Steps, L).
+
+%% ---- 番号つきの節に出す短い答え（問いのid-文）----
+answers(C, L) :-
+    judge(C, r(_, Steps, _), _), !,
+    findall(Id-W, ( member(s(Id, _, S), Steps), 節の文(Id, S, W) ), L).
+
+%% ---- 木（問い1つにつき1本。木ごとにフラット化したリストのリスト。REVIEW_RULES B5）----
+explain(C, Ls) :-
+    judge(C, _, Trees), !,
+    findall(Lines, ( member(T, Trees), ex_flat(T, 0, Lines) ), Ls).
+
+%% ---- ページの問いの数（画面の説明に挙げた問いの数と比べる。REVIEW_RULES A8 の機械チェック）----
+toi_count(P, N) :- findall(Q, 問い(P, Q, _), Qs), length(Qs, N).
+
+%% ---- 「？」の欄に入る値を全部当てる（2026-12-16 #170。../_shared/hole.js から呼ぶ。全本の web.pl に同じ名前・同じ中身で置く）----
+% hole_rows(C, Ds, Rows)：C は入力で、「？」の欄だけ変数のまま。Ds は 変数-選択肢のリスト（選択肢は画面の select の値）。
+%   選択肢を member で全部当て（memberchk は使わない＝REVIEW_RULES「AI同士で決めた書き方」1）、組み合わせごとに
+%   当てた値のリスト-結論の箱の行（heads/2）を返す。答えが立たない組（数の欄が空 など）と、
+%   「この組み合わせはありません」の組（REVIEW_RULES C3）は外す。使うのは heads/2 だけなので、本ごとの judge の形によらない。
+hole_rows(C, Ds, Rows) :-
+    hole_vars(Ds, Xs),
+    findall(Xs-L, ( hole_fill(Ds), heads(C, L), \+ hole_nashi(L) ), Rows).
+
+hole_vars([], []).
+hole_vars([X-_|Ds], [X|Xs]) :- hole_vars(Ds, Xs).
+
+hole_fill([]).
+hole_fill([X-Ws|Ds]) :- member(X, Ws), hole_fill(Ds).
+
+hole_nashi(L) :- member(H, L), sub_atom(H, 0, _, _, 'この組み合わせはありません'), !.
+</script>
+<script type="application/json" id="law">{"1":{"t":"第一条","c":"","p":[{"n":"1","s":"行政上の義務の履行確保に関しては、別に法律で定めるものを除いては、この法律の定めるところによる。","i":[]}]},"2":{"t":"第二条","c":"","p":[{"n":"1","s":"法律（法律の委任に基く命令、規則及び条例を含む。以下同じ。）により直接に命ぜられ、又は法律に基き行政庁により命ぜられた行為（他人が代つてなすことのできる行為に限る。）について義務者がこれを履行しない場合、他の手段によつてその履行を確保することが困難であり、且つその不履行を放置することが著しく公益に反すると認められるときは、当該行政庁は、自ら義務者のなすべき行為をなし、又は第三者をしてこれをなさしめ、その費用を義務者から徴収することができる。","i":[]}]},"3":{"t":"第三条","c":"","p":[{"n":"1","s":"前条の規定による処分（代執行）をなすには、相当の履行期限を定め、その期限までに履行がなされないときは、代執行をなすべき旨を、予め文書で戒告しなければならない。","i":[]},{"n":"2","s":"義務者が、前項の戒告を受けて、指定の期限までにその義務を履行しないときは、当該行政庁は、代執行令書をもつて、代執行をなすべき時期、代執行のために派遣する執行責任者の氏名及び代執行に要する費用の概算による見積額を義務者に通知する。","i":[]},{"n":"3","s":"非常の場合又は危険切迫の場合において、当該行為の急速な実施について緊急の必要があり、前二項に規定する手続をとる暇がないときは、その手続を経ないで代執行をすることができる。","i":[]}]},"4":{"t":"第四条","c":"","p":[{"n":"1","s":"代執行のために現場に派遣される執行責任者は、その者が執行責任者たる本人であることを示すべき証票を携帯し、要求があるときは、何時でもこれを呈示しなければならない。","i":[]}]},"5":{"t":"第五条","c":"","p":[{"n":"1","s":"代執行に要した費用の徴収については、実際に要した費用の額及びその納期日を定め、義務者に対し、文書をもつてその納付を命じなければならない。","i":[]}]},"6":{"t":"第六条","c":"","p":[{"n":"1","s":"代執行に要した費用は、国税滞納処分の例により、これを徴収することができる。","i":[]},{"n":"2","s":"代執行に要した費用については、行政庁は、国税及び地方税に次ぐ順位の先取特権を有する。","i":[]},{"n":"3","s":"代執行に要した費用を徴収したときは、その徴収金は、事務費の所属に従い、国庫又は地方公共団体の経済の収入となる。","i":[]}]}}</script>
+<script type="application/json" id="cover-data">[{"t":"本則","a":[{"k":"1","t":"第一条","c":"","u":1},{"k":"2","t":"第二条","c":"","u":1},{"k":"3","t":"第三条","c":"","u":1},{"k":"4","t":"第四条","c":"","u":1},{"k":"5","t":"第五条","c":"","u":1},{"k":"6","t":"第六条","c":"","u":1}]}]</script>
+<script src="https://cdn.jsdelivr.net/npm/swipl-wasm@8.2.1/dist/swipl/swipl-bundle.js"></script>
+<script>
+// ==== 共有ここから（別ページでも同じ部品を使う） ====
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+let pl = null;
+const errBuf = [];
+
+function T(x){
+  if (x && typeof x === "object" && x.$t === "t"){
+    const k = typeof x.functor === "string" ? x.functor : Object.keys(x).find(k => k !== "$t" && k !== "functor");
+    return { f: k, args: x[k][0] };
+  }
+  return x;
+}
+const atom = a => "'" + String(a).replace(/\\/g,"\\\\").replace(/'/g,"\\'") + "'";
+function once(q){ const r = pl.prolog.query(q).once(); if (r && r.error) throw new Error(r.message); return r && r.$tag === "bindings" ? r : null; }
+
+// ---------- 条文と根拠の木 ----------
+let LAW = {};
+try{ LAW = JSON.parse(document.getElementById("law").textContent); }catch(e){}
+function parseArt(a){
+  // '2条' '3条1項' のような形（この法律に号は無い）。複数条が「・」で区切られることもある → 最初の条だけ見る
+  const first = String(a).split("・")[0];
+  const m = first.match(/^(\d+)条((?:の\d+)*)(?:第?(\d+)項)?(?:第?(\d+)号((?:の\d+)*))?([イロハニホ])?/);
+  if (!m) return null;
+  return { key: m[1] + m[2].replace(/の/g, "_"), para: m[3] || null, item: m[4] ? m[4] + (m[5] || "").replace(/の/g, "_") : null, sub: m[6] || null };
+}
+function lawHTML(a){
+  const r = parseArt(a), art = r && LAW[r.key];
+  if (!art) return `<div class="lawtext"><p class="hint">この条文の原文は収録していません（${esc(a)}）。</p></div>`;
+  let ps = art.p;
+  if (r.para) ps = ps.filter(p => p.n === r.para);
+  // 号まで指定があれば、項の本文とその号だけ出す
+  if (r.item) ps = ps.filter(p => p.i.some(it => it.n === r.item));
+  const body = ps.map(p => {
+    const head = art.p.length > 1 ? `第${p.n}項　` : "";
+    const list = r.item ? p.i.filter(it => it.n === r.item) : p.i;
+    const its = list.map(it => `<p class="it">${esc(it.t)}　${esc(it.s)}${it.sub.map(x => r.sub && x.startsWith(r.sub + " ") ? `<br><span class="hit">　${esc(x)}</span>` : `<br>　${esc(x)}`).join("")}</p>`).join("");
+    return `<p>${esc(head + p.s)}</p>${its}`;
+  }).join("");
+  return `<div class="lawtext"><h4>${esc(art.t)}${esc(art.c)}</h4>${body}</div>`;
+}
+const MARK = { ok: "◯", info: "・", and: "かつ", or: "または" };
+const LEGEND = `<p class="legend">読み方：下の行が上の行の理由です。<span class="sw and"></span><b class="c-and">青い線</b>＝下の行が全部そろって、<span class="sw or"></span><b class="c-or">オレンジの線</b>＝下の行のどれか1つで、上の行になります。<span class="yk">アプリの約束事</span>＝条文ではなく、このアプリの決め事（収録範囲・仕組みのページに一覧）。</p>`;
+// 凡例は最初の木の上に1回だけ出す（legend＝false で外す。gikai-prolog と同じ。2026-11-25 案Aで木を結論ごとにしたため）
+function treeHTML(lines, legend = true){
+  const root = [], st = [{ d: -1, c: root }];
+  for (const l of lines){
+    while (st[st.length - 1].d >= l[0]) st.pop();
+    const n = { l, c: [] }; st[st.length - 1].c.push(n); st.push({ d: l[0], c: n.c });
+  }
+  const fold = ns => ns.map(n => {
+    if (n.c.length === 1 && ["and","or"].includes(n.c[0].l[1]) && !["and","or"].includes(n.l[1])){ n.conn = n.c[0].l; n.op = n.c[0].l[1]; n.c = n.c[0].c; }
+    else if (["and","or"].includes(n.l[1])) n.op = n.l[1];
+    else if (n.c.length === 1) n.op = "and";
+    n.c = fold(n.c); return n;
+  });
+  const rows = [];
+  const walk = (ns, rails, op) => ns.forEach((n, i) => {
+    const last = i === ns.length - 1;
+    rows.push({ n, cells: rails.length ? [...rails.slice(1), { k: last ? "l" : "t", op }] : [] });
+    walk(n.c, [...rails, { k: last ? "e" : "v", op }], n.op);
+  });
+  walk(fold(root), [], null);
+  const conn = (c, n) => {
+    if (!c) return "";
+    const k = n.c.length, tsu = k < 10 ? `${k}つ` : `${k}個`, title = String(c[2]);
+    const msg = !title.startsWith("次の") ? title
+      : c[1] === "and" ? `下の${tsu}がすべて成り立つ必要がある` : `下の${tsu}のうちどれか1つが成り立てばよい`;
+    return `<span class="conn c-${c[1]}">${esc(msg)}</span>`;
+  };
+  return (legend ? LEGEND : "") + `<div class="tree-wrap"><div class="tree">` + rows.map(({ n, cells }) => {
+    const [d, k0, t, a] = n.l;
+    const k = k0;
+    return `<div class="tr">${cells.map(c => `<span class="pc r${c.k} o-${c.op || "none"}"></span>`).join("")}${cells.length ? `<span class="m"></span>` : `<span class="m ${k}">${MARK[k] ?? ""}</span>`}<span class="t ${k}${cells.length ? "" : " top"}">${esc(t)}${a === "@約束事" ? ` <span class="yk">アプリの約束事</span>` : a ? ` <button type="button" class="law" data-art="${esc(a)}">${esc(a)}</button>` : ""}${conn(n.conn, n)}</span></div>`;
+  }).join("") + `</div></div>`;
+}
+// ==== 共有ここまで ====
+
+async function boot(){
+  try{
+    pl = await SWIPL({ arguments: ["-q"], print: () => {}, printErr: s => errBuf.push(s) });
+    const files = [...document.querySelectorAll("script[type='text/prolog']")];
+    for (const f of files) pl.FS.writeFile("/" + f.dataset.name, f.textContent);
+    for (const f of files) once(`consult('/${f.dataset.name}')`);
+    const need = ["result/2", "explain/2", "heads/2", "answers/2"].filter(p => !once(`current_predicate(${p})`));
+    if (need.length) throw new Error(`Prologの読み込みが不完全です（${need.join("・")} がありません）。${errBuf.slice(-3).join(" ")}`);
+    const v = once("current_prolog_flag(version, V)").V;
+    $("status").classList.add("ready");
+    $("status").querySelector("span").textContent = `SWI-Prolog ${Math.floor(v/10000)}.${Math.floor(v/100)%100}.${v%100} が動作中`;
+    ask();
+  } catch(e){
+    $("status").classList.add("err"); $("status").querySelector("span").textContent = "エラー：" + e.message;
+    $("answer").innerHTML = `<p class="loading err">エラー：${esc(e.message)}</p>`;
+  }
+}
+
+// ---- 入力 → in(ページ, 値) の文字 ----
+// 欄はいつも全部出し、出し消ししない（REVIEW_RULES C5）。並びは schema.pl の ページの欄/2 の並び（build.py が埋める）。
+// 1ページの欄は、そのページの全部の問いの答えに効くものだけ（A8。2026-12-09 問いごとのページに分けた。前は16欄の ctx(...)）
+const PAGE = "kinkyu";
+const IDS = ["hijo", "kinkyu", "hima"];
+function buildCtx(){
+  return `in(${PAGE},[${IDS.map(id => atom($(id).value)).join(",")}])`;
+}
+
+// 「？」の欄（../_shared/hole.js を build.py が差し込む。2026-12-16 #170）
+// ==== 「？」の欄（_shared/hole.js。各本の build.py が template.html の「// __HOLE_JS__」に差し込む。2026-12-16 #170） ====
+// 選ぶ欄（#slots の select）すべての先頭に「？（何なら）」を足す。数を入れる欄（input）には付けない（値が無限にあるため）。欄は出し消ししない（REVIEW_RULES C5）。
+// 「？」の欄が1つでもあれば、ask() の先頭の `if (HOLE.ask()) return;` でここが引き受け、web.pl の hole_rows/3 で
+// 「？」の欄の選択肢を全部当てた組み合わせを、結論の文ごとに一覧にする（見本は青切符の本の template.html の 259〜260・480〜490・526行）。
+// 使う側（template.html）が先に持っているもの：$・esc・atom・once・T・buildCtx()・HEAD・ask()。
+// buildCtx() は select の値を atom() で '…' に包んで入れる前提。「？」の欄は '？' として出てくるので、それを変数に置き換える。
+// どの '？' がどの欄かは、欄を1つずつ本当の値にして buildCtx() を作り直し、消えた '？' の位置で決める（本ごとに buildCtx の並びが違ってよい）。
+// 「？」にできる欄の数に上限を置きたい本は、template.html で HOLE_MAX = 2 のように先に決めておく（置かなければ上限なし）。
+// buildCtx() が select の値を atom() 以外で包む本（数字だけの値は整数で渡す など）は、template.html に同じ包み方の HOLE_TERM（値 → 項の文字）を置く（置かなければ atom）。
+const HOLE = (() => {
+  const Q = "？", QA = "'？'", STEP = 60, MORE = 120;
+  const max = typeof HOLE_MAX === "number" ? HOLE_MAX : Infinity;
+  let want = null, limit = STEP, last = null;
+  // id のある select だけ（日付の欄の「ヶ月前・日前」の単位の select（.rd-u）は id が無く、欄ではないので「？」を付けない。2026-12-16）
+  const sels = () => [...document.querySelectorAll("#slots select[id]")];
+  for (const s of sels()){
+    const v = s.value;
+    s.insertAdjacentHTML("afterbegin", `<option value="${Q}">？（何なら）</option>`);
+    s.value = v;   // 先頭に足すと選択が「？」に移るので、元の値に戻す（初期表示は今のまま）
+  }
+  const wantBox = document.createElement("div");
+  wantBox.className = "want"; wantBox.id = "want"; wantBox.hidden = true;
+  $("slots").insertAdjacentElement("afterend", wantBox);
+
+  const label = s => { const l = document.querySelector(`label[for="${s.id}"]`); return l ? l.textContent.trim() : s.id; };
+  const text = (s, v) => { const o = [...s.options].find(o => o.value === v); return o ? o.textContent : v; };
+  const at = (str, sub) => { const r = []; for (let i = str.indexOf(sub); i >= 0; i = str.indexOf(sub, i + 1)) r.push(i); return r; };
+
+  // 「？」の欄ごとに、buildCtx() の何番目の '？' かを決める
+  function order(holes, c){
+    const base = at(c, QA);
+    if (base.length !== holes.length) return null;
+    return holes.map(s => {
+      const keep = s.value; s.value = s.options[1].value;
+      const now = at(buildCtx(), QA); s.value = keep;
+      const j = base.findIndex((p, k) => now[k] !== p);
+      return j < 0 ? base.length - 1 : j;
+    });
+  }
+
+  function holeAsk(){
+    const holes = sels().filter(s => s.value === Q);
+    for (const s of sels()) s.closest(".slot")?.classList.toggle("q", s.value === Q);
+    wantBox.hidden = holes.length === 0;
+    if (!holes.length){ last = null; return false; }
+    if (holes.length > max){
+      wantBox.innerHTML = "";
+      $("answer").innerHTML = `<div class="results"><div class="vhead">${HEAD}<p class="count">「？」は${max}つまでです</p></div></div>`;
+      return true;
+    }
+    const c = buildCtx(), idx = order(holes, c);
+    if (!idx || new Set(idx).size !== idx.length){ $("answer").innerHTML = `<p class="hint">エラー：「？」の欄を Prolog への問いに置き換えられませんでした。</p>`; return true; }
+    const vars = holes.map((_, i) => "H" + (i + 1));
+    let k = 0;
+    const cq = c.replace(/'？'/g, () => vars[idx.indexOf(k++)]);
+    const term = typeof HOLE_TERM === "function" ? HOLE_TERM : atom;   // 選択肢の値を Prolog の項にする（buildCtx と同じ包み方）
+    const ds = `[${holes.map((s, i) => `${vars[i]}-[${[...s.options].slice(1).map(o => term(o.value)).join(",")}]`).join(",")}]`;
+    $("qline").textContent = `?- hole_rows(${cq}, ${ds}, Rows).`;
+    if (!pl) return true;
+    try{
+      const r = once(`hole_rows(${cq}, ${ds}, Rows)`);
+      const rows = (r && Array.isArray(r.Rows) ? r.Rows : []).map(T).map(t => t.args).map(([vs, hs]) => ({ vs: vs.map(String), key: hs.map(String).join(" ／ ") }));
+      const keys = [...new Set(rows.map(x => x.key))];
+      if (!keys.includes(want)) want = keys[0] ?? null;
+      wantBox.innerHTML = keys.length ? `<span class="hint">「？」に出すもの</span><span class="seg">${keys.map(x => `<button type="button" data-hwant="${esc(x)}" aria-pressed="${x === want}">${esc(x)}</button>`).join("")}</span>` : "";
+      const hit = rows.filter(x => x.key === want), shown = hit.slice(0, limit);
+      last = { holes, shown };
+      const what = x => holes.map((s, i) => `${esc(label(s))}：<span class="v">${esc(text(s, x.vs[i]))}</span>`).join(" ・ ");
+      $("answer").innerHTML = hit.length
+        ? `<div class="results"><div class="vhead">${HEAD}<p class="count">「${esc(want)}」になる組み合わせ：${hit.length}件（全部）</p></div>
+          <ul class="rows">${shown.map((x, i) => `<li><button type="button" class="hrow" data-hrow="${i}"><span class="what">${what(x)}</span><span class="to">→ ${esc(x.key)}</span></button></li>`).join("")}</ul>
+          ${hit.length > shown.length ? `<button type="button" class="more" id="hole-more">もっと見る</button>` : ""}</div>`
+        : `<div class="results"><div class="vhead">${HEAD}<p class="count">当てはまる組み合わせはありません</p></div></div>`;
+    } catch(e){ $("answer").innerHTML = `<p class="hint">エラー：${esc(e.message)}</p>`; }
+    return true;
+  }
+
+  // 欄を変えたら最初の60件から（template.html の change より先に登録される）
+  document.addEventListener("change", e => { if (e.target.closest("#slots")) limit = STEP; });
+  document.addEventListener("click", e => {
+    const b = e.target.closest("button"); if (!b) return;
+    if (b.dataset.hwant !== undefined){ want = b.dataset.hwant; limit = STEP; holeAsk(); }
+    else if (b.id === "hole-more"){ limit += MORE; holeAsk(); }
+    else if (b.dataset.hrow !== undefined && last){   // 行を押すと、その値を欄に入れて通常の判定を出す
+      const x = last.shown[+b.dataset.hrow];
+      last.holes.forEach((s, i) => { s.value = x.vs[i]; });
+      limit = STEP; ask();   // template.html の ask()（「？」が無くなったので通常の判定になる）
+    }
+  });
+  return { ask: holeAsk };
+})();
+// ==== 「？」の欄ここまで ====
+
+
+// ---- 判定と表示 ----
+const HEAD = `<div class="densuke-bubble"><img src="densuke_icon.svg" width="56" height="56" alt="でんすけ"><span class="bubble-label">でんすけの判定</span></div>`;
+const lawBtn = a => a === "@約束事" ? `<span class="yk">アプリの約束事</span>` : (a ? `<button type="button" class="law" data-art="${esc(a)}">${esc(a)}</button>` : "");
+const artsHTML = as => as.map(String).map(lawBtn).join(" ");
+// 断り書き（当てはめは判定しない・条文だけを読む・判例と個別の法律は読まない・取得した版）は
+// about.html の範囲の節と約束事に置く（REVIEW_RULES A1・A5。2026-11-25 結果の下の NOTE_HANTEI・NOTE_JOBUN・NOTE_HOKA と
+// 段の「このページでは判定しません」、補足の段、下の帯の「含みません」を移した）。頭の注意は見本の1文だけ（A3）。
+
+// 段(状態, 文, 箱の条, 葉) を1段ぶんの行にする。文は答え（answers/2。段の文から末尾の「。」を外したもの）
+function stepHTML(id, title, s, ans){
+  const [st, , as] = T(s).args;
+  return `<p class="sec">${esc(title)}</p><p class="step" id="${id}" data-st="${esc(st)}">${esc(ans)}。 ${artsHTML(as)}</p>`;
+}
+
+function ask(){
+  if (HOLE.ask()) return;   // 「？」の欄があれば、組み合わせの一覧を出す（_shared/hole.js）
+  const c = buildCtx();
+  $("qline").textContent = `?- result(${c}, R).`;
+  if (!pl) return;
+  try{
+    // 木は結論1つにつき1本（REVIEW_RULES B5）。凡例は最初の木の上に1回だけ
+    const lr = once(`explain(${c}, Lines)`);
+    const trees = lr ? lr.Lines.map(ls => ls.map(T).map(t => t.args)) : [];
+    const r = once(`result(${c}, r(Head,Steps,Arts))`);
+    if (!r){
+      // どのページも全部の組で問いの答えが1つ立つので、ここに来るのは欄の値が選択肢に無いときだけ（rules/g_hantei.pl の judge）
+      $("answer").innerHTML = `<div class="verdict"><div class="vhead">${HEAD}<div class="big">判定できませんでした</div></div><p class="hint">起きた出来事を欄で選んでください。</p></div>`;
+      return;
+    }
+    const ar = once(`answers(${c}, L)`);
+    const ans = Object.fromEntries((ar ? ar.L : []).map(T).map(t => t.args));
+    const steps = r.Steps.map(T).map(t => t.args).filter(([id]) => ans[id] !== undefined);
+    // 答えが2つ以上なら箇条書き、1つなら1文のまま（REVIEW_RULES A7）。並びは問いの並び
+    const hr = once(`heads(${c}, L)`);
+    const hs = hr ? hr.L.map(String) : [];
+    const big = hs.length > 1 ? `<ul>${hs.map(h => `<li>${esc(h)}</li>`).join("")}</ul>` : esc(r.Head);
+    $("answer").innerHTML = `<div class="verdict"><div class="vhead">${HEAD}<div class="big">${big}</div></div>
+      ${steps.map(([id, title, s], i) => stepHTML("st-" + id, `${i + 1}　${title}`, s, ans[id])).join("")}
+      <p class="sec">根拠条文</p><p class="arts" id="arts">${r.Arts.length ? artsHTML(r.Arts) : "当てはまる条文はありません。"}</p>
+      ${trees.length ? `<p class="sec">なぜそうなるか（論理の木）</p>${trees.map((ls, i) => treeHTML(ls, i === 0)).join("")}` : ""}</div>`;
+  } catch(e){ $("answer").innerHTML = `<p class="hint">エラー：${esc(e.message)}</p>`; }
+}
+
+// 例のボタンは置かない（2026-12-09 ページを問いごとに分け、欄が1〜4個になったため。前の例26個と DEFAULTS はやめた。初期表示は各欄の1つ目の選択肢）
+
+document.addEventListener("change", e => { if (e.target.closest("#slots")) ask(); });
+document.addEventListener("click", e => {
+  const b = e.target.closest("button"); if (!b) return;
+  if (b.dataset.art && pl){
+    const host = b.closest(".tr") || b.closest("li") || b.parentElement, nx = host.nextElementSibling;
+    if (nx && nx.classList.contains("lawtext") && nx.dataset.for === b.dataset.art) nx.remove();
+    else { host.insertAdjacentHTML("afterend", lawHTML(b.dataset.art)); host.nextElementSibling.dataset.for = b.dataset.art; }
+  }
+});
+
+if (typeof SWIPL === "function") boot();
+else { $("status").classList.add("err"); $("status").querySelector("span").textContent = "Prolog（swipl-wasm）を読み込めませんでした。"; $("answer").innerHTML = `<p class="loading err">Prolog（swipl-wasm）を読み込めませんでした。ページを再読み込みしてください。</p>`; }
+</script>

@@ -1,0 +1,1162 @@
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="description" content="お金を借りて、1年分の利息を払う約束をしたとき、1年分の利息のうち、いくらが無効になるかを、利息制限法の第1条・第3条から条文番号つきでPrologが判定します。">
+<title>お金を借りたとき、1年分の利息のうち無効になるのはいくら？｜利息制限法：利息と遅れたときの損害金の上限を判定</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=BIZ+UDPMincho:wght@700&family=BIZ+UDPGothic:wght@400;700&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+/* 見た目の方針：道路交通法版（自転車の青切符）・公選法版と同じ書式感に統一。
+   色は 墨・青・赤 の3つ（論理の木の かつ=青／または=橙 はそのまま）。角丸なし・影なし・罫線で区切る。 */
+:root{
+  --bg:#ffffff; --paper:#ffffff; --ink:#141414; --muted:#5b5b5b; --line:#141414; --hair:#cccccc; --soft:#ececec;
+  --blue:#1c3f94; --red:#c4161c; --q-soft:#dfe5f3;
+  --and:#1f5fb4; --or:#d0650a; --yk:#6b5a1e; --field:#fff;
+  --ok:#1e7344; --ng:#c4161c;
+  --f-body:"BIZ UDPGothic","Hiragino Sans","Yu Gothic",sans-serif;
+  --f-law:"BIZ UDPMincho","Hiragino Mincho ProN","Yu Mincho",serif;
+  --f-mono:"IBM Plex Mono",ui-monospace,Menlo,monospace;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#101112; --paper:#17191b; --ink:#ecebe6; --muted:#a3a29c; --line:#ecebe6; --hair:#34373a; --soft:#222528;
+  --blue:#7d9cf0; --red:#ff6b62; --q-soft:#1d2840;
+  --and:#7fb0f0; --or:#f2a65a; --yk:#d8c27a; --field:#0b0c0d;
+  --ok:#6fcf98; --ng:#f0867c; color-scheme:dark}}
+*{box-sizing:border-box}
+[hidden]{display:none !important}
+body{background:var(--bg);color:var(--ink);font-family:var(--f-body);font-size:15px;line-height:1.7;margin:0}
+body::before{content:"";display:block;height:8px;background:linear-gradient(90deg,var(--blue) 0 33.4%,var(--ink) 33.4% 66.7%,var(--red) 66.7%)}
+.wrap{max-width:1040px;margin:0 auto;padding-inline:20px;padding-block:22px 80px;display:grid;grid-template-columns:minmax(0,1fr);gap:34px}
+h1{font-family:var(--f-body);margin:0}
+p{margin:0}
+.hint{color:var(--muted);font-size:.84rem}
+a{color:var(--blue)}
+:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+
+/* ── 頭 ── */
+.mast{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:0 28px;border-bottom:3px solid var(--line);padding-bottom:18px}
+h1{grid-column:1;grid-row:1;font-size:clamp(2.4rem,9vw,4.8rem);line-height:1.02;letter-spacing:-.03em;font-weight:700}
+h1 .ao{color:var(--blue);display:inline-block}
+.lead{grid-column:1;margin-top:14px;font-size:1rem;font-weight:700}
+.judge-plate{grid-column:2;grid-row:1 / span 2;align-self:end;display:grid;grid-template-columns:auto auto;align-items:center;border:2px solid var(--line);background:var(--paper)}
+.judge-plate .jp-k{grid-column:1 / -1;font-size:.7rem;letter-spacing:.3em;padding:2px 8px;background:var(--ink);color:var(--paper)}
+.judge-plate img{width:64px;height:64px;object-fit:contain;border-right:1px solid var(--line);display:block}
+.judge-plate .jp-v{padding:0 14px;font-weight:700;font-size:1.15rem;line-height:1.3}
+.judge-plate .jp-v small{display:block;font-weight:400;font-size:.72rem;color:var(--muted)}
+.caution{grid-column:1 / -1;margin-top:16px;display:flex;border:1.5px solid var(--red);background:var(--paper);font-size:.88rem;line-height:1.6}
+.caution b{flex:0 0 auto;background:var(--red);color:#fff;padding:8px 12px;letter-spacing:.2em;display:flex;align-items:center}
+.caution span{padding:8px 12px}
+.caution .aboutlink{margin-left:.6em;font-weight:700;white-space:nowrap}
+@media (max-width:640px){
+  .mast{grid-template-columns:minmax(0,1fr)}
+  .judge-plate{grid-column:1;grid-row:auto;justify-self:start;margin-top:14px}
+}
+.techline{display:flex;flex-wrap:wrap;gap:4px 16px;font-family:var(--f-mono);font-size:.74rem;letter-spacing:.04em;border-top:1px solid var(--line);padding-top:8px}
+.loading{color:var(--muted);font-size:.9rem;border:2px dashed var(--hair);padding:18px}
+.loading.err{color:var(--red);border-color:var(--red)}
+.status{display:inline-flex;align-items:center;gap:6px}
+.status i{width:8px;height:8px;background:var(--muted)}
+.status.ready i{background:var(--blue)} .status.err i{background:var(--red)}
+.status.err{color:var(--red)}
+
+/* ── 入力 ── */
+.ask{display:grid;grid-template-columns:minmax(0,1fr);gap:18px}
+.sec-h{font-size:.74rem;font-family:var(--f-mono);letter-spacing:.08em;color:var(--muted);border-bottom:1px solid var(--line);padding-bottom:4px}
+.slots{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));border-top:2px solid var(--line);border-left:2px solid var(--line);background:var(--paper);counter-reset:slot}
+@media (max-width:600px){.slots{grid-template-columns:minmax(0,1fr)}}
+.slot{display:grid;grid-template-columns:minmax(0,1fr);align-content:start;min-width:0;background:var(--soft);border-right:2px solid var(--line);border-bottom:2px solid var(--line);counter-increment:slot}
+.slot label{font-size:.78rem;font-weight:700;color:var(--ink);padding:6px 10px 0;letter-spacing:.04em}
+.slot label::before{content:counter(slot) "　";font-family:var(--f-mono);font-weight:500;color:var(--muted)}
+.field{position:relative;display:block;margin:4px 10px 6px;border:2px solid var(--line);background:var(--field);min-width:0}
+.field::after{content:"▼";position:absolute;top:0;right:0;bottom:0;width:2.3rem;display:flex;align-items:center;justify-content:center;font-size:.72rem;background:var(--ink);color:var(--paper);pointer-events:none}
+.field select{appearance:none;-webkit-appearance:none;font:inherit;font-size:1rem;font-weight:700;line-height:1.4;color:var(--ink);background:transparent;border:0;border-radius:0;padding:7px 2.9rem 7px 10px;min-width:0;width:100%;cursor:pointer;text-overflow:ellipsis}
+.field select:focus-visible{outline:none}
+.field:hover{border-color:var(--blue)} .field:hover::after{background:var(--blue);color:#fff}
+.field:focus-within{outline:3px solid var(--blue);outline-offset:1px}
+.field select option,.field select optgroup{background:var(--paper);color:var(--ink)}
+.slot .desc{font-size:.74rem;line-height:1.45;color:var(--muted);padding:0 10px 8px}
+.full-slot{grid-column:1 / -1}
+.qline{font-family:var(--f-mono);font-size:.78rem;color:var(--muted);padding:6px 0;border-top:1px dashed var(--hair);overflow-x:auto;white-space:nowrap}
+
+/* ── 判定 ── */
+.verdict{display:grid;gap:10px;border:2px solid var(--line);background:var(--paper);padding:0 18px 18px}
+.vhead{margin:0 -18px 6px;display:grid;grid-template-columns:auto minmax(0,1fr);align-items:stretch;border-bottom:2px solid var(--line);background:var(--ink);color:var(--paper)}
+.densuke-bubble{display:flex;align-items:center;border-right:2px solid var(--line);background:var(--paper)}
+.densuke-bubble img{flex:0 0 auto;width:56px;height:56px;object-fit:contain;display:block}
+.densuke-bubble .bubble-label{font-weight:700;font-size:.78rem;color:var(--ink);padding:0 12px 0 4px;white-space:nowrap}
+.vhead .big{font-weight:700;padding:12px 16px;display:flex;flex-wrap:wrap;align-items:center;gap:6px 14px;font-size:clamp(1.1rem,3.5vw,1.6rem);line-height:1.3}
+.vhead .big ul{margin:0;padding-left:1.2em;display:grid;gap:6px}
+@media (max-width:640px){
+  .vhead{grid-template-columns:minmax(0,1fr)}
+  .densuke-bubble{border-right:0;border-bottom:2px solid var(--line)}
+}
+.law{font-family:var(--f-mono);font-size:.8rem;background:transparent;border:1px solid var(--hair);padding:0 6px;white-space:nowrap}
+button.law{cursor:pointer;color:var(--blue);font:inherit;font-family:var(--f-mono);font-size:.78rem}
+button.law:hover{border-color:var(--blue)}
+.sec{margin-top:12px;font-size:.8rem;font-weight:700;letter-spacing:.06em;border-bottom:1px solid var(--line);padding-bottom:3px}
+.arts{line-height:2}
+.tree{margin-top:6px;font-size:.88rem}
+.tree .tr{display:flex;align-items:stretch}
+.tree .pc{flex:0 0 1.15em;position:relative}
+.tree .pc.rv::before,.tree .pc.rt::before,.tree .pc.rl::before{content:"";position:absolute;left:1.35em;top:0;bottom:0;border-left:1.5px solid var(--muted);opacity:.6}
+.tree .pc.rl::before{bottom:auto;height:.95em}
+.tree .pc.rt::after,.tree .pc.rl::after{content:"";position:absolute;left:1.35em;top:.95em;width:.5em;border-top:1.5px solid var(--muted);opacity:.6}
+.tree .m{flex:0 0 auto;font-weight:700;min-width:1.2em;text-align:right;padding-top:2px}
+.tree .m.ok{color:var(--ok)} .tree .m.info{color:var(--muted)}
+.tree .t{flex:1 1 auto;min-width:10em;overflow-wrap:anywhere;padding:2px 0 3px 3px}
+.tree .t.top{font-weight:700}
+.tree-wrap{overflow-x:auto;padding-bottom:4px}
+.conn{display:block;margin-top:2px;font-size:.8rem;color:var(--muted);font-weight:400}
+.tree .pc.o-and::before,.tree .pc.o-and::after{border-color:var(--and);border-width:2.5px;opacity:1}
+.tree .pc.o-or::before,.tree .pc.o-or::after{border-color:var(--or);border-width:2.5px;opacity:1}
+.c-and{color:var(--and)} .c-or{color:var(--or)}
+.sw{display:inline-block;width:1.4em;height:0;vertical-align:middle;margin:0 3px 0 6px}
+.sw.and{border-top:2.5px solid var(--and)} .sw.or{border-top:2.5px solid var(--or)}
+.m.and,.m.or{display:inline-block;font-size:.72rem;font-weight:700;line-height:1.5;padding:0 6px;white-space:nowrap}
+.m.and{color:var(--and);border:2px solid var(--and)} .m.or{color:var(--or);border:2px solid var(--or)}
+.tree .t.and,.tree .t.or{color:var(--muted);font-size:.84rem}
+.legend{font-size:.8rem;color:var(--muted);margin:4px 0 2px}
+.lawtext{background:var(--bg);border-top:1px solid var(--line);border-bottom:1px solid var(--line);padding:10px 12px;font-family:var(--f-law);font-size:.88rem;line-height:1.85;margin:4px 0 6px}
+.lawtext h4{margin:0 0 4px;font-size:.9rem}
+.lawtext p{margin:0 0 4px}
+.lawtext .hint{font-family:var(--f-body)}
+.lawtext .hit{background:var(--q-soft)}
+.lawtext .it{padding-left:1.2em}
+.yk{display:inline-block;font-size:.72rem;font-weight:700;line-height:1.5;padding:0 7px;white-space:nowrap;vertical-align:middle;color:var(--yk);border:1.5px dashed var(--yk)}
+
+/* ── 付録（about.html 共通スタイル）── */
+.appendix{display:grid;border-top:3px solid var(--line)}
+details.box{border-bottom:1px solid var(--line)}
+details.box[open]{padding-bottom:16px}
+details.box > summary{cursor:pointer;font-weight:700;list-style:none;padding:12px 0;display:flex;gap:12px;align-items:baseline}
+details.box > summary::-webkit-details-marker{display:none}
+details.box > summary::before{content:"＋";font-family:var(--f-mono);color:var(--blue);flex:0 0 auto}
+details.box[open] > summary::before{content:"－"}
+summary{cursor:pointer;font-weight:700}
+.scope{font-size:.86rem;line-height:1.75;display:grid;gap:8px;max-width:76ch}
+.scope a{color:var(--blue);overflow-wrap:anywhere}
+.cover-ch{margin-top:10px}
+.cover-ch h4{margin:0 0 4px;font-size:.84rem;font-weight:700;display:flex;gap:8px;flex-wrap:wrap;align-items:baseline}
+.cover-ch h4 span{font-weight:400;color:var(--muted);font-size:.78rem}
+.cells{display:flex;flex-wrap:wrap;gap:2px}
+.cell{display:inline-block;width:13px;height:13px;border:1px solid var(--hair);background:var(--paper);vertical-align:middle;cursor:pointer;padding:0}
+.cell.u1{background:var(--blue);border-color:var(--blue)}
+.cell.u2{background:repeating-linear-gradient(45deg,var(--soft),var(--soft) 2px,var(--paper) 2px,var(--paper) 4px)}
+.cover-total{font-weight:700;margin-top:6px}
+#cover-pick{margin-top:8px}
+.srcfile{margin-top:6px}
+.srcfile summary{font-weight:400;font-family:var(--f-mono);font-size:.84rem}
+.tbl{overflow-x:auto;margin-top:10px}
+table{border-collapse:collapse;font-size:.85rem;width:100%;border-top:2px solid var(--line)}
+th,td{padding:5px 8px;border-bottom:1px solid var(--hair);text-align:left;white-space:nowrap;vertical-align:top}
+th{color:var(--muted);font-weight:400;font-size:.78rem}
+textarea{width:100%;min-height:4rem;font-family:var(--f-mono);font-size:.8rem;background:var(--paper);color:var(--ink);border:1px solid var(--line);padding:8px;margin-top:8px}
+pre{font-family:var(--f-mono);font-size:.76rem;background:var(--paper);border:1px solid var(--line);padding:10px;overflow:auto;max-height:24rem;margin:8px 0 0;white-space:pre-wrap;word-break:break-all}
+.btn{font:inherit;font-size:.85rem;cursor:pointer;border:2px solid var(--ink);background:var(--ink);color:var(--paper);padding:4px 16px;font-weight:700;margin-top:6px}
+.foot{font-size:.78rem;color:var(--muted);max-width:76ch}
+
+/* ── 別ページ about.html ── */
+.wrap.about{max-width:1040px;grid-template-columns:minmax(0,1fr)}
+.mast.sub{display:block}
+.mast.sub h1{font-size:clamp(1.9rem,7vw,2.8rem);line-height:1.15;margin-top:6px}
+.mast.sub .lead{margin-top:10px}
+.backlink{font-size:.88rem;font-weight:700}
+.backlink a{text-decoration:none;border-bottom:1px solid currentColor}
+/* 数の欄（数字を打つので ▼ を出さない）*/
+.field.num::after{display:none}
+.field input{appearance:textfield;font:inherit;font-size:1rem;font-weight:700;line-height:1.4;color:var(--ink);background:transparent;border:0;border-radius:0;padding:7px 10px;min-width:0;width:100%}
+.field input:focus-visible{outline:none}
+.wrap > .backlink{margin-bottom:-22px}
+
+/* ── 問いごとのページ（2026-12-09 REVIEW_RULES A8）── */
+.mast h1.page{font-size:clamp(1.4rem,5.2vw,2.1rem);line-height:1.35;letter-spacing:0;word-break:auto-phrase;text-wrap:pretty}
+.lead .toi{border-bottom:2px solid var(--blue)}
+ul.toi-list{grid-column:1;margin:6px 0 0;padding-left:1.4em;font-weight:700;display:grid;gap:2px}
+
+/* ── 問いの一覧 index.html ── */
+.pages{display:grid;border-top:3px solid var(--line)}
+.pages .pg{border-bottom:1px solid var(--line);padding:12px 0}
+.pages .pg h2{margin:0;font-size:1.05rem}
+.pages .pg ul{margin:4px 0 0;padding-left:1.4em;font-size:.9rem}
+/* ── 「？」の欄（_shared/hole.css。各本の build.py が template.html の「/* __HOLE_CSS__ *\/」に差し込む。2026-12-16 #170）──
+   見た目は青切符版（青切符の本の template.html の .slot.q・.want・.rows・.more）にそろえる（REVIEW_RULES E3）。左だけの色線は使わない（E1） */
+.slot.q{background:var(--blue)}
+.slot.q label,.slot.q label::before,.slot.q .desc{color:#fff}
+.slot.q .field{border-color:#fff}
+.slot.q .field select{color:var(--blue)}
+.slot.q .field::after{background:#fff;color:var(--blue)}
+.want{display:flex;flex-wrap:wrap;gap:10px;align-items:center;font-size:.88rem}
+.want .seg{display:inline-flex;flex-wrap:wrap;border:2px solid var(--line)}
+.want button{font:inherit;font-size:.85rem;cursor:pointer;border:0;background:transparent;color:var(--ink);padding:4px 14px;text-align:left}
+.want button + button{border-left:2px solid var(--line)}
+.want button[aria-pressed="true"]{background:var(--ink);color:var(--paper);font-weight:700}
+.results{display:grid;gap:10px;border:2px solid var(--line);background:var(--paper);padding:0 18px 18px}
+.vhead .count{font-weight:700;padding:12px 16px;display:flex;flex-wrap:wrap;align-items:center;font-size:1rem;line-height:1.4}
+.rows{list-style:none;margin:0;padding:0;display:grid}
+.rows li{border-bottom:1px solid var(--hair)}
+.rows .hrow{font:inherit;width:100%;text-align:left;cursor:pointer;border:0;background:transparent;color:var(--ink);padding:9px 0;display:grid;gap:2px}
+.rows .hrow:hover .what{text-decoration:underline}
+.rows .what{font-weight:700;min-width:0;overflow-wrap:anywhere}
+.rows .what .v{color:var(--blue)}
+.rows .to{font-size:.84rem;color:var(--muted);min-width:0;overflow-wrap:anywhere}
+.more{font:inherit;font-size:.85rem;cursor:pointer;border:2px solid var(--line);background:transparent;color:var(--ink);padding:5px 16px;justify-self:start;font-weight:700}
+
+</style>
+
+<div class="wrap">
+  <p class="backlink"><a href="index.html" id="tolist">← 利息制限法の問いの一覧</a></p>
+  <header class="mast">
+    <h1 class="page">お金を借りたとき、1年分の利息のうち無効になるのはいくら？</h1>
+    <div class="judge-plate"><span class="jp-k">判定</span><img src="densuke_icon.svg" width="64" height="64" alt="でんすけのアイコン"><span class="jp-v">でんすけ<small>秘書AI</small></span></div>
+    <p class="lead">お金を借りて、1年分の利息を払う約束をしたとき、起きた事実を入れると、でんすけが利息制限法の第1条・第3条から、<span class="toi">1年分の利息のうち、いくらが無効になるか</span>を判定します。</p>
+    <p class="caution" role="note"><b>注意</b><span>条文をルールにして、論理的にそのまま演算した結果です。裁判所の判断とは異なる場合があります。<a class="aboutlink" href="about.html">収録範囲・仕組み →</a></span></p>
+  </header>
+
+  <section class="ask">
+    <!-- 欄は、このページの全部の問いの答えに効くものだけ（REVIEW_RULES A8。2026-12-10 問いごとのページに分けた）。いつも全部を出し、出し消ししない（C5）。
+         欄と選択肢は build.py が schema.pl の ページの欄/2・欄の名前/2・欄の説明/2・欄の値/2・葉の語/3・数の欄/3 から作る。並びは ページの欄/2 の並び。
+         前の版（11/22）の12欄・例34個は、ページを分けて欄が1〜4個になったのでやめた -->
+    <div class="slots" id="slots">
+      <div class="slot full-slot" id="s-gan"><label for="gan">借りた元本の額（円）</label><span class="field num"><input id="gan" type="number" min="1" max="99999999999" step="1" inputmode="numeric" value="500000"></span><p class="desc">元本＝借りたお金そのもの（利息を含まない額）。天引きされたなら、天引きされる前の額</p></div>
+      <div class="slot full-slot" id="s-rit"><label for="rit">契約で決めた利息の年利（%）</label><span class="field num"><input id="rit" type="number" min="0" max="1000" step="0.01" inputmode="decimal" value="25"></span><p class="desc">年利＝1年あたりの利息の割合。小数は2桁まで（例：18.5）</p></div>
+      <div class="slot full-slot" id="s-mgk"><label for="mgk">元本のほかに払う、利息とみなすお金の1年分（円。無ければ0）</label><span class="field num"><input id="mgk" type="number" min="0" max="99999999999" step="1" inputmode="numeric" value="0"></span><p class="desc">みなし利息＝手数料・礼金・調査料など、名前が利息でなくても利息として数えるお金。どのお金が当たるかは「お金を貸した人が元本のほかに受け取るお金は、利息とみなされる？」のページ</p></div>
+    </div>
+    <div class="qline" id="qline"></div>
+  </section>
+
+  <section id="answer" aria-live="polite"><p class="loading">でんすけが条文のルール（Prolog）を読み込んでいます…</p></section>
+
+  <p class="foot techline"><span>利息制限法 第1条〜第7条／ Prolog</span><span class="status" id="status"><i></i><span>Prologを読み込み中…</span></span></p>
+  <p class="foot" id="foot">e-Gov法令検索の利息制限法（昭和二十九年法律第百号）の本則のうち、第1条〜第7条の原文をルールにしたものです。条文は2026年11月10日に取得した版で、それ以後の改正と、公布済みで施行前の改正は読んでいません。</p>
+</div>
+
+<script type="text/prolog" data-name="schema.pl">% schema.pl — 利息制限法のProlog 共通の型・ページ・欄・問い・数の書き方・木の部品
+%
+% 2026-12-10 問いごとのページに分けた（REVIEW_RULES A8。依頼書 ../task_beaver_a8_split_1209.md。見本は chintai-prolog、
+%   形は rentai-prolog の 12/10 版と同じ）。
+%   1ページの欄は、そのページの問いの答えに効くものだけにする。ある問いにしか効かない欄があれば、その問いは別のページにする。
+%   どのページも、上部の説明に挙げた問いの答えが、どの入力でも1行ずつ必ず出る（答えの無い問いを説明に書かない）。
+%   前の版（12欄の ctx/12 を1ページに並べ、第1条〜第7条を同じ入力で全部当てた版。2026-11-22）は
+%   agents/beaver/workspace/risoku_split_1210_bak/ に控えた。
+%   前の欄から変えたもの（問い×欄の表は NOTES.md の「問い×欄の表」）：
+%     1 相手 → 利息とみなすか（minashi）と損害金（songai_jogen・songai_mukou）の欄。利息の上限・無効の額には効かない
+%       （業者でも、ほかの借金が無ければ第5条は当たらない）ので、そのページには置かない。
+%     3 年利 → 無効になる部分のページ（mukou・kasane_mukou・doji_mukou）だけの欄。空はやめ、0以上の率にした。
+%     4 ほか → やめた。業者から重ねて借りた（第5条第1号）・同時に借りた（第5条第2号）はページの前提にした（kasane_*・doji_*）。
+%       業者からの借金だけの定めなので、そのページは相手の欄を置かない。
+%     5 残元本・6 合計 → kasane_*・doji_* の欄。
+%     7 天引き → 天引きのページ（tenbiki）の欄。1円以上にした（天引きが無い借金はこのページの前提に当たらない）。
+%       年利と同じページに無いので、前の 組み合わせなし ウ（3と7の欄）は無くなった。
+%     8 名目・9 政令 → minashi の欄。名目の「無い」はやめた（元本のほかに受け取るお金があることをページの前提にした）。
+%     10 名目の額 → 無効になる部分のページの「利息とみなすお金の1年分」（みなし額。0円可）。どの名目が利息とみなされるかは minashi で答える。
+%     11 損害率 → songai_mukou の欄。空はやめた。
+%     12 呼び名（遅延損害金／違約金）→ やめた。違約金と決めても上限も無効になる部分も同じ（第4条第2項・第7条第2項）で、
+%       答えを変えないため。第4条第2項・第7条第2項は損害金の木の葉に置く。
+%   前の 何も無い段（nashi）・違約金の段（iyaku）・第5条が当たらない段（motohon の 足りる）は、どの入力でも同じ答えか入力の言い直しなのでやめた。
+%   残った組み合わせなしは2つ（doji_* の 1と2の欄・第5条第2号、tenbiki の 1と2の欄・第2条）。
+%
+% 入力：in(ページ, 値のリスト)。値の並びは ページの欄/2 の欄の並び（画面の欄の番号）と同じ。
+%   例：in(jogen, [500000])　in(mukou, [500000, 2500, 0])　in(minashi, [業者, 機械, はい])
+%   率は 0.01%単位の整数（年25% → 2500、年18.5% → 1850。画面は小数2桁までを変換して渡す）。金額は円の整数。
+%   数の欄は整数。画面で空か数字でないときは 未入力 が来て、ctx_valid が失敗する（画面は「判定できませんでした」）。
+%   期間は1年ちょうどだけを扱い、金額は1円未満を切り捨てる（条文に端数の定めは無い。NOTES の読み (1)・(2)）。
+%
+% 書き方のきまり：
+%   ・条番号は '1条2号' '4条1項' '6条2項1号' のような原子。号まで書くときは項も書く（項が1つの条は項を書かない）。
+%   ・答えは 段(状態, 答えの文, 箱の条, 葉のリスト)。問いごとの段は s(問いのid, 問いの文, 段)。どの入力でも1つだけ立つ（rules の各ファイルで ! を置く）。
+%     答えの文は本題だけを書き、入力の言い直しと計算は葉に置く（REVIEW_RULES A2。葉は論理の木にだけ出る）。
+%     葉は文（原子）か、木の行 t(...) そのもの（規定・約束の行）。
+%   ・木は t(種類, 文, 条, 子のリスト)。種類 = ok | and | or | info
+%   ・アプリの約束事の行は 条 を '@約束事' にする。
+
+:- use_module(library(lists)).
+:- use_module(library(apply)).
+
+%% ---- ページ（並びは index.html の並び。利息の上限 → 無効になる部分 → 業者から重ねて・同時に → 天引き → 元本のほかのお金 → 損害金）----
+% ページ(id, 名前)。id を risoku にすると前の1ページ版（web の risoku）を上書きするので使わない（build.py で止める）
+ページ(jogen, 'お金を借りたときの利息の上限は、年何%で1年分いくら？').
+ページ(mukou, 'お金を借りたとき、1年分の利息のうち無効になるのはいくら？').
+ページ(kasane_jogen, '同じ業者から重ねて借りたときの利息の上限は、年何%で1年分いくら？').
+ページ(kasane_mukou, '同じ業者から重ねて借りたとき、1年分の利息のうち無効になるのはいくら？').
+ページ(doji_jogen, '業者から同時に2つ以上借りたときの利息の上限は、年何%で1年分いくら？').
+ページ(doji_mukou, '業者から同時に2つ以上借りたとき、1年分の利息のうち無効になるのはいくら？').
+ページ(tenbiki, '天引きされた利息のうち、元本の支払いとみなされるのはいくら？ 元本はいくら残る？').
+ページ(minashi, 'お金を貸した人が元本のほかに受け取るお金は、利息とみなされる？').
+ページ(songai_jogen, '借りたお金を返すのが遅れたときの損害金の上限は、年何%？').
+ページ(songai_mukou, '借りたお金を返すのが遅れたときの損害金の率に、無効になる部分はある？').
+
+% ページの欄(ページ, 欄のリスト)。どの欄も、そのページの全部の問いの答えに効く（NOTES.md の問い×欄の表）
+ページの欄(jogen, [元本]).
+ページの欄(mukou, [元本, 年利, みなし額]).
+ページの欄(kasane_jogen, [残元本, 元本]).
+ページの欄(kasane_mukou, [残元本, 元本, 年利, みなし額]).
+ページの欄(doji_jogen, [合計, 元本]).
+ページの欄(doji_mukou, [合計, 元本, 年利, みなし額]).
+ページの欄(tenbiki, [元本, 天引き]).
+ページの欄(minashi, [相手, 名目, 政令]).
+ページの欄(songai_jogen, [相手, 元本]).
+ページの欄(songai_mukou, [相手, 元本, 損害率]).
+
+% 問い(ページ, 問いのid, 問いの文)。ページの上部の説明に、この文をそのまま並べる（build.py が読む）
+問い(jogen, jogen, '利息の上限は年何%で、1年分ではいくらか').
+問い(mukou, mukou, '1年分の利息のうち、いくらが無効になるか').
+問い(kasane_jogen, kasane_jogen, '利息の上限は年何%で、1年分ではいくらか').
+問い(kasane_mukou, kasane_mukou, '1年分の利息のうち、いくらが無効になるか').
+問い(doji_jogen, doji_jogen, '利息の上限は年何%で、1年分ではいくらか').
+問い(doji_mukou, doji_mukou, '1年分の利息のうち、いくらが無効になるか').
+問い(tenbiki, tenbiki_juto, '天引きされた利息のうち、いくらを元本の支払に充てたものとみなすか').
+問い(tenbiki, tenbiki_zan, '元本はいくら残るか').
+問い(minashi, minashi, '元本のほかに貸した人が受け取るお金を、利息とみなすか').
+問い(songai_jogen, songai_jogen, '損害金の上限は年何%か').
+問い(songai_mukou, songai_mukou, '決めた損害金の率のうち、無効になる部分があるか').
+
+%% ---- 欄の名前（画面の欄の見出し）----
+欄の名前(元本,     '借りた元本の額（円）').
+欄の名前(年利,     '契約で決めた利息の年利（%）').
+欄の名前(みなし額, '元本のほかに払う、利息とみなすお金の1年分（円。無ければ0）').
+欄の名前(残元本,   '同じ業者への前の借金の残元本（円）').
+欄の名前(合計,     '同時に借りた元本の合計（円。2の欄の元本も入れる）').
+欄の名前(天引き,   '貸すときに天引きされた利息（円）').
+欄の名前(相手,     '貸した人は、お金を貸すことを仕事にしているか（あなたの考え）').
+欄の名前(名目,     '元本のほかに、貸した人が受け取るお金の名目').
+欄の名前(政令,     '2の欄の利用料・事務の費用は、政令で定める額の範囲内のもの・政令で定めるものか（あなたの考え）').
+欄の名前(損害率,   '返すのが遅れたときに払うと決めた率（年%）').
+
+% 欄の説明(欄, 欄の下の小さい字)。build.py が読む。無い欄は出さない。条番号は書かない（C2）
+欄の説明(元本,     '元本＝借りたお金そのもの（利息を含まない額）。天引きされたなら、天引きされる前の額').
+欄の説明(年利,     '年利＝1年あたりの利息の割合。小数は2桁まで（例：18.5）').
+欄の説明(みなし額, 'みなし利息＝手数料・礼金・調査料など、名前が利息でなくても利息として数えるお金。どのお金が当たるかは「お金を貸した人が元本のほかに受け取るお金は、利息とみなされる？」のページ').
+欄の説明(残元本,   '残元本＝まだ返していない元本').
+欄の説明(天引き,   '天引き＝利息を先に差し引いて、残りだけを渡すこと').
+欄の説明(相手,     '業者からの借金＝営業的金銭消費貸借（貸した人が業として行う、お金の貸し借り）').
+欄の説明(名目,     '公租公課＝税金など、国や自治体に納めるお金').
+欄の説明(政令,     '政令＝内閣が定める決まり（ここでは利息制限法施行令）').
+欄の説明(損害率,   '賠償額の予定＝返すのが遅れたときに払う額を、前もって決めておくこと。違約金と呼んで決めたものも同じ。小数は2桁まで').
+
+%% ---- 欄の値（並びは画面の option の並び。先頭が初期表示）----
+欄の値(相手, [個人, 業者]).
+欄の値(名目, [手数料, 礼金, 調査料, 費用, 公租公課, 公の手続, 機械, 事務]).
+欄の値(政令, [いいえ, はい]).
+
+% 数の欄(欄, 下限, 上限)：整数を入れる欄（画面の <input type="number">）。空のときは 未入力 が来て ctx_valid が失敗する。
+% 円は1円から1000億円未満（前の版と同じ）。率は 0.01%単位で、年0%から年1000%まで（100000。前の版と同じ）
+数の欄(元本,     1, 99999999999).
+数の欄(年利,     0, 100000).
+数の欄(みなし額, 0, 99999999999).
+数の欄(残元本,   1, 99999999999).
+数の欄(合計,     1, 99999999999).
+数の欄(天引き,   1, 99999999999).
+数の欄(損害率,   0, 100000).
+
+% 率の欄（画面では %、Prolog には 0.01%単位の整数）
+率の欄(K) :- memberchk(K, [年利, 損害率]).
+
+%% ---- 選択肢の語（画面の option の文字。木の葉にも同じ語を出す）----
+葉の語(相手, 個人, 'していない（個人の貸し借り）').
+葉の語(相手, 業者, 'している（業者）').
+葉の語(名目, 手数料, '手数料').
+葉の語(名目, 礼金, '礼金').
+葉の語(名目, 調査料, '調査料').
+葉の語(名目, 費用, '契約を結ぶ費用・借金を返す費用').
+葉の語(名目, 公租公課, '税金などの公租公課').
+葉の語(名目, 公の手続, '強制執行など、公の機関の手続の費用').
+葉の語(名目, 機械, 'ATMなど機械の利用料').
+葉の語(名目, 事務, 'カードの再発行など、頼まれてした事務の費用').
+葉の語(政令, いいえ, 'いいえ').
+葉の語(政令, はい, 'はい').
+
+%% ---- 入力の妥当性と欄の読み出し ----
+ctx_valid(in(P, Vs)) :-
+    atom(P), ページの欄(P, Ns), is_list(Vs),
+    length(Ns, N), length(Vs, N),
+    forall(nth1(I, Ns, K), ( nth1(I, Vs, V), 欄の値に合う(K, V) )).
+
+欄の値に合う(K, V) :- 数の欄(K, Min, Max), !, integer(V), V >= Min, V =< Max.
+欄の値に合う(K, V) :- 欄の値(K, Ws), memberchk(V, Ws).
+
+欄(Name, in(P, Vs), V) :- ページの欄(P, Ns), nth1(I, Ns, Name), !, nth1(I, Vs, V).
+
+%% ---- 成り立たない組（組み合わせなし/4。REVIEW_RULES C3。根拠は rules/a_genbun.pl の原文の行で確かめた）----
+% 組み合わせなし(C, 欄の番号のリスト, 葉のリスト, 箱の条)。rules/g_hantei.pl の 問いの段 が findall で全部集め、
+% あれば問いの答えの代わりに「この組み合わせはありません（1と2の欄・5条2号）」を1行だけ出す。
+% 初期表示の値（build.py の NUM_DEFAULT）はどちらにも当たらない。
+% 5条2号「同時に二以上の営業的金銭消費貸借による貸付けを受けた場合」「当該二以上の貸付けを受けた元本の額の合計額」。
+%   2つ以上の元本の合計は、2の欄の元本より大きい（NOTES の読み (8)・(23)）
+組み合わせなし(C, [1, 2], ['同時に2つ以上借りた元本の合計は、そのうちの1つの借金の元本より大きい', W1, W2], ['5条2号']) :-
+    C = in(P, _), memberchk(P, [doji_jogen, doji_mukou]),
+    欄(合計, C, T), 欄(元本, C, G), T =< G,
+    入れた(合計, C, W1), 入れた(元本, C, W2).
+% 2条「天引額が債務者の受領額を元本として」。天引きされた後に受け取る額（受領額）は0円より多い（NOTES の読み (24)）
+組み合わせなし(C, [1, 2], ['天引きされた後に受け取る額は0円より多い', W1, W2], ['2条']) :-
+    C = in(tenbiki, _),
+    欄(元本, C, G), 欄(天引き, C, T), T >= G,
+    入れた(元本, C, W1), 入れた(天引き, C, W2).
+
+%% ---- 第1条の段（元本の額で3段。「未満」「以上」）----
+% 第1条の段(元本, 率, 条, 号の数, 段の言い方)
+第1条の段(G, 2000, '1条1号', 1, '10万円未満') :- G < 100000, !.
+第1条の段(G, 1800, '1条2号', 2, '10万円以上100万円未満') :- G < 1000000, !.
+第1条の段(_, 1500, '1条3号', 3, '100万円以上').
+
+%% ---- 数の書き方 ----
+円の表記(N, A) :- format(atom(A), '~D円', [N]).
+% 0.01%単位の整数を「年18%」「年26.28%」「年29.2%」「年18.05%」にする
+率の表記(R, A) :-
+    I is R // 100, F is R mod 100,
+    (   F =:= 0 -> format(atom(A), '年~d%', [I])
+    ;   F mod 10 =:= 0 -> F1 is F // 10, format(atom(A), '年~d.~d%', [I, F1])
+    ;   F < 10 -> format(atom(A), '年~d.0~d%', [I, F])
+    ;   format(atom(A), '年~d.~d%', [I, F])
+    ).
+% 1年分の利息：元本 × 率 を1円未満切り捨て。式の文も返す
+掛け算(G, R, Amt, S) :-
+    Amt is G * R // 10000,
+    円の表記(G, GY), 率の表記(R, RY), 円の表記(Amt, AY),
+    ( G * R mod 10000 =:= 0 -> Tail = '' ; Tail = '（1円未満は切り捨て）' ),
+    format(atom(S), '~w × ~w = ~w~w', [GY, RY, AY, Tail]).
+
+%% ---- 木の葉 ----
+% 選ぶ欄の葉：「「欄の名前」で、◯◯を選んだ」
+選んだ(Name, C, W) :-
+    欄の名前(Name, L), 欄(Name, C, V), 葉の語(Name, V, VW),
+    format(atom(W), '「~w」で、~wを選んだ', [L, VW]).
+% 数の欄の葉：「「欄の名前」に、500,000円を入れた」（率の欄は「年25%」）
+入れた(Name, C, W) :-
+    欄の名前(Name, L), 欄(Name, C, V), 数の字(Name, V, T),
+    format(atom(W), '「~w」に、~wを入れた', [L, T]).
+
+数の字(K, V, T) :- 率の欄(K), !, 率の表記(V, T).
+数の字(_, V, T) :- 円の表記(V, T).
+
+%% ---- 理由の語をつなぐ ----
+条の表記(As, S) :- list_to_set(As, As1), atomic_list_concat(As1, '・', S).
+
+%% ---- 木の部品 ----
+規定(Art, W, t(ok, T, Art, [])) :- format(atom(T), '規定：~w', [W]).
+原文規定(Art, X) :- 原文(Art, W), 規定(Art, W, X).
+% 成り立つ文（起きた事実・計算・条文の読み）
+文(X, t(ok, X, '', [])).
+約束(X, t(ok, X, '@約束事', [])).
+% 葉の行：木の行 t(...) はそのまま、文はそのまま1行（「書き方のきまり」）
+葉の行(t(K, X, A, Cs), t(K, X, A, Cs)) :- !.
+葉の行(W, X) :- 文(W, X).
+% 子が無ければ文だけの行、子が1つなら「かつ」の節を置かず、その子を直に下げる（「下の1つがすべて成り立つ必要がある」を出さない。REVIEW_RULES B6）
+すべて(Title, Art, [], t(ok, Title, Art, [])) :- !.
+すべて(Title, Art, [X], t(ok, Title, Art, [X])) :- !.
+すべて(Title, Art, Kids, t(ok, Title, Art, [t(and, '次のすべてが成り立つ', '', Kids)])).
+
+% 葉のリスト（文か木の行）から、文を一番上の行にした木を作る（無効のページで、上限の木を1つの葉として下げるのに使う）
+木の行(Title, Art, Fs, T) :- maplist(葉の行, Fs, Ks), すべて(Title, Art, Ks, T).
+
+%% ---- 木を平らにする ----
+ex_flat(t(K, X, Ar, Cs), D, [n(D, K, X, Ar) | Ls]) :-
+    D1 is D + 1, ex_flat_list(Cs, D1, Ls).
+ex_flat_list([], _, []).
+ex_flat_list([C|Cs], D, Ls) :-
+    ex_flat(C, D, L1), ex_flat_list(Cs, D, L2), append(L1, L2, Ls).
+</script>
+<script type="text/prolog" data-name="yakusoku_kihon.pl">% yakusoku/kihon.pl — アプリの約束事（利息制限法の条文にないもの）
+%
+%   期間は1年ちょうどとして計算し、金額は円の整数で1円未満を切り捨てる。第1条・第2条の計算の木にだけ付ける
+%   （上限・無効になる部分・天引きのページ。損害金は率で比べるので付けない）。
+%   2026-11-22 「業として」に当たるか・政令で定めるものかは判定しない、とした 評価の約束 を消した
+%   （相手・政令の欄で「あなたの考え」として聞くので約束事ではなくなった。断り書きは about の「判定について」へ。REVIEW_RULES A5）。
+
+計算の約束(X) :-
+    約束('期間は1年ちょうどとして計算し、金額は円の整数で1円未満を切り捨てる', X).
+</script>
+<script type="text/prolog" data-name="rules_a_genbun.pl">% rules/a_genbun.pl — 判定に使う条文の原文（law/risoku.xml の本則のまま）
+%
+%   原文(条, 文)。test/page_test.mjs が XML を別に読み、全行が一字一句一致するかを確かめる。
+%   号の行（'1条2号' '5条1号' '6条2項1号' など）は、項の柱書き（号の前の文）に号の文を続けて書いた。
+%   第1条・第5条の号は表の2つの欄（Column）でできていて、欄の間を全角の空白1つでつないだ（build.py の text() と同じつなぎ方）。
+%   第3条は Sentence が2つ（本文とただし書き）で、続けて書いた（XML を読んで確かめた）。
+%   本則は第1章（第1条〜第4条）と第2章（第5条〜第9条）。第8条・第9条（保証料）と附則は入れていない。
+
+原文('1条', '金銭を目的とする消費貸借における利息の契約は、その利息が次の各号に掲げる場合に応じ当該各号に定める利率により計算した金額を超えるときは、その超過部分について、無効とする。').
+原文('1条1号', '金銭を目的とする消費貸借における利息の契約は、その利息が次の各号に掲げる場合に応じ当該各号に定める利率により計算した金額を超えるときは、その超過部分について、無効とする。元本の額が十万円未満の場合　年二割').
+原文('1条2号', '金銭を目的とする消費貸借における利息の契約は、その利息が次の各号に掲げる場合に応じ当該各号に定める利率により計算した金額を超えるときは、その超過部分について、無効とする。元本の額が十万円以上百万円未満の場合　年一割八分').
+原文('1条3号', '金銭を目的とする消費貸借における利息の契約は、その利息が次の各号に掲げる場合に応じ当該各号に定める利率により計算した金額を超えるときは、その超過部分について、無効とする。元本の額が百万円以上の場合　年一割五分').
+原文('2条', '利息の天引きをした場合において、天引額が債務者の受領額を元本として前条に規定する利率により計算した金額を超えるときは、その超過部分は、元本の支払に充てたものとみなす。').
+原文('3条', '前二条の規定の適用については、金銭を目的とする消費貸借に関し債権者の受ける元本以外の金銭は、礼金、割引金、手数料、調査料その他いかなる名義をもってするかを問わず、利息とみなす。ただし、契約の締結及び債務の弁済の費用は、この限りでない。').
+原文('4条1項', '金銭を目的とする消費貸借上の債務の不履行による賠償額の予定は、その賠償額の元本に対する割合が第一条に規定する率の一・四六倍を超えるときは、その超過部分について、無効とする。').
+原文('4条2項', '前項の規定の適用については、違約金は、賠償額の予定とみなす。').
+原文('5条', '次の各号に掲げる利息に関する第一条の規定の適用については、当該各号に定める額を同条に規定する元本の額とみなす。').
+原文('5条1号', '次の各号に掲げる利息に関する第一条の規定の適用については、当該各号に定める額を同条に規定する元本の額とみなす。営業的金銭消費貸借（債権者が業として行う金銭を目的とする消費貸借をいう。以下同じ。）上の債務を既に負担している債務者が同一の債権者から重ねて営業的金銭消費貸借による貸付けを受けた場合における当該貸付けに係る営業的金銭消費貸借上の利息　当該既に負担している債務の残元本の額と当該貸付けを受けた元本の額との合計額').
+原文('5条2号', '次の各号に掲げる利息に関する第一条の規定の適用については、当該各号に定める額を同条に規定する元本の額とみなす。債務者が同一の債権者から同時に二以上の営業的金銭消費貸借による貸付けを受けた場合におけるそれぞれの貸付けに係る営業的金銭消費貸借上の利息　当該二以上の貸付けを受けた元本の額の合計額').
+原文('6条1項', '営業的金銭消費貸借に関し債権者の受ける元本以外の金銭のうち、金銭の貸付け及び弁済に用いるため債務者に交付されたカードの再発行の手数料その他の債務者の要請により債権者が行う事務の費用として政令で定めるものについては、第三条本文の規定は、適用しない。').
+原文('6条2項', '営業的金銭消費貸借においては、次に掲げる契約の締結及び債務の弁済の費用に限り、第三条ただし書の規定の適用があるものとする。').
+原文('6条2項1号', '営業的金銭消費貸借においては、次に掲げる契約の締結及び債務の弁済の費用に限り、第三条ただし書の規定の適用があるものとする。公租公課の支払に充てられるべきもの').
+原文('6条2項2号', '営業的金銭消費貸借においては、次に掲げる契約の締結及び債務の弁済の費用に限り、第三条ただし書の規定の適用があるものとする。強制執行の費用、担保権の実行としての競売の手続の費用その他公の機関が行う手続に関してその機関に支払うべきもの').
+原文('6条2項3号', '営業的金銭消費貸借においては、次に掲げる契約の締結及び債務の弁済の費用に限り、第三条ただし書の規定の適用があるものとする。債務者が金銭の受領又は弁済のために利用する現金自動支払機その他の機械の利用料（政令で定める額の範囲内のものに限る。）').
+原文('7条1項', '第四条第一項の規定にかかわらず、営業的金銭消費貸借上の債務の不履行による賠償額の予定は、その賠償額の元本に対する割合が年二割を超えるときは、その超過部分について、無効とする。').
+原文('7条2項', '第四条第二項の規定は、前項の賠償額の予定について準用する。').
+</script>
+<script type="text/prolog" data-name="rules_b_risoku.pl">% rules/b_risoku.pl — 利息の上限と、無効になる部分（第1条・第5条。名目のお金を足す計算は第3条）
+%
+%   第1条：元本の額で3段（10万円未満＝年20%／10万円以上100万円未満＝年18%／100万円以上＝年15%）。
+%           上限を超えた契約は丸ごと無効ではなく、超えた部分だけ無効（「その超過部分について、無効とする」。NOTES の読み (4)）。
+%   第5条：業者（営業的金銭消費貸借）からの借金だけ。残っている借金に重ねて借りたら残元本＋新しい元本（第1号）、
+%           同時に2つ以上借りたらその合計（第2号）で第1条の段を決める。1年分の上限の利息は、2の欄の元本で計算する（NOTES の読み (6)）。
+%   第3条：利息とみなすお金の1年分（みなし額）を契約の利息に足して、第1条の上限と比べる
+%           （決めたこと2-2。NOTES の読み (12)。金融庁・法務省のパブリックコメント回答「利息に当該手数料を加えたもの」）。
+%   2026-12-10 問いごとのページに分けた（REVIEW_RULES A8）。上限のページ（jogen・kasane_jogen・doji_jogen）は「上限はいくらか」、
+%   無効のページ（mukou・kasane_mukou・doji_mukou）は「いくらが無効になるか」の1問ずつ。第5条はページの前提（kasane_*・doji_*）にした。
+%   前の版の 第5条が当たらない段（相手が個人・ほかの借金なし。答えは なし で節にだけ出した）は、ページの前提で入らなくなったのでやめた。
+%   無効の額は、1年分の利息の額（契約の利息＋みなし額）と1年分の上限の額で比べる。前の版は、名目のお金を足さないときは率で比べていた
+%   （NOTES の読み (3) を 12/10 に直した。率が上限を超えても、1円未満を切り捨てた額が同じなら無効になる額は0円になるため）。
+%   答え：利息の答え(問い, C, 段(状態, 答えの文, 箱の条, 葉))。状態は 上限 | 無効 | 無効なし（g_hantei.pl の 印の種類）。
+
+利息の答え(Q, C, S) :- memberchk(Q, [jogen, kasane_jogen, doji_jogen]), !, 上限の答え(C, S).
+利息の答え(Q, C, S) :- memberchk(Q, [mukou, kasane_mukou, doji_mukou]), !, 無効の答え(C, S).
+
+%% ---- 段を決める元本の額（第5条。ページで決まる）----
+% 段の元本(C, 段を決める元本, 2の欄などの元本, 第5条の条のリスト, 葉)
+段の元本(C, G, G, [], [W]) :-
+    C = in(P, _), memberchk(P, [jogen, mukou]), !,
+    欄(元本, C, G), 入れた(元本, C, W).
+段の元本(C, B, G, ['5条1号'], [W1, W2, M, R]) :-
+    C = in(P, _), memberchk(P, [kasane_jogen, kasane_mukou]), !,
+    欄(残元本, C, Z), 欄(元本, C, G), B is Z + G,
+    入れた(残元本, C, W1), 入れた(元本, C, W2),
+    円の表記(Z, ZY), 円の表記(G, GY), 円の表記(B, BY),
+    format(atom(M), '第5条第1号により、残元本~w + 2の欄の元本~w = ~wを、第1条の元本の額とみなす', [ZY, GY, BY]),
+    原文規定('5条1号', R).
+段の元本(C, T, G, ['5条2号'], [W1, W2, M, R]) :-
+    C = in(P, _), memberchk(P, [doji_jogen, doji_mukou]), !,
+    欄(合計, C, T), 欄(元本, C, G),
+    入れた(合計, C, W1), 入れた(元本, C, W2),
+    円の表記(T, TY),
+    format(atom(M), '第5条第2号により、同時に借りた元本の合計~wを、第1条の元本の額とみなす', [TY]),
+    原文規定('5条2号', R).
+
+%% ---- 上限（第1条の段と1年分の上限）----
+% 上限の値(C, 上限の率, 1年分の上限の額, 第1条の条, 第5条の条のリスト, 上限の行の文（「です」の無い形。無効の木の中の行）, 答えの文, 葉)
+上限の値(C, Lim, LimAmt, Art, A5, WL, W, Fs) :-
+    段の元本(C, B, G, A5, F5),
+    第1条の段(B, Lim, Art, N, Han),
+    率の表記(Lim, LY), 円の表記(B, BY),
+    掛け算(G, Lim, LimAmt, Shiki), 円の表記(LimAmt, AY),
+    (   A5 == []
+    ->  format(atom(M1), '元本の額~wは~wなので、第1条第~w号の段に当たり、上限は~w', [BY, Han, N, LY]),
+        format(atom(M2), '1年分の上限は、~w', [Shiki])
+    ;   format(atom(M1), '第1条の元本の額とみなす~wは~wなので、第1条第~w号の段に当たり、上限は~w', [BY, Han, N, LY]),
+        format(atom(M2), '1年分の上限は、2の欄の元本で~w', [Shiki])
+    ),
+    format(atom(WL), '利息の上限は~wで、1年分では~w', [LY, AY]),
+    atom_concat(WL, 'です', W),
+    原文規定(Art, R1), 計算の約束(Y),
+    append(F5, [M1, M2, R1, Y], Fs).
+
+上限の答え(C, 段(上限, W, As, Fs)) :-
+    上限の値(C, _, _, Art, A5, _, W, Fs),
+    append([Art], A5, As).
+
+%% ---- 無効になる部分（第1条。みなし額は第3条で足す）----
+無効の答え(C, 段(St, W, As, Fs)) :-
+    上限の値(C, _, LimAmt, Art, A5, WL1, _, FL),
+    欄(元本, C, G), 欄(年利, C, R), 欄(みなし額, C, F),
+    木の行(WL1, Art, FL, TL),
+    入れた(年利, C, WR),
+    掛け算(G, R, Amt, Shiki),
+    format(atom(MK), '契約の1年分の利息は、~w', [Shiki]),
+    Total is Amt + F,
+    円の表記(LimAmt, LA), 円の表記(Total, TY),
+    (   F =:= 0
+    ->  入れた(みなし額, C, WF), Fm = [WF], A3 = []
+    ;   入れた(みなし額, C, WF), 円の表記(Amt, AY), 円の表記(F, FY),
+        format(atom(MF), '第3条により利息とみなすお金の1年分~wを足して、1年分の利息は~w + ~w = ~w', [FY, AY, FY, TY]),
+        原文規定('3条', R3),
+        Fm = [WF, MF, R3], A3 = ['3条']
+    ),
+    (   Total > LimAmt
+    ->  X is Total - LimAmt, 円の表記(X, XY),
+        St = 無効,
+        format(atom(W), '1年分の利息のうち、~wが無効になります', [XY]),
+        format(atom(MC), '1年分の利息~wは、1年分の上限~wを超えるので、超えた~wが無効（払う約束として効き目が無いこと）。上限までの~wは払う約束として残り、契約が丸ごと無効になるのではない', [TY, LA, XY, LA])
+    ;   St = 無効なし,
+        W = '1年分の利息に、無効になる部分はありません',
+        format(atom(MC), '1年分の利息~wは、1年分の上限~w以下', [TY, LA])
+    ),
+    原文規定('1条', R1), 計算の約束(Y),
+    append([[TL, WR, MK], Fm, [MC, R1, Y]], Fs),
+    append([['1条'], A3, A5], As).
+</script>
+<script type="text/prolog" data-name="rules_c_tesuryo.pl">% rules/c_tesuryo.pl — 天引き・元本のほかのお金は利息になるか（第2条・第3条・第6条）
+%
+%   第2条：天引きしたら、受け取った額を元本として第1条の率で計算し、天引き額がそれを超えた分は元本の支払に充てたとみなす（返ってくるのではない）。
+%           段（20%・18%・15%）も受け取った額で決める（「受領額を元本として前条に規定する利率により」。NOTES の読み (10)）。
+%           業者から重ねて・同時に借りたときも、段は受け取った額だけで決める（第5条は「第一条の規定の適用については」と第1条だけを名指しする。
+%           解説は見つからず、条文の文からの読み。決めたこと2-3。NOTES の読み (10)）。そのため天引きのページに第5条の欄は置かない。
+%           利息とみなすお金（みなし額）は天引きの計算に足さない（決めたこと2-2）ので、天引きのページにその欄は置かない。
+%   第3条：元本以外に受け取る金銭は、名前が何でも利息とみなす。ただし契約の締結と返済の費用は除く。
+%   第6条：業者（営業的金銭消費貸借）では、除かれる費用は第2項の3つ（公租公課・公の機関の手続の費用・ATMなどの利用料で政令の額まで）に限る。
+%           カードの再発行の手数料など政令で定める事務の費用には第3条本文が当たらない（第1項）。政令で定めるものか・額の範囲内かは3の欄（あなたの考え）で聞く。
+%   相手が個人のとき（決めたこと2-4。NOTES の読み (13)）：公租公課・公の手続・機械の利用料は第3条ただし書の費用で利息とみなさない。
+%           事務の費用は第3条本文で利息とみなす（第6条第1項は業者からの借金だけの定め）。3の欄（政令）は読まない。
+%   2026-12-10 問いごとのページに分けた（REVIEW_RULES A8）。天引きのページ（tenbiki）は「元本の支払に充てたとみなす額」と「残る元本」の2問、
+%   利息とみなすかのページ（minashi）は1問。どちらも、要件に当たらないときは否定の形で答える（「充てたものとみなす部分はありません」「利息とみなしません」）。
+%   答え：手数料の答え(問い, C, 段(状態, 答えの文, 箱の条, 葉))。状態は みなす | みなさない | 残る（g_hantei.pl の 印の種類）。
+
+手数料の答え(Q, C, S) :- memberchk(Q, [tenbiki_juto, tenbiki_zan]), !, 天引きの答え(Q, C, S).
+手数料の答え(minashi, C, S) :- !, 利息とみなすかの答え(C, S).
+
+%% ---- 第2条 天引き ----
+% 天引きの値(C, 元本の支払に充てたとみなす額, 残る元本, 第1条の条, 葉)
+天引きの値(C, X, Rest, Art, Fs) :-
+    欄(元本, C, G), 欄(天引き, C, T),
+    U is G - T,
+    第1条の段(U, Lim, Art, N, Han),
+    掛け算(U, Lim, Amt, Shiki),
+    率の表記(Lim, LY), 円の表記(G, GY), 円の表記(T, TY), 円の表記(U, UY),
+    入れた(元本, C, W1), 入れた(天引き, C, W2),
+    format(atom(M1), '受け取った額は、~w − ~w = ~w', [GY, TY, UY]),
+    format(atom(M2), '第2条は、受け取った額を元本として第1条の率で計算する。~wは~wなので第1条第~w号の~wで、上限は~w', [UY, Han, N, LY, Shiki]),
+    (   T > Amt
+    ->  X is T - Amt, Rest is G - X, 円の表記(X, XY), 円の表記(Amt, AY),
+        format(atom(M3), '天引きされた~wは、上限の~wを~w超える。超えた~wは元本の支払に充てたとみなす（返ってくるのではない）', [TY, AY, XY, XY])
+    ;   X = 0, Rest = G, 円の表記(Amt, AY),
+        format(atom(M3), '天引きされた~wは、上限の~w以下', [TY, AY])
+    ),
+    原文規定('2条', R2), 原文規定(Art, R1), 計算の約束(Y),
+    Fs = [W1, W2, M1, M2, M3, R2, R1, Y].
+
+天引きの答え(tenbiki_juto, C, 段(St, W, ['2条', Art], Fs)) :-
+    天引きの値(C, X, _, Art, Fs),
+    (   X > 0
+    ->  St = みなす, 円の表記(X, XY),
+        format(atom(W), '天引きされた利息のうち、~wを元本の支払に充てたものとみなします', [XY])
+    ;   St = みなさない,
+        W = '天引きされた利息のうち、元本の支払に充てたものとみなす部分はありません'
+    ).
+天引きの答え(tenbiki_zan, C, 段(残る, W, ['2条', Art], Fs)) :-
+    天引きの値(C, X, Rest, Art, Fs0),
+    欄(元本, C, G),
+    円の表記(Rest, RY), 円の表記(G, GY), 円の表記(X, XY),
+    format(atom(W), '元本は~w残ります', [RY]),
+    (   X > 0
+    ->  format(atom(M), '残る元本は、~w − ~w = ~w', [GY, XY, RY])
+    ;   format(atom(M), '元本の支払に充てたとみなす額は無いので、残る元本は~wのまま', [GY])
+    ),
+    append(Fs0, [M], Fs).
+
+%% ---- 第3条・第6条 利息とみなすか ----
+利息とみなすかの答え(C, 段(St, W, As, Fs)) :-
+    欄(相手, C, A), 欄(名目, C, X), 欄(政令, C, P),
+    名目の判定(A, X, P, St, M, As),
+    名目の呼び方(X, XN),
+    (   St == みなす
+    ->  format(atom(W), '「~w」は、利息とみなします', [XN])
+    ;   format(atom(W), '「~w」は、利息とみなしません', [XN])
+    ),
+    読んだ欄(A, X, Ks),
+    findall(L, ( member(K, Ks), 選んだ(K, C, L) ), Ls),
+    maplist(原文規定, As, Rs),
+    append([Ls, [M], Rs], Fs).
+
+% 答えを決めるのに読んだ欄（葉に出す）。手数料・礼金・調査料は名目だけ、業者の機械・事務は政令（3の欄）も読む
+読んだ欄(_, X, [名目]) :- memberchk(X, [手数料, 礼金, 調査料]), !.
+読んだ欄(業者, X, [相手, 名目, 政令]) :- memberchk(X, [機械, 事務]), !.
+読んだ欄(_, _, [相手, 名目]).
+
+名目の呼び方(手数料, '手数料').
+名目の呼び方(礼金, '礼金').
+名目の呼び方(調査料, '調査料').
+名目の呼び方(費用, '契約を結ぶ費用・借金を返す費用').
+名目の呼び方(公租公課, '税金などの公租公課').
+名目の呼び方(公の手続, '公の機関の手続の費用').
+名目の呼び方(機械, 'ATMなど機械の利用料').
+名目の呼び方(事務, '頼まれてした事務の費用').
+
+% 名目の判定(相手, 名目, 政令（3の欄）, 状態, 理由の文, 条のリスト)。理由の文は論理の木の葉にだけ出す
+名目の判定(_, X, _, みなす, M, ['3条']) :-
+    memberchk(X, [手数料, 礼金, 調査料]), !,
+    format(atom(M), '第3条本文により、貸した人が元本のほかに受け取るお金は、礼金・割引金・手数料・調査料など名前が何であっても、利息として数える（「~w」も当たる）', [X]).
+名目の判定(個人, 費用, _, みなさない, '契約を結ぶ費用と借金を返す費用（契約の締結及び債務の弁済の費用）は、第3条ただし書により、利息とみなさない', ['3条']) :- !.
+名目の判定(業者, 費用, _, みなす, '業者からの借金（営業的金銭消費貸借）では、第6条第2項により、第3条ただし書で利息から除かれる費用は第6条第2項の3つ（税金などの公租公課・強制執行など公の機関の手続の費用・ATMなどの利用料で政令の額まで）に限られる。契約を結ぶ費用と借金を返す費用でも、この3つに当たらないものは、第3条本文により利息とみなす', ['3条', '6条2項']) :- !.
+% 相手が個人のとき、第6条第2項の3つは第3条ただし書の「契約の締結及び債務の弁済の費用」に当たる（決めたこと2-4 (a)）
+名目の判定(個人, 公租公課, _, みなさない, '税金などの公租公課（国や自治体に納めるお金）の支払に充てるものは、契約を結ぶ費用・借金を返す費用（契約の締結及び債務の弁済の費用）に当たり、第3条ただし書により、利息とみなさない', ['3条']) :- !.
+名目の判定(個人, 公の手続, _, みなさない, '強制執行や競売など、公の機関が行う手続でその機関に払う費用は、契約を結ぶ費用・借金を返す費用（契約の締結及び債務の弁済の費用）に当たり、第3条ただし書により、利息とみなさない', ['3条']) :- !.
+名目の判定(個人, 機械, _, みなさない, 'ATMなど、お金を受け取ったり返したりするときに使う機械の利用料は、契約を結ぶ費用・借金を返す費用（契約の締結及び債務の弁済の費用）に当たり、第3条ただし書により、利息とみなさない', ['3条']) :- !.
+% 相手が個人のとき、事務の費用は第3条本文で利息とみなす（第6条第1項は営業的金銭消費貸借だけの定め。決めたこと2-4 (b)）
+名目の判定(個人, 事務, _, みなす, 'カードの再発行など、借りた人に頼まれて貸した人が行う事務の費用は、第3条本文により、利息とみなす。第6条第1項（政令で定める事務の費用に第3条本文を当てない定め）は、業者からの借金だけの定め', ['3条']) :- !.
+名目の判定(業者, 公租公課, _, みなさない, '税金などの公租公課（国や自治体に納めるお金）の支払に充てるものは、業者からの借金でも第6条第2項第1号に当たり、第3条ただし書（契約の締結と返済の費用は除く）が当たるので、利息とみなさない', ['3条', '6条2項1号']) :- !.
+名目の判定(業者, 公の手続, _, みなさない, '強制執行や競売など、公の機関が行う手続でその機関に払う費用は、業者からの借金でも第6条第2項第2号に当たり、第3条ただし書（契約の締結と返済の費用は除く）が当たるので、利息とみなさない', ['3条', '6条2項2号']) :- !.
+名目の判定(業者, 機械, はい, みなさない, 'ATMなど、お金を受け取ったり返したりするときに使う機械の利用料で、政令で定める額の範囲内のものは、業者からの借金でも第6条第2項第3号に当たり、第3条ただし書（契約の締結と返済の費用は除く）が当たるので、利息とみなさない', ['3条', '6条2項3号']) :- !.
+名目の判定(業者, 機械, いいえ, みなす, 'ATMなど機械の利用料でも、政令で定める額の範囲を超えるものは、第6条第2項第3号に当たらない。業者からの借金では第3条ただし書で利息から除かれる費用が第6条第2項の3つに限られるので、第3条本文により利息とみなす', ['3条', '6条2項3号']) :- !.
+名目の判定(業者, 事務, はい, みなさない, 'カードの再発行など、借りた人に頼まれて業者が行う事務の費用のうち政令で定めるものは、第6条第1項により第3条本文が当たらず、利息とみなさない', ['6条1項']) :- !.
+名目の判定(業者, 事務, いいえ, みなす, 'カードの再発行など、借りた人に頼まれて業者が行う事務の費用でも、政令で定めるものでないものは、第6条第1項に当たらず、第3条本文により利息とみなす', ['3条', '6条1項']).
+</script>
+<script type="text/prolog" data-name="rules_d_songai.pl">% rules/d_songai.pl — 返すのが遅れたときの損害金は何%までか（第4条・第7条）
+%
+%   第4条第1項：賠償額の予定（遅れたときの損害金）は、第1条の率の1.46倍まで。超えた部分だけ無効。
+%   第4条第2項：違約金も賠償額の予定とみなす。
+%   第7条第1項：業者（営業的金銭消費貸借）からの借金は、第4条第1項にかかわらず一律に年20%まで。第2項で第4条第2項を当てはめる。
+%   率で比べる。金額は出さない（NOTES の読み (19)）。損害率の欄は前もって決めた率を聞くので、返すのが遅れたかは聞かず、遅れたとは言わない。
+%   2026-12-10 問いごとのページに分けた（REVIEW_RULES A8）。上限のページ（songai_jogen：相手・元本）は「上限は年何%か」、
+%   無効のページ（songai_mukou：相手・元本・損害率）は「無効になる部分があるか」の1問ずつ。
+%   前の版の 違約金の段（iyaku）と呼び名の欄はやめた。違約金と決めても上限も無効になる部分も同じで、答えを変えないため。
+%   第4条第2項・第7条第2項は、上限の木の葉に置く（「違約金と決めたものも同じ」。どの入力でも同じ文なので、結論の箱には出さない）。
+%   答え：損害金の答え(問い, C, 段(状態, 答えの文, 箱の条, 葉))。状態は 上限 | 無効 | 無効なし（g_hantei.pl の 印の種類）。
+
+損害金の答え(songai_jogen, C, 段(上限, W, As, Fs)) :- !,
+    損害金の上限(C, _, As, _, W, Fs).
+損害金の答え(songai_mukou, C, 段(St, W, [Art], Fs)) :- !,
+    損害金の上限(C, Lim, [Art|_], WL1, _, FL),
+    木の行(WL1, Art, FL, TL),
+    欄(損害率, C, R), 入れた(損害率, C, WR),
+    率の表記(R, RY), 率の表記(Lim, LY),
+    (   R > Lim
+    ->  St = 無効,
+        format(atom(W), '損害金の率のうち、~wを超えた部分が無効になります', [LY]),
+        format(atom(M), '決めた~wは上限の~wを超えるので、超えた部分は無効（払う約束として効き目が無いこと）。上限の~wまでの部分は、払う約束として残る', [RY, LY, LY])
+    ;   St = 無効なし,
+        W = '損害金の率に、無効になる部分はありません',
+        format(atom(M), '決めた~wは、上限の~w以下', [RY, LY])
+    ),
+    Fs = [TL, WR, M].
+
+%% ---- 上限の率 ----
+% 損害金の上限(C, 上限の率, 箱の条, 上限の行の文（「です」の無い形。無効の木の中の行）, 答えの文, 葉)
+損害金の上限(C, Lim, ['4条1項', Art], WL, W, Fs) :-
+    欄(相手, C, 個人), !,
+    欄(元本, C, G),
+    第1条の段(G, R1, Art, N, Han),
+    Lim is R1 * 146 // 100,
+    率の表記(R1, RY), 率の表記(Lim, LY), 円の表記(G, GY),
+    選んだ(相手, C, W1), 入れた(元本, C, W2),
+    format(atom(M), '元本の額~wは~wなので第1条第~w号の~wで、第4条第1項によりその1.46倍、~w × 1.46 = ~wまで', [GY, Han, N, RY, RY, LY]),
+    format(atom(WL), '損害金の上限は~w', [LY]), atom_concat(WL, 'です', W),
+    原文規定('4条1項', R4), 原文規定(Art, Ra),
+    違約金の葉(個人, Fi),
+    append([W1, W2, M, R4, Ra], Fi, Fs).
+損害金の上限(C, 2000, ['7条1項'], '損害金の上限は年20%', '損害金の上限は年20%です', Fs) :-
+    欄(相手, C, 業者),
+    選んだ(相手, C, W1),
+    M = 'お金を貸すことを仕事にしている業者からの借金（営業的金銭消費貸借）なので、第7条第1項により、元本の額にかかわらず年20%まで。第4条第1項の1.46倍の計算は使わない',
+    原文規定('7条1項', R7),
+    違約金の葉(業者, Fi),
+    append([W1, M, R7], Fi, Fs).
+
+%% ---- 違約金は賠償額の予定とみなす（どの入力でも同じなので、葉にだけ置く）----
+違約金の葉(個人, ['違約金と決めたものも、第4条第2項により賠償額の予定とみなし、同じ上限で見る', R]) :- 原文規定('4条2項', R).
+違約金の葉(業者, ['違約金と決めたものも、第7条第2項で第4条第2項を当てはめるので賠償額の予定とみなし、同じ上限で見る', R1, R2]) :-
+    原文規定('7条2項', R1), 原文規定('4条2項', R2).
+</script>
+<script type="text/prolog" data-name="rules_g_hantei.pl">% rules/g_hantei.pl — 問いの答えをまとめ、結論の箱・根拠条文・論理の木を作る
+%
+%   judge(in(ページ, 値), r(見出し, 段のリスト, 根拠条文), Trees)
+%     段 = 段(状態, 答えの文, 箱の条, 葉のリスト)　問いごとの段 = s(問いのid, 問いの文, 段)
+%   2026-12-10 問いごとのページに分けた（REVIEW_RULES A8。依頼書 ../task_beaver_a8_split_1209.md。形は rentai-prolog の 12/10 版の g_hantei.pl と同じ）。
+%   段は そのページの 問い/3 の並びで、問い1つにつき必ず1つ。どれかの問いに答えが立たなければ judge ごと失敗する
+%   （画面は「判定できませんでした」）。答えの出ない問いを説明に書かないための止め。
+%   成り立たない組（schema.pl の 組み合わせなし/4。doji_* の 1と2の欄・5条2号、tenbiki の 1と2の欄・2条）があれば、
+%   問いの答えの代わりに「この組み合わせはありません（1と2の欄・2条）」を1行だけ出す（REVIEW_RULES C3）。
+%   前の版（11/22）の 全部の段（12欄で第1条〜第7条を全部当てる）・段の一覧・何も無い段・組の番号 はやめ、木の印は状態ごとに 印の種類/2 で決める。
+%   ファイル名は d_songai.pl の後に読むよう g_ のままにした（rules/*.pl は名前の順に読む）。
+
+%% ---- judge ----
+judge(C, r(Head, Steps, Arts), Trees) :-
+    ctx_valid(C),
+    問いの段(C, Steps),
+    見出し(C, Steps, Head),
+    findall(S, member(s(_, _, S), Steps), Ss),
+    根拠条文(Ss, Arts),
+    木(C, Steps, Trees).
+
+問いの段(C, Steps) :-
+    findall(s(Id, 'この組み合わせはありません', 段(組み合わせなし, M, As, Ws)),
+            ( 組み合わせなし(C, Ns, Ws0, As),
+              atomic_list_concat(Ns, '_', K), atom_concat(mujun_, K, Id),
+              atomic_list_concat(Ns, 'と', NT), 条の表記(As, AT),
+              format(atom(M), 'この組み合わせはありません（~wの欄・~w）。', [NT, AT]),
+              maplist(原文規定, As, Rs), append(Ws0, Rs, Ws) ),
+            Steps),
+    Steps \== [], !.
+問いの段(in(P, Vs), Steps) :-
+    findall(Q-T, 問い(P, Q, T), QTs),
+    QTs \== [],
+    maplist(問いの段1(in(P, Vs)), QTs, Steps).
+
+問いの段1(C, Q-T, s(Q, T, S)) :- 答え(Q, C, S), !.
+
+% 答え(問い, C, 段)：ファイルごとに名前を変えた述語へ振り分ける（同じ名前を別のファイルに書くと後の読み込みで消えるため）
+答え(Q, C, S) :- memberchk(Q, [jogen, mukou, kasane_jogen, kasane_mukou, doji_jogen, doji_mukou]), !, 利息の答え(Q, C, S), !.
+答え(Q, C, S) :- memberchk(Q, [tenbiki_juto, tenbiki_zan, minashi]), !, 手数料の答え(Q, C, S), !.
+答え(Q, C, S) :- memberchk(Q, [songai_jogen, songai_mukou]), !, 損害金の答え(Q, C, S), !.
+
+%% ---- 結論の箱と節の文 ----
+% 結論の箱には問いの答えだけを短く出す（REVIEW_RULES A1・A2・A8。入力の言い直し・条文の一般論・「判定しません」を付けない）。
+見出し(C, Steps, H) :-
+    見出しの文(C, Steps, Ws),
+    atomic_list_concat(Ws, '。', H).
+
+% 結論の箱の答えを、問いの並びのまま1つずつのリストで返す（2つ以上なら画面で箇条書きにする。REVIEW_RULES A7。web.pl の heads/2 から呼ぶ）
+見出しの文(_, Steps, Ws) :-
+    findall(W, ( member(s(_, _, S), Steps), 問いの答え(S, W) ), Ws).
+
+% 答えの文に箱の条を（）で付ける。組み合わせなしは欄の番号と条が答えの文に入っているので付けない
+問いの答え(S, W) :-
+    S = 段(St, _, As, _),
+    答えの文(S, W0),
+    ( ( St == 組み合わせなし ; As == [] ) -> W = W0 ; 条の表記(As, A), format(atom(W), '~w（~w）', [W0, A]) ).
+
+% 節の文：答えの文（条は節のボタンで出す）
+節の文(_, S, W) :- 答えの文(S, W).
+
+% 答えの文(段, 文)：段の文の末尾の「。」を外す
+答えの文(段(_, M, _, _), W) :-
+    ( atom_concat(M0, '。', M) -> W = M0 ; W = M ).
+
+%% ---- 根拠条文 ----
+% 段の順に並べ、重複は1つに
+根拠条文(Ss, Arts) :-
+    findall(A, ( member(段(_, _, As, _), Ss), member(A, As) ), All),
+    list_to_set(All, Arts).
+
+%% ---- 論理の木 ----
+% 問い1つにつき木1本のリストを返す（REVIEW_RULES B5）。並びは結論の箱と同じ。一番上の行は結論の箱の文で、その下に葉（入れた値・計算・規定の行・約束事）を置く。
+木(_, Steps, Trees) :-
+    findall(T, ( member(s(_, _, S), Steps), 段の木(S, T) ), Trees).
+
+段の木(S, t(K, W, '', Cs)) :-
+    S = 段(St, _, _, Fs),
+    問いの答え(S, W),
+    maplist(葉の行, Fs, Kids),
+    すべて(W, '', Kids, t(_, W, _, Cs)),
+    印(St, K).
+
+% 否定の答え（無効になる部分は無い・充てたとみなす部分は無い・利息とみなさない）は「・」（info）。そのほかは ok。
+% 状態は全部名前で書き、知らない状態は止める（agents/dog/rules.md:96）
+印(St, K) :- 印の種類(St, K0), !, K = K0.
+印(St, _) :- throw(知らない状態(St)).
+
+印の種類(上限, ok).                 % 1条・5条・4条1項・7条1項の上限
+印の種類(無効, ok).                 % 1条・4条1項・7条1項の超えた部分
+印の種類(みなす, ok).               % 2条（元本の支払に充てた）・3条本文
+印の種類(残る, ok).                 % 2条の後に残る元本
+印の種類(無効なし, info).           % 上限以下
+印の種類(みなさない, info).         % 2条の上限以下・3条ただし書・6条
+印の種類(組み合わせなし, info).     % schema.pl の 1と2の欄（doji_*・tenbiki）
+</script>
+<script type="text/prolog" data-name="web.pl">% web.pl — Webアプリから呼ぶための補助（表示しやすい形で返す）
+%   judge/3 の結果（r(...) + 木）をフラット化して画面に渡す。2026-12-10 入力を in(ページ, 値) にした（問いごとのページ。形は rentai-prolog の 12/10 版の web.pl と同じ）。
+%   前の版（ctx/12）の形は teikei-prolog と同じだった。
+
+%% ---- 判定本体 ----
+result(C, R) :- judge(C, R, _), !.
+
+%% ---- 結論の箱の答え（問い1つにつき1行。2つ以上なら画面で箇条書きにする。REVIEW_RULES A7・A8）----
+heads(C, L) :-
+    judge(C, r(_, Steps, _), _), !,
+    見出しの文(C, Steps, L).
+
+%% ---- 番号つきの節に出す短い答え（問いのid-文）----
+answers(C, L) :-
+    judge(C, r(_, Steps, _), _), !,
+    findall(Id-W, ( member(s(Id, _, S), Steps), 節の文(Id, S, W) ), L).
+
+%% ---- 木（問い1つにつき1本。木ごとにフラット化したリストのリスト。REVIEW_RULES B5）----
+explain(C, Ls) :-
+    judge(C, _, Trees), !,
+    findall(Lines, ( member(T, Trees), ex_flat(T, 0, Lines) ), Ls).
+
+%% ---- ページの問いの数（画面の説明に挙げた問いの数と比べる。REVIEW_RULES A8 の機械チェック）----
+toi_count(P, N) :- findall(Q, 問い(P, Q, _), Qs), length(Qs, N).
+
+%% ---- 「？」の欄に入る値を全部当てる（2026-12-16 #170。../_shared/hole.js から呼ぶ。全本の web.pl に同じ名前・同じ中身で置く）----
+% hole_rows(C, Ds, Rows)：C は入力で、「？」の欄だけ変数のまま。Ds は 変数-選択肢のリスト（選択肢は画面の select の値）。
+%   選択肢を member で全部当て（memberchk は使わない＝REVIEW_RULES「AI同士で決めた書き方」1）、組み合わせごとに
+%   当てた値のリスト-結論の箱の行（heads/2）を返す。答えが立たない組（数の欄が空 など）と、
+%   「この組み合わせはありません」の組（REVIEW_RULES C3）は外す。使うのは heads/2 だけなので、本ごとの judge の形によらない。
+hole_rows(C, Ds, Rows) :-
+    hole_vars(Ds, Xs),
+    findall(Xs-L, ( hole_fill(Ds), heads(C, L), \+ hole_nashi(L) ), Rows).
+
+hole_vars([], []).
+hole_vars([X-_|Ds], [X|Xs]) :- hole_vars(Ds, Xs).
+
+hole_fill([]).
+hole_fill([X-Ws|Ds]) :- member(X, Ws), hole_fill(Ds).
+
+hole_nashi(L) :- member(H, L), sub_atom(H, 0, _, _, 'この組み合わせはありません'), !.
+</script>
+<script type="application/json" id="law">{"1":{"t":"第一条","c":"（利息の制限）","p":[{"n":"1","s":"金銭を目的とする消費貸借における利息の契約は、その利息が次の各号に掲げる場合に応じ当該各号に定める利率により計算した金額を超えるときは、その超過部分について、無効とする。","i":[{"n":"1","t":"一","s":"元本の額が十万円未満の場合　年二割","sub":[]},{"n":"2","t":"二","s":"元本の額が十万円以上百万円未満の場合　年一割八分","sub":[]},{"n":"3","t":"三","s":"元本の額が百万円以上の場合　年一割五分","sub":[]}]}]},"2":{"t":"第二条","c":"（利息の天引き）","p":[{"n":"1","s":"利息の天引きをした場合において、天引額が債務者の受領額を元本として前条に規定する利率により計算した金額を超えるときは、その超過部分は、元本の支払に充てたものとみなす。","i":[]}]},"3":{"t":"第三条","c":"（みなし利息）","p":[{"n":"1","s":"前二条の規定の適用については、金銭を目的とする消費貸借に関し債権者の受ける元本以外の金銭は、礼金、割引金、手数料、調査料その他いかなる名義をもってするかを問わず、利息とみなす。ただし、契約の締結及び債務の弁済の費用は、この限りでない。","i":[]}]},"4":{"t":"第四条","c":"（賠償額の予定の制限）","p":[{"n":"1","s":"金銭を目的とする消費貸借上の債務の不履行による賠償額の予定は、その賠償額の元本に対する割合が第一条に規定する率の一・四六倍を超えるときは、その超過部分について、無効とする。","i":[]},{"n":"2","s":"前項の規定の適用については、違約金は、賠償額の予定とみなす。","i":[]}]},"5":{"t":"第五条","c":"（元本額の特則）","p":[{"n":"1","s":"次の各号に掲げる利息に関する第一条の規定の適用については、当該各号に定める額を同条に規定する元本の額とみなす。","i":[{"n":"1","t":"一","s":"営業的金銭消費貸借（債権者が業として行う金銭を目的とする消費貸借をいう。以下同じ。）上の債務を既に負担している債務者が同一の債権者から重ねて営業的金銭消費貸借による貸付けを受けた場合における当該貸付けに係る営業的金銭消費貸借上の利息　当該既に負担している債務の残元本の額と当該貸付けを受けた元本の額との合計額","sub":[]},{"n":"2","t":"二","s":"債務者が同一の債権者から同時に二以上の営業的金銭消費貸借による貸付けを受けた場合におけるそれぞれの貸付けに係る営業的金銭消費貸借上の利息　当該二以上の貸付けを受けた元本の額の合計額","sub":[]}]}]},"6":{"t":"第六条","c":"（みなし利息の特則）","p":[{"n":"1","s":"営業的金銭消費貸借に関し債権者の受ける元本以外の金銭のうち、金銭の貸付け及び弁済に用いるため債務者に交付されたカードの再発行の手数料その他の債務者の要請により債権者が行う事務の費用として政令で定めるものについては、第三条本文の規定は、適用しない。","i":[]},{"n":"2","s":"営業的金銭消費貸借においては、次に掲げる契約の締結及び債務の弁済の費用に限り、第三条ただし書の規定の適用があるものとする。","i":[{"n":"1","t":"一","s":"公租公課の支払に充てられるべきもの","sub":[]},{"n":"2","t":"二","s":"強制執行の費用、担保権の実行としての競売の手続の費用その他公の機関が行う手続に関してその機関に支払うべきもの","sub":[]},{"n":"3","t":"三","s":"債務者が金銭の受領又は弁済のために利用する現金自動支払機その他の機械の利用料（政令で定める額の範囲内のものに限る。）","sub":[]}]}]},"7":{"t":"第七条","c":"（賠償額の予定の特則）","p":[{"n":"1","s":"第四条第一項の規定にかかわらず、営業的金銭消費貸借上の債務の不履行による賠償額の予定は、その賠償額の元本に対する割合が年二割を超えるときは、その超過部分について、無効とする。","i":[]},{"n":"2","s":"第四条第二項の規定は、前項の賠償額の予定について準用する。","i":[]}]}}</script>
+<script type="application/json" id="cover-data">[{"t":"第一章　利息等の制限","a":[{"k":"1","t":"第一条","c":"（利息の制限）","u":1},{"k":"2","t":"第二条","c":"（利息の天引き）","u":1},{"k":"3","t":"第三条","c":"（みなし利息）","u":1},{"k":"4","t":"第四条","c":"（賠償額の予定の制限）","u":1}]},{"t":"第二章　営業的金銭消費貸借の特則","a":[{"k":"5","t":"第五条","c":"（元本額の特則）","u":1},{"k":"6","t":"第六条","c":"（みなし利息の特則）","u":1},{"k":"7","t":"第七条","c":"（賠償額の予定の特則）","u":1},{"k":"8","t":"第八条","c":"（保証料の制限等）","u":0},{"k":"9","t":"第九条","c":"（保証がある場合における利息の制限の特則）","u":0}]}]</script>
+<script src="https://cdn.jsdelivr.net/npm/swipl-wasm@8.2.1/dist/swipl/swipl-bundle.js"></script>
+<script>
+// ==== 共有ここから（別ページでも同じ部品を使う） ====
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+let pl = null;
+const errBuf = [];
+
+function T(x){
+  if (x && typeof x === "object" && x.$t === "t"){
+    const k = typeof x.functor === "string" ? x.functor : Object.keys(x).find(k => k !== "$t" && k !== "functor");
+    return { f: k, args: x[k][0] };
+  }
+  return x;
+}
+const atom = a => "'" + String(a).replace(/\\/g,"\\\\").replace(/'/g,"\\'") + "'";
+function once(q){ const r = pl.prolog.query(q).once(); if (r && r.error) throw new Error(r.message); return r && r.$tag === "bindings" ? r : null; }
+
+// ---------- 条文と根拠の木 ----------
+let LAW = {};
+try{ LAW = JSON.parse(document.getElementById("law").textContent); }catch(e){}
+function parseArt(a){
+  // '17条1項' '36条' '38条の2第2項' '62条2項第1号' のような形。複数条が「・」で区切られることもある → 最初の条だけ見る
+  const first = String(a).split("・")[0];
+  const m = first.match(/^(\d+)条((?:の\d+)*)(?:第?(\d+)項)?(?:第?(\d+)号((?:の\d+)*))?([イロハニホ])?/);
+  if (!m) return null;
+  return { key: m[1] + m[2].replace(/の/g, "_"), para: m[3] || null, item: m[4] ? m[4] + (m[5] || "").replace(/の/g, "_") : null, sub: m[6] || null };
+}
+function lawHTML(a){
+  const r = parseArt(a), art = r && LAW[r.key];
+  if (!art) return `<div class="lawtext"><p class="hint">この条文の原文は収録していません（${esc(a)}）。</p></div>`;
+  let ps = art.p;
+  if (r.para) ps = ps.filter(p => p.n === r.para);
+  // 号まで指定があれば、項の本文とその号だけ出す
+  if (r.item) ps = ps.filter(p => p.i.some(it => it.n === r.item));
+  const body = ps.map(p => {
+    const head = art.p.length > 1 ? `第${p.n}項　` : "";
+    const list = r.item ? p.i.filter(it => it.n === r.item) : p.i;
+    const its = list.map(it => `<p class="it">${esc(it.t)}　${esc(it.s)}${it.sub.map(x => r.sub && x.startsWith(r.sub + " ") ? `<br><span class="hit">　${esc(x)}</span>` : `<br>　${esc(x)}`).join("")}</p>`).join("");
+    return `<p>${esc(head + p.s)}</p>${its}`;
+  }).join("");
+  return `<div class="lawtext"><h4>${esc(art.t)}${esc(art.c)}</h4>${body}</div>`;
+}
+const MARK = { ok: "◯", info: "・", and: "かつ", or: "または" };
+const LEGEND = `<p class="legend">読み方：下の行が上の行の理由です。<span class="sw and"></span><b class="c-and">青い線</b>＝下の行が全部そろって、<span class="sw or"></span><b class="c-or">オレンジの線</b>＝下の行のどれか1つで、上の行になります。<span class="yk">アプリの約束事</span>＝条文ではなく、このアプリの決め事（収録範囲・仕組みのページに一覧）。</p>`;
+// 凡例は最初の木の上に1回だけ出す（legend＝false で外す。koshisetsu-prolog と同じ。2026-11-25 案Aで木を結論ごとにしたため）
+function treeHTML(lines, legend = true){
+  const root = [], st = [{ d: -1, c: root }];
+  for (const l of lines){
+    while (st[st.length - 1].d >= l[0]) st.pop();
+    const n = { l, c: [] }; st[st.length - 1].c.push(n); st.push({ d: l[0], c: n.c });
+  }
+  const fold = ns => ns.map(n => {
+    if (n.c.length === 1 && ["and","or"].includes(n.c[0].l[1]) && !["and","or"].includes(n.l[1])){ n.conn = n.c[0].l; n.op = n.c[0].l[1]; n.c = n.c[0].c; }
+    else if (["and","or"].includes(n.l[1])) n.op = n.l[1];
+    else if (n.c.length === 1) n.op = "and";
+    n.c = fold(n.c); return n;
+  });
+  const rows = [];
+  const walk = (ns, rails, op) => ns.forEach((n, i) => {
+    const last = i === ns.length - 1;
+    rows.push({ n, cells: rails.length ? [...rails.slice(1), { k: last ? "l" : "t", op }] : [] });
+    walk(n.c, [...rails, { k: last ? "e" : "v", op }], n.op);
+  });
+  walk(fold(root), [], null);
+  const conn = (c, n) => {
+    if (!c) return "";
+    const k = n.c.length, tsu = k < 10 ? `${k}つ` : `${k}個`, title = String(c[2]);
+    const msg = !title.startsWith("次の") ? title
+      : c[1] === "and" ? `下の${tsu}がすべて成り立つ必要がある` : `下の${tsu}のうちどれか1つが成り立てばよい`;
+    return `<span class="conn c-${c[1]}">${esc(msg)}</span>`;
+  };
+  return (legend ? LEGEND : "") + `<div class="tree-wrap"><div class="tree">` + rows.map(({ n, cells }) => {
+    const [d, k0, t, a] = n.l;
+    const k = k0;
+    return `<div class="tr">${cells.map(c => `<span class="pc r${c.k} o-${c.op || "none"}"></span>`).join("")}${cells.length ? `<span class="m"></span>` : `<span class="m ${k}">${MARK[k] ?? ""}</span>`}<span class="t ${k}${cells.length ? "" : " top"}">${esc(t)}${a === "@約束事" ? ` <span class="yk">アプリの約束事</span>` : a ? ` <button type="button" class="law" data-art="${esc(a)}">${esc(a)}</button>` : ""}${conn(n.conn, n)}</span></div>`;
+  }).join("") + `</div></div>`;
+}
+// ==== 共有ここまで ====
+
+async function boot(){
+  try{
+    pl = await SWIPL({ arguments: ["-q"], print: () => {}, printErr: s => errBuf.push(s) });
+    const files = [...document.querySelectorAll("script[type='text/prolog']")];
+    for (const f of files) pl.FS.writeFile("/" + f.dataset.name, f.textContent);
+    for (const f of files) once(`consult('/${f.dataset.name}')`);
+    const need = ["result/2", "explain/2", "heads/2", "answers/2"].filter(p => !once(`current_predicate(${p})`));
+    if (need.length) throw new Error(`Prologの読み込みが不完全です（${need.join("・")} がありません）。${errBuf.slice(-3).join(" ")}`);
+    const v = once("current_prolog_flag(version, V)").V;
+    $("status").classList.add("ready");
+    $("status").querySelector("span").textContent = `SWI-Prolog ${Math.floor(v/10000)}.${Math.floor(v/100)%100}.${v%100} が動作中`;
+    ask();
+  } catch(e){
+    $("status").classList.add("err"); $("status").querySelector("span").textContent = "エラー：" + e.message;
+    $("answer").innerHTML = `<p class="loading err">エラー：${esc(e.message)}</p>`;
+  }
+}
+
+// ---- 入力 → in(ページ, 値) の文字 ----
+// 欄はいつも全部出し、出し消ししない（REVIEW_RULES C5）。並びは schema.pl の ページの欄/2 の並び（build.py が埋める）。
+// 1ページの欄は、そのページの全部の問いの答えに効くものだけ（A8。2026-12-10 問いごとのページに分けた。rentai-prolog と同じ形）。
+// 数の欄（NUM_IDS）が空か数字でないときは 未入力 を渡す。円の欄は1000億円未満なので11桁まで読む。先頭の0は外す（07 → 7）。
+// 率の欄（RATE_IDS。年利・損害率）は % の小数2桁までを 0.01%単位の整数にして渡す（年18.5% → 1850。前の版の val と同じ読み方）。
+// 未入力・範囲の外のときは schema.pl の ctx_valid が失敗し、答えが立たず「判定できませんでした」になる
+const PAGE = "mukou";
+const IDS = ["gan", "rit", "mgk"];
+const NUM_IDS = ["gan", "rit", "mgk"];
+const RATE_IDS = ["rit"];
+const num = id => {
+  const v = $(id).value.trim();
+  if (RATE_IDS.includes(id)){
+    const m = v.match(/^([0-9]{1,4})(?:\.([0-9]{1,2}))?$/);
+    return m ? Number(m[1]) * 100 + Number(((m[2] || "") + "00").slice(0, 2)) : null;
+  }
+  return /^\d{1,11}$/.test(v) ? parseInt(v, 10) : null;
+};
+function buildCtx(){
+  return `in(${PAGE},[${IDS.map(id => {
+    if (!NUM_IDS.includes(id)) return atom($(id).value);
+    const n = num(id);
+    return n === null ? "未入力" : String(n);
+  }).join(",")}])`;
+}
+
+// 「？」の欄（../_shared/hole.js を build.py が差し込む。2026-12-16 #170）
+// ==== 「？」の欄（_shared/hole.js。各本の build.py が template.html の「// __HOLE_JS__」に差し込む。2026-12-16 #170） ====
+// 選ぶ欄（#slots の select）すべての先頭に「？（何なら）」を足す。数を入れる欄（input）には付けない（値が無限にあるため）。欄は出し消ししない（REVIEW_RULES C5）。
+// 「？」の欄が1つでもあれば、ask() の先頭の `if (HOLE.ask()) return;` でここが引き受け、web.pl の hole_rows/3 で
+// 「？」の欄の選択肢を全部当てた組み合わせを、結論の文ごとに一覧にする（見本は青切符の本の template.html の 259〜260・480〜490・526行）。
+// 使う側（template.html）が先に持っているもの：$・esc・atom・once・T・buildCtx()・HEAD・ask()。
+// buildCtx() は select の値を atom() で '…' に包んで入れる前提。「？」の欄は '？' として出てくるので、それを変数に置き換える。
+// どの '？' がどの欄かは、欄を1つずつ本当の値にして buildCtx() を作り直し、消えた '？' の位置で決める（本ごとに buildCtx の並びが違ってよい）。
+// 「？」にできる欄の数に上限を置きたい本は、template.html で HOLE_MAX = 2 のように先に決めておく（置かなければ上限なし）。
+// buildCtx() が select の値を atom() 以外で包む本（数字だけの値は整数で渡す など）は、template.html に同じ包み方の HOLE_TERM（値 → 項の文字）を置く（置かなければ atom）。
+const HOLE = (() => {
+  const Q = "？", QA = "'？'", STEP = 60, MORE = 120;
+  const max = typeof HOLE_MAX === "number" ? HOLE_MAX : Infinity;
+  let want = null, limit = STEP, last = null;
+  // id のある select だけ（日付の欄の「ヶ月前・日前」の単位の select（.rd-u）は id が無く、欄ではないので「？」を付けない。2026-12-16）
+  const sels = () => [...document.querySelectorAll("#slots select[id]")];
+  for (const s of sels()){
+    const v = s.value;
+    s.insertAdjacentHTML("afterbegin", `<option value="${Q}">？（何なら）</option>`);
+    s.value = v;   // 先頭に足すと選択が「？」に移るので、元の値に戻す（初期表示は今のまま）
+  }
+  const wantBox = document.createElement("div");
+  wantBox.className = "want"; wantBox.id = "want"; wantBox.hidden = true;
+  $("slots").insertAdjacentElement("afterend", wantBox);
+
+  const label = s => { const l = document.querySelector(`label[for="${s.id}"]`); return l ? l.textContent.trim() : s.id; };
+  const text = (s, v) => { const o = [...s.options].find(o => o.value === v); return o ? o.textContent : v; };
+  const at = (str, sub) => { const r = []; for (let i = str.indexOf(sub); i >= 0; i = str.indexOf(sub, i + 1)) r.push(i); return r; };
+
+  // 「？」の欄ごとに、buildCtx() の何番目の '？' かを決める
+  function order(holes, c){
+    const base = at(c, QA);
+    if (base.length !== holes.length) return null;
+    return holes.map(s => {
+      const keep = s.value; s.value = s.options[1].value;
+      const now = at(buildCtx(), QA); s.value = keep;
+      const j = base.findIndex((p, k) => now[k] !== p);
+      return j < 0 ? base.length - 1 : j;
+    });
+  }
+
+  function holeAsk(){
+    const holes = sels().filter(s => s.value === Q);
+    for (const s of sels()) s.closest(".slot")?.classList.toggle("q", s.value === Q);
+    wantBox.hidden = holes.length === 0;
+    if (!holes.length){ last = null; return false; }
+    if (holes.length > max){
+      wantBox.innerHTML = "";
+      $("answer").innerHTML = `<div class="results"><div class="vhead">${HEAD}<p class="count">「？」は${max}つまでです</p></div></div>`;
+      return true;
+    }
+    const c = buildCtx(), idx = order(holes, c);
+    if (!idx || new Set(idx).size !== idx.length){ $("answer").innerHTML = `<p class="hint">エラー：「？」の欄を Prolog への問いに置き換えられませんでした。</p>`; return true; }
+    const vars = holes.map((_, i) => "H" + (i + 1));
+    let k = 0;
+    const cq = c.replace(/'？'/g, () => vars[idx.indexOf(k++)]);
+    const term = typeof HOLE_TERM === "function" ? HOLE_TERM : atom;   // 選択肢の値を Prolog の項にする（buildCtx と同じ包み方）
+    const ds = `[${holes.map((s, i) => `${vars[i]}-[${[...s.options].slice(1).map(o => term(o.value)).join(",")}]`).join(",")}]`;
+    $("qline").textContent = `?- hole_rows(${cq}, ${ds}, Rows).`;
+    if (!pl) return true;
+    try{
+      const r = once(`hole_rows(${cq}, ${ds}, Rows)`);
+      const rows = (r && Array.isArray(r.Rows) ? r.Rows : []).map(T).map(t => t.args).map(([vs, hs]) => ({ vs: vs.map(String), key: hs.map(String).join(" ／ ") }));
+      const keys = [...new Set(rows.map(x => x.key))];
+      if (!keys.includes(want)) want = keys[0] ?? null;
+      wantBox.innerHTML = keys.length ? `<span class="hint">「？」に出すもの</span><span class="seg">${keys.map(x => `<button type="button" data-hwant="${esc(x)}" aria-pressed="${x === want}">${esc(x)}</button>`).join("")}</span>` : "";
+      const hit = rows.filter(x => x.key === want), shown = hit.slice(0, limit);
+      last = { holes, shown };
+      const what = x => holes.map((s, i) => `${esc(label(s))}：<span class="v">${esc(text(s, x.vs[i]))}</span>`).join(" ・ ");
+      $("answer").innerHTML = hit.length
+        ? `<div class="results"><div class="vhead">${HEAD}<p class="count">「${esc(want)}」になる組み合わせ：${hit.length}件（全部）</p></div>
+          <ul class="rows">${shown.map((x, i) => `<li><button type="button" class="hrow" data-hrow="${i}"><span class="what">${what(x)}</span><span class="to">→ ${esc(x.key)}</span></button></li>`).join("")}</ul>
+          ${hit.length > shown.length ? `<button type="button" class="more" id="hole-more">もっと見る</button>` : ""}</div>`
+        : `<div class="results"><div class="vhead">${HEAD}<p class="count">当てはまる組み合わせはありません</p></div></div>`;
+    } catch(e){ $("answer").innerHTML = `<p class="hint">エラー：${esc(e.message)}</p>`; }
+    return true;
+  }
+
+  // 欄を変えたら最初の60件から（template.html の change より先に登録される）
+  document.addEventListener("change", e => { if (e.target.closest("#slots")) limit = STEP; });
+  document.addEventListener("click", e => {
+    const b = e.target.closest("button"); if (!b) return;
+    if (b.dataset.hwant !== undefined){ want = b.dataset.hwant; limit = STEP; holeAsk(); }
+    else if (b.id === "hole-more"){ limit += MORE; holeAsk(); }
+    else if (b.dataset.hrow !== undefined && last){   // 行を押すと、その値を欄に入れて通常の判定を出す
+      const x = last.shown[+b.dataset.hrow];
+      last.holes.forEach((s, i) => { s.value = x.vs[i]; });
+      limit = STEP; ask();   // template.html の ask()（「？」が無くなったので通常の判定になる）
+    }
+  });
+  return { ask: holeAsk };
+})();
+// ==== 「？」の欄ここまで ====
+
+
+// ---- 判定と表示 ----
+const HEAD = `<div class="densuke-bubble"><img src="densuke_icon.svg" width="56" height="56" alt="でんすけ"><span class="bubble-label">でんすけの判定</span></div>`;
+const lawBtn = a => a === "@約束事" ? `<span class="yk">アプリの約束事</span>` : (a ? `<button type="button" class="law" data-art="${esc(a)}">${esc(a)}</button>` : "");
+const artsHTML = as => as.map(String).map(lawBtn).join(" ");
+// 断り書き（（あなたの考え）の欄は判定しない・条文だけを読む・判例と別の法律は読まない・取得した版）は about.html に置く（REVIEW_RULES A1・A5）。頭の注意は見本の1文だけ（A3）。
+// 問いごとに、答えの節を1つずつ並べる（問いの並びは schema.pl の 問い/3 の並び）
+
+// 段(状態, 文, 箱の条, 葉) を1段ぶんの行にする。文は短い答え（answers/2）。入れた数・足りない数・分母は論理の木に出る
+function stepHTML(id, title, s, ans){
+  const [st, , as] = T(s).args;
+  return `<p class="sec">${esc(title)}</p><p class="step" id="${id}" data-st="${esc(st)}">${esc(ans)}。 ${artsHTML(as)}</p>`;
+}
+
+function ask(){
+  if (HOLE.ask()) return;   // 「？」の欄があれば、組み合わせの一覧を出す（_shared/hole.js）
+  const c = buildCtx();
+  $("qline").textContent = `?- result(${c}, R).`;
+  if (!pl) return;
+  try{
+    // 木は結論1つにつき1本（結論の箱と同じ並び）。凡例は最初の木の上に1回だけ（REVIEW_RULES B5）
+    const lr = once(`explain(${c}, Lines)`);
+    const trees = lr ? lr.Lines.map(ls => ls.map(T).map(t => t.args)) : [];
+    const r = once(`result(${c}, r(Head,Steps,Arts))`);
+    if (!r){
+      // 答えが立たないのは、数の欄が空か範囲の外のとき（schema.pl の ctx_valid）
+      $("answer").innerHTML = `<div class="verdict"><div class="vhead">${HEAD}<div class="big">判定できませんでした</div></div><p class="hint">数の欄を入れてください。円は1円から1000億円未満の整数（利息とみなすお金は0円から）、率は年0%から年1000%まで、小数は2桁までです。</p></div>`;
+      return;
+    }
+    const ar = once(`answers(${c}, L)`);
+    const ans = Object.fromEntries((ar ? ar.L : []).map(T).map(t => t.args));
+    const steps = r.Steps.map(T).map(t => t.args).filter(([id]) => ans[id] !== undefined);
+    // 答えが2つ以上なら箇条書き、1つなら1文のまま（REVIEW_RULES A7）
+    const hr = once(`heads(${c}, L)`);
+    const hs = hr ? hr.L.map(String) : [];
+    const big = hs.length > 1 ? `<ul>${hs.map(h => `<li>${esc(h)}</li>`).join("")}</ul>` : esc(r.Head);
+    $("answer").innerHTML = `<div class="verdict"><div class="vhead">${HEAD}<div class="big">${big}</div></div>
+      ${steps.map(([id, title, s], i) => stepHTML("st-" + id, `${i + 1}　${title}`, s, ans[id])).join("")}
+      <p class="sec">根拠条文</p><p class="arts" id="arts">${r.Arts.length ? artsHTML(r.Arts) : "当てはまる条文はありません。"}</p>
+      ${trees.length ? `<p class="sec">なぜそうなるか（論理の木）</p>${trees.map((ls, i) => treeHTML(ls, i === 0)).join("")}` : ""}</div>`;
+  } catch(e){ $("answer").innerHTML = `<p class="hint">エラー：${esc(e.message)}</p>`; }
+}
+
+// 例のボタンは置かない（2026-12-10 ページを問いごとに分け、欄が1〜4個になったため。前の版の例34個はやめた。初期表示は各欄の1つ目の選択肢と、build.py の NUM_DEFAULT の数）
+
+document.addEventListener("change", e => { if (e.target.closest("#slots")) ask(); });
+// 数の欄は打っている間にも答えを変える（select は change だけで足りる）
+document.addEventListener("input", e => { if (e.target.closest("#slots") && e.target.tagName === "INPUT") ask(); });
+document.addEventListener("click", e => {
+  const b = e.target.closest("button"); if (!b) return;
+  if (b.dataset.art && pl){
+    const host = b.closest(".tr") || b.closest("li") || b.parentElement, nx = host.nextElementSibling;
+    if (nx && nx.classList.contains("lawtext") && nx.dataset.for === b.dataset.art) nx.remove();
+    else { host.insertAdjacentHTML("afterend", lawHTML(b.dataset.art)); host.nextElementSibling.dataset.for = b.dataset.art; }
+  }
+});
+
+if (typeof SWIPL === "function") boot();
+else { $("status").classList.add("err"); $("status").querySelector("span").textContent = "Prolog（swipl-wasm）を読み込めませんでした。"; $("answer").innerHTML = `<p class="loading err">Prolog（swipl-wasm）を読み込めませんでした。ページを再読み込みしてください。</p>`; }
+</script>

@@ -1,0 +1,1375 @@
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="description" content="審査請求ができる処分について、まだ審査請求をしておらず、審査請求をすべき行政庁に、法律（条例に基づく処分については、条例）の特別の定めがないとき、処分庁に再調査の請求ができるかを、行政不服審査法の第5条第1項から条文番号つきでPrologが判定します。">
+<title>処分をした行政庁に、その処分の再調査の請求ができる？｜役所の処分への不服申立て：できるか・出す先・期限を判定</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=BIZ+UDPMincho:wght@700&family=BIZ+UDPGothic:wght@400;700&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+/* 2026-12-09 問いごとのページに分けたとき、前の template.html（19欄・例20個）の CSS の末尾に、chokusetsu-prolog の問いごとのページ・一覧の CSS を足した。
+   前の版は agents/beaver/workspace/fufuku_split_1209_bak/web/template.html に控えた。 */
+/* 見た目の方針：道路交通法版（自転車の青切符）・公選法版と同じ書式感に統一。
+   色は 墨・青・赤 の3つ（論理の木の かつ=青／または=橙 はそのまま）。角丸なし・影なし・罫線で区切る。 */
+:root{
+  --bg:#ffffff; --paper:#ffffff; --ink:#141414; --muted:#5b5b5b; --line:#141414; --hair:#cccccc; --soft:#ececec;
+  --blue:#1c3f94; --red:#c4161c; --q-soft:#dfe5f3;
+  --and:#1f5fb4; --or:#d0650a; --yk:#6b5a1e; --field:#fff;
+  --ok:#1e7344; --ng:#c4161c;
+  --f-body:"BIZ UDPGothic","Hiragino Sans","Yu Gothic",sans-serif;
+  --f-law:"BIZ UDPMincho","Hiragino Mincho ProN","Yu Mincho",serif;
+  --f-mono:"IBM Plex Mono",ui-monospace,Menlo,monospace;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#101112; --paper:#17191b; --ink:#ecebe6; --muted:#a3a29c; --line:#ecebe6; --hair:#34373a; --soft:#222528;
+  --blue:#7d9cf0; --red:#ff6b62; --q-soft:#1d2840;
+  --and:#7fb0f0; --or:#f2a65a; --yk:#d8c27a; --field:#0b0c0d;
+  --ok:#6fcf98; --ng:#f0867c; color-scheme:dark}}
+*{box-sizing:border-box}
+[hidden]{display:none !important}
+body{background:var(--bg);color:var(--ink);font-family:var(--f-body);font-size:15px;line-height:1.7;margin:0}
+body::before{content:"";display:block;height:8px;background:linear-gradient(90deg,var(--blue) 0 33.4%,var(--ink) 33.4% 66.7%,var(--red) 66.7%)}
+.wrap{max-width:1040px;margin:0 auto;padding-inline:20px;padding-block:22px 80px;display:grid;grid-template-columns:minmax(0,1fr);gap:34px}
+h1{font-family:var(--f-body);margin:0}
+p{margin:0}
+.hint{color:var(--muted);font-size:.84rem}
+a{color:var(--blue)}
+:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+
+/* ── 頭 ── */
+.mast{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:0 28px;border-bottom:3px solid var(--line);padding-bottom:18px}
+h1{grid-column:1;grid-row:1;font-size:clamp(2.4rem,9vw,4.8rem);line-height:1.02;letter-spacing:-.03em;font-weight:700}
+h1 .ao{color:var(--blue);display:inline-block}
+.lead{grid-column:1;margin-top:14px;font-size:1rem;font-weight:700}
+.judge-plate{grid-column:2;grid-row:1 / span 2;align-self:end;display:grid;grid-template-columns:auto auto;align-items:center;border:2px solid var(--line);background:var(--paper)}
+.judge-plate .jp-k{grid-column:1 / -1;font-size:.7rem;letter-spacing:.3em;padding:2px 8px;background:var(--ink);color:var(--paper)}
+.judge-plate img{width:64px;height:64px;object-fit:contain;border-right:1px solid var(--line);display:block}
+.judge-plate .jp-v{padding:0 14px;font-weight:700;font-size:1.15rem;line-height:1.3}
+.judge-plate .jp-v small{display:block;font-weight:400;font-size:.72rem;color:var(--muted)}
+.caution{grid-column:1 / -1;margin-top:16px;display:flex;border:1.5px solid var(--red);background:var(--paper);font-size:.88rem;line-height:1.6}
+.caution b{flex:0 0 auto;background:var(--red);color:#fff;padding:8px 12px;letter-spacing:.2em;display:flex;align-items:center}
+.caution span{padding:8px 12px}
+.caution .aboutlink{margin-left:.6em;font-weight:700;white-space:nowrap}
+@media (max-width:640px){
+  .mast{grid-template-columns:minmax(0,1fr)}
+  .judge-plate{grid-column:1;grid-row:auto;justify-self:start;margin-top:14px}
+}
+.techline{display:flex;flex-wrap:wrap;gap:4px 16px;font-family:var(--f-mono);font-size:.74rem;letter-spacing:.04em;border-top:1px solid var(--line);padding-top:8px}
+.loading{color:var(--muted);font-size:.9rem;border:2px dashed var(--hair);padding:18px}
+.loading.err{color:var(--red);border-color:var(--red)}
+.status{display:inline-flex;align-items:center;gap:6px}
+.status i{width:8px;height:8px;background:var(--muted)}
+.status.ready i{background:var(--blue)} .status.err i{background:var(--red)}
+.status.err{color:var(--red)}
+
+/* ── 入力 ── */
+/* 欄の番号は小見出しをまたいで 1〜19 を続けて振る（.slots を小見出しごとに分けたので、番号の振り直しは .ask で1回だけ） */
+.ask{display:grid;grid-template-columns:minmax(0,1fr);gap:18px;counter-reset:slot}
+.sec-h{font-size:.74rem;font-family:var(--f-mono);letter-spacing:.08em;color:var(--muted);border-bottom:1px solid var(--line);padding-bottom:4px}
+.slots{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));border-top:2px solid var(--line);border-left:2px solid var(--line);background:var(--paper)}
+@media (max-width:600px){.slots{grid-template-columns:minmax(0,1fr)}}
+.slot{display:grid;grid-template-columns:minmax(0,1fr);align-content:start;min-width:0;background:var(--soft);border-right:2px solid var(--line);border-bottom:2px solid var(--line);counter-increment:slot}
+.slot label{font-size:.78rem;font-weight:700;color:var(--ink);padding:6px 10px 0;letter-spacing:.04em}
+.slot label::before{content:counter(slot) "　";font-family:var(--f-mono);font-weight:500;color:var(--muted)}
+.field{position:relative;display:block;margin:4px 10px 6px;border:2px solid var(--line);background:var(--field);min-width:0}
+.field::after{content:"▼";position:absolute;top:0;right:0;bottom:0;width:2.3rem;display:flex;align-items:center;justify-content:center;font-size:.72rem;background:var(--ink);color:var(--paper);pointer-events:none}
+.field select{appearance:none;-webkit-appearance:none;font:inherit;font-size:1rem;font-weight:700;line-height:1.4;color:var(--ink);background:transparent;border:0;border-radius:0;padding:7px 2.9rem 7px 10px;min-width:0;width:100%;cursor:pointer;text-overflow:ellipsis}
+.field select:focus-visible{outline:none}
+.field:hover{border-color:var(--blue)} .field:hover::after{background:var(--blue);color:#fff}
+.field:focus-within{outline:3px solid var(--blue);outline-offset:1px}
+.field select option,.field select optgroup{background:var(--paper);color:var(--ink)}
+.input{display:block;margin:4px 10px 6px;border:2px solid var(--line);background:var(--field);min-width:0}
+.input input{font:inherit;font-size:1rem;font-weight:700;line-height:1.4;color:var(--ink);background:transparent;border:0;border-radius:0;padding:7px 10px;min-width:0;width:100%}
+.input input:focus-visible{outline:none}
+.input:hover{border-color:var(--blue)}
+.input:focus-within{outline:3px solid var(--blue);outline-offset:1px}
+.slot .desc{font-size:.74rem;line-height:1.45;color:var(--muted);padding:0 10px 8px}
+.full-slot{grid-column:1 / -1}
+.presets{display:flex;flex-wrap:wrap}
+.presets button{font:inherit;font-size:.86rem;cursor:pointer;background:transparent;color:var(--ink);border:0;border-bottom:1px solid var(--hair);padding:7px 0;margin-right:22px;text-align:left}
+.presets button::before{content:"→ ";color:var(--blue);font-weight:700}
+.presets button:hover{color:var(--blue)}
+.qline{font-family:var(--f-mono);font-size:.78rem;color:var(--muted);padding:6px 0;border-top:1px dashed var(--hair);overflow-x:auto;white-space:nowrap}
+
+/* ── 判定 ── */
+.verdict{display:grid;gap:10px;border:2px solid var(--line);background:var(--paper);padding:0 18px 18px}
+.vhead{margin:0 -18px 6px;display:grid;grid-template-columns:auto minmax(0,1fr);align-items:stretch;border-bottom:2px solid var(--line);background:var(--ink);color:var(--paper)}
+.densuke-bubble{display:flex;align-items:center;border-right:2px solid var(--line);background:var(--paper)}
+.densuke-bubble img{flex:0 0 auto;width:56px;height:56px;object-fit:contain;display:block}
+.densuke-bubble .bubble-label{font-weight:700;font-size:.78rem;color:var(--ink);padding:0 12px 0 4px;white-space:nowrap}
+.vhead .big{font-weight:700;padding:12px 16px;display:flex;flex-wrap:wrap;align-items:center;gap:6px 14px;font-size:clamp(1.1rem,3.5vw,1.6rem);line-height:1.3}
+.vhead .big ul{margin:0;padding-left:1.2em;display:grid;gap:6px}
+@media (max-width:640px){
+  .vhead{grid-template-columns:minmax(0,1fr)}
+  .densuke-bubble{border-right:0;border-bottom:2px solid var(--line)}
+}
+.law{font-family:var(--f-mono);font-size:.8rem;background:transparent;border:1px solid var(--hair);padding:0 6px;white-space:nowrap}
+button.law{cursor:pointer;color:var(--blue);font:inherit;font-family:var(--f-mono);font-size:.78rem}
+button.law:hover{border-color:var(--blue)}
+.sec{margin-top:12px;font-size:.8rem;font-weight:700;letter-spacing:.06em;border-bottom:1px solid var(--line);padding-bottom:3px}
+.step.off{color:var(--muted)}
+.flow{margin:0;padding-left:1.2em}
+.arts{line-height:2}
+.tree{margin-top:6px;font-size:.88rem}
+.tree .tr{display:flex;align-items:stretch}
+.tree .pc{flex:0 0 1.15em;position:relative}
+.tree .pc.rv::before,.tree .pc.rt::before,.tree .pc.rl::before{content:"";position:absolute;left:1.35em;top:0;bottom:0;border-left:1.5px solid var(--muted);opacity:.6}
+.tree .pc.rl::before{bottom:auto;height:.95em}
+.tree .pc.rt::after,.tree .pc.rl::after{content:"";position:absolute;left:1.35em;top:.95em;width:.5em;border-top:1.5px solid var(--muted);opacity:.6}
+.tree .m{flex:0 0 auto;font-weight:700;min-width:1.2em;text-align:right;padding-top:2px}
+.tree .m.ok{color:var(--ok)} .tree .m.info{color:var(--muted)}
+.tree .t{flex:1 1 auto;min-width:10em;overflow-wrap:anywhere;padding:2px 0 3px 3px}
+.tree .t.top{font-weight:700}
+.tree-wrap{overflow-x:auto;padding-bottom:4px}
+.conn{display:block;margin-top:2px;font-size:.8rem;color:var(--muted);font-weight:400}
+.tree .pc.o-and::before,.tree .pc.o-and::after{border-color:var(--and);border-width:2.5px;opacity:1}
+.tree .pc.o-or::before,.tree .pc.o-or::after{border-color:var(--or);border-width:2.5px;opacity:1}
+.c-and{color:var(--and)} .c-or{color:var(--or)}
+.sw{display:inline-block;width:1.4em;height:0;vertical-align:middle;margin:0 3px 0 6px}
+.sw.and{border-top:2.5px solid var(--and)} .sw.or{border-top:2.5px solid var(--or)}
+.m.and,.m.or{display:inline-block;font-size:.72rem;font-weight:700;line-height:1.5;padding:0 6px;white-space:nowrap}
+.m.and{color:var(--and);border:2px solid var(--and)} .m.or{color:var(--or);border:2px solid var(--or)}
+.tree .t.and,.tree .t.or{color:var(--muted);font-size:.84rem}
+.legend{font-size:.8rem;color:var(--muted);margin:4px 0 2px}
+.lawtext{background:var(--bg);border-top:1px solid var(--line);border-bottom:1px solid var(--line);padding:10px 12px;font-family:var(--f-law);font-size:.88rem;line-height:1.85;margin:4px 0 6px}
+.lawtext h4{margin:0 0 4px;font-size:.9rem}
+.lawtext p{margin:0 0 4px}
+.lawtext .hint{font-family:var(--f-body)}
+.lawtext .hit{background:var(--q-soft)}
+.lawtext .it{padding-left:1.2em}
+.yk{display:inline-block;font-size:.72rem;font-weight:700;line-height:1.5;padding:0 7px;white-space:nowrap;vertical-align:middle;color:var(--yk);border:1.5px dashed var(--yk)}
+.disclaimer-inline{margin-top:10px;font-size:.78rem;color:var(--muted);border-top:1px solid var(--hair);padding-top:8px;line-height:1.65}
+
+/* ── 付録（about.html 共通スタイル）── */
+.appendix{display:grid;border-top:3px solid var(--line)}
+details.box{border-bottom:1px solid var(--line)}
+details.box[open]{padding-bottom:16px}
+details.box > summary{cursor:pointer;font-weight:700;list-style:none;padding:12px 0;display:flex;gap:12px;align-items:baseline}
+details.box > summary::-webkit-details-marker{display:none}
+details.box > summary::before{content:"＋";font-family:var(--f-mono);color:var(--blue);flex:0 0 auto}
+details.box[open] > summary::before{content:"－"}
+summary{cursor:pointer;font-weight:700}
+.scope{font-size:.86rem;line-height:1.75;display:grid;gap:8px;max-width:76ch}
+.scope a{color:var(--blue);overflow-wrap:anywhere}
+.cover-ch{margin-top:10px}
+.cover-ch h4{margin:0 0 4px;font-size:.84rem;font-weight:700;display:flex;gap:8px;flex-wrap:wrap;align-items:baseline}
+.cover-ch h4 span{font-weight:400;color:var(--muted);font-size:.78rem}
+.cells{display:flex;flex-wrap:wrap;gap:2px}
+.cell{display:inline-block;width:13px;height:13px;border:1px solid var(--hair);background:var(--paper);vertical-align:middle;cursor:pointer;padding:0}
+.cell.u1{background:var(--blue);border-color:var(--blue)}
+.cell.u2{background:repeating-linear-gradient(45deg,var(--soft),var(--soft) 2px,var(--paper) 2px,var(--paper) 4px)}
+.cover-total{font-weight:700;margin-top:6px}
+#cover-pick{margin-top:8px}
+.srcfile{margin-top:6px}
+.srcfile summary{font-weight:400;font-family:var(--f-mono);font-size:.84rem}
+.tbl{overflow-x:auto;margin-top:10px}
+table{border-collapse:collapse;font-size:.85rem;width:100%;border-top:2px solid var(--line)}
+th,td{padding:5px 8px;border-bottom:1px solid var(--hair);text-align:left;white-space:nowrap;vertical-align:top}
+th{color:var(--muted);font-weight:400;font-size:.78rem}
+textarea{width:100%;min-height:4rem;font-family:var(--f-mono);font-size:.8rem;background:var(--paper);color:var(--ink);border:1px solid var(--line);padding:8px;margin-top:8px}
+pre{font-family:var(--f-mono);font-size:.76rem;background:var(--paper);border-left:2px solid var(--line);padding:10px;overflow:auto;max-height:24rem;margin:8px 0 0;white-space:pre-wrap;word-break:break-all}
+.btn{font:inherit;font-size:.85rem;cursor:pointer;border:2px solid var(--ink);background:var(--ink);color:var(--paper);padding:4px 16px;font-weight:700;margin-top:6px}
+.foot{font-size:.78rem;color:var(--muted);max-width:76ch}
+
+/* ── 別ページ about.html ── */
+.wrap.about{max-width:1040px;grid-template-columns:minmax(0,1fr)}
+.mast.sub{display:block}
+.mast.sub h1{font-size:clamp(1.9rem,7vw,2.8rem);line-height:1.15;margin-top:6px}
+.mast.sub .lead{margin-top:10px}
+.backlink{font-size:.88rem;font-weight:700}
+.backlink a{text-decoration:none;border-bottom:1px solid currentColor}
+/* 日付の欄を「◯ヶ月前」で入れる（rd-。8本で同じ文字列） */
+.rd{display:flex;flex-wrap:wrap;align-items:center;gap:4px 6px;min-width:0}
+.rd.rd-m{margin:4px 10px 6px}
+.rd input,.rd select{font:inherit;font-size:1rem;color:var(--ink);background:var(--field,var(--bg));border:1px solid var(--line);border-radius:0;padding:6px 8px;min-width:0}
+.rd input:disabled,.rd select:disabled{opacity:.45}
+.rd select option{background:var(--paper);color:var(--ink)}
+.rd .rd-n{flex:0 0 4.6em;width:4.6em}
+.rd .rd-u{flex:0 1 auto;width:auto}
+.rd-hide{display:none!important}
+.rd-when{font-size:.84rem;font-weight:700;color:var(--muted);margin:0 0 6px}
+.rd-note{margin:0;padding:6px 10px;font-size:.84rem;line-height:1.5;color:var(--ink);background:var(--paper);border-right:2px solid var(--line);border-bottom:2px solid var(--line)}
+/* ── 問いごとのページ（2026-12-09 REVIEW_RULES A8。chokusetsu-prolog と同じ）── */
+.mast h1.page{font-size:clamp(1.4rem,5.2vw,2.1rem);line-height:1.35;letter-spacing:0;word-break:auto-phrase;text-wrap:pretty}
+.lead .toi{border-bottom:2px solid var(--blue)}
+ul.toi-list{grid-column:1;margin:6px 0 0;padding-left:1.4em;font-weight:700;display:grid;gap:2px}
+.wrap > .backlink{margin-bottom:-22px}
+
+/* ── 問いの一覧 index.html ── */
+.pages{display:grid;border-top:3px solid var(--line)}
+.pages .pg{border-bottom:1px solid var(--line);padding:12px 0}
+.pages .pg h2{margin:0;font-size:1.05rem}
+.pages .pg ul{margin:4px 0 0;padding-left:1.4em;font-size:.9rem}
+/* ── 「？」の欄（_shared/hole.css。各本の build.py が template.html の「/* __HOLE_CSS__ *\/」に差し込む。2026-12-16 #170）──
+   見た目は青切符版（青切符の本の template.html の .slot.q・.want・.rows・.more）にそろえる（REVIEW_RULES E3）。左だけの色線は使わない（E1） */
+.slot.q{background:var(--blue)}
+.slot.q label,.slot.q label::before,.slot.q .desc{color:#fff}
+.slot.q .field{border-color:#fff}
+.slot.q .field select{color:var(--blue)}
+.slot.q .field::after{background:#fff;color:var(--blue)}
+.want{display:flex;flex-wrap:wrap;gap:10px;align-items:center;font-size:.88rem}
+.want .seg{display:inline-flex;flex-wrap:wrap;border:2px solid var(--line)}
+.want button{font:inherit;font-size:.85rem;cursor:pointer;border:0;background:transparent;color:var(--ink);padding:4px 14px;text-align:left}
+.want button + button{border-left:2px solid var(--line)}
+.want button[aria-pressed="true"]{background:var(--ink);color:var(--paper);font-weight:700}
+.results{display:grid;gap:10px;border:2px solid var(--line);background:var(--paper);padding:0 18px 18px}
+.vhead .count{font-weight:700;padding:12px 16px;display:flex;flex-wrap:wrap;align-items:center;font-size:1rem;line-height:1.4}
+.rows{list-style:none;margin:0;padding:0;display:grid}
+.rows li{border-bottom:1px solid var(--hair)}
+.rows .hrow{font:inherit;width:100%;text-align:left;cursor:pointer;border:0;background:transparent;color:var(--ink);padding:9px 0;display:grid;gap:2px}
+.rows .hrow:hover .what{text-decoration:underline}
+.rows .what{font-weight:700;min-width:0;overflow-wrap:anywhere}
+.rows .what .v{color:var(--blue)}
+.rows .to{font-size:.84rem;color:var(--muted);min-width:0;overflow-wrap:anywhere}
+.more{font:inherit;font-size:.85rem;cursor:pointer;border:2px solid var(--line);background:transparent;color:var(--ink);padding:5px 16px;justify-self:start;font-weight:700}
+
+</style>
+
+<div class="wrap">
+  <p class="backlink"><a href="index.html" id="tolist">← 処分への不服の問いの一覧</a></p>
+  <header class="mast">
+    <h1 class="page">処分をした行政庁に、その処分の再調査の請求ができる？</h1>
+    <div class="judge-plate"><span class="jp-k">判定</span><img src="densuke_icon.svg" width="64" height="64" alt="でんすけのアイコン"><span class="jp-v">でんすけ<small>秘書AI</small></span></div>
+    <p class="lead">審査請求ができる処分について、まだ審査請求をしておらず、審査請求をすべき行政庁に、法律（条例に基づく処分については、条例）の特別の定めがないとき、起きたことを入れると、でんすけが行政不服審査法の第5条第1項から、<span class="toi">処分庁に再調査の請求ができるか</span>を判定します。</p>
+    <p class="caution" role="note"><b>注意</b><span>条文をルールにして、論理的にそのまま演算した結果です。行政庁や裁判所の判断とは異なる場合があります。<a class="aboutlink" href="about.html">収録範囲・仕組み →</a></span></p>
+  </header>
+
+  <section class="ask">
+    <!-- 欄は、このページの全部の問いの答えに効くものだけ（REVIEW_RULES A8）。いつも全部を出し、出し消ししない（C5）。
+         欄と選択肢は build.py が schema.pl の ページの欄/2・欄の値/2・欄の型/2 と build.py の FIELDS から作る。並びは ページの欄/2 の並び。
+         前の版（19欄・例20個）は agents/beaver/workspace/fufuku_split_1209_bak/web/template.html に控えた -->
+    <div class="slots" id="slots">
+      <div class="slot full-slot" id="s-tei"><label for="tei">処分庁等（処分をした行政庁・不作為の行政庁）と、処分庁等の上級行政庁</label><span class="field"><select id="tei">
+        <option value="主任の大臣">処分庁等が主任の大臣</option>
+        <option value="宮内庁長官等">処分庁等が宮内庁長官又は庁の長</option>
+        <option value="上級なし">上の2つ以外で、上級行政庁がない</option>
+        <option value="上級が宮内庁長官等">上の2つ以外で、宮内庁長官又は庁の長が上級行政庁</option>
+        <option value="上級が主任の大臣">上の2つ以外で、主任の大臣が上級行政庁（宮内庁長官・庁の長は上級行政庁でない）</option>
+        <option value="上級がその他">上の2つ以外で、宮内庁長官・庁の長・主任の大臣でない上級行政庁がある</option>
+      </select></span><p class="desc">庁の長＝内閣府設置法49条1項・2項、国家行政組織法3条2項に規定する庁の長</p></div>
+      <div class="slot full-slot" id="s-sai"><label for="sai">法律に、再調査の請求をすることができる旨の定めがあるか</label><span class="field"><select id="sai">
+        <option value="ない">ない</option>
+        <option value="ある">ある</option>
+      </select></span><p class="desc">再調査の請求＝処分庁（処分をした行政庁）に対してする不服申立て</p></div>
+    </div>
+    <div class="qline" id="qline"></div>
+  </section>
+
+  <section id="answer" aria-live="polite"><p class="loading">でんすけが条文のルール（Prolog）を読み込んでいます…</p></section>
+
+  <p class="foot techline"><span>行政不服審査法／ Prolog</span><span class="status" id="status"><i></i><span>Prologを読み込み中…</span></span></p>
+  <p class="foot" id="foot">e-Gov法令検索の行政不服審査法（平成二十六年法律第六十八号）の本則の原文から、審査請求ができるか・どこへ出すか・いつまでかの規定をルールにしたものです。条文は2026年11月2日に取得した版で、それ以後の改正と、公布済みで施行前の改正は読んでいません。</p>
+</div>
+
+<script type="text/prolog" data-name="schema.pl">% schema.pl — 行政不服審査法Prolog（処分に不服があるとき、どこへ・いつまでに）共通の型・ページ・欄・問い・入力の誤り・日付・木の部品
+%
+% 2026-12-09 問いごとのページに分けた（REVIEW_RULES A8。依頼書 ../task_beaver_a8_split_1209.md。見本は chintai-prolog の 2026-12-09 版、
+%   形は同じ日に直した chokusetsu-prolog の schema.pl を写した）。
+%   1ページの欄は、そのページの全部の問いの答えに効くものだけにする。ある問いにしか効かない欄があれば、その問いは別のページにする。
+%   どのページも、上部の説明に挙げた問いの答えが、どの入力でも1行ずつ必ず出る（入力の誤りのときは答えを出さず、誤りの1文だけ）。
+%   問い×欄の表は NOTES.md の「問い×欄の表」。
+%   前は ctx(除外号, 固有, 行為, 申請, 経過, 特別, 処分庁等, 処分日, 処分知日, 再調査定め, 再調査日, 補正日, 決定日, 決定知日, 正当な理由,
+%   再審査定め, 裁決日, 裁決知日, 教示) の19欄の1ページで、同じ入力で2条〜8条・18条・54条・62条・82条・83条を全部当て、
+%   関係のない欄は「その欄を使う段を出さないだけ」にしていた（2026-11-23 案A）。成り立たない組（ア〜サ）は「この組み合わせはありません」にしていた。
+%   今は、ア〜ウ・オ・キ・ケ・コ・サの後ろ（原裁決が処分より前）は、欄が別のページに分かれて無くなった。
+%   エ・ク・サ（知った日が、あった日より前）とカ（補正した日が再調査の請求をした日より前）は、入力の誤り（答えを出さず1文）にした
+%   （日付の欄は選択肢で成り立たない値を外せず、「ありません」の箱を出すと A8 を満たさないため。chokusetsu-prolog と同じ）。
+%   前の6の欄（審査請求の先の特別の定め）・16の欄（再審査請求の定め）・19の欄（教示があったか）・3の欄の「不作為」は、ページの前提にした。
+%
+% 入力：in(ページ, 値のリスト)。値の並びは ページの欄/2 の欄の並び（画面の欄の番号）と同じ。
+%   例：in(shobun, [なし, 通常])　in(kikan, [date(2026,4,1), date(2026,4,10)])　in(kettei, [date(2026,5,1), なし, ない])
+%
+% 書き方のきまり：
+%   ・条番号は '4条1号' '18条1項本文' のような原子。'18条1項括弧書き' は本文の中のかっこの部分を指す（原文の表は本文の行）。
+%   ・答えは 答え(問い, C, 段(状態, 答えの文, 箱の条, 葉のリスト))。どの入力でも1つだけ立つ（rules の各ファイルで ! を置く）。
+%     答えの文は本題だけを書き、入力の言い直しは葉に置く（REVIEW_RULES A2。葉は論理の木にだけ出る）。
+%     葉は文（原子）か、木の行 t(...) そのもの（規定・約束の行）。
+%   ・木は t(種類, 文, 条, 子のリスト)。種類 = ok | and | or | info
+%   ・アプリの約束事の行は 条 を '@約束事' にする。
+
+:- use_module(library(lists)).
+:- use_module(library(apply)).
+
+%% ---- ページ（並びは index.html の並び）----
+% ページ(id, 名前)。前の web/fufuku.html を上書きしないよう、どのページの id にも fufuku を使わない
+ページ(shobun,       '行政の処分に不服がある人は、審査請求（見直しの申立て）ができる？').
+ページ(fusakui,      '行政が処分をしないことに、審査請求（見直しの申立て）ができる？').
+ページ(saki,         '審査請求は、どの行政庁に対してする？').
+ページ(kikan,        '再調査の請求をしていない処分について、審査請求はいつまでできる？').
+ページ(saichousa,    '処分をした行政庁に、その処分の再調査の請求ができる？').
+ページ(sai_kikan,    '処分の再調査の請求は、いつまでできる？').
+ページ(kettei,       '再調査の請求に決定が出ないまま、審査請求ができる？').
+ページ(kettei_kikan, '再調査の請求に決定が出た後、審査請求はいつまでできる？').
+ページ(saishinsa,    '審査請求の裁決に不服があるとき、再審査請求はいつまでできる？').
+ページ(kyouji,       '行政庁は処分の相手に、不服の申立てについて書面で知らせる義務がある？').
+
+% ページの欄(ページ, 欄のリスト)。どの欄も、そのページの全部の問いの答えに効く（NOTES.md の問い×欄の表）
+ページの欄(shobun,       [除外号, 固有]).
+ページの欄(fusakui,      [除外号, 固有, 申請, 経過]).
+ページの欄(saki,         [処分庁等]).
+ページの欄(kikan,        [処分日, 処分知日]).
+ページの欄(saichousa,    [処分庁等, 再調査定め]).
+ページの欄(sai_kikan,    [処分日, 処分知日]).
+ページの欄(kettei,       [再調査日, 補正日, 正当な理由]).
+ページの欄(kettei_kikan, [決定日, 決定知日]).
+ページの欄(saishinsa,    [裁決日, 裁決知日]).
+ページの欄(kyouji,       [方法]).
+
+% 問い(ページ, 問いのid, 問いの文)。ページの上部の説明に、この文をそのまま並べる（build.py が読む）
+問い(shobun,       shobun,       '処分についての審査請求ができるか').
+問い(fusakui,      fusakui,      '不作為についての審査請求ができるか').
+問い(saki,         saki,         '審査請求は、どの行政庁に対してするか').
+問い(kikan,        kikan,        '審査請求ができるのは、いつまでか').
+問い(saichousa,    saichousa,    '処分庁に再調査の請求ができるか').
+問い(sai_kikan,    sai_kikan,    '再調査の請求ができるのは、いつまでか').
+問い(kettei,       kettei,       '再調査の請求についての決定がないまま、審査請求ができるか').
+問い(kettei_kikan, kettei_kikan, '決定の後、審査請求ができるのは、いつまでか').
+問い(saishinsa,    saishinsa,    '再審査請求ができるのは、いつまでか').
+問い(kyouji,       kyouji,       '行政庁は、処分の相手方に、書面で教示しなければならないか').
+
+%% ---- 欄の値（選ぶ欄。並びは画面の option の並び。先頭が初期表示）----
+欄の値(除外号, [なし, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12]).        % 7条1項の号
+欄の値(固有, [通常, 固有資格]).                                          % 7条2項
+欄の値(申請, [した, していない]).                                        % 3条
+欄の値(経過, [経過した, 経過していない]).                                % 3条（あなたの考え）
+欄の値(処分庁等, [主任の大臣, 宮内庁長官等, 上級なし, 上級が宮内庁長官等, 上級が主任の大臣, 上級がその他]).   % 4条1号〜4号
+欄の値(再調査定め, [ない, ある]).                                        % 5条1項
+欄の値(正当な理由, [ない, ある]).                                        % 5条2項2号（あなたの考え）
+欄の値(方法, [書面, 口頭]).                                              % 82条1項
+% 日付の欄（入れる欄）。欄の型(欄, 型)：日付（空なら 未入力） | 日付かなし（空なら なし）
+欄の型(処分日, 日付).          % 18条2項・54条2項
+欄の型(処分知日, 日付).        % 18条1項・54条1項
+欄の型(再調査日, 日付).        % 5条2項1号
+欄の型(補正日, 日付かなし).    % 5条2項1号のかっこ書き（補正を命じられていなければ空）
+欄の型(決定日, 日付).          % 18条2項括弧書き
+欄の型(決定知日, 日付).        % 18条1項括弧書き
+欄の型(裁決日, 日付).          % 62条2項
+欄の型(裁決知日, 日付).        % 62条1項
+
+%% ---- 入力の妥当性と欄の読み出し ----
+ctx_valid(in(P, Vs)) :-
+    atom(P), ページの欄(P, Ns), is_list(Vs),
+    length(Ns, N), length(Vs, N),
+    forall(nth1(I, Ns, K), ( nth1(I, Vs, V), 値OK(K, V) )).
+
+値OK(K, V) :- 欄の値(K, Ws), !, memberchk(V, Ws).
+値OK(K, V) :- 欄の型(K, T), 型OK(T, V).
+型OK(日付, V) :- ( V == 未入力 -> true ; 日付OK(V) ).
+型OK(日付かなし, V) :- ( V == なし -> true ; 日付OK(V) ).
+
+欄(Name, in(P, Vs), V) :- ページの欄(P, Ns), nth1(I, Ns, Name), !, nth1(I, Vs, V).
+
+日付がある(C, Name) :- 欄(Name, C, date(_, _, _)).
+% 日付の前後（date(年,月,日) の標準の順で比べる。同じ日は前にしない）
+前の日(C, A, B) :- 欄(A, C, DA), 欄(B, C, DB), DA = date(_, _, _), DB = date(_, _, _), DA @< DB.
+
+%% ---- 入力の誤り（画面に1文だけ出す。web.pl の input_error/2）----
+% 期限のページで日付が2つとも空・再調査の請求をした日が空（答えの日付が出せない）と、
+% 前の「この組み合わせはありません」エ・ク・サ（知った日が、あった日より前）・カ（補正した日が再調査の請求をした日より前）。
+% 根拠は前と同じ原文の行（18条1項本文・18条1項括弧書き・62条1項本文・5条2項1号）。about の約束事③
+入力の誤り(C, W) :- 期限の日の欄(C, A, B, NA, NB), 欄(A, C, 未入力), 欄(B, C, 未入力), !,
+    format(atom(W), '~wか、~wを入れてください。', [NA, NB]).
+入力の誤り(C, W) :- 期限の日の欄(C, A, B, NA, NB), 前の日(C, B, A), !,
+    format(atom(W), '~wが、~wより前になっています。日付を確かめてください。', [NB, NA]).
+入力の誤り(C, '再調査の請求をした日を入れてください。') :- 欄(再調査日, C, 未入力), !.
+入力の誤り(C, '再調査の請求の不備を補正した日が、再調査の請求をした日より前になっています。日付を確かめてください。') :-
+    前の日(C, 補正日, 再調査日), !.
+
+% 期限の日の欄(C, あった日の欄, 知った日の欄, あった日の名前, 知った日の名前)
+期限の日の欄(in(P, _), 処分日, 処分知日, '処分があった日', '処分があったことを知った日') :- memberchk(P, [kikan, sai_kikan]), !.
+期限の日の欄(in(kettei_kikan, _), 決定日, 決定知日, '再調査の請求についての決定があった日', '決定があったことを知った日') :- !.
+期限の日の欄(in(saishinsa, _), 裁決日, 裁決知日, '審査請求の裁決（原裁決）があった日', '原裁決があったことを知った日').
+
+%% ---- 4条1号（審査請求の先が処分庁等）に当たる処分庁等の欄の値 ----
+四条一号の値(主任の大臣).
+四条一号の値(宮内庁長官等).
+四条一号の値(上級なし).
+
+%% ---- 日付（date(年,月,日)。chokusetsu-prolog/schema.pl と同じ）----
+閏年(Y) :- Y mod 400 =:= 0, !.
+閏年(Y) :- Y mod 100 =\= 0, Y mod 4 =:= 0.
+月日数(Y, 2, 29) :- 閏年(Y), !.
+月日数(_, 2, 28) :- !.
+月日数(_, M, 30) :- memberchk(M, [4, 6, 9, 11]), !.
+月日数(_, M, 31) :- integer(M), M >= 1, M =< 12.
+
+日付OK(date(Y, M, D)) :-
+    integer(Y), integer(M), integer(D),
+    M >= 1, M =< 12, D >= 1,
+    月日数(Y, M, Max), D =< Max.
+
+翌日(date(Y, M, D), date(Y, M, D1)) :- 月日数(Y, M, Max), D < Max, !, D1 is D + 1.
+翌日(date(Y, M, _), date(Y, M1, 1)) :- M < 12, !, M1 is M + 1.
+翌日(date(Y, 12, _), date(Y1, 1, 1)) :- Y1 is Y + 1.
+
+前日(date(Y, M, D), date(Y, M, D1)) :- D > 1, !, D1 is D - 1.
+前日(date(Y, M, 1), date(Y, M1, D1)) :- M > 1, !, M1 is M - 1, 月日数(Y, M1, D1).
+前日(date(Y, 1, 1), date(Y1, 12, 31)) :- Y1 is Y - 1.
+
+% ---- 判定する時点からの書き方（2026-12-18 #170 酒井さん「日付を現実の日付とリンクさせるのやめて」。8冊で同じ文字列）----
+% 判定する時点(date(Y, M, D))：画面が今日の日付を入れる（web/template.html の rdBase）。入っていれば、答えの文の日付を
+% 「判定する時点の3ヶ月前」「判定する時点の20日後」と書き、実の暦日を出さない（月でちょうど戻せるなら月、戻せなければ日。画面の rdFrom と同じ）。
+% 入っていないとき（test/ から直接呼んだとき）は 時点からの表示/2 が失敗し、前のとおり暦日で書く。期限の計算は変えない
+:- dynamic(判定する時点/1).
+時点からの表示(Dt, S) :-
+    判定する時点(T), Dt = date(_, _, _), !, 時点からの差(T, Dt, N, U),
+    ( N =:= 0 -> S = '判定する時点' ; format(atom(S), '判定する時点の~d~w', [N, U]) ).
+時点からの差(T, Dt, N, U) :-
+    T = date(Ty, Tm, _), Dt = date(Y, M, _), K is (Y - Ty) * 12 + M - Tm, K =\= 0,
+    時点の月ずらし(T, K, Dt), !, N is abs(K), ( K < 0 -> U = 'ヶ月前' ; U = 'ヶ月後' ).
+時点からの差(T, Dt, N, U) :-
+    時点の通し日(T, A), 時点の通し日(Dt, B), X is B - A, N is abs(X), ( X < 0 -> U = '日前' ; U = '日後' ).
+% K か月ずらした同じ日（その日が無い月は月末）
+時点の月ずらし(date(Y, M, D), K, date(Y2, M2, D2)) :-
+    I is Y * 12 + M - 1 + K, Y2 is I // 12, M2 is I mod 12 + 1,
+    J is I + 1, Y3 is J // 12, M3 is J mod 12 + 1,
+    時点の通し日(date(Y2, M2, 1), A), 時点の通し日(date(Y3, M3, 1), B), D2 is min(D, B - A).
+時点の通し日(date(Y, M, D), N) :- date_time_stamp(date(Y, M, D, 0, 0, 0, 0, -, -), St), N is round(St / 86400).
+日付表示(Dt, S) :- 時点からの表示(Dt, S), !.
+日付表示(date(Y, M, D), S) :- format(atom(S), '~w年~w月~w日', [Y, M, D]).
+
+%% ---- 理由の語をつなぐ ----
+条の表記(As, S) :- list_to_set(As, As1), atomic_list_concat(As1, '・', S).
+
+%% ---- 木の部品 ----
+規定(Art, W, t(ok, T, Art, [])) :- format(atom(T), '規定：~w', [W]).
+% 括弧書きは本文の中のかっこなので、本文の原文を出す
+原文規定(A, X) :- 括弧書きの本文(A, B), !, 原文(B, W), 規定(A, W, X).
+原文規定(Art, X) :- 原文(Art, W), 規定(Art, W, X).
+括弧書きの本文('18条1項括弧書き', '18条1項本文').
+括弧書きの本文('18条2項括弧書き', '18条2項本文').
+% 成り立つ文（起きた事実・条文の読み）
+文(X, t(ok, X, '', [])).
+約束(X, t(ok, X, '@約束事', [])).
+% どれかの葉：欠けた条件が1つならその文だけ、2つ以上なら「または」の節にまとめる（条件はどれか1つ欠ければ否定になるため。REVIEW_RULES B7。2026-12-13 でんすけの全文読みで直した）
+どれかの葉([T], [T]) :- !.
+どれかの葉(Ts, [t(or, '次のどれか1つが成り立つ', '', Ts)]) :- Ts = [_, _ | _].
+% 葉の行：木の行 t(...) はそのまま、文はそのまま1行
+葉の行(t(K, X, A, Cs), t(K, X, A, Cs)) :- !.
+葉の行(W, X) :- 文(W, X).
+% 子が無ければ文だけの行、子が1つなら「かつ」の節を置かず、その子を直に下げる（「下の1つがすべて成り立つ必要がある」を出さない。REVIEW_RULES B6）
+すべて(Title, Art, [], t(ok, Title, Art, [])) :- !.
+すべて(Title, Art, [X], t(ok, Title, Art, [X])) :- !.
+すべて(Title, Art, Kids, t(ok, Title, Art, [t(and, '次のすべてが成り立つ', '', Kids)])).
+
+%% ---- 木を平らにする ----
+ex_flat(t(K, X, Ar, Cs), D, [n(D, K, X, Ar) | Ls]) :-
+    D1 is D + 1, ex_flat_list(Cs, D1, Ls).
+ex_flat_list([], _, []).
+ex_flat_list([C|Cs], D, Ls) :-
+    ex_flat(C, D, L1), ex_flat_list(Cs, D, L2), append(L1, L2, Ls).
+</script>
+<script type="text/prolog" data-name="yakusoku_kihon.pl">% yakusoku/kihon.pl — アプリの約束事（行政不服審査法の条文にないもの）
+%
+%   ① 期間の最終日は、起算日に応当する日の前日として数える。この数え方は行政不服審査法の条文に無い（日付の入った期間の答えの木に付ける）。
+%   ② 条の要件に当たらないとき・ただし書で「この限りでない」とされるときは、条の結論が成り立たないと読み、否定の形で答える
+%     （3条の要件が欠けた「不作為についての審査請求はできません」・5条1項の「再調査の請求はできません」・82条1項ただし書の「義務はありません」の木に付ける）。
+%     2026-12-09 ページを問いごとに分けたとき、前の 場面外の約束「条の場面の外にあるという答えは、反対の結論を言うものではない」と入れ替えた
+%     （説明に挙げた問いの答えが、どの入力でも1行ずつ出るようにするため。REVIEW_RULES A8。文は chintai-prolog の約束事①と同じ）。
+%     7条で「できません」と答えるときは、7条が「適用しない」と書いているので付けない。
+%   2026-11-23 前の約束事のうち 相当の期間の約束・正当な理由の約束・特別の定めの約束 を消した。3つとも「判定しない・調べていない」の断りで、
+%   条文に無い決めごとではないため（REVIEW_RULES A5・D1）。相当の期間・正当な理由は欄名に「（あなたの考え）」と書いて聞き、
+%   断り書きは about の「判定について」へ移した。最終日の約束 から「1日ずれることがある」を外し、about へ移した（決めたこと2-2）。
+%   ④ 2026-11-23 休日の約束を足した（LLMレビュー①）。期限が休日なら翌日になる定めは行政機関の休日に関する法律2条・地方自治法4条の2 にあり、
+%   行政不服審査法の本則の外なので rules/ の条文にしない。アプリが決めたのは「土曜・日曜だけを見て、祝日・年末年始は見ない」こと。
+%   結論の箱の最終日が土曜・日曜のとき、その期間の答えの木に付ける（e_kikan.pl の 期間の葉）。
+%   ③（入力の誤り。木には出さない）は about の約束事の一覧だけにある（schema.pl の 入力の誤り/2）。
+
+最終日の約束(X) :-
+    約束('最終日は、起算日に応当する日の前日として数える（行政不服審査法の条文には数え方が無い）', X).
+
+休日の約束(X) :-
+    約束('最終日が土曜・日曜のときだけ、期限は次の休日でない日になると書く（行政機関の休日に関する法律2条・地方自治法4条の2。祝日・年末年始の暦は持たない）', X).
+
+否定の約束(X) :-
+    約束('規則：条の要件に当たらないとき、又はただし書で「この限りでない」とされるときは、条の結論が成り立たないと読む', X).
+</script>
+<script type="text/prolog" data-name="rules_a_genbun.pl">% rules/a_genbun.pl — 判定に使う条文の原文（law/fufuku.xml の本則のまま）
+%
+%   原文(条, 文)。test/page_test.mjs が XML を別に読み、全行が一字一句一致するかを確かめる。
+%   4条の号のように XML で欄（Column）が分かれている号は、全角の空白でつないでいる。
+%   1つの項に Sentence が2つあって本文・ただし書に分かれないもの（61条・66条1項・83条3項）は、続けて1行にしている。
+
+原文('1条2項', '行政庁の処分その他公権力の行使に当たる行為（以下単に「処分」という。）に関する不服申立てについては、他の法律に特別の定めがある場合を除くほか、この法律の定めるところによる。').
+
+原文('2条', '行政庁の処分に不服がある者は、第四条及び第五条第二項の定めるところにより、審査請求をすることができる。').
+原文('3条', '法令に基づき行政庁に対して処分についての申請をした者は、当該申請から相当の期間が経過したにもかかわらず、行政庁の不作為（法令に基づく申請に対して何らの処分をもしないことをいう。以下同じ。）がある場合には、次条の定めるところにより、当該不作為についての審査請求をすることができる。').
+
+原文('4条', '審査請求は、法律（条例に基づく処分については、条例）に特別の定めがある場合を除くほか、次の各号に掲げる場合の区分に応じ、当該各号に定める行政庁に対してするものとする。').
+原文('4条1号', '処分庁等（処分をした行政庁（以下「処分庁」という。）又は不作為に係る行政庁（以下「不作為庁」という。）をいう。以下同じ。）に上級行政庁がない場合又は処分庁等が主任の大臣若しくは宮内庁長官若しくは内閣府設置法（平成十一年法律第八十九号）第四十九条第一項若しくは第二項若しくは国家行政組織法（昭和二十三年法律第百二十号）第三条第二項に規定する庁の長である場合　当該処分庁等').
+原文('4条2号', '宮内庁長官又は内閣府設置法第四十九条第一項若しくは第二項若しくは国家行政組織法第三条第二項に規定する庁の長が処分庁等の上級行政庁である場合　宮内庁長官又は当該庁の長').
+原文('4条3号', '主任の大臣が処分庁等の上級行政庁である場合（前二号に掲げる場合を除く。）　当該主任の大臣').
+原文('4条4号', '前三号に掲げる場合以外の場合　当該処分庁等の最上級行政庁').
+
+原文('5条1項本文', '行政庁の処分につき処分庁以外の行政庁に対して審査請求をすることができる場合において、法律に再調査の請求をすることができる旨の定めがあるときは、当該処分に不服がある者は、処分庁に対して再調査の請求をすることができる。').
+原文('5条1項ただし書', 'ただし、当該処分について第二条の規定により審査請求をしたときは、この限りでない。').
+原文('5条2項本文', '前項本文の規定により再調査の請求をしたときは、当該再調査の請求についての決定を経た後でなければ、審査請求をすることができない。').
+原文('5条2項ただし書', 'ただし、次の各号のいずれかに該当する場合は、この限りでない。').
+原文('5条2項1号', '当該処分につき再調査の請求をした日（第六十一条において読み替えて準用する第二十三条の規定により不備を補正すべきことを命じられた場合にあっては、当該不備を補正した日）の翌日から起算して三月を経過しても、処分庁が当該再調査の請求につき決定をしない場合').
+原文('5条2項2号', 'その他再調査の請求についての決定を経ないことにつき正当な理由がある場合').
+
+原文('6条1項', '行政庁の処分につき法律に再審査請求をすることができる旨の定めがある場合には、当該処分についての審査請求の裁決に不服がある者は、再審査請求をすることができる。').
+原文('6条2項', '再審査請求は、原裁決（再審査請求をすることができる処分についての審査請求の裁決をいう。以下同じ。）又は当該処分（以下「原裁決等」という。）を対象として、前項の法律に定める行政庁に対してするものとする。').
+
+原文('7条1項', '次に掲げる処分及びその不作為については、第二条及び第三条の規定は、適用しない。').
+原文('7条1項1号', '国会の両院若しくは一院又は議会の議決によってされる処分').
+原文('7条1項2号', '裁判所若しくは裁判官の裁判により、又は裁判の執行としてされる処分').
+原文('7条1項3号', '国会の両院若しくは一院若しくは議会の議決を経て、又はこれらの同意若しくは承認を得た上でされるべきものとされている処分').
+原文('7条1項4号', '検査官会議で決すべきものとされている処分').
+原文('7条1項5号', '当事者間の法律関係を確認し、又は形成する処分で、法令の規定により当該処分に関する訴えにおいてその法律関係の当事者の一方を被告とすべきものと定められているもの').
+原文('7条1項6号', '刑事事件に関する法令に基づいて検察官、検察事務官又は司法警察職員がする処分').
+原文('7条1項7号', '国税又は地方税の犯則事件に関する法令（他の法令において準用する場合を含む。）に基づいて国税庁長官、国税局長、税務署長、国税庁、国税局若しくは税務署の当該職員、税関長、税関職員又は徴税吏員（他の法令の規定に基づいてこれらの職員の職務を行う者を含む。）がする処分及び金融商品取引の犯則事件に関する法令（他の法令において準用する場合を含む。）に基づいて証券取引等監視委員会、その職員（当該法令においてその職員とみなされる者を含む。）、財務局長又は財務支局長がする処分').
+原文('7条1項8号', '学校、講習所、訓練所又は研修所において、教育、講習、訓練又は研修の目的を達成するために、学生、生徒、児童若しくは幼児若しくはこれらの保護者、講習生、訓練生又は研修生に対してされる処分').
+原文('7条1項9号', '刑務所、少年刑務所、拘置所、留置施設、海上保安留置施設、少年院又は少年鑑別所において、収容の目的を達成するためにされる処分').
+原文('7条1項10号', '外国人の出入国又は帰化に関する処分').
+原文('7条1項11号', '専ら人の学識技能に関する試験又は検定の結果についての処分').
+原文('7条1項12号', 'この法律に基づく処分（第五章第一節第一款の規定に基づく処分を除く。）').
+原文('7条2項', '国の機関又は地方公共団体その他の公共団体若しくはその機関に対する処分で、これらの機関又は団体がその固有の資格において当該処分の相手方となるもの及びその不作為については、この法律の規定は、適用しない。').
+
+原文('8条', '前条の規定は、同条の規定により審査請求をすることができない処分又は不作為につき、別に法令で当該処分又は不作為の性質に応じた不服申立ての制度を設けることを妨げない。').
+
+原文('18条1項本文', '処分についての審査請求は、処分があったことを知った日の翌日から起算して三月（当該処分について再調査の請求をしたときは、当該再調査の請求についての決定があったことを知った日の翌日から起算して一月）を経過したときは、することができない。').
+原文('18条1項ただし書', 'ただし、正当な理由があるときは、この限りでない。').
+原文('18条2項本文', '処分についての審査請求は、処分（当該処分について再調査の請求をしたときは、当該再調査の請求についての決定）があった日の翌日から起算して一年を経過したときは、することができない。').
+原文('18条2項ただし書', 'ただし、正当な理由があるときは、この限りでない。').
+原文('18条3項', '次条に規定する審査請求書を郵便又は民間事業者による信書の送達に関する法律（平成十四年法律第九十九号）第二条第六項に規定する一般信書便事業者若しくは同条第九項に規定する特定信書便事業者による同条第二項に規定する信書便で提出した場合における前二項に規定する期間（以下「審査請求期間」という。）の計算については、送付に要した日数は、算入しない。').
+
+原文('54条1項本文', '再調査の請求は、処分があったことを知った日の翌日から起算して三月を経過したときは、することができない。').
+原文('54条1項ただし書', 'ただし、正当な理由があるときは、この限りでない。').
+原文('54条2項本文', '再調査の請求は、処分があった日の翌日から起算して一年を経過したときは、することができない。').
+原文('54条2項ただし書', 'ただし、正当な理由があるときは、この限りでない。').
+
+原文('61条', '第九条第四項、第十条から第十六条まで、第十八条第三項、第十九条（第三項並びに第五項第一号及び第二号を除く。）、第二十条、第二十三条、第二十四条、第二十五条（第三項を除く。）、第二十六条、第二十七条、第三十一条（第五項を除く。）、第三十二条（第二項を除く。）、第三十九条、第五十一条及び第五十三条の規定は、再調査の請求について準用する。この場合において、別表第二の上欄に掲げる規定中同表の中欄に掲げる字句は、それぞれ同表の下欄に掲げる字句に読み替えるものとする。').
+
+原文('62条1項本文', '再審査請求は、原裁決があったことを知った日の翌日から起算して一月を経過したときは、することができない。').
+原文('62条1項ただし書', 'ただし、正当な理由があるときは、この限りでない。').
+原文('62条2項本文', '再審査請求は、原裁決があった日の翌日から起算して一年を経過したときは、することができない。').
+原文('62条2項ただし書', 'ただし、正当な理由があるときは、この限りでない。').
+
+原文('66条1項', '第二章（第九条第三項、第十八条（第三項を除く。）、第十九条第三項並びに第五項第一号及び第二号、第二十二条、第二十五条第二項、第二十九条（第一項を除く。）、第三十条第一項、第四十一条第二項第一号イ及びロ、第四節、第四十五条から第四十九条まで並びに第五十条第三項を除く。）の規定は、再審査請求について準用する。この場合において、別表第三の上欄に掲げる規定中同表の中欄に掲げる字句は、それぞれ同表の下欄に掲げる字句に読み替えるものとする。').
+
+原文('82条1項本文', '行政庁は、審査請求若しくは再調査の請求又は他の法令に基づく不服申立て（以下この条において「不服申立て」と総称する。）をすることができる処分をする場合には、処分の相手方に対し、当該処分につき不服申立てをすることができる旨並びに不服申立てをすべき行政庁及び不服申立てをすることができる期間を書面で教示しなければならない。').
+原文('82条1項ただし書', 'ただし、当該処分を口頭でする場合は、この限りでない。').
+原文('82条2項', '行政庁は、利害関係人から、当該処分が不服申立てをすることができる処分であるかどうか並びに当該処分が不服申立てをすることができるものである場合における不服申立てをすべき行政庁及び不服申立てをすることができる期間につき教示を求められたときは、当該事項を教示しなければならない。').
+原文('82条3項', '前項の場合において、教示を求めた者が書面による教示を求めたときは、当該教示は、書面でしなければならない。').
+
+原文('83条1項', '行政庁が前条の規定による教示をしなかった場合には、当該処分について不服がある者は、当該処分庁に不服申立書を提出することができる。').
+原文('83条3項', '第一項の規定により不服申立書の提出があった場合において、当該処分が処分庁以外の行政庁に対し審査請求をすることができる処分であるときは、処分庁は、速やかに、当該不服申立書を当該行政庁に送付しなければならない。当該処分が他の法令に基づき、処分庁以外の行政庁に不服申立てをすることができる処分であるときも、同様とする。').
+原文('83条4項', '前項の規定により不服申立書が送付されたときは、初めから当該行政庁に審査請求又は当該法令に基づく不服申立てがされたものとみなす。').
+原文('83条5項', '第三項の場合を除くほか、第一項の規定により不服申立書が提出されたときは、初めから当該処分庁に審査請求又は当該法令に基づく不服申立てがされたものとみなす。').
+</script>
+<script type="text/prolog" data-name="rules_b_tekiyou.pl">% rules/b_tekiyou.pl — 7条（この法律が使えるか）・2条・3条（審査請求ができるか）：shobun・fusakui のページ
+%
+%   段の状態 = できる | できない（7条で適用しない） | 要件なし（3条の要件が欠けた。約束事②で否定で読む）
+%   2026-12-09 問いごとのページに分けた（REVIEW_RULES A8）。前は 七条の段（7条に当たれば、ほかの段を出さない）と 種類の段（2条・3条）を
+%   19欄の1ページで当て、7条に当たらないときは7条の段を出していなかった（答えの出ない問い）。今は「処分についての審査請求ができるか」（shobun。2条）と
+%   「不作為についての審査請求ができるか」（fusakui。3条）を別のページにし、7条はどちらのページでも、答えの条（7条1項の号・7条2項）として出す。
+%   7条1項と7条2項に同時に当たるときは、広いほう（7条2項）で答える（読み (c)）。8条は7条の木の原文の葉にだけ置く（決めたこと4）。
+%   前の「〜という入力なので」「「相当の期間」の当否はアプリで判定しません」は外し、about の「判定について」へ移した（A2・A5）。
+%   2条の「第四条及び第五条第二項の定めるところにより」は、shobun のページの前提（再調査の請求をして、まだ決定がないときを除く）で受ける。
+
+%% ---- 7条 ----
+% 七条(C, 箱の条, 葉)：7条2項か7条1項の号に当たれば立つ
+七条(C, ['7条2項'], [F, R, R8]) :-
+    欄(固有, C, 固有資格), !,
+    処分の主語(C, S), format(atom(T), '~wの相手方は、国の機関・公共団体・公共団体の機関で、固有の資格において処分の相手方となる', [S]), 文(T, F),
+    原文規定('7条2項', R), 原文規定('8条', R8).
+七条(C, [A], [F, R1, RN, R8]) :-
+    欄(除外号, C, N), integer(N), !,
+    format(atom(A), '7条1項~d号', [N]),
+    処分の主語(C, S), format(atom(T), '~wは、7条1項~d号の処分に当たる', [S, N]), 文(T, F),
+    原文規定('7条1項', R1), 原文規定(A, RN), 原文規定('8条', R8).
+
+% 7条に当たらないときの葉（今の入力で成り立つ文だけ。REVIEW_RULES B4）
+七条に当たらない(C, Fs) :-
+    処分の主語(C, S),
+    format(atom(T1), '~wは、7条1項の各号のどれにも当たらない', [S]), 文(T1, F1),
+    format(atom(T2), '~wの相手方は、固有の資格において処分の相手方となる機関・団体ではない', [S]), 文(T2, F2),
+    Fs = [F1, F2].
+
+% 木の文の主語：不作為のページでは「申請した処分」（7条1項・2項の「その不作為」）
+処分の主語(in(fusakui, _), '申請した処分') :- !.
+処分の主語(_, '処分').
+
+%% ---- 2条（shobun）----
+処分の答え(shobun, C, 段(できない, '処分についての審査請求はできません。', As, Fs)) :-
+    七条(C, As, Fs), !.
+処分の答え(shobun, C, 段(できる, '処分についての審査請求ができます。', ['2条'], Fs)) :-
+    七条に当たらない(C, F0), 原文規定('2条', R),
+    append(F0, [R], Fs).
+
+%% ---- 3条（fusakui）----
+% 7条1項は「処分及びその不作為」、7条2項は「処分…及びその不作為」に当たるので、不作為でも7条で答える
+不作為の答え(fusakui, C, 段(できない, '不作為についての審査請求はできません。', As, Fs)) :-
+    七条(C, As, Fs), !.
+% 3条の要件（法令に基づく申請をした・相当の期間が経過した）が欠けた：約束事②で否定で読む。欠けた要件の事実を葉に置く
+不作為の答え(fusakui, C, 段(要件なし, '不作為についての審査請求はできません。', ['3条'], Fs)) :-
+    findall(F, 三条の欠け(C, F), F0), F0 \== [], !,
+    原文規定('3条', R), 否定の約束(Y), どれかの葉(F0, F1),
+    append(F1, [R, Y], Fs).
+不作為の答え(fusakui, C, 段(できる, '不作為についての審査請求ができます。', ['3条'], Fs)) :-
+    七条に当たらない(C, F0),
+    文('法令に基づき、行政庁に処分についての申請をした', F1),
+    文('申請から相当の期間が経過した（あなたの考え）', F2),
+    原文規定('3条', R),
+    append(F0, [F1, F2, R], Fs).
+
+三条の欠け(C, F) :- 欄(申請, C, していない), 文('法令に基づく申請をしていない', F).
+三条の欠け(C, F) :- 欄(経過, C, 経過していない), 文('申請から相当の期間が経過していない（あなたの考え）', F).
+</script>
+<script type="text/prolog" data-name="rules_c_saki.pl">% rules/c_saki.pl — 4条（どの行政庁へ出すか）：saki のページ
+%
+%   段の状態 = 処分庁等 | 庁の長 | 主任の大臣 | 最上級
+%   2026-12-09 問いごとのページに分けた（REVIEW_RULES A8）。前の6の欄（審査請求をすべき行政庁に特別の定めがあるか）はやめ、
+%   ページの前提（特別の定めがないとき）にした。特別の定めがあれば、どの値でも答えが「定めによります」の同じ文になる（4条柱書き）ので、
+%   about の「入力で答えが変わらない条」へ移した（g_hantei.pl の 変わらない条）。
+%   前の答えの文「処分庁等が主任の大臣なので、審査請求は、…」の「〜なので」（入力の言い直し）は木の葉に移した（A2）。
+%   原文の「当該処分庁等」「当該庁の長」「当該主任の大臣」は、指すものの名詞（処分庁等・庁の長・主任の大臣）で書く（A6）。
+%   4条柱書きの「特別の定めがある場合を除くほか」を落とさないよう、木には4条（柱書き）の原文を置く（依頼書 ④）。
+
+先の答え(saki, C, 段(St, M, [A], [F, R0, R])) :-
+    欄(処分庁等, C, T),
+    四条の号(T, St, A, W, M), !,
+    文(W, F),
+    原文規定('4条', R0), 原文規定(A, R).
+
+% 四条の号(処分庁等の欄の値, 状態, 号, 起きた事実の文, 答えの文)
+四条の号(主任の大臣, 処分庁等, '4条1号', '処分庁等は主任の大臣である', '審査請求は、処分庁等に対してします。').
+四条の号(宮内庁長官等, 処分庁等, '4条1号', '処分庁等は宮内庁長官又は庁の長である', '審査請求は、処分庁等に対してします。').
+四条の号(上級なし, 処分庁等, '4条1号', '処分庁等に上級行政庁がない', '審査請求は、処分庁等に対してします。').
+四条の号(上級が宮内庁長官等, 庁の長, '4条2号', '宮内庁長官又は庁の長が処分庁等の上級行政庁である', '審査請求は、宮内庁長官又は庁の長に対してします。').
+四条の号(上級が主任の大臣, 主任の大臣, '4条3号', '主任の大臣が処分庁等の上級行政庁である（宮内庁長官・庁の長は上級行政庁でない）', '審査請求は、主任の大臣に対してします。').
+四条の号(上級がその他, 最上級, '4条4号', '処分庁等の上級行政庁は、宮内庁長官・庁の長・主任の大臣のどれでもない', '審査請求は、処分庁等の最上級行政庁に対してします。').
+</script>
+<script type="text/prolog" data-name="rules_d_saichousa.pl">% rules/d_saichousa.pl — 5条（再調査の請求）：saichousa（5条1項）・kettei（5条2項）のページ
+%
+%   saichousa の状態 = 再調査可 | 再調査不可（約束事②で否定で読む）
+%   kettei の状態 = 決定なしで可（5条2項2号） | 三月の日（5条2項本文・1号。◯日を過ぎても決定がなければ）
+%   2026-12-09 問いごとのページに分けた（REVIEW_RULES A8）。前は 再調査の段 が19欄の1ページで、処分で6の欄（特別の定め）が「ない」ときだけ
+%   5条1項（11が空なら54条の期間つき）・5条2項（決定後・決定なしで可・決定待ち＋5条2項1号の日）を出していた。
+%   今は 5条1項（処分庁に再調査の請求ができるか）・54条（期限。e_kikan.pl）・5条2項（決定がないまま審査請求ができるか）を別のページにした。
+%   決定があったときの5条2項本文（「決定を経た後」なのでできる）は、kettei_kikan のページの前提（決定があったとき）で受ける。
+%   審査請求の先に特別の定めがあるときは、5条1項の「処分庁以外の行政庁に対して審査請求をすることができる場合」かが定めの中身で決まるので、
+%   saichousa のページの前提から除く（読み (f)）。「処分庁以外に審査請求できるか」は欄にせず処分庁等の欄から決める（4条1号の値なら、できない）。
+%   5条1項ただし書（2条の審査請求をしたとき）は欄にせず、5条1項の木の原文の葉に置く（決めたこと2-7）。
+%   前の答えの文の「〜で、〜できず、〜ないので」（入力の言い直し）は木の葉に移した（A2）。
+
+%% ---- 5条1項（saichousa）----
+再調査の答え(saichousa, C, 段(再調査不可, '再調査の請求はできません。', ['5条1項本文'], Fs)) :-
+    findall(F, 再調査の欠け(C, F), F0), F0 \== [], !,
+    原文規定('5条1項本文', R), 否定の約束(Y), どれかの葉(F0, F1),
+    append(F1, [R, Y], Fs).
+再調査の答え(saichousa, C, 段(再調査可, '処分庁に再調査の請求ができます。', ['5条1項本文'], [F1, R4, F2, R, R2])) :-
+    欄(処分庁等, C, T), 先の文(T, W), 文(W, F1),
+    先の号(T, A4), 原文規定(A4, R4),
+    文('法律に、再調査の請求をすることができる旨の定めがある', F2),
+    原文規定('5条1項本文', R), 原文規定('5条1項ただし書', R2).
+
+% 欠けた要件の事実（処分庁以外の行政庁に審査請求ができない・法律に定めがない）
+再調査の欠け(C, F) :-
+    欄(処分庁等, C, T), 四条一号の値(T),
+    文('審査請求の先は処分庁等で（4条1号）、処分庁以外の行政庁に審査請求をすることができない', F).
+再調査の欠け(C, F) :-
+    欄(再調査定め, C, ない),
+    文('法律に、再調査の請求をすることができる旨の定めがない', F).
+
+% 処分庁以外の行政庁に審査請求ができるときの、審査請求の先の文と号（c_saki.pl の 四条の号 と同じ号）
+先の文(上級が宮内庁長官等, '審査請求の先は宮内庁長官又は庁の長で、処分庁以外の行政庁に審査請求をすることができる').
+先の文(上級が主任の大臣, '審査請求の先は主任の大臣で、処分庁以外の行政庁に審査請求をすることができる').
+先の文(上級がその他, '審査請求の先は処分庁等の最上級行政庁で、処分庁以外の行政庁に審査請求をすることができる').
+先の号(上級が宮内庁長官等, '4条2号').
+先の号(上級が主任の大臣, '4条3号').
+先の号(上級がその他, '4条4号').
+
+%% ---- 5条2項（kettei）----
+% 決定を経ないことにつき正当な理由がある（あなたの考え）：5条2項2号
+決定の答え(kettei, C, 段(決定なしで可, '再調査の請求についての決定がないまま、審査請求ができます。', ['5条2項2号'], [F, R0, R1, R2])) :-
+    欄(正当な理由, C, ある), !,
+    文('再調査の請求についての決定を経ないことにつき、正当な理由がある（あなたの考え）', F),
+    原文規定('5条2項本文', R0), 原文規定('5条2項ただし書', R1), 原文規定('5条2項2号', R2).
+% 正当な理由がない：5条2項1号の日（三月を経過しても決定がない日）を過ぎるまでは、決定を経るまでは審査請求はできない（5条2項本文）
+決定の答え(kettei, C, 段(三月の日, M, ['5条2項本文', '5条2項1号'], Fs)) :-
+    三月の起点(C, N, D),
+    満了日(D, 3, E), 日付表示(D, DS), 日付表示(E, ES),
+    format(atom(M), '再調査の請求についての決定がないまま審査請求ができるのは、~wを過ぎても決定がないときです。', [ES]),
+    format(atom(T), '~w（~w）の翌日から起算して三月：最終日 ~w', [N, DS, ES]), 文(T, F1),
+    最終日の約束(Y),
+    文('再調査の請求についての決定を経ないことにつき、正当な理由はない（あなたの考え）', F2),
+    原文規定('5条2項本文', R0), 原文規定('5条2項ただし書', R1), 原文規定('5条2項1号', R2),
+    Fs = [F1, Y, F2, R0, R1, R2].
+
+% 5条2項1号の起点：補正を命じられて補正した日があればその日、なければ再調査の請求をした日
+三月の起点(C, '再調査の請求の不備を補正した日', D) :- 欄(補正日, C, D), D = date(_, _, _), !.
+三月の起点(C, '再調査の請求をした日', D) :- 欄(再調査日, C, D), D = date(_, _, _).
+</script>
+<script type="text/prolog" data-name="rules_e_kikan.pl">% rules/e_kikan.pl — 期限：18条本文（kikan）・54条（sai_kikan）・18条括弧書き（kettei_kikan）・62条（saishinsa）のページ
+%
+%   段の状態 = 期限（どのページも）
+%   2026-12-09 問いごとのページに分けた（REVIEW_RULES A8）。前は1ページの 期間の段（18条。再調査の請求の日と決定の日で本文・括弧書き・起算前を選ぶ）・
+%   五条一項の段の54条の文・再審査の段（16の欄が「ある」ときだけ）で、日付の欄8つを読んでいた。今は期限ごとにページを分け、どのページも日付の欄は2つ
+%   （あった日・知った日）。前の「起算前」（決定がまだのときの18条括弧書きの文）はどの入力でも同じ文なので、kettei_kikan のページの前提（決定があったとき）にした。
+%   両方の日付が入っていれば、早いほうの最終日を「◯◯ができるのは、◯年◯月◯日までです」と言う（決めたこと2-1）。
+%   片方だけなら、入っていないほうの期間が先に終わることがあるので「遅くとも◯年◯月◯日までです」と言う（2026-12-09。前は「◯日を過ぎると、できません。
+%   ◯◯の翌日から起算して◯を経過したときも、できません」の2文で、2文目はどの入力でも同じ条文の文だった）。両方とも空なら入力の誤り（schema.pl）。
+%   木の葉には、日付の入った行と、2つの期間の原文の行を置く（入っていない行の最終日は書かない。B4）。
+%   ただし書（正当な理由があるときは、この限りでない）と18条3項（郵便の日数）・61条・66条1項は、木の原文の葉に置く（依頼書 ④）。
+%   2026-11-23 期限の日付に曜日を付け、土曜・日曜なら1文足す（LLMレビュー①）。行政機関の休日に関する法律2条・地方自治法4条の2 で
+%   期限が後ろへずれ、「9月5日まで」をそのまま読むと短く誤るため。2法は本則の外なので条文にせず、木の約束事（休日の約束）と about に置く。
+%   祝日・年末年始の暦は持たない（持てば正しく見えて外れる）ので、平日の最終日には何も足さず、ずれた後の日付も出さない。
+%   5条2項1号の「◯日を過ぎても」（d_saichousa.pl）は行政庁の側の期間なので、曜日を付けない。
+
+%% ---- 最終日（chokusetsu-prolog/rules/b_kikan.pl の 満了日 と同じ）----
+% 満了日(起点の日, 月数, 最終日)
+%   起算日＝翌日。最後の月の、起算日に応当する日の前日。応当する日が無ければその月の末日。
+満了日(Start, Months, Last) :-
+    翌日(Start, date(Ys, Ms, Ds)),
+    Total is Ys*12 + (Ms - 1) + Months,
+    Y2 is Total // 12,
+    M2 is (Total mod 12) + 1,
+    月日数(Y2, M2, Max),
+    ( Ds > Max -> Last = date(Y2, M2, Max)
+    ; 前日(date(Y2, M2, Ds), Last) ).
+
+%% ---- ページごとの期限 ----
+% 期限の条(ページ, 主語, 箱の条, 木だけの条)
+期限の条(kikan, 審査請求, ['18条1項本文', '18条2項本文'], ['18条1項ただし書', '18条2項ただし書', '18条3項']).
+期限の条(sai_kikan, 再調査の請求, ['54条1項本文', '54条2項本文'], ['54条1項ただし書', '54条2項ただし書', '18条3項', '61条']).
+期限の条(kettei_kikan, 審査請求, ['18条1項括弧書き', '18条2項括弧書き'], ['18条1項ただし書', '18条2項ただし書', '18条3項']).
+期限の条(saishinsa, 再審査請求, ['62条1項本文', '62条2項本文'], ['6条1項', '6条2項', '62条1項ただし書', '62条2項ただし書', '18条3項', '66条1項']).
+
+%% ---- 期間の行 r(起点の名, 長さの語, 月数, 起点の日, 条) ----
+期限の行(in(P, Vs), [r('処分があったことを知った日', '三月', 3, D1, '18条1項本文'), r('処分があった日', '一年', 12, D2, '18条2項本文')]) :-
+    P == kikan, !, C = in(P, Vs), 欄(処分知日, C, D1), 欄(処分日, C, D2).
+期限の行(in(P, Vs), [r('処分があったことを知った日', '三月', 3, D1, '54条1項本文'), r('処分があった日', '一年', 12, D2, '54条2項本文')]) :-
+    P == sai_kikan, !, C = in(P, Vs), 欄(処分知日, C, D1), 欄(処分日, C, D2).
+期限の行(in(P, Vs), [r('再調査の請求についての決定があったことを知った日', '一月', 1, D1, '18条1項括弧書き'), r('再調査の請求についての決定があった日', '一年', 12, D2, '18条2項括弧書き')]) :-
+    P == kettei_kikan, !, C = in(P, Vs), 欄(決定知日, C, D1), 欄(決定日, C, D2).
+期限の行(in(P, Vs), [r('原裁決があったことを知った日', '一月', 1, D1, '62条1項本文'), r('原裁決があった日', '一年', 12, D2, '62条2項本文')]) :-
+    P == saishinsa, !, C = in(P, Vs), 欄(裁決知日, C, D1), 欄(裁決日, C, D2).
+
+行の最終日(r(_, _, Mo, D, _), L) :- D = date(_, _, _), 満了日(D, Mo, L).
+
+%% ---- 曜日と休日の文（申立てをする側の期限だけに使う）----
+% 曜日(日付, 曜日の字)。坂本の式（1月・2月は前の年の年数で数える）。0 が日曜
+曜日(date(Y, M, D), W) :-
+    nth1(M, [0, 3, 2, 5, 0, 3, 5, 1, 4, 6, 2, 4], T),
+    ( M < 3 -> Y1 is Y - 1 ; Y1 = Y ),
+    N is (Y1 + Y1 // 4 - Y1 // 100 + Y1 // 400 + T + D) mod 7,
+    nth0(N, ['日', '月', '火', '水', '木', '金', '土'], W).
+
+土日(E) :- 曜日(E, W), memberchk(W, ['土', '日']).
+
+% 期限の表示(最終日, 「YYYY年M月D日（曜）」, 土曜・日曜なら足す1文・平日なら空)
+% 「その後の」と書くと指示語になる（REVIEW_RULES A6）ので「次の」と書く
+% 2026-12-18 #170：判定する時点/1 があれば（画面から）曜日を付けず、休日の文も曜日の名を出さない（曜日は実の暦とつながるため。酒井さん「一般論の話に終始したい」）。
+% 2026-12-19 #170：画面では最終日が休日かも判定せず、いつも同じ条件の文を出す。土日(E) は「◯ヶ月前」を今日から直した実の暦で曜日を見ていて、
+% 画面の「今日の日付とは比べません」と食い違っていたため（依頼書 _task_hantei_jiten6_1219.md）。期限の計算は変えない。判定する時点/1 が無いとき（test/）は前のまま
+期限の表示(E, ES, H) :-
+    判定する時点(_), !, 日付表示(E, ES),
+    H = '最終日が土曜・日曜・祝日・年末年始に当たるときは、期限は、次の行政機関の休日でない日になります。'.
+期限の表示(E, S, H) :-
+    日付表示(E, ES), 曜日(E, W),
+    format(atom(S), '~w（~w）', [ES, W]),
+    ( 土日(E) -> H = '土曜・日曜に当たるので、期限は、次の行政機関の休日でない日になります。' ; H = '' ).
+
+% 結論の箱に出す最終日（両方あれば早いほう・片方ならその日）。期間の文と木の休日の約束で同じ日を見る
+期限の日([R1, R2], E) :-
+    R1 = r(_, _, _, D1, _), R2 = r(_, _, _, D2, _),
+    (   D1 = date(_, _, _), D2 = date(_, _, _)
+    ->  行の最終日(R1, E1), 行の最終日(R2, E2),
+        ( E2 @< E1 -> E = E2 ; E = E1 )
+    ;   D1 = date(_, _, _)
+    ->  行の最終日(R1, E)
+    ;   D2 = date(_, _, _),
+        行の最終日(R2, E)
+    ).
+
+% 期間の文(主語, 2つの行, 文)。どちらかを経過するとできないので、早いほうの最終日が「できる最後の日」（18条・54条・62条の各項の本文）。
+% 片方の日付だけなら、入っていないほうの期間が先に終わることがあるので「遅くとも」と言う
+期間の文(Subj, [R1, R2], M) :-
+    R1 = r(_, _, _, D1, _), R2 = r(_, _, _, D2, _),
+    期限の日([R1, R2], E), 期限の表示(E, ES, H),
+    ( D1 = date(_, _, _), D2 = date(_, _, _) -> Pre = '' ; Pre = '遅くとも' ),
+    format(atom(M), '~wができるのは、~w~wまでです。~w', [Subj, Pre, ES, H]).
+
+% 木の葉：日付の入った行だけ（B4。入っていない行の最終日は書かない）と、最終日の数え方の約束事。
+% 結論の箱の最終日が土曜・日曜なら、休日の約束も置く（箱で1文足したのと同じ組だけ）。
+% 2026-12-19 #170：画面（判定する時点/1 がある）では休日かを判定しないので、条件の形で書いたことを約束事としていつも置く（期限の表示/3 と同じ組）
+期間の葉(Rows, Ys) :-
+    findall(X,
+            ( member(r(N, L, Mo, D, _), Rows), D = date(_, _, _),
+              満了日(D, Mo, E), 日付表示(D, DS), 日付表示(E, ES),
+              format(atom(T), '~w（~w）の翌日から起算して~w：最終日 ~w', [N, DS, L, ES]), 文(T, X) ),
+            Ls),
+    最終日の約束(Y),
+    (   判定する時点(_)
+    ->  画面の休日の約束(Z), append(Ls, [Y, Z], Ys)
+    ;   期限の日(Rows, K), 土日(K) -> 休日の約束(Z), append(Ls, [Y, Z], Ys)
+    ;   append(Ls, [Y], Ys) ).
+
+% 画面の休日の約束（about の約束事④と同じ文）。yakusoku/kihon.pl の 休日の約束/1 は test/ の「土曜・日曜のときだけ書く」の文なので、画面の分はここに置く
+画面の休日の約束(X) :-
+    約束('最終日が土曜・日曜・祝日・年末年始（行政機関の休日）に当たるかは判定せず、当たるときは期限が次の行政機関の休日でない日になると、条件の形で書く（行政機関の休日に関する法律2条・地方自治法4条の2）', X).
+
+%% ---- 答え ----
+期限の答え(Q, C, 段(期限, M, As, Fs)) :-
+    C = in(Q, _),
+    期限の条(Q, Subj, As, Ex),
+    期限の行(C, Rows),
+    期間の文(Subj, Rows, M),
+    期間の葉(Rows, Ys),
+    append(As, Ex, Arts0), list_to_set(Arts0, Arts),
+    maplist(原文規定, Arts, Rs),
+    append(Ys, Rs, Fs), !.
+</script>
+<script type="text/prolog" data-name="rules_f_kyouji.pl">% rules/f_kyouji.pl — 82条1項（書面による教示）：kyouji のページ
+%
+%   状態 = しなければならない（書面の処分）| 義務なし（口頭の処分。82条1項ただし書。約束事②で否定で読む）
+%   2026-12-09 問いごとのページに分けた（REVIEW_RULES A8）。前は 教示の段 が、口頭なら82条1項ただし書・82条2項、
+%   書面で教示がなかったなら83条1項を出し、書面で教示があったときは段を出していなかった（答えの出ない問い）。
+%   今は「行政庁は、処分の相手方に、書面で教示しなければならないか」の1問にし、欄は処分の方法（書面・口頭）だけにした。
+%   82条2項・3項（利害関係人から求められたとき）と83条（教示をしなかったとき）は、どの事実を入れても同じ文になるので、
+%   about の「入力で答えが変わらない条」へ移した（g_hantei.pl の 変わらない条）。前の19の欄（教示があったか）はやめた。
+%   読み (b)（口頭の処分で82条2項の教示を求めたのに教示がなかったとき）は about に残す。
+%   原文の「当該処分」は指すものの名詞（処分）で書く（A6）。
+
+教示の答え(kyouji, C, 段(しなければならない, '行政庁は、処分の相手方に、不服申立てができること・不服申立てをすべき行政庁・不服申立てができる期間を、書面で教示しなければなりません。', ['82条1項本文'], [F, R1, R2])) :-
+    欄(方法, C, 書面), !,
+    文('処分を書面でする', F),
+    原文規定('82条1項本文', R1), 原文規定('82条1項ただし書', R2).
+教示の答え(kyouji, C, 段(義務なし, '行政庁に、書面で教示する義務はありません。', ['82条1項ただし書'], [F, R1, R2, Y])) :-
+    欄(方法, C, 口頭),
+    文('処分を口頭でする', F),
+    原文規定('82条1項本文', R1), 原文規定('82条1項ただし書', R2),
+    否定の約束(Y).
+</script>
+<script type="text/prolog" data-name="rules_g_hantei.pl">% rules/g_hantei.pl — 問いの答えをまとめ、結論の箱・根拠条文・論理の木を作る。入力で答えが変わらない条（about に出す）
+%
+%   judge(in(ページ, 値), r(見出し, 段のリスト, 根拠条文), Trees)
+%     段 = 段(状態, 答えの文, 箱の条, 葉のリスト)　問いごとの段 = s(問いのid, 問いの文, 段)
+%   2026-12-09 問いごとのページに分けた（REVIEW_RULES A8。依頼書 ../task_beaver_a8_split_1209.md。形は chokusetsu-prolog の c_hantei.pl を写した）。
+%   段は そのページの 問い/3 の並びで、問い1つにつき必ず1つ（どのページも問いは1つ）。
+%   どの問いも答えが立たなければ judge ごと失敗する（画面は「判定できませんでした」）。答えの出ない問いを説明に書かないための止め。
+%   前の版（2026-11-23 案A）は 全部の段 が19欄の入力から段を当て、組の番号（止まる1・当たった2・支える3・当たりません4。知らない状態は throw）で
+%   並べ替え、7条・3条で止まればほかの段を出さず、決定待ちの組では2条の段を外し、成り立たない組（ア〜サ）があればその組だけを
+%   「この組み合わせはありません」の段にしていた。今は問いごとに答えが1つだけ立つので、並べ替え・組の番号・二条を外す・組み合わせなしは無くした。
+%   答えの文には、画面の上で指す先の無い指示語（その・この・同項・当該 など）を置かず、指すものを名詞で書く（REVIEW_RULES A6）。
+%   1条2項（他の法律に特別の定めがある場合を除くほか）は範囲の文なので、about の「収録範囲」に置き、木と根拠条文には置かない（2026-11-23 から）。
+
+%% ---- judge ----
+judge(C, r(Head, Steps, Arts), Trees) :-
+    ctx_valid(C),
+    \+ 入力の誤り(C, _),
+    問いの段(C, Steps),
+    見出し(C, Steps, Head),
+    findall(S, member(s(_, _, S), Steps), Ss),
+    根拠条文(Ss, Arts),
+    木(C, Steps, Trees).
+
+問いの段(in(P, Vs), Steps) :-
+    findall(Q-T, 問い(P, Q, T), QTs),
+    QTs \== [],
+    maplist(問いの段1(in(P, Vs)), QTs, Steps).
+
+問いの段1(C, Q-T, s(Q, T, S)) :- 答え(Q, C, S), !.
+
+% 答え(問い, C, 段)：ファイルごとに名前を変えた述語へ振り分ける（同じ名前を別のファイルに書くと後の読み込みで消えるため）
+答え(shobun, C, S) :- !, 処分の答え(shobun, C, S), !.
+答え(fusakui, C, S) :- !, 不作為の答え(fusakui, C, S), !.
+答え(saki, C, S) :- !, 先の答え(saki, C, S), !.
+答え(saichousa, C, S) :- !, 再調査の答え(saichousa, C, S), !.
+答え(kettei, C, S) :- !, 決定の答え(kettei, C, S), !.
+答え(kyouji, C, S) :- !, 教示の答え(kyouji, C, S), !.
+答え(Q, C, S) :- memberchk(Q, [kikan, sai_kikan, kettei_kikan, saishinsa]), !, 期限の答え(Q, C, S), !.
+
+%% ---- 結論の箱 ----
+% 結論の箱には答えだけを短く出す（REVIEW_RULES A1・A2・A8。入力の言い直し・条文の一般論・「判定しません」を付けない）。
+見出し(C, Steps, H) :-
+    見出しの文(C, Steps, Ws),
+    atomic_list_concat(Ws, '。', H).
+
+% 結論の箱の答えを、問いの並びのまま1つずつのリストで返す（2つ以上なら画面で箇条書きにする。REVIEW_RULES A7。web.pl の heads/2 から呼ぶ）
+見出しの文(_, Steps, Ws) :-
+    findall(W, ( member(s(_, _, S), Steps), 答えの行(S, W) ), Ws).
+
+% 答えの文の末尾の「。」を外し、箱の条を（）で付ける
+答えの行(S, W) :-
+    S = 段(_, _, As, _),
+    答えの文(S, W0),
+    条の表記(As, A), format(atom(W), '~w（~w）', [W0, A]).
+
+% 番号つきの節の文：答えの文（条は節のボタンで出す）
+節の文(_, S, W) :- 答えの文(S, W).
+
+答えの文(段(_, M, _, _), W) :-
+    ( atom_concat(M0, '。', M) -> W = M0 ; W = M ).
+
+%% ---- 根拠条文 ----
+% 段の順に並べ、重複は1つに。箱の条のあとに、木の原文の葉の条（ただし書・柱書き・8条・18条3項など）も並べる（前の版と同じ）
+根拠条文(Ss, Arts) :-
+    findall(A, ( member(段(_, _, As, Fs), Ss), ( member(A, As) ; member(t(_, _, A, _), Fs), A \== '', A \== '@約束事' ) ), All),
+    list_to_set(All, Arts).
+
+%% ---- 論理の木 ----
+% 問い1つにつき木1本のリストを返す（REVIEW_RULES B5）。並びは結論の箱と同じ。一番上の行は結論の箱の文で、その下に葉（起きた事実・規定の行・約束事）を置く。
+木(_, Steps, Trees) :-
+    findall(T, ( member(s(_, _, S), Steps), 段の木(S, T) ), Trees).
+
+段の木(S, t(K, W, '', Cs)) :-
+    S = 段(_, _, _, Fs),
+    答えの行(S, W),
+    maplist(葉の行, Fs, Kids),
+    すべて(W, '', Kids, t(_, W, _, Cs)),
+    印(S, K).
+
+% 否定の答え（できない・約束事②で否定で読んだ答え・義務なし）のときだけ印を「・」にする。
+% 答えの文が「ません」で終わるかでは決めない（「教示しなければなりません」は肯定の答えでも「ません」で終わる。daishikko-prolog 2026-12-09）
+印(段(St, _, _, _), K) :- ( memberchk(St, [できない, 要件なし, 再調査不可, 義務なし]) -> K = info ; K = ok ).
+
+%% ---- 入力で答えが変わらない条（判定のページに置かず、about の「入力で答えが変わらない条」に出す。web.pl の fixed_all/1）----
+% 変わらない条(条, 文)。2026-12-09 ページを問いごとに分けたとき、どの事実を入れても同じ文になる条をここへ移した（REVIEW_RULES A8「条文の一般論は判定文ではない」）
+変わらない条('4条', '審査請求をすべき行政庁について、法律（条例に基づく処分については、条例）に特別の定めがあるときは、審査請求は定めにある行政庁に対してします（審査請求の先のページは、特別の定めがないときを前提にしています）。').
+変わらない条('6条1項', '再審査請求ができるのは、法律に再審査請求をすることができる旨の定めがあるときです（再審査請求の期限のページは、定めがあるときを前提にしています）。').
+変わらない条('82条2項', '行政庁は、利害関係人から、処分が不服申立てができる処分か、不服申立てをすべき行政庁、不服申立てができる期間を尋ねられたときは、教示しなければなりません。').
+変わらない条('82条3項', '利害関係人が書面による教示を求めたときは、行政庁は書面で教示しなければなりません。').
+変わらない条('83条1項', '行政庁が82条の教示をしなかったときは、処分に不服がある者は、処分庁に不服申立書を提出することができます。').
+変わらない条('83条3項', '不服申立書が出された処分が、処分庁以外の行政庁に審査請求ができる処分であるときは、処分庁は、不服申立書を審査請求をすべき行政庁に速やかに送付しなければなりません。').
+変わらない条('83条4項', '不服申立書が送付されたときは、初めから送付を受けた行政庁に審査請求（他の法令に基づく不服申立てのときは、法令に基づく不服申立て）がされたものとみなします。').
+変わらない条('83条5項', '83条3項の場合のほかは、不服申立書が提出されたときは、初めから処分庁に審査請求（他の法令に基づく不服申立てのときは、法令に基づく不服申立て）がされたものとみなします。').
+</script>
+<script type="text/prolog" data-name="web.pl">% web.pl — Webアプリから呼ぶための補助（表示しやすい形で返す）
+%   judge/3 の結果（r(...) + 木）をフラット化して画面に渡す。2026-12-09 入力を in(ページ, 値) にした（問いごとのページ。chokusetsu-prolog の web.pl を写した）。
+%   前は ctx(19欄) を受けていた。
+
+%% ---- 判定本体 ----
+result(C, R) :- judge(C, R, _), !.
+
+%% ---- 入力の誤り（画面に1文だけ出す。schema.pl の 入力の誤り/2）----
+input_error(C, W) :- ctx_valid(C), 入力の誤り(C, W), !.
+
+%% ---- 結論の箱の答え（問い1つにつき1行。2つ以上なら画面で箇条書きにする。REVIEW_RULES A7・A8）----
+heads(C, L) :-
+    judge(C, r(_, Steps, _), _), !,
+    見出しの文(C, Steps, L).
+
+%% ---- 番号つきの節に出す短い答え（問いのid-文）----
+answers(C, L) :-
+    judge(C, r(_, Steps, _), _), !,
+    findall(Id-W, ( member(s(Id, _, S), Steps), 節の文(Id, S, W) ), L).
+
+%% ---- 木（問い1つにつき1本。木ごとにフラット化したリストのリスト。REVIEW_RULES B5）----
+explain(C, Ls) :-
+    judge(C, _, Trees), !,
+    findall(Lines, ( member(T, Trees), ex_flat(T, 0, Lines) ), Ls).
+
+%% ---- ページの問いの数（画面の説明に挙げた問いの数と比べる。REVIEW_RULES A8 の機械チェック）----
+toi_count(P, N) :- findall(Q, 問い(P, Q, _), Qs), length(Qs, N).
+
+%% ---- 入力で答えが変わらない条（about の表。条-文 のリスト）----
+fixed_all(L) :- findall(A-W, 変わらない条(A, W), L).
+
+%% ---- 最終日（テスト・about の直接クエリ用）----
+最終日(Start, Months, Last) :- 満了日(Start, Months, Last).
+
+%% ---- 「？」の欄に入る値を全部当てる（2026-12-16 #170。../_shared/hole.js から呼ぶ。全本の web.pl に同じ名前・同じ中身で置く）----
+% hole_rows(C, Ds, Rows)：C は入力で、「？」の欄だけ変数のまま。Ds は 変数-選択肢のリスト（選択肢は画面の select の値）。
+%   選択肢を member で全部当て（memberchk は使わない＝REVIEW_RULES「AI同士で決めた書き方」1）、組み合わせごとに
+%   当てた値のリスト-結論の箱の行（heads/2）を返す。答えが立たない組（数の欄が空 など）と、
+%   「この組み合わせはありません」の組（REVIEW_RULES C3）は外す。使うのは heads/2 だけなので、本ごとの judge の形によらない。
+hole_rows(C, Ds, Rows) :-
+    hole_vars(Ds, Xs),
+    findall(Xs-L, ( hole_fill(Ds), heads(C, L), \+ hole_nashi(L) ), Rows).
+
+hole_vars([], []).
+hole_vars([X-_|Ds], [X|Xs]) :- hole_vars(Ds, Xs).
+
+hole_fill([]).
+hole_fill([X-Ws|Ds]) :- member(X, Ws), hole_fill(Ds).
+
+hole_nashi(L) :- member(H, L), sub_atom(H, 0, _, _, 'この組み合わせはありません'), !.
+</script>
+<script type="application/json" id="law">{"1":{"t":"第一条","c":"（目的等）","p":[{"n":"1","s":"この法律は、行政庁の違法又は不当な処分その他公権力の行使に当たる行為に関し、国民が簡易迅速かつ公正な手続の下で広く行政庁に対する不服申立てをすることができるための制度を定めることにより、国民の権利利益の救済を図るとともに、行政の適正な運営を確保することを目的とする。","i":[]},{"n":"2","s":"行政庁の処分その他公権力の行使に当たる行為（以下単に「処分」という。）に関する不服申立てについては、他の法律に特別の定めがある場合を除くほか、この法律の定めるところによる。","i":[]}]},"2":{"t":"第二条","c":"（処分についての審査請求）","p":[{"n":"1","s":"行政庁の処分に不服がある者は、第四条及び第五条第二項の定めるところにより、審査請求をすることができる。","i":[]}]},"3":{"t":"第三条","c":"（不作為についての審査請求）","p":[{"n":"1","s":"法令に基づき行政庁に対して処分についての申請をした者は、当該申請から相当の期間が経過したにもかかわらず、行政庁の不作為（法令に基づく申請に対して何らの処分をもしないことをいう。以下同じ。）がある場合には、次条の定めるところにより、当該不作為についての審査請求をすることができる。","i":[]}]},"4":{"t":"第四条","c":"（審査請求をすべき行政庁）","p":[{"n":"1","s":"審査請求は、法律（条例に基づく処分については、条例）に特別の定めがある場合を除くほか、次の各号に掲げる場合の区分に応じ、当該各号に定める行政庁に対してするものとする。","i":[{"n":"1","t":"一","s":"処分庁等（処分をした行政庁（以下「処分庁」という。）又は不作為に係る行政庁（以下「不作為庁」という。）をいう。以下同じ。）に上級行政庁がない場合又は処分庁等が主任の大臣若しくは宮内庁長官若しくは内閣府設置法（平成十一年法律第八十九号）第四十九条第一項若しくは第二項若しくは国家行政組織法（昭和二十三年法律第百二十号）第三条第二項に規定する庁の長である場合　当該処分庁等","sub":[]},{"n":"2","t":"二","s":"宮内庁長官又は内閣府設置法第四十九条第一項若しくは第二項若しくは国家行政組織法第三条第二項に規定する庁の長が処分庁等の上級行政庁である場合　宮内庁長官又は当該庁の長","sub":[]},{"n":"3","t":"三","s":"主任の大臣が処分庁等の上級行政庁である場合（前二号に掲げる場合を除く。）　当該主任の大臣","sub":[]},{"n":"4","t":"四","s":"前三号に掲げる場合以外の場合　当該処分庁等の最上級行政庁","sub":[]}]}]},"5":{"t":"第五条","c":"（再調査の請求）","p":[{"n":"1","s":"行政庁の処分につき処分庁以外の行政庁に対して審査請求をすることができる場合において、法律に再調査の請求をすることができる旨の定めがあるときは、当該処分に不服がある者は、処分庁に対して再調査の請求をすることができる。ただし、当該処分について第二条の規定により審査請求をしたときは、この限りでない。","i":[]},{"n":"2","s":"前項本文の規定により再調査の請求をしたときは、当該再調査の請求についての決定を経た後でなければ、審査請求をすることができない。ただし、次の各号のいずれかに該当する場合は、この限りでない。","i":[{"n":"1","t":"一","s":"当該処分につき再調査の請求をした日（第六十一条において読み替えて準用する第二十三条の規定により不備を補正すべきことを命じられた場合にあっては、当該不備を補正した日）の翌日から起算して三月を経過しても、処分庁が当該再調査の請求につき決定をしない場合","sub":[]},{"n":"2","t":"二","s":"その他再調査の請求についての決定を経ないことにつき正当な理由がある場合","sub":[]}]}]},"6":{"t":"第六条","c":"（再審査請求）","p":[{"n":"1","s":"行政庁の処分につき法律に再審査請求をすることができる旨の定めがある場合には、当該処分についての審査請求の裁決に不服がある者は、再審査請求をすることができる。","i":[]},{"n":"2","s":"再審査請求は、原裁決（再審査請求をすることができる処分についての審査請求の裁決をいう。以下同じ。）又は当該処分（以下「原裁決等」という。）を対象として、前項の法律に定める行政庁に対してするものとする。","i":[]}]},"7":{"t":"第七条","c":"（適用除外）","p":[{"n":"1","s":"次に掲げる処分及びその不作為については、第二条及び第三条の規定は、適用しない。","i":[{"n":"1","t":"一","s":"国会の両院若しくは一院又は議会の議決によってされる処分","sub":[]},{"n":"2","t":"二","s":"裁判所若しくは裁判官の裁判により、又は裁判の執行としてされる処分","sub":[]},{"n":"3","t":"三","s":"国会の両院若しくは一院若しくは議会の議決を経て、又はこれらの同意若しくは承認を得た上でされるべきものとされている処分","sub":[]},{"n":"4","t":"四","s":"検査官会議で決すべきものとされている処分","sub":[]},{"n":"5","t":"五","s":"当事者間の法律関係を確認し、又は形成する処分で、法令の規定により当該処分に関する訴えにおいてその法律関係の当事者の一方を被告とすべきものと定められているもの","sub":[]},{"n":"6","t":"六","s":"刑事事件に関する法令に基づいて検察官、検察事務官又は司法警察職員がする処分","sub":[]},{"n":"7","t":"七","s":"国税又は地方税の犯則事件に関する法令（他の法令において準用する場合を含む。）に基づいて国税庁長官、国税局長、税務署長、国税庁、国税局若しくは税務署の当該職員、税関長、税関職員又は徴税吏員（他の法令の規定に基づいてこれらの職員の職務を行う者を含む。）がする処分及び金融商品取引の犯則事件に関する法令（他の法令において準用する場合を含む。）に基づいて証券取引等監視委員会、その職員（当該法令においてその職員とみなされる者を含む。）、財務局長又は財務支局長がする処分","sub":[]},{"n":"8","t":"八","s":"学校、講習所、訓練所又は研修所において、教育、講習、訓練又は研修の目的を達成するために、学生、生徒、児童若しくは幼児若しくはこれらの保護者、講習生、訓練生又は研修生に対してされる処分","sub":[]},{"n":"9","t":"九","s":"刑務所、少年刑務所、拘置所、留置施設、海上保安留置施設、少年院又は少年鑑別所において、収容の目的を達成するためにされる処分","sub":[]},{"n":"10","t":"十","s":"外国人の出入国又は帰化に関する処分","sub":[]},{"n":"11","t":"十一","s":"専ら人の学識技能に関する試験又は検定の結果についての処分","sub":[]},{"n":"12","t":"十二","s":"この法律に基づく処分（第五章第一節第一款の規定に基づく処分を除く。）","sub":[]}]},{"n":"2","s":"国の機関又は地方公共団体その他の公共団体若しくはその機関に対する処分で、これらの機関又は団体がその固有の資格において当該処分の相手方となるもの及びその不作為については、この法律の規定は、適用しない。","i":[]}]},"8":{"t":"第八条","c":"（特別の不服申立ての制度）","p":[{"n":"1","s":"前条の規定は、同条の規定により審査請求をすることができない処分又は不作為につき、別に法令で当該処分又は不作為の性質に応じた不服申立ての制度を設けることを妨げない。","i":[]}]},"18":{"t":"第十八条","c":"（審査請求期間）","p":[{"n":"1","s":"処分についての審査請求は、処分があったことを知った日の翌日から起算して三月（当該処分について再調査の請求をしたときは、当該再調査の請求についての決定があったことを知った日の翌日から起算して一月）を経過したときは、することができない。ただし、正当な理由があるときは、この限りでない。","i":[]},{"n":"2","s":"処分についての審査請求は、処分（当該処分について再調査の請求をしたときは、当該再調査の請求についての決定）があった日の翌日から起算して一年を経過したときは、することができない。ただし、正当な理由があるときは、この限りでない。","i":[]},{"n":"3","s":"次条に規定する審査請求書を郵便又は民間事業者による信書の送達に関する法律（平成十四年法律第九十九号）第二条第六項に規定する一般信書便事業者若しくは同条第九項に規定する特定信書便事業者による同条第二項に規定する信書便で提出した場合における前二項に規定する期間（以下「審査請求期間」という。）の計算については、送付に要した日数は、算入しない。","i":[]}]},"54":{"t":"第五十四条","c":"（再調査の請求期間）","p":[{"n":"1","s":"再調査の請求は、処分があったことを知った日の翌日から起算して三月を経過したときは、することができない。ただし、正当な理由があるときは、この限りでない。","i":[]},{"n":"2","s":"再調査の請求は、処分があった日の翌日から起算して一年を経過したときは、することができない。ただし、正当な理由があるときは、この限りでない。","i":[]}]},"61":{"t":"第六十一条","c":"（審査請求に関する規定の準用）","p":[{"n":"1","s":"第九条第四項、第十条から第十六条まで、第十八条第三項、第十九条（第三項並びに第五項第一号及び第二号を除く。）、第二十条、第二十三条、第二十四条、第二十五条（第三項を除く。）、第二十六条、第二十七条、第三十一条（第五項を除く。）、第三十二条（第二項を除く。）、第三十九条、第五十一条及び第五十三条の規定は、再調査の請求について準用する。この場合において、別表第二の上欄に掲げる規定中同表の中欄に掲げる字句は、それぞれ同表の下欄に掲げる字句に読み替えるものとする。","i":[]}]},"62":{"t":"第六十二条","c":"（再審査請求期間）","p":[{"n":"1","s":"再審査請求は、原裁決があったことを知った日の翌日から起算して一月を経過したときは、することができない。ただし、正当な理由があるときは、この限りでない。","i":[]},{"n":"2","s":"再審査請求は、原裁決があった日の翌日から起算して一年を経過したときは、することができない。ただし、正当な理由があるときは、この限りでない。","i":[]}]},"66":{"t":"第六十六条","c":"（審査請求に関する規定の準用）","p":[{"n":"1","s":"第二章（第九条第三項、第十八条（第三項を除く。）、第十九条第三項並びに第五項第一号及び第二号、第二十二条、第二十五条第二項、第二十九条（第一項を除く。）、第三十条第一項、第四十一条第二項第一号イ及びロ、第四節、第四十五条から第四十九条まで並びに第五十条第三項を除く。）の規定は、再審査請求について準用する。この場合において、別表第三の上欄に掲げる規定中同表の中欄に掲げる字句は、それぞれ同表の下欄に掲げる字句に読み替えるものとする。","i":[]},{"n":"2","s":"再審査庁が前項において準用する第九条第一項各号に掲げる機関である場合には、前項において準用する第十七条、第四十条、第四十二条及び第五十条第二項の規定は、適用しない。","i":[]}]},"82":{"t":"第八十二条","c":"（不服申立てをすべき行政庁等の教示）","p":[{"n":"1","s":"行政庁は、審査請求若しくは再調査の請求又は他の法令に基づく不服申立て（以下この条において「不服申立て」と総称する。）をすることができる処分をする場合には、処分の相手方に対し、当該処分につき不服申立てをすることができる旨並びに不服申立てをすべき行政庁及び不服申立てをすることができる期間を書面で教示しなければならない。ただし、当該処分を口頭でする場合は、この限りでない。","i":[]},{"n":"2","s":"行政庁は、利害関係人から、当該処分が不服申立てをすることができる処分であるかどうか並びに当該処分が不服申立てをすることができるものである場合における不服申立てをすべき行政庁及び不服申立てをすることができる期間につき教示を求められたときは、当該事項を教示しなければならない。","i":[]},{"n":"3","s":"前項の場合において、教示を求めた者が書面による教示を求めたときは、当該教示は、書面でしなければならない。","i":[]}]},"83":{"t":"第八十三条","c":"（教示をしなかった場合の不服申立て）","p":[{"n":"1","s":"行政庁が前条の規定による教示をしなかった場合には、当該処分について不服がある者は、当該処分庁に不服申立書を提出することができる。","i":[]},{"n":"2","s":"第十九条（第五項第一号及び第二号を除く。）の規定は、前項の不服申立書について準用する。","i":[]},{"n":"3","s":"第一項の規定により不服申立書の提出があった場合において、当該処分が処分庁以外の行政庁に対し審査請求をすることができる処分であるときは、処分庁は、速やかに、当該不服申立書を当該行政庁に送付しなければならない。当該処分が他の法令に基づき、処分庁以外の行政庁に不服申立てをすることができる処分であるときも、同様とする。","i":[]},{"n":"4","s":"前項の規定により不服申立書が送付されたときは、初めから当該行政庁に審査請求又は当該法令に基づく不服申立てがされたものとみなす。","i":[]},{"n":"5","s":"第三項の場合を除くほか、第一項の規定により不服申立書が提出されたときは、初めから当該処分庁に審査請求又は当該法令に基づく不服申立てがされたものとみなす。","i":[]}]}}</script>
+<script type="application/json" id="cover-data">[{"t":"第一章　総則","a":[{"k":"1","t":"第一条","c":"（目的等）","u":1},{"k":"2","t":"第二条","c":"（処分についての審査請求）","u":1},{"k":"3","t":"第三条","c":"（不作為についての審査請求）","u":1},{"k":"4","t":"第四条","c":"（審査請求をすべき行政庁）","u":1},{"k":"5","t":"第五条","c":"（再調査の請求）","u":1},{"k":"6","t":"第六条","c":"（再審査請求）","u":1},{"k":"7","t":"第七条","c":"（適用除外）","u":1},{"k":"8","t":"第八条","c":"（特別の不服申立ての制度）","u":1}]},{"t":"第二章　審査請求","a":[{"k":"9","t":"第九条","c":"（審理員）","u":0},{"k":"10","t":"第十条","c":"（法人でない社団又は財団の審査請求）","u":0},{"k":"11","t":"第十一条","c":"（総代）","u":0},{"k":"12","t":"第十二条","c":"（代理人による審査請求）","u":0},{"k":"13","t":"第十三条","c":"（参加人）","u":0},{"k":"14","t":"第十四条","c":"（行政庁が裁決をする権限を有しなくなった場合の措置）","u":0},{"k":"15","t":"第十五条","c":"（審理手続の承継）","u":0},{"k":"16","t":"第十六条","c":"（標準審理期間）","u":0},{"k":"17","t":"第十七条","c":"（審理員となるべき者の名簿）","u":0},{"k":"18","t":"第十八条","c":"（審査請求期間）","u":1},{"k":"19","t":"第十九条","c":"（審査請求書の提出）","u":0},{"k":"20","t":"第二十条","c":"（口頭による審査請求）","u":0},{"k":"21","t":"第二十一条","c":"（処分庁等を経由する審査請求）","u":0},{"k":"22","t":"第二十二条","c":"（誤った教示をした場合の救済）","u":0},{"k":"23","t":"第二十三条","c":"（審査請求書の補正）","u":0},{"k":"24","t":"第二十四条","c":"（審理手続を経ないでする却下裁決）","u":0},{"k":"25","t":"第二十五条","c":"（執行停止）","u":0},{"k":"26","t":"第二十六条","c":"（執行停止の取消し）","u":0},{"k":"27","t":"第二十七条","c":"（審査請求の取下げ）","u":0},{"k":"28","t":"第二十八条","c":"（審理手続の計画的進行）","u":0},{"k":"29","t":"第二十九条","c":"（弁明書の提出）","u":0},{"k":"30","t":"第三十条","c":"（反論書等の提出）","u":0},{"k":"31","t":"第三十一条","c":"（口頭意見陳述）","u":0},{"k":"32","t":"第三十二条","c":"（証拠書類等の提出）","u":0},{"k":"33","t":"第三十三条","c":"（物件の提出要求）","u":0},{"k":"34","t":"第三十四条","c":"（参考人の陳述及び鑑定の要求）","u":0},{"k":"35","t":"第三十五条","c":"（検証）","u":0},{"k":"36","t":"第三十六条","c":"（審理関係人への質問）","u":0},{"k":"37","t":"第三十七条","c":"（審理手続の計画的遂行）","u":0},{"k":"38","t":"第三十八条","c":"（審査請求人等による提出書類等の閲覧等）","u":0},{"k":"39","t":"第三十九条","c":"（審理手続の併合又は分離）","u":0},{"k":"40","t":"第四十条","c":"（審理員による執行停止の意見書の提出）","u":0},{"k":"41","t":"第四十一条","c":"（審理手続の終結）","u":0},{"k":"42","t":"第四十二条","c":"（審理員意見書）","u":0},{"k":"43","t":"第四十三条","c":"","u":0},{"k":"44","t":"第四十四条","c":"（裁決の時期）","u":0},{"k":"45","t":"第四十五条","c":"（処分についての審査請求の却下又は棄却）","u":0},{"k":"46","t":"第四十六条","c":"（処分についての審査請求の認容）","u":0},{"k":"47","t":"第四十七条","c":"","u":0},{"k":"48","t":"第四十八条","c":"（不利益変更の禁止）","u":0},{"k":"49","t":"第四十九条","c":"（不作為についての審査請求の裁決）","u":0},{"k":"50","t":"第五十条","c":"（裁決の方式）","u":0},{"k":"51","t":"第五十一条","c":"（裁決の効力発生）","u":0},{"k":"52","t":"第五十二条","c":"（裁決の拘束力）","u":0},{"k":"53","t":"第五十三条","c":"（証拠書類等の返還）","u":0}]},{"t":"第三章　再調査の請求","a":[{"k":"54","t":"第五十四条","c":"（再調査の請求期間）","u":1},{"k":"55","t":"第五十五条","c":"（誤った教示をした場合の救済）","u":0},{"k":"56","t":"第五十六条","c":"（再調査の請求についての決定を経ずに審査請求がされた場合）","u":0},{"k":"57","t":"第五十七条","c":"（三月後の教示）","u":0},{"k":"58","t":"第五十八条","c":"（再調査の請求の却下又は棄却の決定）","u":0},{"k":"59","t":"第五十九条","c":"（再調査の請求の認容の決定）","u":0},{"k":"60","t":"第六十条","c":"（決定の方式）","u":0},{"k":"61","t":"第六十一条","c":"（審査請求に関する規定の準用）","u":1}]},{"t":"第四章　再審査請求","a":[{"k":"62","t":"第六十二条","c":"（再審査請求期間）","u":1},{"k":"63","t":"第六十三条","c":"（裁決書の送付）","u":0},{"k":"64","t":"第六十四条","c":"（再審査請求の却下又は棄却の裁決）","u":0},{"k":"65","t":"第六十五条","c":"（再審査請求の認容の裁決）","u":0},{"k":"66","t":"第六十六条","c":"（審査請求に関する規定の準用）","u":1}]},{"t":"第五章　行政不服審査会等","a":[{"k":"67","t":"第六十七条","c":"（設置）","u":0},{"k":"68","t":"第六十八条","c":"（組織）","u":0},{"k":"69","t":"第六十九条","c":"（委員）","u":0},{"k":"70","t":"第七十条","c":"（会長）","u":0},{"k":"71","t":"第七十一条","c":"（専門委員）","u":0},{"k":"72","t":"第七十二条","c":"（合議体）","u":0},{"k":"73","t":"第七十三条","c":"（事務局）","u":0},{"k":"74","t":"第七十四条","c":"（審査会の調査権限）","u":0},{"k":"75","t":"第七十五条","c":"（意見の陳述）","u":0},{"k":"76","t":"第七十六条","c":"（主張書面等の提出）","u":0},{"k":"77","t":"第七十七条","c":"（委員による調査手続）","u":0},{"k":"78","t":"第七十八条","c":"（提出資料の閲覧等）","u":0},{"k":"79","t":"第七十九条","c":"（答申書の送付等）","u":0},{"k":"80","t":"第八十条","c":"（政令への委任）","u":0},{"k":"81","t":"第八十一条","c":"","u":0}]},{"t":"第六章　補則","a":[{"k":"82","t":"第八十二条","c":"（不服申立てをすべき行政庁等の教示）","u":1},{"k":"83","t":"第八十三条","c":"（教示をしなかった場合の不服申立て）","u":1},{"k":"84","t":"第八十四条","c":"（情報の提供）","u":0},{"k":"85","t":"第八十五条","c":"（公表）","u":0},{"k":"86","t":"第八十六条","c":"（政令への委任）","u":0},{"k":"87","t":"第八十七条","c":"（罰則）","u":0}]}]</script>
+<script src="https://cdn.jsdelivr.net/npm/swipl-wasm@8.2.1/dist/swipl/swipl-bundle.js"></script>
+<script>
+// ==== 共有ここから（別ページでも同じ部品を使う） ====
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+// ---- 日付の欄：「◯ヶ月前」で入れる（8本で同じ文字列）----
+// 実の暦日は画面に出さない（2026-12-18 #170 酒井さん「日付を現実の日付とリンクさせるのやめて」）。入れ方は、判定する時点（今日）から見た
+// 「◯ヶ月前・◯日前・◯ヶ月後・◯日後」だけ。前の「日付で入れる」「→ 日付」「別の日で判定する」「◯時点の判定」はやめた。
+// 計算した日付を今の date 入力（画面には出さない）へ入れて change を出すだけ。値の読み方と判定の処理は変えない。
+// 既定の値・page_test は .value へ日付を直接書くので、その日付を「◯ヶ月前」などに読み直して欄に出す（利用者の入力はこの setter を通らない）
+const RD_UNITS = ["ヶ月前", "日前", "ヶ月後", "日後"], RD_NATIVE = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, "value");
+const rdIso = t => `${t.getFullYear()}-${String(t.getMonth() + 1).padStart(2, "0")}-${String(t.getDate()).padStart(2, "0")}`;   // toISOString は UTC になり、朝9時前は前日にずれる
+function rdCalc(raw, unit){
+  const n = Number(raw);
+  if (raw === "" || !Number.isInteger(n) || n < 0) return "";
+  const t = new Date(), y = t.getFullYear(), m = t.getMonth(), day = t.getDate(), s = unit.endsWith("後") ? n : -n;
+  // 月は同じ日にそろえ、その日が無い月は月末にする
+  const r = unit.includes("ヶ月") ? new Date(y, m + s, Math.min(day, new Date(y, m + s + 1, 0).getDate())) : new Date(y, m, day + s);
+  return r.getFullYear() >= 1000 && r.getFullYear() <= 9999 ? rdIso(r) : "";
+}
+// rdCalc の逆：日付を、今日から見た数と単位にする。月でちょうど戻せるなら月、戻せなければ日（どちらも rdCalc で同じ日付に戻る）
+function rdFrom(iso){
+  const a = String(iso).match(/^(\d{4})-(\d{2})-(\d{2})$/);
+  if (!a) return null;
+  const t = new Date(), k = (+a[1] - t.getFullYear()) * 12 + (+a[2] - 1 - t.getMonth());
+  if (k !== 0){ const u = k < 0 ? "ヶ月前" : "ヶ月後"; if (rdCalc(String(Math.abs(k)), u) === iso) return { n: Math.abs(k), u }; }
+  const days = Math.round((new Date(+a[1], +a[2] - 1, +a[3]) - new Date(t.getFullYear(), t.getMonth(), t.getDate())) / 864e5);
+  return { n: Math.abs(days), u: days > 0 ? "日後" : "日前" };
+}
+// 答えの中に日付を書くときの形（「判定する時点の3ヶ月前」。今日なら「判定する時点」）。Prolog の 時点からの表示/2 と同じ言い方
+function rdRel(iso){
+  const r = rdFrom(iso);
+  return !r ? String(iso) : r.n === 0 ? "判定する時点" : `判定する時点の${r.n}${r.u}`;
+}
+// 問いの行（#qline）に出す文字：日付（'2026-04-30' と date(2026,4,30) の2つの形）を、今日なら 判定する時点、ほかは画面の入力どおりの '3ヶ月前' に言い換える。
+// 表示だけで、Prolog に渡す値は変えない（2026-12-18 #170 2回目。問いの行に今日の日付が出ていた）
+function rdQ(s){
+  const p2 = x => String(x).padStart(2, "0");
+  return String(s).replace(/'(\d{4})-(\d{2})-(\d{2})'|date\((\d{4}),(\d{1,2}),(\d{1,2})\)/g, (m, y1, m1, d1, y2, m2, d2) => {
+    const r = rdFrom(y1 ? `${y1}-${m1}-${d1}` : `${y2}-${p2(m2)}-${p2(d2)}`);
+    return !r ? m : r.n === 0 ? "判定する時点" : `'${r.n}${r.u}'`;
+  });
+}
+// 既定の値の「20ヶ月前」などを、今日から数えた日付にする（日付の形・ほかの値はそのまま）。
+// 既定を暦日で持つと、開いた日によって「607日前」のような半端な数になるため（2026-12-18 #170 2回目）
+function rdDef(v){
+  const a = String(v).match(/^(\d+)(ヶ月前|日前|ヶ月後|日後)$/);
+  return a ? rdCalc(a[1], a[2]) : v;
+}
+// 判定する時点（今日）を Prolog に渡す（schema.pl の 判定する時点/1。答えの文の日付を「判定する時点の◯日後」と書くため）。ask() の頭で呼ぶ
+function rdBase(){
+  if (!pl) return;
+  const t = new Date();
+  once(`retractall(判定する時点(_)), assertz(判定する時点(date(${t.getFullYear()},${t.getMonth() + 1},${t.getDate()})))`);
+}
+for (const d of document.querySelectorAll('input[type="date"]')){
+  const box = d.closest(".input") || d, m = box !== d ? " rd-m" : "";   // 欄の形は2種類（.input の中／.slot の直下）
+  const lab = document.querySelector(`label[for="${d.id}"]`);
+  if (d.hasAttribute("data-rd-today")){   // 判定の基準日：欄ごと画面に出さず、読むたびに今日を返す（page_test が .value に書いた日付はそのまま読む）
+    d.closest(".slot").classList.add("rd-hide");
+    Object.defineProperty(d, "value", { get: () => RD_NATIVE.get.call(d) || rdIso(new Date()), set: v => RD_NATIVE.set.call(d, v) });
+    continue;
+  }
+  // 最初に見える日付の欄の直前に1回だけ、何から見た前・後かを書く（2026-12-19 #170 初見読みで「判定する時点」「◯ヶ月前」が何から見てか通じなかった）
+  // ページの判定する時点が何の日かも書く（2026-12-19 #170 6回目の初見読み：共通の文だけでは「どの日の11ヶ月後か」が決まらなかった。見本は jikou の template.html）。
+  // 文は build.py の RD_DAY から、最初の日付の欄の data-rd-day に「です。」まで入る（jikou と違い2文なので、ここでは包まずそのまま入れる）
+  // ページの文があるときは共通の1文目を出さない（2026-12-19 #170 8回目の初見読み：「基準にする日」と「目印にするだけの日」が続いて、どちらか迷われた）
+  if (!document.querySelector(".rd-note")){
+    const note = document.createElement("p"), bd = document.querySelector("input[data-rd-day]");
+    const bs = bd ? bd.dataset.rdDay : "";
+    note.className = "rd-note full-slot";
+    note.textContent = `${bs || "判定する時点は、知りたいことの基準にする日です（「この日の時点でどうなっているか」「この日から見ていつ終わるか」など）。"}日付の欄は、その日から見て何ヶ月前・何日前か（何ヶ月後・何日後か）で入れます。今日の日付とは比べません。`;
+    (d.closest(".slot") || box).before(note);
+  }
+  const base = d.dataset.rdUnit || "ヶ月前", row = document.createElement("span");
+  row.className = "rd" + m;
+  row.innerHTML = `<input class="rd-n" type="number" min="0" step="1" inputmode="numeric"><select class="rd-u" aria-label="単位">${RD_UNITS.map(u => `<option>${u}</option>`).join("")}</select>`;
+  box.before(row);
+  box.classList.add("rd-hide");
+  const n = row.querySelector(".rd-n"), u = row.querySelector(".rd-u");
+  const calc = () => {
+    RD_NATIVE.set.call(d, rdCalc(n.value, u.value));
+    d.dispatchEvent(new Event("change", { bubbles: true }));
+  };
+  n.addEventListener("input", calc);
+  u.addEventListener("change", calc);
+  Object.defineProperty(d, "value", { get: () => RD_NATIVE.get.call(d), set: v => { const r = rdFrom(v); RD_NATIVE.set.call(d, r ? v : ""); n.value = r ? r.n : ""; u.value = r ? r.u : base; } });
+  if (!lab.id) lab.id = "l-" + d.id;
+  n.setAttribute("aria-labelledby", lab.id);
+  lab.addEventListener("click", e => { e.preventDefault(); n.focus(); });
+  const sameDisabled = () => { n.disabled = u.disabled = d.disabled; };   // 今のコードは date 入力の disabled だけを切り替える
+  new MutationObserver(sameDisabled).observe(d, { attributes: true, attributeFilter: ["disabled"] });
+  sameDisabled();
+  u.value = base;
+}
+let pl = null;
+const errBuf = [];
+
+function T(x){
+  if (x && typeof x === "object" && x.$t === "t"){
+    const k = typeof x.functor === "string" ? x.functor : Object.keys(x).find(k => k !== "$t" && k !== "functor");
+    return { f: k, args: x[k][0] };
+  }
+  return x;
+}
+const atom = a => "'" + String(a).replace(/\\/g,"\\\\").replace(/'/g,"\\'") + "'";
+function once(q){ const r = pl.prolog.query(q).once(); if (r && r.error) throw new Error(r.message); return r && r.$tag === "bindings" ? r : null; }
+
+// ---------- 条文と根拠の木 ----------
+let LAW = {};
+try{ LAW = JSON.parse(document.getElementById("law").textContent); }catch(e){}
+function parseArt(a){
+  // '4条1号' '18条1項本文' '18条1項括弧書き' のような形。複数条が「・」で区切られることもある → 最初の条だけ見る
+  const first = String(a).split("・")[0];
+  const m = first.match(/^(\d+)条((?:の\d+)*)(?:第?(\d+)項)?(?:第?(\d+)号)?([イロハニ])?/);
+  if (!m) return null;
+  return { key: m[1] + m[2].replace(/の/g, "_"), para: m[3] || null, item: m[4] || null, sub: m[5] || null };
+}
+function lawHTML(a){
+  const r = parseArt(a), art = r && LAW[r.key];
+  if (!art) return `<div class="lawtext"><p class="hint">この条文の原文は収録していません（${esc(a)}）。</p></div>`;
+  let ps = art.p;
+  if (r.para) ps = ps.filter(p => p.n === r.para);
+  // 号まで指定があれば、項の本文とその号だけ出す（7条1項は号が多いので全部は出さない）
+  if (r.item) ps = ps.filter(p => p.i.some(it => it.n === r.item));
+  const body = ps.map(p => {
+    const head = art.p.length > 1 ? `第${p.n}項　` : "";
+    const list = r.item ? p.i.filter(it => it.n === r.item) : p.i;
+    const its = list.map(it => `<p class="it">${esc(it.t)}　${esc(it.s)}${it.sub.map(x => r.sub && x.startsWith(r.sub + " ") ? `<br><span class="hit">　${esc(x)}</span>` : `<br>　${esc(x)}`).join("")}</p>`).join("");
+    return `<p>${esc(head + p.s)}</p>${its}`;
+  }).join("");
+  return `<div class="lawtext"><h4>${esc(art.t)}${esc(art.c)}</h4>${body}</div>`;
+}
+const MARK = { ok: "◯", info: "・", and: "かつ", or: "または" };
+const LEGEND = `<p class="legend">読み方：下の行が上の行の理由です。<span class="sw and"></span><b class="c-and">青い線</b>＝下の行が全部そろって、<span class="sw or"></span><b class="c-or">オレンジの線</b>＝下の行のどれか1つで、上の行になります。<span class="yk">アプリの約束事</span>＝条文ではなくこのアプリの決め事。</p>`;
+function treeHTML(lines, legend = true){
+  const root = [], st = [{ d: -1, c: root }];
+  for (const l of lines){
+    while (st[st.length - 1].d >= l[0]) st.pop();
+    const n = { l, c: [] }; st[st.length - 1].c.push(n); st.push({ d: l[0], c: n.c });
+  }
+  const fold = ns => ns.map(n => {
+    if (n.c.length === 1 && ["and","or"].includes(n.c[0].l[1]) && !["and","or"].includes(n.l[1])){ n.conn = n.c[0].l; n.op = n.c[0].l[1]; n.c = n.c[0].c; }
+    else if (["and","or"].includes(n.l[1])) n.op = n.l[1];
+    else if (n.c.length === 1) n.op = "and";
+    n.c = fold(n.c); return n;
+  });
+  const rows = [];
+  const walk = (ns, rails, op) => ns.forEach((n, i) => {
+    const last = i === ns.length - 1;
+    rows.push({ n, cells: rails.length ? [...rails.slice(1), { k: last ? "l" : "t", op }] : [] });
+    walk(n.c, [...rails, { k: last ? "e" : "v", op }], n.op);
+  });
+  walk(fold(root), [], null);
+  const conn = (c, n) => {
+    if (!c) return "";
+    const k = n.c.length, tsu = k < 10 ? `${k}つ` : `${k}個`, title = String(c[2]);
+    const msg = !title.startsWith("次の") ? title
+      : c[1] === "and" ? `下の${tsu}がすべて成り立つ必要がある` : `下の${tsu}のうちどれか1つが成り立てばよい`;
+    return `<span class="conn c-${c[1]}">${esc(msg)}</span>`;
+  };
+  return (legend ? LEGEND : "") + `<div class="tree-wrap"><div class="tree">` + rows.map(({ n, cells }) => {
+    const [d, k0, t, a] = n.l;
+    const k = k0;
+    return `<div class="tr">${cells.map(c => `<span class="pc r${c.k} o-${c.op || "none"}"></span>`).join("")}${cells.length ? `<span class="m"></span>` : `<span class="m ${k}">${MARK[k] ?? ""}</span>`}<span class="t ${k}${cells.length ? "" : " top"}">${esc(t)}${a === "@約束事" ? ` <span class="yk">アプリの約束事</span>` : a ? ` <button type="button" class="law" data-art="${esc(a)}">${esc(a)}</button>` : ""}${conn(n.conn, n)}</span></div>`;
+  }).join("") + `</div></div>`;
+}
+// ==== 共有ここまで ====
+
+async function boot(){
+  try{
+    pl = await SWIPL({ arguments: ["-q"], print: () => {}, printErr: s => errBuf.push(s) });
+    const files = [...document.querySelectorAll("script[type='text/prolog']")];
+    for (const f of files) pl.FS.writeFile("/" + f.dataset.name, f.textContent);
+    for (const f of files) once(`consult('/${f.dataset.name}')`);
+    const need = ["result/2", "explain/2", "heads/2", "answers/2", "input_error/2"].filter(p => !once(`current_predicate(${p})`));
+    if (need.length) throw new Error(`Prologの読み込みが不完全です（${need.join("・")} がありません）。${errBuf.slice(-3).join(" ")}`);
+    const v = once("current_prolog_flag(version, V)").V;
+    $("status").classList.add("ready");
+    $("status").querySelector("span").textContent = `SWI-Prolog ${Math.floor(v/10000)}.${Math.floor(v/100)%100}.${v%100} が動作中`;
+    ask();
+  } catch(e){
+    $("status").classList.add("err"); $("status").querySelector("span").textContent = "エラー：" + e.message;
+    $("answer").innerHTML = `<p class="loading err">エラー：${esc(e.message)}</p>`;
+  }
+}
+
+// ---- 入力 → in(ページ, 値) の文字 ----
+// 欄はいつも全部出し、出し消ししない（REVIEW_RULES C5）。並びは schema.pl の ページの欄/2 の並び（build.py が埋める）。
+// 1ページの欄は、そのページの全部の問いの答えに効くものだけ（A8。2026-12-09 問いごとのページに分けた）。
+// 日付が空・日付の前後が逆のときの1文は Prolog が返す（web.pl の input_error）。形は chokusetsu-prolog の template.html を写した
+const PAGE = "saichousa";
+const SPEC = [{"id": "tei", "name": "処分庁等（処分をした行政庁・不作為の行政庁）と、処分庁等の上級行政庁", "t": "sel"}, {"id": "sai", "name": "法律に、再調査の請求をすることができる旨の定めがあるか", "t": "sel"}];
+const DEFAULTS = {};
+function dateOf(id){
+  const m = $(id).value.match(/^(\d{4})-(\d{2})-(\d{2})$/);
+  return m ? `date(${+m[1]},${+m[2]},${+m[3]})` : null;
+}
+function ctxOf(){
+  const vals = [];
+  for (const f of SPEC){
+    // 7条1項の号は整数で渡す（schema.pl の 欄の値(除外号, [なし, 1, …, 12])）
+    if (f.t === "sel"){ const v = $(f.id).value; vals.push(/^\d+$/.test(v) ? v : atom(v)); }
+    else vals.push(dateOf(f.id) || (f.t === "date" ? "未入力" : "なし"));
+  }
+  return { ctx: `in(${PAGE},[${vals.join(",")}])` };
+}
+
+// hole.js が読む buildCtx()（Prolog への問いの文字を返す。数の欄が整数でないときは ask() が先に文を出すので、ここでは空）
+function buildCtx(){ return ctxOf().ctx ?? ""; }
+// 「？」の欄の選択肢を項にする包み方（ctxOf() と同じ。数字だけの値は整数で渡す）
+const HOLE_TERM = v => /^[0-9]+$/.test(v) ? String(+v) : atom(v);
+
+// 「？」の欄（../_shared/hole.js を build.py が差し込む。2026-12-16 #170）
+// ==== 「？」の欄（_shared/hole.js。各本の build.py が template.html の「// __HOLE_JS__」に差し込む。2026-12-16 #170） ====
+// 選ぶ欄（#slots の select）すべての先頭に「？（何なら）」を足す。数を入れる欄（input）には付けない（値が無限にあるため）。欄は出し消ししない（REVIEW_RULES C5）。
+// 「？」の欄が1つでもあれば、ask() の先頭の `if (HOLE.ask()) return;` でここが引き受け、web.pl の hole_rows/3 で
+// 「？」の欄の選択肢を全部当てた組み合わせを、結論の文ごとに一覧にする（見本は青切符の本の template.html の 259〜260・480〜490・526行）。
+// 使う側（template.html）が先に持っているもの：$・esc・atom・once・T・buildCtx()・HEAD・ask()。
+// buildCtx() は select の値を atom() で '…' に包んで入れる前提。「？」の欄は '？' として出てくるので、それを変数に置き換える。
+// どの '？' がどの欄かは、欄を1つずつ本当の値にして buildCtx() を作り直し、消えた '？' の位置で決める（本ごとに buildCtx の並びが違ってよい）。
+// 「？」にできる欄の数に上限を置きたい本は、template.html で HOLE_MAX = 2 のように先に決めておく（置かなければ上限なし）。
+// buildCtx() が select の値を atom() 以外で包む本（数字だけの値は整数で渡す など）は、template.html に同じ包み方の HOLE_TERM（値 → 項の文字）を置く（置かなければ atom）。
+const HOLE = (() => {
+  const Q = "？", QA = "'？'", STEP = 60, MORE = 120;
+  const max = typeof HOLE_MAX === "number" ? HOLE_MAX : Infinity;
+  let want = null, limit = STEP, last = null;
+  // id のある select だけ（日付の欄の「ヶ月前・日前」の単位の select（.rd-u）は id が無く、欄ではないので「？」を付けない。2026-12-16）
+  const sels = () => [...document.querySelectorAll("#slots select[id]")];
+  for (const s of sels()){
+    const v = s.value;
+    s.insertAdjacentHTML("afterbegin", `<option value="${Q}">？（何なら）</option>`);
+    s.value = v;   // 先頭に足すと選択が「？」に移るので、元の値に戻す（初期表示は今のまま）
+  }
+  const wantBox = document.createElement("div");
+  wantBox.className = "want"; wantBox.id = "want"; wantBox.hidden = true;
+  $("slots").insertAdjacentElement("afterend", wantBox);
+
+  const label = s => { const l = document.querySelector(`label[for="${s.id}"]`); return l ? l.textContent.trim() : s.id; };
+  const text = (s, v) => { const o = [...s.options].find(o => o.value === v); return o ? o.textContent : v; };
+  const at = (str, sub) => { const r = []; for (let i = str.indexOf(sub); i >= 0; i = str.indexOf(sub, i + 1)) r.push(i); return r; };
+
+  // 「？」の欄ごとに、buildCtx() の何番目の '？' かを決める
+  function order(holes, c){
+    const base = at(c, QA);
+    if (base.length !== holes.length) return null;
+    return holes.map(s => {
+      const keep = s.value; s.value = s.options[1].value;
+      const now = at(buildCtx(), QA); s.value = keep;
+      const j = base.findIndex((p, k) => now[k] !== p);
+      return j < 0 ? base.length - 1 : j;
+    });
+  }
+
+  function holeAsk(){
+    const holes = sels().filter(s => s.value === Q);
+    for (const s of sels()) s.closest(".slot")?.classList.toggle("q", s.value === Q);
+    wantBox.hidden = holes.length === 0;
+    if (!holes.length){ last = null; return false; }
+    if (holes.length > max){
+      wantBox.innerHTML = "";
+      $("answer").innerHTML = `<div class="results"><div class="vhead">${HEAD}<p class="count">「？」は${max}つまでです</p></div></div>`;
+      return true;
+    }
+    const c = buildCtx(), idx = order(holes, c);
+    if (!idx || new Set(idx).size !== idx.length){ $("answer").innerHTML = `<p class="hint">エラー：「？」の欄を Prolog への問いに置き換えられませんでした。</p>`; return true; }
+    const vars = holes.map((_, i) => "H" + (i + 1));
+    let k = 0;
+    const cq = c.replace(/'？'/g, () => vars[idx.indexOf(k++)]);
+    const term = typeof HOLE_TERM === "function" ? HOLE_TERM : atom;   // 選択肢の値を Prolog の項にする（buildCtx と同じ包み方）
+    const ds = `[${holes.map((s, i) => `${vars[i]}-[${[...s.options].slice(1).map(o => term(o.value)).join(",")}]`).join(",")}]`;
+    $("qline").textContent = `?- hole_rows(${cq}, ${ds}, Rows).`;
+    if (!pl) return true;
+    try{
+      const r = once(`hole_rows(${cq}, ${ds}, Rows)`);
+      const rows = (r && Array.isArray(r.Rows) ? r.Rows : []).map(T).map(t => t.args).map(([vs, hs]) => ({ vs: vs.map(String), key: hs.map(String).join(" ／ ") }));
+      const keys = [...new Set(rows.map(x => x.key))];
+      if (!keys.includes(want)) want = keys[0] ?? null;
+      wantBox.innerHTML = keys.length ? `<span class="hint">「？」に出すもの</span><span class="seg">${keys.map(x => `<button type="button" data-hwant="${esc(x)}" aria-pressed="${x === want}">${esc(x)}</button>`).join("")}</span>` : "";
+      const hit = rows.filter(x => x.key === want), shown = hit.slice(0, limit);
+      last = { holes, shown };
+      const what = x => holes.map((s, i) => `${esc(label(s))}：<span class="v">${esc(text(s, x.vs[i]))}</span>`).join(" ・ ");
+      $("answer").innerHTML = hit.length
+        ? `<div class="results"><div class="vhead">${HEAD}<p class="count">「${esc(want)}」になる組み合わせ：${hit.length}件（全部）</p></div>
+          <ul class="rows">${shown.map((x, i) => `<li><button type="button" class="hrow" data-hrow="${i}"><span class="what">${what(x)}</span><span class="to">→ ${esc(x.key)}</span></button></li>`).join("")}</ul>
+          ${hit.length > shown.length ? `<button type="button" class="more" id="hole-more">もっと見る</button>` : ""}</div>`
+        : `<div class="results"><div class="vhead">${HEAD}<p class="count">当てはまる組み合わせはありません</p></div></div>`;
+    } catch(e){ $("answer").innerHTML = `<p class="hint">エラー：${esc(e.message)}</p>`; }
+    return true;
+  }
+
+  // 欄を変えたら最初の60件から（template.html の change より先に登録される）
+  document.addEventListener("change", e => { if (e.target.closest("#slots")) limit = STEP; });
+  document.addEventListener("click", e => {
+    const b = e.target.closest("button"); if (!b) return;
+    if (b.dataset.hwant !== undefined){ want = b.dataset.hwant; limit = STEP; holeAsk(); }
+    else if (b.id === "hole-more"){ limit += MORE; holeAsk(); }
+    else if (b.dataset.hrow !== undefined && last){   // 行を押すと、その値を欄に入れて通常の判定を出す
+      const x = last.shown[+b.dataset.hrow];
+      last.holes.forEach((s, i) => { s.value = x.vs[i]; });
+      limit = STEP; ask();   // template.html の ask()（「？」が無くなったので通常の判定になる）
+    }
+  });
+  return { ask: holeAsk };
+})();
+// ==== 「？」の欄ここまで ====
+
+
+// ---- 判定と表示 ----
+const HEAD = `<div class="densuke-bubble"><img src="densuke_icon.svg" width="56" height="56" alt="でんすけ"><span class="bubble-label">でんすけの判定</span></div>`;
+const lawBtn = a => a === "@約束事" ? `<span class="yk">アプリの約束事</span>` : (a ? `<button type="button" class="law" data-art="${esc(a)}">${esc(a)}</button>` : "");
+const artsHTML = as => as.map(String).map(lawBtn).join(" ");
+// 断り書き（個別の法律で変わる・訴えとの関係・審理の中身・相当の期間と正当な理由の当否・最終日が1日ずれることがある）は
+// about.html の「判定について」に置く（REVIEW_RULES A1・A5）。頭の注意は見本の1文だけ（A3）。
+// 入力で答えが変わらない条（4条柱書き・6条1項・82条2項・3項・83条）は about の「入力で答えが変わらない条」に置く（2026-12-09。A8）。
+// 問いごとに、答えの節を1つずつ並べる（問いの並びは schema.pl の 問い/3 の並び）
+// 選んだ7条1項の号の原文を、号の欄の下に出す（短くした選択肢の語だけで判断しないように。欄は消さず、説明の文だけを変える）
+function excDesc(){
+  if (!$("exc-desc")) return;
+  const n = $("exc").value, p1 = LAW["7"] && LAW["7"].p.find(p => p.n === "1"), it = p1 && p1.i.find(i => i.n === n);
+  $("exc-desc").textContent = it ? `原文：${it.s}` : "";
+}
+
+// 段(状態, 文, 箱の条, 葉) を1段ぶんの行にする。文は答え（answers/2。段の文から末尾の「。」を外したもの）
+function stepHTML(id, title, s, ans){
+  const [st, , as] = T(s).args;
+  return `<p class="sec">${esc(title)}</p><p class="step" id="${id}" data-st="${esc(st)}">${esc(ans)}。 ${artsHTML(as)}</p>`;
+}
+
+function ask(){
+  rdBase();   // 判定する時点（今日）を Prolog に渡す（答えの文の日付を相対で書くため。2026-12-18 #170）
+  excDesc();
+  const b = ctxOf();
+  if (b.err){
+    $("qline").textContent = "";
+    $("answer").innerHTML = `<p class="loading err">${esc(b.err)}</p>`;
+    return;
+  }
+  if (HOLE.ask()){ $("qline").textContent = rdQ($("qline").textContent); return; }   // 「？」の欄があれば、組み合わせの一覧を出す（_shared/hole.js）。問いの行の日付は rdQ で言い換える
+  const c = b.ctx;
+  $("qline").textContent = rdQ(`?- result(${c}, R).`);   // 日付は言い換えて出す（rdQ）
+  if (!pl) return;
+  try{
+    const ie = once(`input_error(${c}, W)`);
+    if (ie){ $("answer").innerHTML = `<p class="loading err">${esc(ie.W)}</p>`; return; }
+    // 木は問い1つにつき1本（結論の箱と同じ並び）。凡例は最初の木の上に1回だけ（REVIEW_RULES B5）
+    const lr = once(`explain(${c}, Lines)`);
+    const trees = lr ? lr.Lines.map(ls => ls.map(T).map(t => t.args)) : [];
+    const r = once(`result(${c}, r(Head,Steps,Arts))`);
+    if (!r){
+      $("answer").innerHTML = `<div class="verdict"><div class="vhead">${HEAD}<div class="big">判定できませんでした</div></div><p class="hint">入力を確かめてください。</p></div>`;
+      return;
+    }
+    const ar = once(`answers(${c}, L)`);
+    const ans = Object.fromEntries((ar ? ar.L : []).map(T).map(t => t.args));
+    const steps = r.Steps.map(T).map(t => t.args).filter(([id]) => ans[id] !== undefined);
+    // 答えが2つ以上なら箇条書き、1つなら1文のまま（REVIEW_RULES A7）
+    const hr = once(`heads(${c}, L)`);
+    const hs = hr ? hr.L.map(String) : [];
+    const big = hs.length > 1 ? `<ul>${hs.map(h => `<li>${esc(h)}</li>`).join("")}</ul>` : esc(r.Head);
+    $("answer").innerHTML = `<div class="verdict"><div class="vhead">${HEAD}<div class="big">${big}</div></div>
+      ${steps.map(([id, title, s], i) => stepHTML("st-" + id, `${i + 1}　${title}`, s, ans[id])).join("")}
+      <p class="sec">根拠条文</p><p class="arts" id="arts">${r.Arts.length ? artsHTML(r.Arts) : "当てはまる条文はありません。"}</p>
+      ${trees.length ? `<p class="sec">なぜそうなるか（論理の木）</p>${trees.map((ls, i) => treeHTML(ls, i === 0)).join("")}` : ""}</div>`;
+  } catch(e){ $("answer").innerHTML = `<p class="hint">エラー：${esc(e.message)}</p>`; }
+}
+
+// 例のボタンは置かない（2026-12-09 ページを問いごとに分け、欄が1〜4個になったため。前の例20個はやめた）。
+// 初期表示は、選ぶ欄は1つ目の選択肢、入れる欄は DEFAULTS（build.py の FIELDS の既定）。日付の欄は「◯ヶ月前」の部品を通すので、.value に書いて表示を合わせる
+for (const [id, v] of Object.entries(DEFAULTS)) $(id).value = rdDef(v);   // 日付の既定は「20ヶ月前」の形でも書ける（rdDef）
+
+document.addEventListener("change", e => { if (e.target.closest("#slots")) ask(); });
+document.addEventListener("input", e => { if (e.target.matches("#slots input")) ask(); });
+document.addEventListener("click", e => {
+  const b = e.target.closest("button"); if (!b) return;
+  if (b.dataset.art && pl){
+    const host = b.closest(".tr") || b.closest("li") || b.parentElement, nx = host.nextElementSibling;
+    if (nx && nx.classList.contains("lawtext") && nx.dataset.for === b.dataset.art) nx.remove();
+    else { host.insertAdjacentHTML("afterend", lawHTML(b.dataset.art)); host.nextElementSibling.dataset.for = b.dataset.art; }
+  }
+});
+
+if (typeof SWIPL === "function") boot();
+else { $("status").classList.add("err"); $("status").querySelector("span").textContent = "Prolog（swipl-wasm）を読み込めませんでした。"; $("answer").innerHTML = `<p class="loading err">Prolog（swipl-wasm）を読み込めませんでした。ページを再読み込みしてください。</p>`; }
+</script>

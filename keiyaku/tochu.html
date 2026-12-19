@@ -1,0 +1,997 @@
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="description" content="期間の決まりのある労働契約（1年契約など）の期間の途中で、解雇されたとき（解雇すると言われたときを含む）、契約期間が満了するまでの間の解雇が、禁じられるかを、労働契約法の第17条1項から条文番号つきでPrologが判定します。">
+<title>期間の決まりのある労働契約で、期間の途中の解雇は禁じられる？｜労働契約法：懲戒・解雇・雇止め・無期転換のルールを判定</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=BIZ+UDPMincho:wght@700&family=BIZ+UDPGothic:wght@400;700&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+/* 見た目の方針：道路交通法版（自転車の青切符）・公選法版と同じ書式感に統一。
+   色は 墨・青・赤 の3つ（論理の木の かつ=青／または=橙 はそのまま）。角丸なし・影なし・罫線で区切る。 */
+:root{
+  --bg:#ffffff; --paper:#ffffff; --ink:#141414; --muted:#5b5b5b; --line:#141414; --hair:#cccccc; --soft:#ececec;
+  --blue:#1c3f94; --red:#c4161c; --q-soft:#dfe5f3;
+  --and:#1f5fb4; --or:#d0650a; --yk:#6b5a1e; --field:#fff;
+  --ok:#1e7344; --ng:#c4161c;
+  --f-body:"BIZ UDPGothic","Hiragino Sans","Yu Gothic",sans-serif;
+  --f-law:"BIZ UDPMincho","Hiragino Mincho ProN","Yu Mincho",serif;
+  --f-mono:"IBM Plex Mono",ui-monospace,Menlo,monospace;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#101112; --paper:#17191b; --ink:#ecebe6; --muted:#a3a29c; --line:#ecebe6; --hair:#34373a; --soft:#222528;
+  --blue:#7d9cf0; --red:#ff6b62; --q-soft:#1d2840;
+  --and:#7fb0f0; --or:#f2a65a; --yk:#d8c27a; --field:#0b0c0d;
+  --ok:#6fcf98; --ng:#f0867c; color-scheme:dark}}
+*{box-sizing:border-box}
+[hidden]{display:none !important}
+body{background:var(--bg);color:var(--ink);font-family:var(--f-body);font-size:15px;line-height:1.7;margin:0}
+body::before{content:"";display:block;height:8px;background:linear-gradient(90deg,var(--blue) 0 33.4%,var(--ink) 33.4% 66.7%,var(--red) 66.7%)}
+.wrap{max-width:1040px;margin:0 auto;padding-inline:20px;padding-block:22px 80px;display:grid;grid-template-columns:minmax(0,1fr);gap:34px}
+h1{font-family:var(--f-body);margin:0}
+p{margin:0}
+.hint{color:var(--muted);font-size:.84rem}
+a{color:var(--blue)}
+:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+
+/* ── 頭 ── */
+.mast{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:0 28px;border-bottom:3px solid var(--line);padding-bottom:18px}
+h1{grid-column:1;grid-row:1;font-size:clamp(2.4rem,9vw,4.8rem);line-height:1.02;letter-spacing:-.03em;font-weight:700}
+h1 .ao{color:var(--blue);display:inline-block}
+.lead{grid-column:1;margin-top:14px;font-size:1rem;font-weight:700}
+.judge-plate{grid-column:2;grid-row:1 / span 2;align-self:end;display:grid;grid-template-columns:auto auto;align-items:center;border:2px solid var(--line);background:var(--paper)}
+.judge-plate .jp-k{grid-column:1 / -1;font-size:.7rem;letter-spacing:.3em;padding:2px 8px;background:var(--ink);color:var(--paper)}
+.judge-plate img{width:64px;height:64px;object-fit:contain;border-right:1px solid var(--line);display:block}
+.judge-plate .jp-v{padding:0 14px;font-weight:700;font-size:1.15rem;line-height:1.3}
+.judge-plate .jp-v small{display:block;font-weight:400;font-size:.72rem;color:var(--muted)}
+.caution{grid-column:1 / -1;margin-top:16px;display:flex;border:1.5px solid var(--red);background:var(--paper);font-size:.88rem;line-height:1.6}
+.caution b{flex:0 0 auto;background:var(--red);color:#fff;padding:8px 12px;letter-spacing:.2em;display:flex;align-items:center}
+.caution span{padding:8px 12px}
+.caution .aboutlink{margin-left:.6em;font-weight:700;white-space:nowrap}
+@media (max-width:640px){
+  .mast{grid-template-columns:minmax(0,1fr)}
+  .judge-plate{grid-column:1;grid-row:auto;justify-self:start;margin-top:14px}
+}
+.techline{display:flex;flex-wrap:wrap;gap:4px 16px;font-family:var(--f-mono);font-size:.74rem;letter-spacing:.04em;border-top:1px solid var(--line);padding-top:8px}
+.loading{color:var(--muted);font-size:.9rem;border:2px dashed var(--hair);padding:18px}
+.loading.err{color:var(--red);border-color:var(--red)}
+.status{display:inline-flex;align-items:center;gap:6px}
+.status i{width:8px;height:8px;background:var(--muted)}
+.status.ready i{background:var(--blue)} .status.err i{background:var(--red)}
+.status.err{color:var(--red)}
+
+/* ── 入力 ── */
+.ask{display:grid;grid-template-columns:minmax(0,1fr);gap:18px}
+.sec-h{font-size:.74rem;font-family:var(--f-mono);letter-spacing:.08em;color:var(--muted);border-bottom:1px solid var(--line);padding-bottom:4px}
+.slots{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));border-top:2px solid var(--line);border-left:2px solid var(--line);background:var(--paper);counter-reset:slot}
+@media (max-width:600px){.slots{grid-template-columns:minmax(0,1fr)}}
+.slot{display:grid;grid-template-columns:minmax(0,1fr);align-content:start;min-width:0;background:var(--soft);border-right:2px solid var(--line);border-bottom:2px solid var(--line);counter-increment:slot}
+.slot label{font-size:.78rem;font-weight:700;color:var(--ink);padding:6px 10px 0;letter-spacing:.04em}
+.slot label::before{content:counter(slot) "　";font-family:var(--f-mono);font-weight:500;color:var(--muted)}
+.field{position:relative;display:block;margin:4px 10px 6px;border:2px solid var(--line);background:var(--field);min-width:0}
+.field::after{content:"▼";position:absolute;top:0;right:0;bottom:0;width:2.3rem;display:flex;align-items:center;justify-content:center;font-size:.72rem;background:var(--ink);color:var(--paper);pointer-events:none}
+.field select{appearance:none;-webkit-appearance:none;font:inherit;font-size:1rem;font-weight:700;line-height:1.4;color:var(--ink);background:transparent;border:0;border-radius:0;padding:7px 2.9rem 7px 10px;min-width:0;width:100%;cursor:pointer;text-overflow:ellipsis}
+.field select:focus-visible{outline:none}
+.field:hover{border-color:var(--blue)} .field:hover::after{background:var(--blue);color:#fff}
+.field:focus-within{outline:3px solid var(--blue);outline-offset:1px}
+.field select option,.field select optgroup{background:var(--paper);color:var(--ink)}
+.slot .desc{font-size:.74rem;line-height:1.45;color:var(--muted);padding:0 10px 8px}
+.full-slot{grid-column:1 / -1}
+.qline{font-family:var(--f-mono);font-size:.78rem;color:var(--muted);padding:6px 0;border-top:1px dashed var(--hair);overflow-x:auto;white-space:nowrap}
+
+/* ── 判定 ── */
+.verdict{display:grid;gap:10px;border:2px solid var(--line);background:var(--paper);padding:0 18px 18px}
+.vhead{margin:0 -18px 6px;display:grid;grid-template-columns:auto minmax(0,1fr);align-items:stretch;border-bottom:2px solid var(--line);background:var(--ink);color:var(--paper)}
+.densuke-bubble{display:flex;align-items:center;border-right:2px solid var(--line);background:var(--paper)}
+.densuke-bubble img{flex:0 0 auto;width:56px;height:56px;object-fit:contain;display:block}
+.densuke-bubble .bubble-label{font-weight:700;font-size:.78rem;color:var(--ink);padding:0 12px 0 4px;white-space:nowrap}
+.vhead .big{font-weight:700;padding:12px 16px;display:flex;flex-wrap:wrap;align-items:center;gap:6px 14px;font-size:clamp(1.1rem,3.5vw,1.6rem);line-height:1.3}
+.vhead .big ul{margin:0;padding-left:1.2em;display:grid;gap:6px}
+@media (max-width:640px){
+  .vhead{grid-template-columns:minmax(0,1fr)}
+  .densuke-bubble{border-right:0;border-bottom:2px solid var(--line)}
+}
+.law{font-family:var(--f-mono);font-size:.8rem;background:transparent;border:1px solid var(--hair);padding:0 6px;white-space:nowrap}
+button.law{cursor:pointer;color:var(--blue);font:inherit;font-family:var(--f-mono);font-size:.78rem}
+button.law:hover{border-color:var(--blue)}
+.sec{margin-top:12px;font-size:.8rem;font-weight:700;letter-spacing:.06em;border-bottom:1px solid var(--line);padding-bottom:3px}
+.step.off{color:var(--muted)}
+.flow{margin:0;padding-left:1.2em}
+.arts{line-height:2}
+.tree{margin-top:6px;font-size:.88rem}
+.tree .tr{display:flex;align-items:stretch}
+.tree .pc{flex:0 0 1.15em;position:relative}
+.tree .pc.rv::before,.tree .pc.rt::before,.tree .pc.rl::before{content:"";position:absolute;left:1.35em;top:0;bottom:0;border-left:1.5px solid var(--muted);opacity:.6}
+.tree .pc.rl::before{bottom:auto;height:.95em}
+.tree .pc.rt::after,.tree .pc.rl::after{content:"";position:absolute;left:1.35em;top:.95em;width:.5em;border-top:1.5px solid var(--muted);opacity:.6}
+.tree .m{flex:0 0 auto;font-weight:700;min-width:1.2em;text-align:right;padding-top:2px}
+.tree .m.ok{color:var(--ok)} .tree .m.info{color:var(--muted)}
+.tree .t{flex:1 1 auto;min-width:10em;overflow-wrap:anywhere;padding:2px 0 3px 3px}
+.tree .t.top{font-weight:700}
+.tree-wrap{overflow-x:auto;padding-bottom:4px}
+.conn{display:block;margin-top:2px;font-size:.8rem;color:var(--muted);font-weight:400}
+.tree .pc.o-and::before,.tree .pc.o-and::after{border-color:var(--and);border-width:2.5px;opacity:1}
+.tree .pc.o-or::before,.tree .pc.o-or::after{border-color:var(--or);border-width:2.5px;opacity:1}
+.c-and{color:var(--and)} .c-or{color:var(--or)}
+.sw{display:inline-block;width:1.4em;height:0;vertical-align:middle;margin:0 3px 0 6px}
+.sw.and{border-top:2.5px solid var(--and)} .sw.or{border-top:2.5px solid var(--or)}
+.m.and,.m.or{display:inline-block;font-size:.72rem;font-weight:700;line-height:1.5;padding:0 6px;white-space:nowrap}
+.m.and{color:var(--and);border:2px solid var(--and)} .m.or{color:var(--or);border:2px solid var(--or)}
+.tree .t.and,.tree .t.or{color:var(--muted);font-size:.84rem}
+.legend{font-size:.8rem;color:var(--muted);margin:4px 0 2px}
+.lawtext{background:var(--bg);border-top:1px solid var(--line);border-bottom:1px solid var(--line);padding:10px 12px;font-family:var(--f-law);font-size:.88rem;line-height:1.85;margin:4px 0 6px}
+.lawtext h4{margin:0 0 4px;font-size:.9rem}
+.lawtext p{margin:0 0 4px}
+.lawtext .hint{font-family:var(--f-body)}
+.lawtext .hit{background:var(--q-soft)}
+.lawtext .it{padding-left:1.2em}
+.yk{display:inline-block;font-size:.72rem;font-weight:700;line-height:1.5;padding:0 7px;white-space:nowrap;vertical-align:middle;color:var(--yk);border:1.5px dashed var(--yk)}
+.disclaimer-inline{margin-top:10px;font-size:.78rem;color:var(--muted);border-top:1px solid var(--hair);padding-top:8px;line-height:1.65}
+
+/* ── 付録（about.html 共通スタイル）── */
+.appendix{display:grid;border-top:3px solid var(--line)}
+details.box{border-bottom:1px solid var(--line)}
+details.box[open]{padding-bottom:16px}
+details.box > summary{cursor:pointer;font-weight:700;list-style:none;padding:12px 0;display:flex;gap:12px;align-items:baseline}
+details.box > summary::-webkit-details-marker{display:none}
+details.box > summary::before{content:"＋";font-family:var(--f-mono);color:var(--blue);flex:0 0 auto}
+details.box[open] > summary::before{content:"－"}
+summary{cursor:pointer;font-weight:700}
+.scope{font-size:.86rem;line-height:1.75;display:grid;gap:8px;max-width:76ch}
+.scope a{color:var(--blue);overflow-wrap:anywhere}
+.cover-ch{margin-top:10px}
+.cover-ch h4{margin:0 0 4px;font-size:.84rem;font-weight:700;display:flex;gap:8px;flex-wrap:wrap;align-items:baseline}
+.cover-ch h4 span{font-weight:400;color:var(--muted);font-size:.78rem}
+.cells{display:flex;flex-wrap:wrap;gap:2px}
+.cell{display:inline-block;width:13px;height:13px;border:1px solid var(--hair);background:var(--paper);vertical-align:middle;cursor:pointer;padding:0}
+.cell.u1{background:var(--blue);border-color:var(--blue)}
+.cell.u2{background:repeating-linear-gradient(45deg,var(--soft),var(--soft) 2px,var(--paper) 2px,var(--paper) 4px)}
+.cover-total{font-weight:700;margin-top:6px}
+#cover-pick{margin-top:8px}
+.srcfile{margin-top:6px}
+.srcfile summary{font-weight:400;font-family:var(--f-mono);font-size:.84rem}
+.tbl{overflow-x:auto;margin-top:10px}
+table{border-collapse:collapse;font-size:.85rem;width:100%;border-top:2px solid var(--line)}
+th,td{padding:5px 8px;border-bottom:1px solid var(--hair);text-align:left;white-space:nowrap;vertical-align:top}
+th{color:var(--muted);font-weight:400;font-size:.78rem}
+textarea{width:100%;min-height:4rem;font-family:var(--f-mono);font-size:.8rem;background:var(--paper);color:var(--ink);border:1px solid var(--line);padding:8px;margin-top:8px}
+pre{font-family:var(--f-mono);font-size:.76rem;background:var(--paper);border:1px solid var(--line);padding:10px;overflow:auto;max-height:24rem;margin:8px 0 0;white-space:pre-wrap;word-break:break-all}
+.btn{font:inherit;font-size:.85rem;cursor:pointer;border:2px solid var(--ink);background:var(--ink);color:var(--paper);padding:4px 16px;font-weight:700;margin-top:6px}
+.foot{font-size:.78rem;color:var(--muted);max-width:76ch}
+
+/* ── 別ページ about.html ── */
+.wrap.about{max-width:1040px;grid-template-columns:minmax(0,1fr)}
+.mast.sub{display:block}
+.mast.sub h1{font-size:clamp(1.9rem,7vw,2.8rem);line-height:1.15;margin-top:6px}
+.mast.sub .lead{margin-top:10px}
+.backlink{font-size:.88rem;font-weight:700}
+.backlink a{text-decoration:none;border-bottom:1px solid currentColor}
+.wrap > .backlink{margin-bottom:-22px}
+
+/* ── 問いごとのページ（2026-12-09 REVIEW_RULES A8）── */
+.mast h1.page{font-size:clamp(1.4rem,5.2vw,2.1rem);line-height:1.35;letter-spacing:0;word-break:auto-phrase;text-wrap:pretty}
+.lead .toi{border-bottom:2px solid var(--blue)}
+ul.toi-list{grid-column:1;margin:6px 0 0;padding-left:1.4em;font-weight:700;display:grid;gap:2px}
+
+/* ── 問いの一覧 index.html ── */
+.pages{display:grid;border-top:3px solid var(--line)}
+.pages .pg{border-bottom:1px solid var(--line);padding:12px 0}
+.pages .pg h2{margin:0;font-size:1.05rem}
+.pages .pg ul{margin:4px 0 0;padding-left:1.4em;font-size:.9rem}
+/* ── 「？」の欄（_shared/hole.css。各本の build.py が template.html の「/* __HOLE_CSS__ *\/」に差し込む。2026-12-16 #170）──
+   見た目は青切符版（青切符の本の template.html の .slot.q・.want・.rows・.more）にそろえる（REVIEW_RULES E3）。左だけの色線は使わない（E1） */
+.slot.q{background:var(--blue)}
+.slot.q label,.slot.q label::before,.slot.q .desc{color:#fff}
+.slot.q .field{border-color:#fff}
+.slot.q .field select{color:var(--blue)}
+.slot.q .field::after{background:#fff;color:var(--blue)}
+.want{display:flex;flex-wrap:wrap;gap:10px;align-items:center;font-size:.88rem}
+.want .seg{display:inline-flex;flex-wrap:wrap;border:2px solid var(--line)}
+.want button{font:inherit;font-size:.85rem;cursor:pointer;border:0;background:transparent;color:var(--ink);padding:4px 14px;text-align:left}
+.want button + button{border-left:2px solid var(--line)}
+.want button[aria-pressed="true"]{background:var(--ink);color:var(--paper);font-weight:700}
+.results{display:grid;gap:10px;border:2px solid var(--line);background:var(--paper);padding:0 18px 18px}
+.vhead .count{font-weight:700;padding:12px 16px;display:flex;flex-wrap:wrap;align-items:center;font-size:1rem;line-height:1.4}
+.rows{list-style:none;margin:0;padding:0;display:grid}
+.rows li{border-bottom:1px solid var(--hair)}
+.rows .hrow{font:inherit;width:100%;text-align:left;cursor:pointer;border:0;background:transparent;color:var(--ink);padding:9px 0;display:grid;gap:2px}
+.rows .hrow:hover .what{text-decoration:underline}
+.rows .what{font-weight:700;min-width:0;overflow-wrap:anywhere}
+.rows .what .v{color:var(--blue)}
+.rows .to{font-size:.84rem;color:var(--muted);min-width:0;overflow-wrap:anywhere}
+.more{font:inherit;font-size:.85rem;cursor:pointer;border:2px solid var(--line);background:transparent;color:var(--ink);padding:5px 16px;justify-self:start;font-weight:700}
+
+</style>
+
+<div class="wrap">
+  <p class="backlink"><a href="index.html" id="tolist">← 解雇と労働契約の問いの一覧</a></p>
+  <header class="mast">
+    <h1 class="page">期間の決まりのある労働契約で、期間の途中の解雇は禁じられる？</h1>
+    <div class="judge-plate"><span class="jp-k">判定</span><img src="densuke_icon.svg" width="64" height="64" alt="でんすけのアイコン"><span class="jp-v">でんすけ<small>秘書AI</small></span></div>
+    <p class="lead">期間の決まりのある労働契約（1年契約など）の期間の途中で、解雇されたとき（解雇すると言われたときを含む）、起きた事実を選ぶと、でんすけが労働契約法の第17条1項から、<span class="toi">契約期間が満了するまでの間の解雇が、禁じられるか</span>を判定します。</p>
+    <p class="caution" role="note"><b>注意</b><span>条文をルールにして、論理的にそのまま演算した結果です。労働基準監督署や裁判所の判断とは異なる場合があります。<a class="aboutlink" href="about.html">収録範囲・仕組み →</a></span></p>
+  </header>
+
+  <section class="ask">
+    <!-- 欄は、このページの全部の問いの答えに効くものだけ（REVIEW_RULES A8）。いつも全部を出し、出し消ししない（C5）。
+         欄と選択肢は build.py が schema.pl の ページの欄/2・欄の値/2 と build.py の FIELDS から作る。並びは ページの欄/2 の並び -->
+    <div class="slots" id="slots">
+      <div class="slot full-slot" id="s-kyam"><label for="kyam">期間の途中で解雇するしかない、やむを得ない事情があるか（あなたの考え）</label><span class="field"><select id="kyam">
+        <option value="いいえ">いいえ</option>
+        <option value="はい">はい</option>
+      </select></span></div>
+    </div>
+    <div class="qline" id="qline"></div>
+  </section>
+
+  <section id="answer" aria-live="polite"><p class="loading">でんすけが条文のルール（Prolog）を読み込んでいます…</p></section>
+
+  <p class="foot techline"><span>労働契約法／ Prolog</span><span class="status" id="status"><i></i><span>Prologを読み込み中…</span></span></p>
+  <p class="foot" id="foot">e-Gov法令検索の労働契約法の本則のうち、第2条・第6条〜第21条の原文をルールにしたものです。労働契約法の条文は2026年11月4日までに取得した版で、それ以後の改正と、公布済みで施行前の改正は読んでいません。</p>
+</div>
+
+<script type="text/prolog" data-name="schema.pl">% schema.pl — 労働契約法のProlog 共通の型・ページ・欄・問い・木の部品
+%
+% 2026-12-09 問いごとのページに分けた（REVIEW_RULES A8。依頼書 ../task_beaver_a8_split_1209.md。見本は chintai-prolog、形は kaiko-prolog の 12/9 版と同じ）。
+%   1ページの欄は、そのページの問いの答えに効くものだけにする。ある問いにしか効かない欄があれば、その問いは別のページにする。
+%   どのページも、上部の説明に挙げた問いの答えが、どの入力でも1行ずつ必ず出る（答えの無い問いを説明に書かない）。
+%   前の版（27欄の ctx/27 を1ページに並べ、4つの話の段を同じ入力で全部当てた版）は agents/beaver/workspace/keiyaku_split_1209_bak/ に控えた。
+%   前の版の頭の欄（解雇された・懲戒を受けた・出向を命じられた・就業規則がある・変えられた・断られた など）は、ページの前提にして欄から外した。
+%   前の版の 船員（3の欄）は、どのページでも前提を「船員法の適用を受ける船員ではない」にして外した（船員法を読まないので、
+%   船員の答えは条文で決まらない。about の (x)）。前の版の組み合わせなし ア・イ・ウ1〜3 は、前提にした値と組めなくなり無くなった。
+%   問い×欄の表は NOTES.md の「問い×欄の表」。
+%
+% 入力：in(ページ, 値のリスト)。値の並びは ページの欄/2 の欄の並び（画面の欄の番号）と同じ。
+%   例：in(yatoi, [一号, まで, 行き過ぎ])
+%
+% 書き方のきまり：
+%   ・条番号は '19条' '19条1号' '18条1項' のような原子。項が1つの条は項の番号を付けない。ただし書・本文は原文の表の行にせず、木の文の中に書く（表は項と号まで）。
+%   ・ルールの中で範囲の外の条を、原子の先頭に条番号を置く形で書かない。書くと build.py が使う条に数える。
+%   ・答えは 答え(問い, C, 段(状態, 木の文, 条のリスト), 答えの文)。どの入力でも1つだけ立つ（rules の各ファイルで ! を置く）。
+%   ・木は t(種類, 文, 条, 子のリスト)。種類 = ok | and | or | info
+%   ・アプリの約束事の行は 条 を '@約束事' にする。
+
+:- use_module(library(lists)).
+:- use_module(library(apply)).
+
+%% ---- ページ（並びは index.html の並び。条の順）----
+% ページ(id, 名前)。id を keiyaku にすると前の1ページ版（web の keiyaku）を上書きするので使わない（build.py で止める）
+ページ(dai7, '労働契約を結ぶとき、労働条件は就業規則の定めどおりになる？').
+ページ(henko, '合意なく就業規則を不利に変えられたら、労働条件は変更後の規則どおりになる？').
+ページ(dai12, '就業規則と違う労働条件を個別に決めたら、その労働条件は無効になる？').
+ページ(hansuru, '就業規則の定めは、法令や労働協約に反していて労働契約に適用されない？').
+ページ(shukko, '会社が命じた出向は無効になる？').
+ページ(chokai, '会社から受けた懲戒処分は無効になる？').
+ページ(kaiko, '期間の決まりのない労働契約での解雇は無効になる？').
+ページ(tochu, '期間の決まりのある労働契約で、期間の途中の解雇は禁じられる？').
+ページ(tsusan, '有期契約から無期契約への転換の申込みを、会社は承諾したとみなされる？').
+ページ(kuhaku, '有期契約の間に空白があっても、空白より前の契約期間は通算される？').
+ページ(yatoi, '有期契約の更新を断られても、会社は更新などの申込みを承諾したとみなされる？').
+ページ(tekiyo, 'この人や契約は、労働契約法の適用から除かれる？').
+
+% ページの欄(ページ, 欄のリスト)。どの欄も、そのページの問いの答えに効く（NOTES.md の問い×欄の表）
+ページの欄(dai7, [合理, 周知, 個別]).
+ページの欄(henko, [変周知, 変合理, 不変]).
+ページの欄(dai12, [個別条件]).
+ページの欄(hansuru, [反する]).
+ページの欄(shukko, [濫用]).
+ページの欄(chokai, [懲戒の重さ]).
+ページの欄(kaiko, [解雇の重さ]).
+ページの欄(tochu, [事由]).
+ページの欄(tsusan, [通算, 転換]).
+ページの欄(kuhaku, [空白]).
+ページの欄(yatoi, [事情, 更新, 拒絶]).
+ページの欄(tekiyo, [働く先, 親族]).
+
+% 問い(ページ, 問いのid, 問いの文)。ページの上部の説明に、この文をそのまま並べる（build.py が読む）
+問い(dai7, dai7, '労働契約の内容が、就業規則で定める労働条件によるか').
+問い(henko, henko, '労働条件が、変更後の就業規則によるか').
+問い(dai12, dai12, '個別に決めた労働条件が、無効になるか').
+問い(hansuru, hansuru, '就業規則の定めが、第13条で第7条・第10条・第12条の適用を除かれるか').
+問い(shukko, shukko, '出向の命令が、無効になるか').
+問い(chokai, chokai, '懲戒が、無効になるか').
+問い(kaiko, kaiko, '解雇が、無効になるか').
+問い(tochu, tochu, '契約期間が満了するまでの間の解雇が、禁じられるか').
+問い(tsusan, tsusan, '使用者が、無期転換の申込みを承諾したものとみなされるか').
+問い(kuhaku, kuhaku, '空白より前の契約期間が、通算契約期間に入るか').
+問い(yatoi, yatoi, '使用者が、更新か新しい契約の申込みを承諾したものとみなされるか').
+問い(tekiyo, tekiyo, '労働契約法の適用が、第21条で除かれるか').
+
+%% ---- 欄の値（並びは画面の option の並び。先頭が初期表示）----
+欄の値(合理, [はい, いいえ]).                        % 7条「合理的な労働条件が定められている就業規則」（あなたの考え）
+欄の値(周知, [はい, いいえ]).                        % 7条「就業規則を労働者に周知させていた」
+欄の値(個別, [決めていない, 良い, 悪い]).            % 7条ただし書「就業規則の内容と異なる労働条件を合意していた部分」「第十二条に該当する場合を除き」。良い＝同じかそれより良い
+欄の値(変周知, [はい, いいえ]).                      % 10条「変更後の就業規則を労働者に周知させ」
+欄の値(変合理, [はい, いいえ]).                      % 10条「就業規則の変更が…合理的なものであるとき」（あなたの考え）
+欄の値(不変, [ない, 良い, 悪い]).                    % 10条ただし書「就業規則の変更によっては変更されない労働条件として合意していた部分」「第十二条に該当する場合を除き」
+欄の値(個別条件, [良い, 悪い]).                      % 12条「就業規則で定める基準に達しない労働条件を定める労働契約」
+欄の値(反する, [ない, ある]).                        % 13条「就業規則が法令又は労働協約に反する場合」（あなたの考え）
+欄の値(濫用, [いいえ, はい]).                        % 14条「その権利を濫用したものと認められる場合」（あなたの考え）
+欄の値(懲戒の重さ, [釣り合う, 重すぎる]).            % 15条「客観的に合理的な理由を欠き、社会通念上相当であると認められない場合」（あなたの考え）
+欄の値(解雇の重さ, [釣り合う, 重すぎる]).            % 16条「客観的に合理的な理由を欠き、社会通念上相当であると認められない場合」（あなたの考え）
+欄の値(事由, [いいえ, はい]).                        % 17条1項「やむを得ない事由がある場合」（あなたの考え）
+欄の値(通算, [五年未満, 五年, 超える, 一つ]).        % 18条1項「二以上の有期労働契約…の契約期間を通算した期間…が五年を超える」。一つ＝1つの契約だけで5年を超える
+欄の値(転換, [していない, まで, 後]).                % 18条1項「現に締結している有期労働契約の契約期間が満了する日までの間に…申込みをしたとき」
+欄の値(空白, [六月未満, 六月以上, 半分未満, 半分以上]). % 18条2項。六月は前の契約期間が通算1年以上、半分は1年未満のとき（半分は省令第2条の期間）
+欄の値(事情, [無い, 一号, 二号, 両方]).              % 19条1号・2号（あなたの考え）
+欄の値(更新, [していない, まで, 遅滞なく, 遅滞して]). % 19条「満了する日までの間に…更新の申込みをした場合又は…満了後遅滞なく…締結の申込みをした場合」
+欄の値(拒絶, [釣り合う, 行き過ぎ]).                  % 19条「客観的に合理的な理由を欠き、社会通念上相当であると認められないとき」（あなたの考え）
+欄の値(働く先, [民間, 公務員]).                      % 21条1項「国家公務員及び地方公務員」
+欄の値(親族, [いいえ, はい]).                        % 21条2項「使用者が同居の親族のみを使用する場合」
+
+%% ---- 入力の妥当性と欄の読み出し ----
+ctx_valid(in(P, Vs)) :-
+    atom(P), ページの欄(P, Ns), is_list(Vs),
+    length(Ns, N), length(Vs, N),
+    forall(nth1(I, Ns, K), ( nth1(I, Vs, V), 欄の値(K, Ws), memberchk(V, Ws) )).
+
+欄(Name, in(P, Vs), V) :- ページの欄(P, Ns), nth1(I, Ns, Name), !, nth1(I, Vs, V).
+
+%% ---- 木の部品 ----
+規定(Art, W, t(ok, T, Art, [])) :- format(atom(T), '規定：~w', [W]).
+原文規定(Art, X) :- 原文(Art, W), 規定(Art, W, X).
+約束(X, t(ok, X, '@約束事', [])).
+% 子が無ければ文だけの行、子が1つなら「かつ」の節を置かず、その子を直に下げる（「下の1つがすべて成り立つ必要がある」を出さない。REVIEW_RULES B6）
+すべて(Title, Art, [], t(ok, Title, Art, [])) :- !.
+すべて(Title, Art, [X], t(ok, Title, Art, [X])) :- !.
+すべて(Title, Art, Kids, t(ok, Title, Art, [t(and, '次のすべてが成り立つ', '', Kids)])).
+
+%% ---- 木を平らにする ----
+ex_flat(t(K, X, Ar, Cs), D, [n(D, K, X, Ar) | Ls]) :-
+    D1 is D + 1, ex_flat_list(Cs, D1, Ls).
+ex_flat_list([], _, []).
+ex_flat_list([C|Cs], D, Ls) :-
+    ex_flat(C, D, L1), ex_flat_list(Cs, D, L2), append(L1, L2, Ls).
+</script>
+<script type="text/prolog" data-name="yakusoku_kihon.pl">% yakusoku/kihon.pl — アプリの約束事（労働契約法の条文にないもの）
+%
+%   ① 条の要件に当たらないとき、又はただし書で「この限りでない」とされるときは、条の結論が成り立たないと読み、否定の形で答える。
+%      2026-12-09 ページを問いごとに分けたとき、前の 当たらないの約束（「当たりません」の答えは反対の結論を言うものではない）と入れ替えた
+%      （説明に挙げた問いの答えが、どの入力でも1行ずつ出るようにするため。REVIEW_RULES A8。見本の chintai-prolog・kaiko-prolog と同じ読み）。
+%      解雇・懲戒・出向が有効かどうかは労働契約法だけでは決まらない、という断りは about の「範囲の外」に置いた（A5）。
+%   合理的か・周知させたか・権利の濫用か・やむを得ない事由か・更新を期待する合理的な理由か・遅滞なくかは、
+%   欄名や選択肢に「（あなたの考え）」と書くか事実として聞くので、約束事にしない（2026-11-24 案A。断り書きは about の「判定について」）。
+
+否定の約束(X) :-
+    約束('規則：条の要件に当たらないとき、又はただし書で「この限りでない」とされるときは、条の結論が成り立たないと読む', X).
+</script>
+<script type="text/prolog" data-name="rules_a_genbun.pl">% rules/a_genbun.pl — 判定に使う条文の原文（law/keiyaku.xml の本則のまま）
+%
+%   原文(条, 文)。test/page_test.mjs が XML を別に読み、全行が一字一句一致するかを確かめる。
+%   2文以上ある項は続けて1行にする（build.py の text() と同じ）。項の行に号の文は入れない。
+
+原文('2条1項', 'この法律において「労働者」とは、使用者に使用されて労働し、賃金を支払われる者をいう。').
+原文('2条2項', 'この法律において「使用者」とは、その使用する労働者に対して賃金を支払う者をいう。').
+原文('6条', '労働契約は、労働者が使用者に使用されて労働し、使用者がこれに対して賃金を支払うことについて、労働者及び使用者が合意することによって成立する。').
+原文('7条', '労働者及び使用者が労働契約を締結する場合において、使用者が合理的な労働条件が定められている就業規則を労働者に周知させていた場合には、労働契約の内容は、その就業規則で定める労働条件によるものとする。ただし、労働契約において、労働者及び使用者が就業規則の内容と異なる労働条件を合意していた部分については、第十二条に該当する場合を除き、この限りでない。').
+原文('8条', '労働者及び使用者は、その合意により、労働契約の内容である労働条件を変更することができる。').
+原文('9条', '使用者は、労働者と合意することなく、就業規則を変更することにより、労働者の不利益に労働契約の内容である労働条件を変更することはできない。ただし、次条の場合は、この限りでない。').
+原文('10条', '使用者が就業規則の変更により労働条件を変更する場合において、変更後の就業規則を労働者に周知させ、かつ、就業規則の変更が、労働者の受ける不利益の程度、労働条件の変更の必要性、変更後の就業規則の内容の相当性、労働組合等との交渉の状況その他の就業規則の変更に係る事情に照らして合理的なものであるときは、労働契約の内容である労働条件は、当該変更後の就業規則に定めるところによるものとする。ただし、労働契約において、労働者及び使用者が就業規則の変更によっては変更されない労働条件として合意していた部分については、第十二条に該当する場合を除き、この限りでない。').
+原文('11条', '就業規則の変更の手続に関しては、労働基準法（昭和二十二年法律第四十九号）第八十九条及び第九十条の定めるところによる。').
+原文('12条', '就業規則で定める基準に達しない労働条件を定める労働契約は、その部分については、無効とする。この場合において、無効となった部分は、就業規則で定める基準による。').
+原文('13条', '就業規則が法令又は労働協約に反する場合には、当該反する部分については、第七条、第十条及び前条の規定は、当該法令又は労働協約の適用を受ける労働者との間の労働契約については、適用しない。').
+原文('14条', '使用者が労働者に出向を命ずることができる場合において、当該出向の命令が、その必要性、対象労働者の選定に係る事情その他の事情に照らして、その権利を濫用したものと認められる場合には、当該命令は、無効とする。').
+原文('15条', '使用者が労働者を懲戒することができる場合において、当該懲戒が、当該懲戒に係る労働者の行為の性質及び態様その他の事情に照らして、客観的に合理的な理由を欠き、社会通念上相当であると認められない場合は、その権利を濫用したものとして、当該懲戒は、無効とする。').
+原文('16条', '解雇は、客観的に合理的な理由を欠き、社会通念上相当であると認められない場合は、その権利を濫用したものとして、無効とする。').
+原文('17条1項', '使用者は、期間の定めのある労働契約（以下この章において「有期労働契約」という。）について、やむを得ない事由がある場合でなければ、その契約期間が満了するまでの間において、労働者を解雇することができない。').
+原文('17条2項', '使用者は、有期労働契約について、その有期労働契約により労働者を使用する目的に照らして、必要以上に短い期間を定めることにより、その有期労働契約を反復して更新することのないよう配慮しなければならない。').
+原文('18条1項', '同一の使用者との間で締結された二以上の有期労働契約（契約期間の始期の到来前のものを除く。以下この条において同じ。）の契約期間を通算した期間（次項において「通算契約期間」という。）が五年を超える労働者が、当該使用者に対し、現に締結している有期労働契約の契約期間が満了する日までの間に、当該満了する日の翌日から労務が提供される期間の定めのない労働契約の締結の申込みをしたときは、使用者は当該申込みを承諾したものとみなす。この場合において、当該申込みに係る期間の定めのない労働契約の内容である労働条件は、現に締結している有期労働契約の内容である労働条件（契約期間を除く。）と同一の労働条件（当該労働条件（契約期間を除く。）について別段の定めがある部分を除く。）とする。').
+原文('18条2項', '当該使用者との間で締結された一の有期労働契約の契約期間が満了した日と当該使用者との間で締結されたその次の有期労働契約の契約期間の初日との間にこれらの契約期間のいずれにも含まれない期間（これらの契約期間が連続すると認められるものとして厚生労働省令で定める基準に該当する場合の当該いずれにも含まれない期間を除く。以下この項において「空白期間」という。）があり、当該空白期間が六月（当該空白期間の直前に満了した一の有期労働契約の契約期間（当該一の有期労働契約を含む二以上の有期労働契約の契約期間の間に空白期間がないときは、当該二以上の有期労働契約の契約期間を通算した期間。以下この項において同じ。）が一年に満たない場合にあっては、当該一の有期労働契約の契約期間に二分の一を乗じて得た期間を基礎として厚生労働省令で定める期間）以上であるときは、当該空白期間前に満了した有期労働契約の契約期間は、通算契約期間に算入しない。').
+原文('19条', '有期労働契約であって次の各号のいずれかに該当するものの契約期間が満了する日までの間に労働者が当該有期労働契約の更新の申込みをした場合又は当該契約期間の満了後遅滞なく有期労働契約の締結の申込みをした場合であって、使用者が当該申込みを拒絶することが、客観的に合理的な理由を欠き、社会通念上相当であると認められないときは、使用者は、従前の有期労働契約の内容である労働条件と同一の労働条件で当該申込みを承諾したものとみなす。').
+原文('19条1号', '当該有期労働契約が過去に反復して更新されたことがあるものであって、その契約期間の満了時に当該有期労働契約を更新しないことにより当該有期労働契約を終了させることが、期間の定めのない労働契約を締結している労働者に解雇の意思表示をすることにより当該期間の定めのない労働契約を終了させることと社会通念上同視できると認められること。').
+原文('19条2号', '当該労働者において当該有期労働契約の契約期間の満了時に当該有期労働契約が更新されるものと期待することについて合理的な理由があるものであると認められること。').
+原文('20条1項', '第十二条及び前章の規定は、船員法（昭和二十二年法律第百号）の適用を受ける船員（次項において「船員」という。）に関しては、適用しない。').
+原文('20条2項', '船員に関しては、第七条中「第十二条」とあるのは「船員法（昭和二十二年法律第百号）第百条」と、第十条中「第十二条」とあるのは「船員法第百条」と、第十一条中「労働基準法（昭和二十二年法律第四十九号）第八十九条及び第九十条」とあるのは「船員法第九十七条及び第九十八条」と、第十三条中「前条」とあるのは「船員法第百条」とする。').
+原文('21条1項', 'この法律は、国家公務員及び地方公務員については、適用しない。').
+原文('21条2項', 'この法律は、使用者が同居の親族のみを使用する場合の労働契約については、適用しない。').
+</script>
+<script type="text/prolog" data-name="rules_b_shobun.pl">% rules/b_shobun.pl — 出向・懲戒・解雇（第14条〜第17条第1項）
+%   ページ shukko・chokai・kaiko・tochu の答え
+%
+%   2026-12-09 問いごとのページに分けた（REVIEW_RULES A8）。どの入力でも答えが1つだけ立つ（最後の節は ! のあとの残り全部）。
+%   前の版（27欄を1ページに並べた版）は、5・8・10の欄（解雇された・懲戒を受けた・出向を命じられた）を見て段を並べ、
+%   4の欄（期間の決まり）で第16条と第17条第1項を振り分けていた。今は4つの条を別のページにした
+%   （6の欄は第16条に、7の欄は第17条第1項に、9の欄は第15条に、11の欄は第14条にしか効かないため）。
+%   前の版の8・10の欄の「決まりなし」（懲戒・出向を命じられる決まりが無い）は外し、ページの前提を「決まりがある」にした。
+%   第14条・第15条は「できる場合において」の定めで、できない場合の効力は書いていないので、条文で答えが決まらない（about の (o)）。
+%   前の版の 船員 は外した（第17条第1項は船員に適用されない〔第20条第1項〕が、船員法を読まないので答えが決まらない。about の (x)）。
+%   答え(問い, C, 段(状態, 木の文, 条のリスト), 答えの文)。g_hantei.pl の 答え/4 が振り分ける。答えの文に指示語（その・この・同項・当該 など）を置かない（A6）。
+%   木の文は、成り立った要件・欠けた要件を「◯◯で、（条）の「（条文の語）」に当たる」の形で書く（入力の言い直し・「という定め」を付けない。A2・B4）。
+
+%% ---- shukko：14条（出向の命令が、無効になるか）----
+% ページの前提は「使用者に出向を命じられ、会社には出向を命じられる決まり（就業規則や個別の合意など）があるとき」
+処分の答え(shukko, C, 段(出向無効, '出向の命令は、必要性や対象の人の選び方などの事情から見て行き過ぎで（あなたの考え）、14条の「その権利を濫用したものと認められる場合」に当たる', ['14条']), '出向の命令は無効になります') :-
+    欄(濫用, C, はい), !.
+% 行き過ぎではない：14条の要件に当たらない（約束事①で否定で読む）
+処分の答え(shukko, _, 段(出向外, '出向の命令は、必要性や対象の人の選び方などの事情から見て行き過ぎではなく（あなたの考え）、14条の「その権利を濫用したものと認められる場合」に当たらない', ['14条']), '出向の命令は無効になりません') :- !.
+
+%% ---- chokai：15条（懲戒が、無効になるか）----
+% ページの前提は「懲戒処分を受け、会社には就業規則などに懲戒できる決まりがあるとき」
+処分の答え(chokai, C, 段(懲戒無効, '懲戒は、理由が無いか処分が重すぎて（あなたの考え）、15条の「客観的に合理的な理由を欠き、社会通念上相当であると認められない場合」に当たる', ['15条']), '懲戒は無効になります') :-
+    欄(懲戒の重さ, C, 重すぎる), !.
+処分の答え(chokai, _, 段(懲戒外, '懲戒には誰が見てもうなずける理由があり、処分の重さも釣り合っていて（あなたの考え）、15条の「客観的に合理的な理由を欠き、社会通念上相当であると認められない場合」に当たらない', ['15条']), '懲戒は無効になりません') :- !.
+
+%% ---- kaiko：16条（解雇が、無効になるか）----
+% ページの前提は「期間の決まりのない労働契約で解雇されたとき」（期間のある契約の途中の解雇は tochu。第16条との関係は about の (b)）
+処分の答え(kaiko, C, 段(解雇無効, '解雇は、理由が無いか重すぎて（あなたの考え）、16条の「客観的に合理的な理由を欠き、社会通念上相当であると認められない場合」に当たる', ['16条']), '解雇は無効になります') :-
+    欄(解雇の重さ, C, 重すぎる), !.
+処分の答え(kaiko, _, 段(解雇外, '解雇には誰が見てもうなずける理由があり、解雇という重さも釣り合っていて（あなたの考え）、16条の「客観的に合理的な理由を欠き、社会通念上相当であると認められない場合」に当たらない', ['16条']), '解雇は無効になりません') :- !.
+
+%% ---- tochu：17条1項（契約期間が満了するまでの間の解雇が、禁じられるか）----
+% ページの前提は「期間の決まりのある労働契約（有期労働契約）の期間の途中で、使用者が労働者を解雇しようとするとき（解雇されたときを含む）」
+処分の答え(tochu, C, 段(途中禁止, '期間の途中で解雇するしかない事情は無く（あなたの考え）、17条1項の「やむを得ない事由がある場合でなければ」に当たり、使用者は契約期間が満了するまでの間、労働者を解雇することができない', ['17条1項']), '契約期間が満了するまでの間の解雇は、禁じられます') :-
+    欄(事由, C, いいえ), !.
+% やむを得ない事由がある：17条1項の禁止に当たらない（約束事①で否定で読む）
+処分の答え(tochu, _, 段(途中事由, '期間の途中で解雇するしかない事情があり（あなたの考え）、17条1項の「やむを得ない事由がある場合」に当たる', ['17条1項']), '契約期間が満了するまでの間の解雇は、禁じられません') :- !.
+</script>
+<script type="text/prolog" data-name="rules_c_shugyo.pl">% rules/c_shugyo.pl — 就業規則と労働条件（第7条・第9条・第10条・第12条・第13条）
+%   ページ dai7・henko・dai12・hansuru の答え
+%
+%   2026-12-09 問いごとのページに分けた（REVIEW_RULES A8）。どの入力でも答えが1つだけ立つ（最後の節は ! のあとの残り全部）。
+%   前の版（27欄を1ページに並べた版）は、12の欄（就業規則がある）・16の欄（反する定め）・17の欄（変えられた）を見て、
+%   第7条・第12条・第13条と第8条〜第10条の段を同じ入力で並べていた。今は4つの問いを別のページにした
+%   （13・14の欄は第7条に、18・19の欄は第9条・第10条に、16の欄は第13条にしか効かず、15の欄は第7条と第12条で効き方が違うため）。
+%   前の版の17の欄の「合意」（第8条）はどの入力でも同じ答えなので about の「入力で答えが変わらない条」へ、
+%   「不利でない」（第9条の禁止に当たらない、第10条は条文で決まらない）は about の (e) へ移し、henko の前提を「不利に変えられた」にした。
+%   前の版の 船員（第7条・第10条・第13条の読み替え、第12条の適用除外）は外した（船員法を読まないので答えが決まらない。about の (x)）。
+%   答え(問い, C, 段(状態, 木の文, 条のリスト), 答えの文)。g_hantei.pl の 答え/4 が振り分ける。答えの文に指示語を置かない（A6）。
+
+%% ---- dai7：7条（労働契約の内容が、就業規則で定める労働条件によるか）----
+% ページの前提は「職場に就業規則があり、労働者と使用者が労働契約を結ぶとき」
+% 合理的でないか、周知させていない：7条本文の要件に当たらない（約束事①で否定で読む。about の (g)）
+就業の答え(dai7, C, 段(七条欠く, M, ['7条']), '労働契約の内容は、就業規則で定める労働条件によりません') :-
+    第7条の欠けた語(C, W), !,
+    format(atom(M), '~wので、7条本文の「使用者が合理的な労働条件が定められている就業規則を労働者に周知させていた場合」に当たらない', [W]).
+就業の答え(dai7, C, 段(七条, '就業規則の労働条件は合理的で（あなたの考え）、契約を結んだとき働く人が見られるようにしていたので、7条本文の「使用者が合理的な労働条件が定められている就業規則を労働者に周知させていた場合」に当たる。就業規則と違う条件を個別に決めた部分は無い', ['7条']), '労働契約の内容は、就業規則で定める労働条件によります') :-
+    欄(個別, C, 決めていない), !.
+% 同じかそれより良い条件を個別に決めた：7条ただし書の「この限りでない」（読みは about の (i)）
+就業の答え(dai7, C, 段(七条良い, '7条本文の「使用者が合理的な労働条件が定められている就業規則を労働者に周知させていた場合」に当たる。就業規則と同じかそれより良い条件を個別に決めた部分は、7条ただし書の「就業規則の内容と異なる労働条件を合意していた部分」に当たり、「第十二条に該当する場合」ではないので、ただし書の「この限りでない」に当たる', ['7条']), '個別に決めた部分を除き、労働契約の内容は、就業規則で定める労働条件によります') :-
+    欄(個別, C, 良い), !.
+% 就業規則より悪い条件を個別に決めた：7条ただし書の「第十二条に該当する場合を除き」でただし書に当たらず、本文による
+就業の答え(dai7, _, 段(七条悪い, '7条本文の「使用者が合理的な労働条件が定められている就業規則を労働者に周知させていた場合」に当たる。就業規則より悪い条件を個別に決めた部分は、12条の「就業規則で定める基準に達しない労働条件」に当たり、7条ただし書の「第十二条に該当する場合を除き」により、ただし書に当たらない', ['7条', '12条']), '労働契約の内容は、個別に決めた部分も含めて、就業規則で定める労働条件によります') :- !.
+
+第7条の欠けた語(C, '就業規則の労働条件は合理的ではなく（あなたの考え）、契約を結んだとき就業規則を働く人が見られるようにもしていなかった') :-
+    欄(合理, C, いいえ), 欄(周知, C, いいえ), !.
+第7条の欠けた語(C, '就業規則の労働条件は合理的ではなかった（あなたの考え）') :- 欄(合理, C, いいえ), !.
+第7条の欠けた語(C, '契約を結んだとき、就業規則を働く人が見られるようにしていなかった') :- 欄(周知, C, いいえ), !.
+
+%% ---- henko：9条・10条（労働条件が、変更後の就業規則によるか）----
+% ページの前提は「本人が合意しないまま、使用者が就業規則を変えて、労働条件を不利に変えられたとき」
+% 周知させていないか、合理的でない：10条本文に当たらず、9条本文の禁止による（9条ただし書の「次条の場合」に当たらない。about の (k)）
+就業の答え(henko, C, 段(変更不可, M, ['9条', '10条']), '労働条件は、変更後の就業規則によりません') :-
+    第10条の欠けた語(C, W), !,
+    format(atom(M), '~wので、10条本文の「変更後の就業規則を労働者に周知させ、かつ、就業規則の変更が…合理的なものであるとき」に当たらず、9条ただし書の「次条の場合」にも当たらない。9条本文の「使用者は、労働者と合意することなく、就業規則を変更することにより、労働者の不利益に労働契約の内容である労働条件を変更することはできない」に当たる', [W]).
+就業の答え(henko, C, 段(変更後, '変えた後の就業規則を働く人が見られるようにし、就業規則の変え方も合理的で（あなたの考え）、10条本文の「変更後の就業規則を労働者に周知させ、かつ、就業規則の変更が…合理的なものであるとき」に当たる。「就業規則の変更によっては変更されない労働条件として合意していた部分」は無い', ['10条']), '労働条件は、変更後の就業規則によります') :-
+    欄(不変, C, ない), !.
+% 変えないと決めた部分が同じかそれより良い：10条ただし書の「この限りでない」（読みは about の (i)）
+就業の答え(henko, C, 段(不変良い, '10条本文の「変更後の就業規則を労働者に周知させ、かつ、就業規則の変更が…合理的なものであるとき」に当たる。就業規則が変わっても変えないと、就業規則と同じかそれより良い条件を個別に決めた部分は、10条ただし書の「就業規則の変更によっては変更されない労働条件として合意していた部分」に当たり、「第十二条に該当する場合」ではないので、ただし書の「この限りでない」に当たる', ['10条']), '変えないと個別に決めた部分を除き、労働条件は、変更後の就業規則によります') :-
+    欄(不変, C, 良い), !.
+% 変えないと決めた部分が就業規則より悪い：10条ただし書の「第十二条に該当する場合を除き」でただし書に当たらず、本文による（基準の読みは about の (l)）
+就業の答え(henko, _, 段(不変悪い, '10条本文の「変更後の就業規則を労働者に周知させ、かつ、就業規則の変更が…合理的なものであるとき」に当たる。就業規則が変わっても変えないと個別に決めた部分は、就業規則より悪い条件で、12条の「就業規則で定める基準に達しない労働条件」に当たり、10条ただし書の「第十二条に該当する場合を除き」により、ただし書に当たらない', ['10条', '12条']), '労働条件は、変えないと個別に決めた部分も含めて、変更後の就業規則によります') :- !.
+
+第10条の欠けた語(C, '変えた後の就業規則を働く人が見られるようにしておらず、就業規則の変え方も合理的ではない（あなたの考え）') :-
+    欄(変周知, C, いいえ), 欄(変合理, C, いいえ), !.
+第10条の欠けた語(C, '変えた後の就業規則を、働く人が見られるようにしていない') :- 欄(変周知, C, いいえ), !.
+第10条の欠けた語(C, '就業規則の変え方は合理的ではない（あなたの考え）') :- 欄(変合理, C, いいえ), !.
+
+%% ---- dai12：12条（個別に決めた労働条件が、無効になるか）----
+% ページの前提は「職場に就業規則があり、就業規則と違う労働条件を個別に決めたとき」
+就業の答え(dai12, C, 段(基準未満, '個別に決めた労働条件は就業規則より悪く、12条の「就業規則で定める基準に達しない労働条件を定める労働契約」に当たる', ['12条']), '就業規則で定める基準に達しない部分は無効になり、就業規則で定める基準によります') :-
+    欄(個別条件, C, 悪い), !.
+就業の答え(dai12, _, 段(基準以上, '個別に決めた労働条件は就業規則と同じかそれより良く、12条の「就業規則で定める基準に達しない労働条件を定める労働契約」に当たらない', ['12条']), '個別に決めた労働条件は、無効になりません') :- !.
+
+%% ---- hansuru：13条（就業規則の定めが、第13条で第7条・第10条・第12条の適用を除かれるか）----
+% ページの前提は「職場に就業規則があるとき」。「適用を受ける労働者」かは欄で聞かず、木の文に条件として書く（about の (m)）
+就業の答え(hansuru, C, 段(反する, '就業規則に法令や労働協約に反する定めがあり（あなたの考え）、13条の「就業規則が法令又は労働協約に反する場合」に当たる。適用が除かれるのは、反する法令や労働協約の適用を受ける労働者との労働契約', ['13条']), '就業規則のうち法令や労働協約に反する部分は、第7条・第10条・第12条の適用を除かれます') :-
+    欄(反する, C, ある), !.
+就業の答え(hansuru, _, 段(反しない, '就業規則に法令や労働協約に反する定めは無く（あなたの考え）、13条の「就業規則が法令又は労働協約に反する場合」に当たらない', ['13条']), '就業規則の定めは、第7条・第10条・第12条の適用を除かれません') :- !.
+</script>
+<script type="text/prolog" data-name="rules_d_yuki.pl">% rules/d_yuki.pl — 期間のある契約の無期転換と雇止め（第18条・第19条）
+%   ページ tsusan・kuhaku・yatoi の答え
+%
+%   2026-12-09 問いごとのページに分けた（REVIEW_RULES A8）。どの入力でも答えが1つだけ立つ（最後の節は ! のあとの残り全部）。
+%   前の版（27欄を1ページに並べた版）は、21〜23の欄（無期転換）と24の欄（雇止め）を見て、第18条第2項・第18条第1項・第19条の段を同じ入力で並べていた。
+%   今は3つの問いを別のページにした（21・23の欄は第18条第1項に、22の欄は第18条第2項に、25〜27の欄は第19条にしか効かないため）。
+%   前の版の22の欄の「なかった」と24の欄の「断られていない」は、kuhaku・yatoi の前提にして値から外した。
+%   前の版の4の欄（期間の決まり）は外し、どのページも前提を「期間の決まりのある労働契約（有期労働契約）」にした（前の組み合わせなし ア・イ が無くなった）。
+%   前の版の 船員 は外した（第18条・第19条は船員に適用されない〔第20条第1項〕が、船員法を読まないので答えが決まらない。about の (x)）。
+%   空白が6か月以上（1年未満なら半分以上）のときは、空白より前の契約を21の欄で足さない（21の欄の説明。about の (p)）。
+%   答え(問い, C, 段(状態, 木の文, 条のリスト), 答えの文)。g_hantei.pl の 答え/4 が振り分ける。答えの文に指示語を置かない（A6）。
+
+%% ---- tsusan：18条1項（使用者が、無期転換の申込みを承諾したものとみなされるか）----
+% ページの前提は「同じ雇い主と、期間の決まりのある労働契約（有期労働契約）を結んで働いているとき」
+% 足した長さが5年以下：18条1項の「五年を超える」に当たらない（約束事①で否定で読む）
+有期の答え(tsusan, C, 段(五年以下, M, ['18条1項']), '使用者は、無期転換の申込みを承諾したものとみなされません') :-
+    欄(通算, C, V), memberchk(V-W, [五年未満-'5年未満', 五年-'ちょうど5年']), !,
+    format(atom(M), '同じ雇い主との、期間のある契約を足した長さは~wで、18条1項の「通算した期間…が五年を超える」に当たらない', [W]).
+% 1つの契約だけで5年を超える：18条1項は2つ以上の契約を足す定め（about の (c)）
+有期の答え(tsusan, C, 段(一つ, '1つの契約だけで5年を超え、18条1項の「二以上の有期労働契約…の契約期間を通算した期間…が五年を超える」に当たらない', ['18条1項']), '使用者は、無期転換の申込みを承諾したものとみなされません') :-
+    欄(通算, C, 一つ), !.
+有期の答え(tsusan, C, 段(未申込, '同じ雇い主との、期間のある契約を2つ以上足して5年を超えるが、無期転換を申し込んでおらず、18条1項の「期間の定めのない労働契約の締結の申込みをしたとき」に当たらない', ['18条1項']), '使用者は、無期転換の申込みを承諾したものとみなされません') :-
+    欄(転換, C, していない), !.
+有期の答え(tsusan, C, 段(後申込, '同じ雇い主との、期間のある契約を2つ以上足して5年を超えるが、今の契約が終わった後に申し込み、18条1項の「現に締結している有期労働契約の契約期間が満了する日までの間に」に当たらない', ['18条1項']), '使用者は、無期転換の申込みを承諾したものとみなされません') :-
+    欄(転換, C, 後), !.
+有期の答え(tsusan, _, 段(転換, '同じ雇い主との、期間のある契約を2つ以上足して5年を超え、今の契約が終わる日までに無期転換を申し込んだので、18条1項に当たる。今の契約が終わる日の次の日から期間の定めのない労働契約になり、契約期間のほかの労働条件は今と同じ（別段の定めがある部分を除く）', ['18条1項']), '使用者は、無期転換の申込みを承諾したものとみなされます') :- !.
+
+%% ---- kuhaku：18条2項（空白より前の契約期間が、通算契約期間に入るか）----
+% ページの前提は「同じ雇い主との、期間のある契約と契約の間に、どちらの契約にも入らない期間（空白）があったとき」
+% 空白が6か月（1年未満なら半分）に足りない：18条2項の「算入しない」に当たらない（約束事①で否定で読む。about の (r)）
+有期の答え(kuhaku, C, 段(算入, '空白より前の契約期間は通算1年以上で、空白は6か月に足りず、18条2項の「当該空白期間が六月…以上であるとき」に当たらない', ['18条2項']), '空白より前の契約期間も、通算契約期間に入ります') :-
+    欄(空白, C, 六月未満), !.
+有期の答え(kuhaku, C, 段(不算入, '空白より前の契約期間は通算1年以上で、空白は6か月以上あり、18条2項の「当該空白期間が六月…以上であるとき」に当たる', ['18条2項']), '空白より前の契約期間は、通算契約期間に入りません') :-
+    欄(空白, C, 六月以上), !.
+有期の答え(kuhaku, C, 段(算入, '空白より前の契約期間は通算1年に足りず、空白は、空白より前の契約期間の半分（1か月に満たない端数は1か月として数える。厚生労働省令）に足りないので、18条2項の「一年に満たない場合にあっては、…二分の一を乗じて得た期間を基礎として厚生労働省令で定める期間」以上に当たらない', ['18条2項']), '空白より前の契約期間も、通算契約期間に入ります') :-
+    欄(空白, C, 半分未満), !.
+有期の答え(kuhaku, _, 段(不算入, '空白より前の契約期間は通算1年に足りず、空白は、空白より前の契約期間の半分（1か月に満たない端数は1か月として数える。厚生労働省令）以上あり、18条2項の「一年に満たない場合にあっては、…二分の一を乗じて得た期間を基礎として厚生労働省令で定める期間」以上に当たる', ['18条2項']), '空白より前の契約期間は、通算契約期間に入りません') :- !.
+
+%% ---- yatoi：19条（使用者が、更新か新しい契約の申込みを承諾したものとみなされるか）----
+% ページの前提は「期間の決まりのある労働契約（有期労働契約）で、使用者に契約の更新を断られたとき（雇止め）」
+% どれか1つでも欠ければ19条に当たらない（約束事①で否定で読む）。並びは条文の語の順（号→申込み→拒絶）
+有期の答え(yatoi, C, 段(事情無い, '何度も更新されてきた事情も、更新を期待するもっともな理由も無く（あなたの考え）、19条1号・2号のどちらにも当たらない', ['19条']), '使用者は、申込みを承諾したものとみなされません') :-
+    欄(事情, C, 無い), !.
+有期の答え(yatoi, C, 段(申込なし, '更新も新しい契約も申し込んでおらず、19条の「更新の申込みをした場合又は…締結の申込みをした場合」に当たらない', ['19条']), '使用者は、申込みを承諾したものとみなされません') :-
+    欄(更新, C, していない), !.
+有期の答え(yatoi, C, 段(遅滞, '契約が終わった後、しばらくしてから申し込み、19条の「契約期間の満了後遅滞なく有期労働契約の締結の申込みをした場合」に当たらない', ['19条']), '使用者は、申込みを承諾したものとみなされません') :-
+    欄(更新, C, 遅滞して), !.
+有期の答え(yatoi, C, 段(拒絶相当, '断ったことには誰が見てもうなずける理由があり、断るのも釣り合っていて（あなたの考え）、19条の「客観的に合理的な理由を欠き、社会通念上相当であると認められないとき」に当たらない', ['19条']), '使用者は、申込みを承諾したものとみなされません') :-
+    欄(拒絶, C, 釣り合う), !.
+有期の答え(yatoi, C, 段(みなす, M, ['19条' | Gs]), A) :-
+    欄(事情, C, J), 号の条(J, Gs, G),
+    申込みの語(C, N, F), !,
+    format(atom(M), '~w（あなたの考え）。~w。断ったことは理由が無いか行き過ぎで（あなたの考え）、19条の「客観的に合理的な理由を欠き、社会通念上相当であると認められないとき」に当たる', [G, F]),
+    format(atom(A), '使用者は、~wを、今までと同じ労働条件で承諾したものとみなされます', [N]).
+
+% 号の条(25の欄の値, 号の条のリスト, 木の文)
+号の条(一号, ['19条1号'], '何度も更新されてきて、更新しないのは解雇と同じと見られ、19条1号に当たる').
+号の条(二号, ['19条2号'], '更新されると期待するのにもっともな理由があり、19条2号に当たる').
+号の条(両方, ['19条1号', '19条2号'], '何度も更新されてきて更新しないのは解雇と同じと見られ、更新されると期待するのにもっともな理由もあり、19条1号と2号に当たる').
+
+% 申込みの語(C, 答えの申込みの語, 木の文)。26の欄が「まで」なら更新の申込み、「遅滞なく」なら新しい契約の申込み
+申込みの語(C, '更新の申込み', '契約が終わる日までに更新を申し込み、19条の「契約期間が満了する日までの間に労働者が当該有期労働契約の更新の申込みをした場合」に当たる') :-
+    欄(更新, C, まで), !.
+申込みの語(C, '新しい契約の申込み', '契約が終わった後、すぐに（遅滞なく）新しい契約を申し込み、19条の「契約期間の満了後遅滞なく有期労働契約の締結の申込みをした場合」に当たる') :-
+    欄(更新, C, 遅滞なく), !.
+</script>
+<script type="text/prolog" data-name="rules_e_tekiyo.pl">% rules/e_tekiyo.pl — この法律の適用（第21条）
+%   ページ tekiyo の答え
+%
+%   2026-12-09 問いごとのページに分けた（REVIEW_RULES A8）。前の版は g_hantei.pl の 全部の段 の頭で、1・2の欄が当たれば
+%   ほかの段を出さずに適用外の段だけを出していた。今は1・2の欄を tekiyo のページの欄にし、ほかのページの前提を
+%   「民間で働き、雇い主が一緒に住む親族だけを使っているのではない」にした（1・2の欄は、ほかの問いの答えの中身を変えないため）。
+%   答え(問い, C, 段(状態, 木の文, 条のリスト), 答えの文)。g_hantei.pl の 答え/4 が振り分ける。
+
+%% ---- tekiyo：21条（労働契約法の適用が、第21条で除かれるか）----
+% ページの前提は「労働契約法が当たるかを確かめたいとき」。公務員かを先に見る（21条1項・2項の順）
+適用の答え(tekiyo, C, 段(公務員, '働いている先は国や地方公共団体（国家公務員・地方公務員）で、21条1項の「国家公務員及び地方公務員」に当たる', ['21条1項']), '労働契約法の適用は除かれます') :-
+    欄(働く先, C, 公務員), !.
+適用の答え(tekiyo, C, 段(親族, '雇い主が使っているのは一緒に住む親族だけで、21条2項の「使用者が同居の親族のみを使用する場合」に当たる', ['21条2項']), '労働契約法の適用は除かれます') :-
+    欄(親族, C, はい), !.
+% どちらにも当たらない：21条の「適用しない」に当たらない（約束事①で否定で読む）
+適用の答え(tekiyo, _, 段(適用, '働いている先は民間で、雇い主が使っているのは一緒に住む親族だけではなく、21条1項の「国家公務員及び地方公務員」にも21条2項の「使用者が同居の親族のみを使用する場合」にも当たらない', ['21条1項', '21条2項']), '労働契約法の適用は除かれません') :- !.
+</script>
+<script type="text/prolog" data-name="rules_g_hantei.pl">% rules/g_hantei.pl — 問いの答えをまとめ、結論の箱・根拠条文・論理の木を作る
+%
+%   judge(in(ページ, 値), r(見出し, 段のリスト, 根拠条文), Trees)
+%     段 = 段(状態, 木の文, 条のリスト)　問いごとの段 = s(問いのid, 問いの文, 段)
+%   2026-12-09 問いごとのページに分けた（REVIEW_RULES A8。形は kaiko-prolog の 12/9 版の g_hantei.pl と同じ）。
+%   段は そのページの 問い/3 の並びで、問い1つにつき必ず1つ。どの問いも答えが立たなければ judge ごと失敗する（画面は「判定できませんでした」）。
+%   前の版の第21条の先出し・「この組み合わせはありません」（組み合わせなし/3）・全部の段（4つの話）・当たった答えを先に/2・組の番号/2・nashi の段は無くした
+%   （第21条は tekiyo のページにし、どのページも全部の欄の組で問いに答えが出て、欄をページごとに分けたので成り立たない組も無いため。
+%   前の組は NOTES.md の「前の版の組み合わせなし」）。
+
+judge(C, r(Head, Steps, Arts), Trees) :-
+    ctx_valid(C),
+    問いの段(C, Steps),
+    見出し(C, Steps, Head),
+    findall(S, member(s(_, _, S), Steps), Ss),
+    根拠条文(Ss, Arts),
+    木(C, Steps, Trees).
+
+問いの段(in(P, Vs), Steps) :-
+    findall(Q-T, 問い(P, Q, T), QTs),
+    QTs \== [],
+    maplist(問いの段1(in(P, Vs)), QTs, Steps).
+
+問いの段1(C, Q-T, s(Q, T, S)) :- 答え(Q, C, S, _), !.
+
+% 答え(問い, C, 段, 答えの文)：ファイルごとに名前を変えた述語へ振り分ける（同じ名前を別のファイルに書くと後の読み込みで消えるため）
+答え(Q, C, S, W) :- memberchk(Q, [shukko, chokai, kaiko, tochu]), !, 処分の答え(Q, C, S, W), !.
+答え(Q, C, S, W) :- memberchk(Q, [dai7, henko, dai12, hansuru]), !, 就業の答え(Q, C, S, W), !.
+答え(Q, C, S, W) :- memberchk(Q, [tsusan, kuhaku, yatoi]), !, 有期の答え(Q, C, S, W), !.
+答え(Q, C, S, W) :- memberchk(Q, [tekiyo]), !, 適用の答え(Q, C, S, W), !.
+
+%% ---- 結論の箱 ----
+% 結論の箱には答えだけを短く出す（REVIEW_RULES A1・A2・A8。入力の言い直し・条文の一般論・「判定しません」を付けない）。
+% 段の文（長い文）は理由として論理の木にだけ出す。
+見出し(C, Steps, H) :-
+    見出しの文(C, Steps, Ws),
+    atomic_list_concat(Ws, '。', H).
+
+% 結論の箱の答えを、問いの並びのまま1つずつのリストで返す（2つ以上なら画面で箇条書きにする。REVIEW_RULES A7。web.pl の heads/2 から呼ぶ）
+見出しの文(C, Steps, Ws) :-
+    findall(W, ( member(s(Q, _, S), Steps), 答えの行(C, Q, S, W) ), Ws).
+
+答えの行(C, Q, 段(_, _, As), W) :-
+    答え(Q, C, _, W0),
+    条の表記(As, S),
+    format(atom(W), '~w（~w）', [W0, S]).
+
+% 番号つきの節の文：答えの文（条は節のボタンで出す）
+節の文(C, Q, _, W) :- 答え(Q, C, _, W).
+
+% 号のある条は号の条だけ書く（'19条' と '19条1号' なら '19条1号'）
+条の表記(As, S) :-
+    list_to_set(As, As1),
+    exclude(親の項(As1), As1, Bs),
+    atomic_list_concat(Bs, '・', S).
+
+親の項(As, A) :- member(B, As), B \== A, sub_atom(B, 0, _, _, A), !.
+
+%% ---- 根拠条文 ----
+% 段の順に並べ、重複は1つに
+根拠条文(Ss, Arts) :-
+    findall(A, ( member(段(_, _, As), Ss), member(A, As) ), All),
+    list_to_set(All, Arts).
+
+%% ---- 論理の木 ----
+% 問い1つにつき木1本のリストを返す（REVIEW_RULES B5）。並びは結論の箱と同じ。一番上の行は結論の箱の文で、その下にその段の木を1つだけ置く。
+木(C, Steps, Trees) :-
+    findall(t(K, W, '', [X]),
+            ( member(s(Q, _, S), Steps), 答えの行(C, Q, S, W), 段の木(S, X), 印(C, Q, K) ),
+            Trees).
+
+% 答えが「〜ません」で終わる（否定の答え）ときだけ印を「・」にする（木ごとに、その問いで決める。見本の chintai-prolog と同じ）。
+% 「〜しなければなりません」は義務がある答え（否定ではない）なので「◯」にする（kaiko-prolog から写した。この本の答えにこの形は無い）
+印(C, Q, K) :-
+    答え(Q, C, _, W),
+    ( sub_atom(W, _, _, 0, 'ません'), \+ sub_atom(W, _, _, 0, 'なければなりません') -> K = info ; K = ok ).
+
+段の木(段(St, M, Arts), X) :-
+    list_to_set(Arts, As),
+    maplist(原文規定, As, Rs),
+    約束の葉(St, Ys),
+    append(Rs, Ys, Kids),
+    すべて(M, '', Kids, X).
+
+% 約束の葉(状態, 約束事の行のリスト)。状態は全部名前で書き、知らない状態は止める（agents/dog/rules.md:70）。
+%   否定：要件に当たらない・「この限りでない」を否定で読む答え（yakusoku の①）。
+%   条文の語がそのまま答えになる状態（14条〜16条・12条の「無効とする」、17条1項の「解雇することができない」、9条本文の「変更することはできない」、
+%   7条・10条の「によるものとする」とただし書の「この限りでない」、13条・21条の「適用しない」、18条1項・19条の「みなす」、18条2項の「算入しない」）には置かない。
+約束の葉(七条欠く, [Y]) :- !, 否定の約束(Y).
+約束の葉(七条, []) :- !.
+約束の葉(七条良い, []) :- !.
+約束の葉(七条悪い, []) :- !.
+約束の葉(変更不可, []) :- !.
+約束の葉(変更後, []) :- !.
+約束の葉(不変良い, []) :- !.
+約束の葉(不変悪い, []) :- !.
+約束の葉(基準未満, []) :- !.
+約束の葉(基準以上, [Y]) :- !, 否定の約束(Y).
+約束の葉(反する, []) :- !.
+約束の葉(反しない, [Y]) :- !, 否定の約束(Y).
+約束の葉(出向無効, []) :- !.
+約束の葉(出向外, [Y]) :- !, 否定の約束(Y).
+約束の葉(懲戒無効, []) :- !.
+約束の葉(懲戒外, [Y]) :- !, 否定の約束(Y).
+約束の葉(解雇無効, []) :- !.
+約束の葉(解雇外, [Y]) :- !, 否定の約束(Y).
+約束の葉(途中禁止, []) :- !.
+約束の葉(途中事由, [Y]) :- !, 否定の約束(Y).
+約束の葉(五年以下, [Y]) :- !, 否定の約束(Y).
+約束の葉(一つ, [Y]) :- !, 否定の約束(Y).
+約束の葉(未申込, [Y]) :- !, 否定の約束(Y).
+約束の葉(後申込, [Y]) :- !, 否定の約束(Y).
+約束の葉(転換, []) :- !.
+約束の葉(算入, [Y]) :- !, 否定の約束(Y).
+約束の葉(不算入, []) :- !.
+約束の葉(事情無い, [Y]) :- !, 否定の約束(Y).
+約束の葉(申込なし, [Y]) :- !, 否定の約束(Y).
+約束の葉(遅滞, [Y]) :- !, 否定の約束(Y).
+約束の葉(拒絶相当, [Y]) :- !, 否定の約束(Y).
+約束の葉(みなす, []) :- !.
+約束の葉(公務員, []) :- !.
+約束の葉(親族, []) :- !.
+約束の葉(適用, [Y]) :- !, 否定の約束(Y).
+約束の葉(St, _) :- throw(知らない状態(St)).
+</script>
+<script type="text/prolog" data-name="web.pl">% web.pl — Webアプリから呼ぶための補助（表示しやすい形で返す）
+%   judge/3 の結果（r(...) + 木）をフラット化して画面に渡す。2026-12-09 入力を in(ページ, 値) にした（問いごとのページ。形は kaiko-prolog の 12/9 版の web.pl と同じ）。
+
+%% ---- 判定本体 ----
+result(C, R) :- judge(C, R, _), !.
+
+%% ---- 結論の箱の答え（問い1つにつき1行。2つ以上なら画面で箇条書きにする。REVIEW_RULES A7・A8）----
+heads(C, L) :-
+    judge(C, r(_, Steps, _), _), !,
+    見出しの文(C, Steps, L).
+
+%% ---- 番号つきの節に出す短い答え（問いのid-文）----
+answers(C, L) :-
+    judge(C, r(_, Steps, _), _), !,
+    findall(Id-W, ( member(s(Id, _, S), Steps), 節の文(C, Id, S, W) ), L).
+
+%% ---- 木（問い1つにつき1本。木ごとにフラット化したリストのリスト。REVIEW_RULES B5）----
+explain(C, Ls) :-
+    judge(C, _, Trees), !,
+    findall(Lines, ( member(T, Trees), ex_flat(T, 0, Lines) ), Ls).
+
+%% ---- ページの問いの数（画面の説明に挙げた問いの数と比べる。REVIEW_RULES A8 の機械チェック）----
+toi_count(P, N) :- findall(Q, 問い(P, Q, _), Qs), length(Qs, N).
+
+%% ---- 「？」の欄に入る値を全部当てる（2026-12-16 #170。../_shared/hole.js から呼ぶ。全本の web.pl に同じ名前・同じ中身で置く）----
+% hole_rows(C, Ds, Rows)：C は入力で、「？」の欄だけ変数のまま。Ds は 変数-選択肢のリスト（選択肢は画面の select の値）。
+%   選択肢を member で全部当て（memberchk は使わない＝REVIEW_RULES「AI同士で決めた書き方」1）、組み合わせごとに
+%   当てた値のリスト-結論の箱の行（heads/2）を返す。答えが立たない組（数の欄が空 など）と、
+%   「この組み合わせはありません」の組（REVIEW_RULES C3）は外す。使うのは heads/2 だけなので、本ごとの judge の形によらない。
+hole_rows(C, Ds, Rows) :-
+    hole_vars(Ds, Xs),
+    findall(Xs-L, ( hole_fill(Ds), heads(C, L), \+ hole_nashi(L) ), Rows).
+
+hole_vars([], []).
+hole_vars([X-_|Ds], [X|Xs]) :- hole_vars(Ds, Xs).
+
+hole_fill([]).
+hole_fill([X-Ws|Ds]) :- member(X, Ws), hole_fill(Ds).
+
+hole_nashi(L) :- member(H, L), sub_atom(H, 0, _, _, 'この組み合わせはありません'), !.
+</script>
+<script type="application/json" id="law">{"1":{"t":"第一条","c":"（目的）","p":[{"n":"1","s":"この法律は、労働者及び使用者の自主的な交渉の下で、労働契約が合意により成立し、又は変更されるという合意の原則その他労働契約に関する基本的事項を定めることにより、合理的な労働条件の決定又は変更が円滑に行われるようにすることを通じて、労働者の保護を図りつつ、個別の労働関係の安定に資することを目的とする。","i":[]}]},"2":{"t":"第二条","c":"（定義）","p":[{"n":"1","s":"この法律において「労働者」とは、使用者に使用されて労働し、賃金を支払われる者をいう。","i":[]},{"n":"2","s":"この法律において「使用者」とは、その使用する労働者に対して賃金を支払う者をいう。","i":[]}]},"3":{"t":"第三条","c":"（労働契約の原則）","p":[{"n":"1","s":"労働契約は、労働者及び使用者が対等の立場における合意に基づいて締結し、又は変更すべきものとする。","i":[]},{"n":"2","s":"労働契約は、労働者及び使用者が、就業の実態に応じて、均衡を考慮しつつ締結し、又は変更すべきものとする。","i":[]},{"n":"3","s":"労働契約は、労働者及び使用者が仕事と生活の調和にも配慮しつつ締結し、又は変更すべきものとする。","i":[]},{"n":"4","s":"労働者及び使用者は、労働契約を遵守するとともに、信義に従い誠実に、権利を行使し、及び義務を履行しなければならない。","i":[]},{"n":"5","s":"労働者及び使用者は、労働契約に基づく権利の行使に当たっては、それを濫用することがあってはならない。","i":[]}]},"4":{"t":"第四条","c":"（労働契約の内容の理解の促進）","p":[{"n":"1","s":"使用者は、労働者に提示する労働条件及び労働契約の内容について、労働者の理解を深めるようにするものとする。","i":[]},{"n":"2","s":"労働者及び使用者は、労働契約の内容（期間の定めのある労働契約に関する事項を含む。）について、できる限り書面により確認するものとする。","i":[]}]},"5":{"t":"第五条","c":"（労働者の安全への配慮）","p":[{"n":"1","s":"使用者は、労働契約に伴い、労働者がその生命、身体等の安全を確保しつつ労働することができるよう、必要な配慮をするものとする。","i":[]}]},"6":{"t":"第六条","c":"（労働契約の成立）","p":[{"n":"1","s":"労働契約は、労働者が使用者に使用されて労働し、使用者がこれに対して賃金を支払うことについて、労働者及び使用者が合意することによって成立する。","i":[]}]},"7":{"t":"第七条","c":"","p":[{"n":"1","s":"労働者及び使用者が労働契約を締結する場合において、使用者が合理的な労働条件が定められている就業規則を労働者に周知させていた場合には、労働契約の内容は、その就業規則で定める労働条件によるものとする。ただし、労働契約において、労働者及び使用者が就業規則の内容と異なる労働条件を合意していた部分については、第十二条に該当する場合を除き、この限りでない。","i":[]}]},"8":{"t":"第八条","c":"（労働契約の内容の変更）","p":[{"n":"1","s":"労働者及び使用者は、その合意により、労働契約の内容である労働条件を変更することができる。","i":[]}]},"9":{"t":"第九条","c":"（就業規則による労働契約の内容の変更）","p":[{"n":"1","s":"使用者は、労働者と合意することなく、就業規則を変更することにより、労働者の不利益に労働契約の内容である労働条件を変更することはできない。ただし、次条の場合は、この限りでない。","i":[]}]},"10":{"t":"第十条","c":"","p":[{"n":"1","s":"使用者が就業規則の変更により労働条件を変更する場合において、変更後の就業規則を労働者に周知させ、かつ、就業規則の変更が、労働者の受ける不利益の程度、労働条件の変更の必要性、変更後の就業規則の内容の相当性、労働組合等との交渉の状況その他の就業規則の変更に係る事情に照らして合理的なものであるときは、労働契約の内容である労働条件は、当該変更後の就業規則に定めるところによるものとする。ただし、労働契約において、労働者及び使用者が就業規則の変更によっては変更されない労働条件として合意していた部分については、第十二条に該当する場合を除き、この限りでない。","i":[]}]},"11":{"t":"第十一条","c":"（就業規則の変更に係る手続）","p":[{"n":"1","s":"就業規則の変更の手続に関しては、労働基準法（昭和二十二年法律第四十九号）第八十九条及び第九十条の定めるところによる。","i":[]}]},"12":{"t":"第十二条","c":"（就業規則違反の労働契約）","p":[{"n":"1","s":"就業規則で定める基準に達しない労働条件を定める労働契約は、その部分については、無効とする。この場合において、無効となった部分は、就業規則で定める基準による。","i":[]}]},"13":{"t":"第十三条","c":"（法令及び労働協約と就業規則との関係）","p":[{"n":"1","s":"就業規則が法令又は労働協約に反する場合には、当該反する部分については、第七条、第十条及び前条の規定は、当該法令又は労働協約の適用を受ける労働者との間の労働契約については、適用しない。","i":[]}]},"14":{"t":"第十四条","c":"（出向）","p":[{"n":"1","s":"使用者が労働者に出向を命ずることができる場合において、当該出向の命令が、その必要性、対象労働者の選定に係る事情その他の事情に照らして、その権利を濫用したものと認められる場合には、当該命令は、無効とする。","i":[]}]},"15":{"t":"第十五条","c":"（懲戒）","p":[{"n":"1","s":"使用者が労働者を懲戒することができる場合において、当該懲戒が、当該懲戒に係る労働者の行為の性質及び態様その他の事情に照らして、客観的に合理的な理由を欠き、社会通念上相当であると認められない場合は、その権利を濫用したものとして、当該懲戒は、無効とする。","i":[]}]},"16":{"t":"第十六条","c":"（解雇）","p":[{"n":"1","s":"解雇は、客観的に合理的な理由を欠き、社会通念上相当であると認められない場合は、その権利を濫用したものとして、無効とする。","i":[]}]},"17":{"t":"第十七条","c":"（契約期間中の解雇等）","p":[{"n":"1","s":"使用者は、期間の定めのある労働契約（以下この章において「有期労働契約」という。）について、やむを得ない事由がある場合でなければ、その契約期間が満了するまでの間において、労働者を解雇することができない。","i":[]},{"n":"2","s":"使用者は、有期労働契約について、その有期労働契約により労働者を使用する目的に照らして、必要以上に短い期間を定めることにより、その有期労働契約を反復して更新することのないよう配慮しなければならない。","i":[]}]},"18":{"t":"第十八条","c":"（有期労働契約の期間の定めのない労働契約への転換）","p":[{"n":"1","s":"同一の使用者との間で締結された二以上の有期労働契約（契約期間の始期の到来前のものを除く。以下この条において同じ。）の契約期間を通算した期間（次項において「通算契約期間」という。）が五年を超える労働者が、当該使用者に対し、現に締結している有期労働契約の契約期間が満了する日までの間に、当該満了する日の翌日から労務が提供される期間の定めのない労働契約の締結の申込みをしたときは、使用者は当該申込みを承諾したものとみなす。この場合において、当該申込みに係る期間の定めのない労働契約の内容である労働条件は、現に締結している有期労働契約の内容である労働条件（契約期間を除く。）と同一の労働条件（当該労働条件（契約期間を除く。）について別段の定めがある部分を除く。）とする。","i":[]},{"n":"2","s":"当該使用者との間で締結された一の有期労働契約の契約期間が満了した日と当該使用者との間で締結されたその次の有期労働契約の契約期間の初日との間にこれらの契約期間のいずれにも含まれない期間（これらの契約期間が連続すると認められるものとして厚生労働省令で定める基準に該当する場合の当該いずれにも含まれない期間を除く。以下この項において「空白期間」という。）があり、当該空白期間が六月（当該空白期間の直前に満了した一の有期労働契約の契約期間（当該一の有期労働契約を含む二以上の有期労働契約の契約期間の間に空白期間がないときは、当該二以上の有期労働契約の契約期間を通算した期間。以下この項において同じ。）が一年に満たない場合にあっては、当該一の有期労働契約の契約期間に二分の一を乗じて得た期間を基礎として厚生労働省令で定める期間）以上であるときは、当該空白期間前に満了した有期労働契約の契約期間は、通算契約期間に算入しない。","i":[]}]},"19":{"t":"第十九条","c":"（有期労働契約の更新等）","p":[{"n":"1","s":"有期労働契約であって次の各号のいずれかに該当するものの契約期間が満了する日までの間に労働者が当該有期労働契約の更新の申込みをした場合又は当該契約期間の満了後遅滞なく有期労働契約の締結の申込みをした場合であって、使用者が当該申込みを拒絶することが、客観的に合理的な理由を欠き、社会通念上相当であると認められないときは、使用者は、従前の有期労働契約の内容である労働条件と同一の労働条件で当該申込みを承諾したものとみなす。","i":[{"n":"1","t":"一","s":"当該有期労働契約が過去に反復して更新されたことがあるものであって、その契約期間の満了時に当該有期労働契約を更新しないことにより当該有期労働契約を終了させることが、期間の定めのない労働契約を締結している労働者に解雇の意思表示をすることにより当該期間の定めのない労働契約を終了させることと社会通念上同視できると認められること。","sub":[]},{"n":"2","t":"二","s":"当該労働者において当該有期労働契約の契約期間の満了時に当該有期労働契約が更新されるものと期待することについて合理的な理由があるものであると認められること。","sub":[]}]}]},"20":{"t":"第二十条","c":"（船員に関する特例）","p":[{"n":"1","s":"第十二条及び前章の規定は、船員法（昭和二十二年法律第百号）の適用を受ける船員（次項において「船員」という。）に関しては、適用しない。","i":[]},{"n":"2","s":"船員に関しては、第七条中「第十二条」とあるのは「船員法（昭和二十二年法律第百号）第百条」と、第十条中「第十二条」とあるのは「船員法第百条」と、第十一条中「労働基準法（昭和二十二年法律第四十九号）第八十九条及び第九十条」とあるのは「船員法第九十七条及び第九十八条」と、第十三条中「前条」とあるのは「船員法第百条」とする。","i":[]}]},"21":{"t":"第二十一条","c":"（適用除外）","p":[{"n":"1","s":"この法律は、国家公務員及び地方公務員については、適用しない。","i":[]},{"n":"2","s":"この法律は、使用者が同居の親族のみを使用する場合の労働契約については、適用しない。","i":[]}]}}</script>
+<script type="application/json" id="cover-data">[{"t":"第一章　総則","a":[{"k":"1","t":"第一条","c":"（目的）","u":0},{"k":"2","t":"第二条","c":"（定義）","u":1},{"k":"3","t":"第三条","c":"（労働契約の原則）","u":0},{"k":"4","t":"第四条","c":"（労働契約の内容の理解の促進）","u":0},{"k":"5","t":"第五条","c":"（労働者の安全への配慮）","u":0}]},{"t":"第二章　労働契約の成立及び変更","a":[{"k":"6","t":"第六条","c":"（労働契約の成立）","u":1},{"k":"7","t":"第七条","c":"","u":1},{"k":"8","t":"第八条","c":"（労働契約の内容の変更）","u":1},{"k":"9","t":"第九条","c":"（就業規則による労働契約の内容の変更）","u":1},{"k":"10","t":"第十条","c":"","u":1},{"k":"11","t":"第十一条","c":"（就業規則の変更に係る手続）","u":1},{"k":"12","t":"第十二条","c":"（就業規則違反の労働契約）","u":1},{"k":"13","t":"第十三条","c":"（法令及び労働協約と就業規則との関係）","u":1}]},{"t":"第三章　労働契約の継続及び終了","a":[{"k":"14","t":"第十四条","c":"（出向）","u":1},{"k":"15","t":"第十五条","c":"（懲戒）","u":1},{"k":"16","t":"第十六条","c":"（解雇）","u":1}]},{"t":"第四章　期間の定めのある労働契約","a":[{"k":"17","t":"第十七条","c":"（契約期間中の解雇等）","u":1},{"k":"18","t":"第十八条","c":"（有期労働契約の期間の定めのない労働契約への転換）","u":1},{"k":"19","t":"第十九条","c":"（有期労働契約の更新等）","u":1}]},{"t":"第五章　雑則","a":[{"k":"20","t":"第二十条","c":"（船員に関する特例）","u":1},{"k":"21","t":"第二十一条","c":"（適用除外）","u":1}]}]</script>
+<script src="https://cdn.jsdelivr.net/npm/swipl-wasm@8.2.1/dist/swipl/swipl-bundle.js"></script>
+<script>
+// ==== 共有ここから（別ページでも同じ部品を使う） ====
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+let pl = null;
+const errBuf = [];
+
+function T(x){
+  if (x && typeof x === "object" && x.$t === "t"){
+    const k = typeof x.functor === "string" ? x.functor : Object.keys(x).find(k => k !== "$t" && k !== "functor");
+    return { f: k, args: x[k][0] };
+  }
+  return x;
+}
+const atom = a => "'" + String(a).replace(/\\/g,"\\\\").replace(/'/g,"\\'") + "'";
+function once(q){ const r = pl.prolog.query(q).once(); if (r && r.error) throw new Error(r.message); return r && r.$tag === "bindings" ? r : null; }
+
+// ---------- 条文と根拠の木 ----------
+let LAW = {};
+try{ LAW = JSON.parse(document.getElementById("law").textContent); }catch(e){}
+function parseArt(a){
+  // '19条1項' '21条' '21条1号' '25条' のような形（ほかの本と同じ部品なので '242条の2第2項1号' 'ただし書' の形も読める）。複数条が「・」で区切られることもある → 最初の条だけ見る
+  const first = String(a).split("・")[0];
+  const m = first.match(/^(\d+)条((?:の\d+)*)(?:第?(\d+)項)?(?:第?(\d+)号((?:の\d+)*))?([イロハニホ])?/);
+  if (!m) return null;
+  return { key: m[1] + m[2].replace(/の/g, "_"), para: m[3] || null, item: m[4] ? m[4] + (m[5] || "").replace(/の/g, "_") : null, sub: m[6] || null };
+}
+function lawHTML(a){
+  const r = parseArt(a), art = r && LAW[r.key];
+  if (!art) return `<div class="lawtext"><p class="hint">この条文の原文は収録していません（${esc(a)}）。</p></div>`;
+  let ps = art.p;
+  if (r.para) ps = ps.filter(p => p.n === r.para);
+  // 号まで指定があれば、項の本文とその号だけ出す
+  if (r.item) ps = ps.filter(p => p.i.some(it => it.n === r.item));
+  const body = ps.map(p => {
+    const head = art.p.length > 1 ? `第${p.n}項　` : "";
+    const list = r.item ? p.i.filter(it => it.n === r.item) : p.i;
+    const its = list.map(it => `<p class="it">${esc(it.t)}　${esc(it.s)}${it.sub.map(x => r.sub && x.startsWith(r.sub + " ") ? `<br><span class="hit">　${esc(x)}</span>` : `<br>　${esc(x)}`).join("")}</p>`).join("");
+    return `<p>${esc(head + p.s)}</p>${its}`;
+  }).join("");
+  return `<div class="lawtext"><h4>${esc(art.t)}${esc(art.c)}</h4>${body}</div>`;
+}
+const MARK = { ok: "◯", info: "・", and: "かつ", or: "または" };
+const LEGEND = `<p class="legend">読み方：下の行が上の行の理由です。<span class="sw and"></span><b class="c-and">青い線</b>＝下の行が全部そろって、<span class="sw or"></span><b class="c-or">オレンジの線</b>＝下の行のどれか1つで、上の行になります。<span class="yk">アプリの約束事</span>＝条文ではなく、このアプリの決め事（収録範囲・仕組みのページに一覧）。</p>`;
+function treeHTML(lines, legend = true){
+  const root = [], st = [{ d: -1, c: root }];
+  for (const l of lines){
+    while (st[st.length - 1].d >= l[0]) st.pop();
+    const n = { l, c: [] }; st[st.length - 1].c.push(n); st.push({ d: l[0], c: n.c });
+  }
+  const fold = ns => ns.map(n => {
+    if (n.c.length === 1 && ["and","or"].includes(n.c[0].l[1]) && !["and","or"].includes(n.l[1])){ n.conn = n.c[0].l; n.op = n.c[0].l[1]; n.c = n.c[0].c; }
+    else if (["and","or"].includes(n.l[1])) n.op = n.l[1];
+    else if (n.c.length === 1) n.op = "and";
+    n.c = fold(n.c); return n;
+  });
+  const rows = [];
+  const walk = (ns, rails, op) => ns.forEach((n, i) => {
+    const last = i === ns.length - 1;
+    rows.push({ n, cells: rails.length ? [...rails.slice(1), { k: last ? "l" : "t", op }] : [] });
+    walk(n.c, [...rails, { k: last ? "e" : "v", op }], n.op);
+  });
+  walk(fold(root), [], null);
+  const conn = (c, n) => {
+    if (!c) return "";
+    const k = n.c.length, tsu = k < 10 ? `${k}つ` : `${k}個`, title = String(c[2]);
+    const msg = !title.startsWith("次の") ? title
+      : c[1] === "and" ? `下の${tsu}がすべて成り立つ必要がある` : `下の${tsu}のうちどれか1つが成り立てばよい`;
+    return `<span class="conn c-${c[1]}">${esc(msg)}</span>`;
+  };
+  return (legend ? LEGEND : "") + `<div class="tree-wrap"><div class="tree">` + rows.map(({ n, cells }) => {
+    const [d, k0, t, a] = n.l;
+    const k = k0;
+    return `<div class="tr">${cells.map(c => `<span class="pc r${c.k} o-${c.op || "none"}"></span>`).join("")}${cells.length ? `<span class="m"></span>` : `<span class="m ${k}">${MARK[k] ?? ""}</span>`}<span class="t ${k}${cells.length ? "" : " top"}">${esc(t)}${a === "@約束事" ? ` <span class="yk">アプリの約束事</span>` : a ? ` <button type="button" class="law" data-art="${esc(a)}">${esc(a)}</button>` : ""}${conn(n.conn, n)}</span></div>`;
+  }).join("") + `</div></div>`;
+}
+// ==== 共有ここまで ====
+
+async function boot(){
+  try{
+    pl = await SWIPL({ arguments: ["-q"], print: () => {}, printErr: s => errBuf.push(s) });
+    const files = [...document.querySelectorAll("script[type='text/prolog']")];
+    for (const f of files) pl.FS.writeFile("/" + f.dataset.name, f.textContent);
+    for (const f of files) once(`consult('/${f.dataset.name}')`);
+    const need = ["result/2", "explain/2", "heads/2", "answers/2"].filter(p => !once(`current_predicate(${p})`));
+    if (need.length) throw new Error(`Prologの読み込みが不完全です（${need.join("・")} がありません）。${errBuf.slice(-3).join(" ")}`);
+    const v = once("current_prolog_flag(version, V)").V;
+    $("status").classList.add("ready");
+    $("status").querySelector("span").textContent = `SWI-Prolog ${Math.floor(v/10000)}.${Math.floor(v/100)%100}.${v%100} が動作中`;
+    ask();
+  } catch(e){
+    $("status").classList.add("err"); $("status").querySelector("span").textContent = "エラー：" + e.message;
+    $("answer").innerHTML = `<p class="loading err">エラー：${esc(e.message)}</p>`;
+  }
+}
+
+
+// ---- 入力 → in(ページ, 値) の文字 ----
+// 欄はいつも全部出し、出し消ししない（REVIEW_RULES C5）。並びは schema.pl の ページの欄/2 の並び（build.py が埋める）。
+// 1ページの欄は、そのページの全部の問いの答えに効くものだけ（A8。2026-12-09 問いごとのページに分けた）
+const PAGE = "tochu";
+const IDS = ["kyam"];
+function buildCtx(){
+  return `in(${PAGE},[${IDS.map(id => atom($(id).value)).join(",")}])`;
+}
+
+// 「？」の欄（../_shared/hole.js を build.py が差し込む。2026-12-16 #170）
+// ==== 「？」の欄（_shared/hole.js。各本の build.py が template.html の「// __HOLE_JS__」に差し込む。2026-12-16 #170） ====
+// 選ぶ欄（#slots の select）すべての先頭に「？（何なら）」を足す。数を入れる欄（input）には付けない（値が無限にあるため）。欄は出し消ししない（REVIEW_RULES C5）。
+// 「？」の欄が1つでもあれば、ask() の先頭の `if (HOLE.ask()) return;` でここが引き受け、web.pl の hole_rows/3 で
+// 「？」の欄の選択肢を全部当てた組み合わせを、結論の文ごとに一覧にする（見本は青切符の本の template.html の 259〜260・480〜490・526行）。
+// 使う側（template.html）が先に持っているもの：$・esc・atom・once・T・buildCtx()・HEAD・ask()。
+// buildCtx() は select の値を atom() で '…' に包んで入れる前提。「？」の欄は '？' として出てくるので、それを変数に置き換える。
+// どの '？' がどの欄かは、欄を1つずつ本当の値にして buildCtx() を作り直し、消えた '？' の位置で決める（本ごとに buildCtx の並びが違ってよい）。
+// 「？」にできる欄の数に上限を置きたい本は、template.html で HOLE_MAX = 2 のように先に決めておく（置かなければ上限なし）。
+// buildCtx() が select の値を atom() 以外で包む本（数字だけの値は整数で渡す など）は、template.html に同じ包み方の HOLE_TERM（値 → 項の文字）を置く（置かなければ atom）。
+const HOLE = (() => {
+  const Q = "？", QA = "'？'", STEP = 60, MORE = 120;
+  const max = typeof HOLE_MAX === "number" ? HOLE_MAX : Infinity;
+  let want = null, limit = STEP, last = null;
+  // id のある select だけ（日付の欄の「ヶ月前・日前」の単位の select（.rd-u）は id が無く、欄ではないので「？」を付けない。2026-12-16）
+  const sels = () => [...document.querySelectorAll("#slots select[id]")];
+  for (const s of sels()){
+    const v = s.value;
+    s.insertAdjacentHTML("afterbegin", `<option value="${Q}">？（何なら）</option>`);
+    s.value = v;   // 先頭に足すと選択が「？」に移るので、元の値に戻す（初期表示は今のまま）
+  }
+  const wantBox = document.createElement("div");
+  wantBox.className = "want"; wantBox.id = "want"; wantBox.hidden = true;
+  $("slots").insertAdjacentElement("afterend", wantBox);
+
+  const label = s => { const l = document.querySelector(`label[for="${s.id}"]`); return l ? l.textContent.trim() : s.id; };
+  const text = (s, v) => { const o = [...s.options].find(o => o.value === v); return o ? o.textContent : v; };
+  const at = (str, sub) => { const r = []; for (let i = str.indexOf(sub); i >= 0; i = str.indexOf(sub, i + 1)) r.push(i); return r; };
+
+  // 「？」の欄ごとに、buildCtx() の何番目の '？' かを決める
+  function order(holes, c){
+    const base = at(c, QA);
+    if (base.length !== holes.length) return null;
+    return holes.map(s => {
+      const keep = s.value; s.value = s.options[1].value;
+      const now = at(buildCtx(), QA); s.value = keep;
+      const j = base.findIndex((p, k) => now[k] !== p);
+      return j < 0 ? base.length - 1 : j;
+    });
+  }
+
+  function holeAsk(){
+    const holes = sels().filter(s => s.value === Q);
+    for (const s of sels()) s.closest(".slot")?.classList.toggle("q", s.value === Q);
+    wantBox.hidden = holes.length === 0;
+    if (!holes.length){ last = null; return false; }
+    if (holes.length > max){
+      wantBox.innerHTML = "";
+      $("answer").innerHTML = `<div class="results"><div class="vhead">${HEAD}<p class="count">「？」は${max}つまでです</p></div></div>`;
+      return true;
+    }
+    const c = buildCtx(), idx = order(holes, c);
+    if (!idx || new Set(idx).size !== idx.length){ $("answer").innerHTML = `<p class="hint">エラー：「？」の欄を Prolog への問いに置き換えられませんでした。</p>`; return true; }
+    const vars = holes.map((_, i) => "H" + (i + 1));
+    let k = 0;
+    const cq = c.replace(/'？'/g, () => vars[idx.indexOf(k++)]);
+    const term = typeof HOLE_TERM === "function" ? HOLE_TERM : atom;   // 選択肢の値を Prolog の項にする（buildCtx と同じ包み方）
+    const ds = `[${holes.map((s, i) => `${vars[i]}-[${[...s.options].slice(1).map(o => term(o.value)).join(",")}]`).join(",")}]`;
+    $("qline").textContent = `?- hole_rows(${cq}, ${ds}, Rows).`;
+    if (!pl) return true;
+    try{
+      const r = once(`hole_rows(${cq}, ${ds}, Rows)`);
+      const rows = (r && Array.isArray(r.Rows) ? r.Rows : []).map(T).map(t => t.args).map(([vs, hs]) => ({ vs: vs.map(String), key: hs.map(String).join(" ／ ") }));
+      const keys = [...new Set(rows.map(x => x.key))];
+      if (!keys.includes(want)) want = keys[0] ?? null;
+      wantBox.innerHTML = keys.length ? `<span class="hint">「？」に出すもの</span><span class="seg">${keys.map(x => `<button type="button" data-hwant="${esc(x)}" aria-pressed="${x === want}">${esc(x)}</button>`).join("")}</span>` : "";
+      const hit = rows.filter(x => x.key === want), shown = hit.slice(0, limit);
+      last = { holes, shown };
+      const what = x => holes.map((s, i) => `${esc(label(s))}：<span class="v">${esc(text(s, x.vs[i]))}</span>`).join(" ・ ");
+      $("answer").innerHTML = hit.length
+        ? `<div class="results"><div class="vhead">${HEAD}<p class="count">「${esc(want)}」になる組み合わせ：${hit.length}件（全部）</p></div>
+          <ul class="rows">${shown.map((x, i) => `<li><button type="button" class="hrow" data-hrow="${i}"><span class="what">${what(x)}</span><span class="to">→ ${esc(x.key)}</span></button></li>`).join("")}</ul>
+          ${hit.length > shown.length ? `<button type="button" class="more" id="hole-more">もっと見る</button>` : ""}</div>`
+        : `<div class="results"><div class="vhead">${HEAD}<p class="count">当てはまる組み合わせはありません</p></div></div>`;
+    } catch(e){ $("answer").innerHTML = `<p class="hint">エラー：${esc(e.message)}</p>`; }
+    return true;
+  }
+
+  // 欄を変えたら最初の60件から（template.html の change より先に登録される）
+  document.addEventListener("change", e => { if (e.target.closest("#slots")) limit = STEP; });
+  document.addEventListener("click", e => {
+    const b = e.target.closest("button"); if (!b) return;
+    if (b.dataset.hwant !== undefined){ want = b.dataset.hwant; limit = STEP; holeAsk(); }
+    else if (b.id === "hole-more"){ limit += MORE; holeAsk(); }
+    else if (b.dataset.hrow !== undefined && last){   // 行を押すと、その値を欄に入れて通常の判定を出す
+      const x = last.shown[+b.dataset.hrow];
+      last.holes.forEach((s, i) => { s.value = x.vs[i]; });
+      limit = STEP; ask();   // template.html の ask()（「？」が無くなったので通常の判定になる）
+    }
+  });
+  return { ask: holeAsk };
+})();
+// ==== 「？」の欄ここまで ====
+
+
+// ---- 判定と表示 ----
+const HEAD = `<div class="densuke-bubble"><img src="densuke_icon.svg" width="56" height="56" alt="でんすけ"><span class="bubble-label">でんすけの判定</span></div>`;
+const lawBtn = a => a === "@約束事" ? `<span class="yk">アプリの約束事</span>` : (a ? `<button type="button" class="law" data-art="${esc(a)}">${esc(a)}</button>` : "");
+const artsHTML = as => as.map(String).map(lawBtn).join(" ");
+// 断り書き（評価は判定しない・解雇・懲戒・出向が有効かは判定しない・船員は判定しない）は about.html に置く
+// （REVIEW_RULES A1・A5。2026-11-24 案A で結果の下から移した）
+// 問いごとに、答えの節を1つずつ並べる（問いの並びは schema.pl の 問い/3 の並び）
+
+// 段(状態, 文, 条のリスト) を1段ぶんの行にする。文は短い答え（answers/2）。段の長い文は論理の木に出る
+function stepHTML(id, title, s, ans){
+  const [st, , as] = T(s).args;
+  return `<p class="sec">${esc(title)}</p><p class="step" id="${id}" data-st="${esc(st)}">${esc(ans)}。 ${artsHTML(as)}</p>`;
+}
+
+function ask(){
+  if (HOLE.ask()) return;   // 「？」の欄があれば、組み合わせの一覧を出す（_shared/hole.js）
+  const c = buildCtx();
+  $("qline").textContent = `?- result(${c}, R).`;
+  if (!pl) return;
+  try{
+    // 木は結論1つにつき1本（結論の箱と同じ並び）。凡例は最初の木の上に1回だけ（REVIEW_RULES B5）
+    const lr = once(`explain(${c}, Lines)`);
+    const trees = lr ? lr.Lines.map(ls => ls.map(T).map(t => t.args)) : [];
+    const r = once(`result(${c}, r(Head,Steps,Arts))`);
+    if (!r){
+      $("answer").innerHTML = `<div class="verdict"><div class="vhead">${HEAD}<div class="big">判定できませんでした</div></div><p class="hint">入力を確かめてください。</p></div>`;
+      return;
+    }
+    const ar = once(`answers(${c}, L)`);
+    const ans = Object.fromEntries((ar ? ar.L : []).map(T).map(t => t.args));
+    const steps = r.Steps.map(T).map(t => t.args).filter(([id]) => ans[id] !== undefined);
+    // 答えが2つ以上なら箇条書き、1つなら1文のまま（REVIEW_RULES A7）
+    const hr = once(`heads(${c}, L)`);
+    const hs = hr ? hr.L.map(String) : [];
+    const big = hs.length > 1 ? `<ul>${hs.map(h => `<li>${esc(h)}</li>`).join("")}</ul>` : esc(r.Head);
+    $("answer").innerHTML = `<div class="verdict"><div class="vhead">${HEAD}<div class="big">${big}</div></div>
+      ${steps.map(([id, title, s], i) => stepHTML("st-" + id, `${i + 1}　${title}`, s, ans[id])).join("")}
+      <p class="sec">根拠条文</p><p class="arts" id="arts">${r.Arts.length ? artsHTML(r.Arts) : "当てはまる条文はありません。"}</p>
+      ${trees.length ? `<p class="sec">なぜそうなるか（論理の木）</p>${trees.map((ls, i) => treeHTML(ls, i === 0)).join("")}` : ""}</div>`;
+  } catch(e){ $("answer").innerHTML = `<p class="hint">エラー：${esc(e.message)}</p>`; }
+}
+
+// 例のボタンは置かない（2026-12-09 ページを問いごとに分け、1ページの欄が1〜3個になったため。初期表示は各欄の1つ目の選択肢）。
+// 前の版の例36個（presetList）と小見出し（この法律が当たるか・解雇・懲戒・出向…）は、ページを分けたので置かない
+
+document.addEventListener("change", e => { if (e.target.closest("#slots")) ask(); });
+document.addEventListener("click", e => {
+  const b = e.target.closest("button"); if (!b) return;
+  if (b.dataset.art && pl){
+    const host = b.closest(".tr") || b.closest("li") || b.parentElement, nx = host.nextElementSibling;
+    if (nx && nx.classList.contains("lawtext") && nx.dataset.for === b.dataset.art) nx.remove();
+    else { host.insertAdjacentHTML("afterend", lawHTML(b.dataset.art)); host.nextElementSibling.dataset.for = b.dataset.art; }
+  }
+});
+
+if (typeof SWIPL === "function") boot();
+else { $("status").classList.add("err"); $("status").querySelector("span").textContent = "Prolog（swipl-wasm）を読み込めませんでした。"; $("answer").innerHTML = `<p class="loading err">Prolog（swipl-wasm）を読み込めませんでした。ページを再読み込みしてください。</p>`; }
+</script>

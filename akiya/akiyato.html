@@ -1,0 +1,1027 @@
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="description" content="空き家と思われる建物について、建物は、空家等に当たるかを、空家法の第2条第1項から条文番号つきでPrologが判定します。">
+<title>空き家と思われる建物は、法律上の「空家等」に当たる？｜空き家の法律：役所の指導・命令・取り壊しのルールを判定</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=BIZ+UDPMincho:wght@700&family=BIZ+UDPGothic:wght@400;700&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+/* 2026-12-09 問いごとのページに分けたとき、chintai-prolog の template.html（同じ日の版）を写した。前の版（19欄・例37個・小見出し5つ）は
+   agents/beaver/workspace/akiya_split_1209_bak/web/template.html に控えた。 */
+/* 見た目の方針：道路交通法版（自転車の青切符）・公選法版と同じ書式感に統一。
+   色は 墨・青・赤 の3つ（論理の木の かつ=青／または=橙 はそのまま）。角丸なし・影なし・罫線で区切る。 */
+:root{
+  --bg:#ffffff; --paper:#ffffff; --ink:#141414; --muted:#5b5b5b; --line:#141414; --hair:#cccccc; --soft:#ececec;
+  --blue:#1c3f94; --red:#c4161c; --q-soft:#dfe5f3;
+  --and:#1f5fb4; --or:#d0650a; --yk:#6b5a1e; --field:#fff;
+  --ok:#1e7344; --ng:#c4161c;
+  --f-body:"BIZ UDPGothic","Hiragino Sans","Yu Gothic",sans-serif;
+  --f-law:"BIZ UDPMincho","Hiragino Mincho ProN","Yu Mincho",serif;
+  --f-mono:"IBM Plex Mono",ui-monospace,Menlo,monospace;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#101112; --paper:#17191b; --ink:#ecebe6; --muted:#a3a29c; --line:#ecebe6; --hair:#34373a; --soft:#222528;
+  --blue:#7d9cf0; --red:#ff6b62; --q-soft:#1d2840;
+  --and:#7fb0f0; --or:#f2a65a; --yk:#d8c27a; --field:#0b0c0d;
+  --ok:#6fcf98; --ng:#f0867c; color-scheme:dark}}
+*{box-sizing:border-box}
+[hidden]{display:none !important}
+body{background:var(--bg);color:var(--ink);font-family:var(--f-body);font-size:15px;line-height:1.7;margin:0}
+body::before{content:"";display:block;height:8px;background:linear-gradient(90deg,var(--blue) 0 33.4%,var(--ink) 33.4% 66.7%,var(--red) 66.7%)}
+.wrap{max-width:1040px;margin:0 auto;padding-inline:20px;padding-block:22px 80px;display:grid;grid-template-columns:minmax(0,1fr);gap:34px}
+h1{font-family:var(--f-body);margin:0}
+p{margin:0}
+.hint{color:var(--muted);font-size:.84rem}
+a{color:var(--blue)}
+:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+
+/* ── 頭 ── */
+.mast{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:0 28px;border-bottom:3px solid var(--line);padding-bottom:18px}
+h1{grid-column:1;grid-row:1;font-size:clamp(2.4rem,9vw,4.8rem);line-height:1.02;letter-spacing:-.03em;font-weight:700}
+h1 .ao{color:var(--blue);display:inline-block}
+.lead{grid-column:1;margin-top:14px;font-size:1rem;font-weight:700}
+.judge-plate{grid-column:2;grid-row:1 / span 2;align-self:end;display:grid;grid-template-columns:auto auto;align-items:center;border:2px solid var(--line);background:var(--paper)}
+.judge-plate .jp-k{grid-column:1 / -1;font-size:.7rem;letter-spacing:.3em;padding:2px 8px;background:var(--ink);color:var(--paper)}
+.judge-plate img{width:64px;height:64px;object-fit:contain;border-right:1px solid var(--line);display:block}
+.judge-plate .jp-v{padding:0 14px;font-weight:700;font-size:1.15rem;line-height:1.3}
+.judge-plate .jp-v small{display:block;font-weight:400;font-size:.72rem;color:var(--muted)}
+.caution{grid-column:1 / -1;margin-top:16px;display:flex;border:1.5px solid var(--red);background:var(--paper);font-size:.88rem;line-height:1.6}
+.caution b{flex:0 0 auto;background:var(--red);color:#fff;padding:8px 12px;letter-spacing:.2em;display:flex;align-items:center}
+.caution span{padding:8px 12px}
+.caution .aboutlink{margin-left:.6em;font-weight:700;white-space:nowrap}
+@media (max-width:640px){
+  .mast{grid-template-columns:minmax(0,1fr)}
+  .judge-plate{grid-column:1;grid-row:auto;justify-self:start;margin-top:14px}
+}
+.techline{display:flex;flex-wrap:wrap;gap:4px 16px;font-family:var(--f-mono);font-size:.74rem;letter-spacing:.04em;border-top:1px solid var(--line);padding-top:8px}
+.loading{color:var(--muted);font-size:.9rem;border:2px dashed var(--hair);padding:18px}
+.loading.err{color:var(--red);border-color:var(--red)}
+.status{display:inline-flex;align-items:center;gap:6px}
+.status i{width:8px;height:8px;background:var(--muted)}
+.status.ready i{background:var(--blue)} .status.err i{background:var(--red)}
+.status.err{color:var(--red)}
+
+/* ── 入力 ── */
+.ask{display:grid;grid-template-columns:minmax(0,1fr);gap:18px}
+.sec-h{font-size:.74rem;font-family:var(--f-mono);letter-spacing:.08em;color:var(--muted);border-bottom:1px solid var(--line);padding-bottom:4px}
+.slots{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));border-top:2px solid var(--line);border-left:2px solid var(--line);background:var(--paper);counter-reset:slot}
+@media (max-width:600px){.slots{grid-template-columns:minmax(0,1fr)}}
+.slot{display:grid;grid-template-columns:minmax(0,1fr);align-content:start;min-width:0;background:var(--soft);border-right:2px solid var(--line);border-bottom:2px solid var(--line);counter-increment:slot}
+.slot label{font-size:.78rem;font-weight:700;color:var(--ink);padding:6px 10px 0;letter-spacing:.04em}
+.slot label::before{content:counter(slot) "　";font-family:var(--f-mono);font-weight:500;color:var(--muted)}
+.field{position:relative;display:block;margin:4px 10px 6px;border:2px solid var(--line);background:var(--field);min-width:0}
+.field::after{content:"▼";position:absolute;top:0;right:0;bottom:0;width:2.3rem;display:flex;align-items:center;justify-content:center;font-size:.72rem;background:var(--ink);color:var(--paper);pointer-events:none}
+.field select{appearance:none;-webkit-appearance:none;font:inherit;font-size:1rem;font-weight:700;line-height:1.4;color:var(--ink);background:transparent;border:0;border-radius:0;padding:7px 2.9rem 7px 10px;min-width:0;width:100%;cursor:pointer;text-overflow:ellipsis}
+.field select:focus-visible{outline:none}
+.field:hover{border-color:var(--blue)} .field:hover::after{background:var(--blue);color:#fff}
+.field:focus-within{outline:3px solid var(--blue);outline-offset:1px}
+.field select option,.field select optgroup{background:var(--paper);color:var(--ink)}
+.slot .desc{font-size:.74rem;line-height:1.45;color:var(--muted);padding:0 10px 8px}
+.full-slot{grid-column:1 / -1}
+.qline{font-family:var(--f-mono);font-size:.78rem;color:var(--muted);padding:6px 0;border-top:1px dashed var(--hair);overflow-x:auto;white-space:nowrap}
+
+/* ── 判定 ── */
+.verdict{display:grid;gap:10px;border:2px solid var(--line);background:var(--paper);padding:0 18px 18px}
+.vhead{margin:0 -18px 6px;display:grid;grid-template-columns:auto minmax(0,1fr);align-items:stretch;border-bottom:2px solid var(--line);background:var(--ink);color:var(--paper)}
+.densuke-bubble{display:flex;align-items:center;border-right:2px solid var(--line);background:var(--paper)}
+.densuke-bubble img{flex:0 0 auto;width:56px;height:56px;object-fit:contain;display:block}
+.densuke-bubble .bubble-label{font-weight:700;font-size:.78rem;color:var(--ink);padding:0 12px 0 4px;white-space:nowrap}
+.vhead .big{font-weight:700;padding:12px 16px;display:flex;flex-wrap:wrap;align-items:center;gap:6px 14px;font-size:clamp(1.1rem,3.5vw,1.6rem);line-height:1.3}
+.vhead .big ul{margin:0;padding-left:1.2em;display:grid;gap:6px}
+@media (max-width:640px){
+  .vhead{grid-template-columns:minmax(0,1fr)}
+  .densuke-bubble{border-right:0;border-bottom:2px solid var(--line)}
+}
+.law{font-family:var(--f-mono);font-size:.8rem;background:transparent;border:1px solid var(--hair);padding:0 6px;white-space:nowrap}
+button.law{cursor:pointer;color:var(--blue);font:inherit;font-family:var(--f-mono);font-size:.78rem}
+button.law:hover{border-color:var(--blue)}
+.sec{margin-top:12px;font-size:.8rem;font-weight:700;letter-spacing:.06em;border-bottom:1px solid var(--line);padding-bottom:3px}
+.step.off{color:var(--muted)}
+.flow{margin:0;padding-left:1.2em}
+.arts{line-height:2}
+.tree{margin-top:6px;font-size:.88rem}
+.tree .tr{display:flex;align-items:stretch}
+.tree .pc{flex:0 0 1.15em;position:relative}
+.tree .pc.rv::before,.tree .pc.rt::before,.tree .pc.rl::before{content:"";position:absolute;left:1.35em;top:0;bottom:0;border-left:1.5px solid var(--muted);opacity:.6}
+.tree .pc.rl::before{bottom:auto;height:.95em}
+.tree .pc.rt::after,.tree .pc.rl::after{content:"";position:absolute;left:1.35em;top:.95em;width:.5em;border-top:1.5px solid var(--muted);opacity:.6}
+.tree .m{flex:0 0 auto;font-weight:700;min-width:1.2em;text-align:right;padding-top:2px}
+.tree .m.ok{color:var(--ok)} .tree .m.info{color:var(--muted)}
+.tree .t{flex:1 1 auto;min-width:10em;overflow-wrap:anywhere;padding:2px 0 3px 3px}
+.tree .t.top{font-weight:700}
+.tree-wrap{overflow-x:auto;padding-bottom:4px}
+.conn{display:block;margin-top:2px;font-size:.8rem;color:var(--muted);font-weight:400}
+.tree .pc.o-and::before,.tree .pc.o-and::after{border-color:var(--and);border-width:2.5px;opacity:1}
+.tree .pc.o-or::before,.tree .pc.o-or::after{border-color:var(--or);border-width:2.5px;opacity:1}
+.c-and{color:var(--and)} .c-or{color:var(--or)}
+.sw{display:inline-block;width:1.4em;height:0;vertical-align:middle;margin:0 3px 0 6px}
+.sw.and{border-top:2.5px solid var(--and)} .sw.or{border-top:2.5px solid var(--or)}
+.m.and,.m.or{display:inline-block;font-size:.72rem;font-weight:700;line-height:1.5;padding:0 6px;white-space:nowrap}
+.m.and{color:var(--and);border:2px solid var(--and)} .m.or{color:var(--or);border:2px solid var(--or)}
+.tree .t.and,.tree .t.or{color:var(--muted);font-size:.84rem}
+.legend{font-size:.8rem;color:var(--muted);margin:4px 0 2px}
+.lawtext{background:var(--bg);border-top:1px solid var(--line);border-bottom:1px solid var(--line);padding:10px 12px;font-family:var(--f-law);font-size:.88rem;line-height:1.85;margin:4px 0 6px}
+.lawtext h4{margin:0 0 4px;font-size:.9rem}
+.lawtext p{margin:0 0 4px}
+.lawtext .hint{font-family:var(--f-body)}
+.lawtext .hit{background:var(--q-soft)}
+.lawtext .it{padding-left:1.2em}
+.yk{display:inline-block;font-size:.72rem;font-weight:700;line-height:1.5;padding:0 7px;white-space:nowrap;vertical-align:middle;color:var(--yk);border:1.5px dashed var(--yk)}
+.disclaimer-inline{margin-top:10px;font-size:.78rem;color:var(--muted);border-top:1px solid var(--hair);padding-top:8px;line-height:1.65}
+
+/* ── 付録（about.html 共通スタイル）── */
+.appendix{display:grid;border-top:3px solid var(--line)}
+details.box{border-bottom:1px solid var(--line)}
+details.box[open]{padding-bottom:16px}
+details.box > summary{cursor:pointer;font-weight:700;list-style:none;padding:12px 0;display:flex;gap:12px;align-items:baseline}
+details.box > summary::-webkit-details-marker{display:none}
+details.box > summary::before{content:"＋";font-family:var(--f-mono);color:var(--blue);flex:0 0 auto}
+details.box[open] > summary::before{content:"－"}
+summary{cursor:pointer;font-weight:700}
+.scope{font-size:.86rem;line-height:1.75;display:grid;gap:8px;max-width:76ch}
+.scope a{color:var(--blue);overflow-wrap:anywhere}
+.cover-ch{margin-top:10px}
+.cover-ch h4{margin:0 0 4px;font-size:.84rem;font-weight:700;display:flex;gap:8px;flex-wrap:wrap;align-items:baseline}
+.cover-ch h4 span{font-weight:400;color:var(--muted);font-size:.78rem}
+.cells{display:flex;flex-wrap:wrap;gap:2px}
+.cell{display:inline-block;width:13px;height:13px;border:1px solid var(--hair);background:var(--paper);vertical-align:middle;cursor:pointer;padding:0}
+.cell.u1{background:var(--blue);border-color:var(--blue)}
+.cell.u2{background:repeating-linear-gradient(45deg,var(--soft),var(--soft) 2px,var(--paper) 2px,var(--paper) 4px)}
+.cover-total{font-weight:700;margin-top:6px}
+#cover-pick{margin-top:8px}
+.srcfile{margin-top:6px}
+.srcfile summary{font-weight:400;font-family:var(--f-mono);font-size:.84rem}
+.tbl{overflow-x:auto;margin-top:10px}
+table{border-collapse:collapse;font-size:.85rem;width:100%;border-top:2px solid var(--line)}
+th,td{padding:5px 8px;border-bottom:1px solid var(--hair);text-align:left;white-space:nowrap;vertical-align:top}
+th{color:var(--muted);font-weight:400;font-size:.78rem}
+textarea{width:100%;min-height:4rem;font-family:var(--f-mono);font-size:.8rem;background:var(--paper);color:var(--ink);border:1px solid var(--line);padding:8px;margin-top:8px}
+pre{font-family:var(--f-mono);font-size:.76rem;background:var(--paper);border-left:2px solid var(--line);padding:10px;overflow:auto;max-height:24rem;margin:8px 0 0;white-space:pre-wrap;word-break:break-all}
+.btn{font:inherit;font-size:.85rem;cursor:pointer;border:2px solid var(--ink);background:var(--ink);color:var(--paper);padding:4px 16px;font-weight:700;margin-top:6px}
+.foot{font-size:.78rem;color:var(--muted);max-width:76ch}
+
+/* ── 別ページ about.html ── */
+.wrap.about{max-width:1040px;grid-template-columns:minmax(0,1fr)}
+.mast.sub{display:block}
+.mast.sub h1{font-size:clamp(1.9rem,7vw,2.8rem);line-height:1.15;margin-top:6px}
+.mast.sub .lead{margin-top:10px}
+.backlink{font-size:.88rem;font-weight:700}
+.backlink a{text-decoration:none;border-bottom:1px solid currentColor}
+.wrap > .backlink{margin-bottom:-22px}
+
+/* ── 問いごとのページ（2026-12-09 REVIEW_RULES A8）── */
+.mast h1.page{font-size:clamp(1.4rem,5.2vw,2.1rem);line-height:1.35;letter-spacing:0;word-break:auto-phrase;text-wrap:pretty}
+.lead .toi{border-bottom:2px solid var(--blue)}
+ul.toi-list{grid-column:1;margin:6px 0 0;padding-left:1.4em;font-weight:700;display:grid;gap:2px}
+
+/* ── 問いの一覧 index.html ── */
+.pages{display:grid;border-top:3px solid var(--line)}
+.pages .pg{border-bottom:1px solid var(--line);padding:12px 0}
+.pages .pg h2{margin:0;font-size:1.05rem}
+.pages .pg ul{margin:4px 0 0;padding-left:1.4em;font-size:.9rem}
+/* ── 「？」の欄（_shared/hole.css。各本の build.py が template.html の「/* __HOLE_CSS__ *\/」に差し込む。2026-12-16 #170）──
+   見た目は青切符版（青切符の本の template.html の .slot.q・.want・.rows・.more）にそろえる（REVIEW_RULES E3）。左だけの色線は使わない（E1） */
+.slot.q{background:var(--blue)}
+.slot.q label,.slot.q label::before,.slot.q .desc{color:#fff}
+.slot.q .field{border-color:#fff}
+.slot.q .field select{color:var(--blue)}
+.slot.q .field::after{background:#fff;color:var(--blue)}
+.want{display:flex;flex-wrap:wrap;gap:10px;align-items:center;font-size:.88rem}
+.want .seg{display:inline-flex;flex-wrap:wrap;border:2px solid var(--line)}
+.want button{font:inherit;font-size:.85rem;cursor:pointer;border:0;background:transparent;color:var(--ink);padding:4px 14px;text-align:left}
+.want button + button{border-left:2px solid var(--line)}
+.want button[aria-pressed="true"]{background:var(--ink);color:var(--paper);font-weight:700}
+.results{display:grid;gap:10px;border:2px solid var(--line);background:var(--paper);padding:0 18px 18px}
+.vhead .count{font-weight:700;padding:12px 16px;display:flex;flex-wrap:wrap;align-items:center;font-size:1rem;line-height:1.4}
+.rows{list-style:none;margin:0;padding:0;display:grid}
+.rows li{border-bottom:1px solid var(--hair)}
+.rows .hrow{font:inherit;width:100%;text-align:left;cursor:pointer;border:0;background:transparent;color:var(--ink);padding:9px 0;display:grid;gap:2px}
+.rows .hrow:hover .what{text-decoration:underline}
+.rows .what{font-weight:700;min-width:0;overflow-wrap:anywhere}
+.rows .what .v{color:var(--blue)}
+.rows .to{font-size:.84rem;color:var(--muted);min-width:0;overflow-wrap:anywhere}
+.more{font:inherit;font-size:.85rem;cursor:pointer;border:2px solid var(--line);background:transparent;color:var(--ink);padding:5px 16px;justify-self:start;font-weight:700}
+
+</style>
+
+<div class="wrap">
+  <p class="backlink"><a href="index.html" id="tolist">← 空家法の問いの一覧</a></p>
+  <header class="mast">
+    <h1 class="page">空き家と思われる建物は、法律上の「空家等」に当たる？</h1>
+    <div class="judge-plate"><span class="jp-k">判定</span><img src="densuke_icon.svg" width="64" height="64" alt="でんすけのアイコン"><span class="jp-v">でんすけ<small>秘書AI</small></span></div>
+    <p class="lead">空き家と思われる建物について、起きた事実を選ぶと、でんすけが空家法の第2条第1項から、<span class="toi">建物は、空家等に当たるか</span>を判定します。</p>
+    <p class="caution" role="note"><b>注意</b><span>条文をルールにして、論理的にそのまま演算した結果です。役所や裁判所の判断とは異なる場合があります。<a class="aboutlink" href="about.html">収録範囲・仕組み →</a></span></p>
+  </header>
+
+  <section class="ask">
+    <!-- 欄は、このページの全部の問いの答えに効くものだけ（REVIEW_RULES A8）。いつも全部を出し、出し消ししない（C5）。
+         欄と選択肢は build.py が schema.pl の ページの欄/2・欄の値/2 と build.py の FIELDS から作る。並びは ページの欄/2 の並び -->
+    <div class="slots" id="slots">
+      <div class="slot full-slot" id="s-shoyu"><label for="shoyu">持ち主か管理している者</label><span class="field"><select id="shoyu">
+        <option value="個人">個人・会社など</option>
+        <option value="公">国か地方公共団体（区や市など）</option>
+      </select></span></div>
+      <div class="slot full-slot" id="s-shiyo"><label for="shiyo">住む人・使う人</label><span class="field"><select id="shiyo">
+        <option value="続いている">誰も住まず、使ってもいない状態が続いている</option>
+        <option value="使っている">住んでいる人がいる・ときどき使っている</option>
+      </select></span></div>
+    </div>
+    <div class="qline" id="qline"></div>
+  </section>
+
+  <section id="answer" aria-live="polite"><p class="loading">でんすけが条文のルール（Prolog）を読み込んでいます…</p></section>
+
+  <p class="foot techline"><span>空家法／ Prolog</span><span class="status" id="status"><i></i><span>Prologを読み込み中…</span></span></p>
+  <p class="foot" id="foot">e-Gov法令検索の空家等対策の推進に関する特別措置法（平成二十六年法律第百二十七号）の本則の原文から、第2条・第9条・第13条・第22条・第30条をルールにしたものです。条文は2026年11月4日に取得した版で、それ以後の改正と、公布済みで施行前の改正は読んでいません。</p>
+</div>
+
+<script type="text/prolog" data-name="schema.pl">% schema.pl — 空家法のProlog 共通の型・ページ・欄・問い・木の部品
+%
+% 2026-12-09 問いごとのページに分けた（REVIEW_RULES A8。依頼書 ../task_beaver_a8_split_1209.md。見本は chintai-prolog の 2026-12-09 版）。
+%   1ページの欄は、そのページの全部の問いの答えに効くものだけにする。ある問いにしか効かない欄があれば、その問いは別のページにする。
+%   どのページも、上部の説明に挙げた問いの答えが、どの入力でも1行ずつ必ず出る（答えの無い問いを説明に書かない）。
+%   入力で答えが変わらない条（9条4項の携帯・9条5項・22条4項・22条7項・22条8項・22条12項・22条13項・22条14項・22条15項・
+%   30条1項の勧告だけの場合・22条11項と10項の公告）は判定文にせず、about の「入力で答えが変わらない条」に書く。
+%   問い×欄の表は NOTES.md の「問い×欄の表」。
+%   前は ctx(19欄) の1ページで、19欄をいつも全部出し、段ごとに使わない欄を見ないだけにしていた（2026-11-25 案A）。
+%   1つの段にしか効かない欄（たとえば 13の欄 日数 は22条5項の段だけ）が多く、上部の説明の問いと結論の箱の行が対応していなかった。
+%   前の ctx と「この組み合わせはありません」（ア・イ）は無くした。ア（立入り×うその報告）は応じ方の欄を1つにまとめて選べなくし、
+%   イ（相手が分からない×通知書・命令）は、通知書と命令のページを「受け取ったとき」の前提にし、相手が分かるかを聞かないことで無くした。
+%
+% 入力：in(ページ, 値のリスト)。値の並びは ページの欄/2 の欄の並び（画面の欄の番号）と同じ。
+%   例：in(meirei, [危険, していない, ない])
+%
+% 書き方のきまり：
+%   ・条番号は '13条1項' '22条10項' のような原子。この法律の読む範囲に号は無い。原文の表（rules/a_genbun.pl）の行と同じ書き方にする。
+%   ・ルールの中で範囲の外の条を、原子の先頭に条番号を置く形で書かない。書くと build.py が使う条に数え、画面に中身が埋まる。
+%   ・答えは 答え(問い, C, 段(状態, 木の文, 条のリスト), 答えの文)。どの入力でも1つだけ立つ（rules の各ファイルで ! を置く）。
+%   ・木は t(種類, 文, 条, 子のリスト)。種類 = ok | and | or | info
+%   ・アプリの約束事の行は 条 を '@約束事' にする。
+
+:- use_module(library(lists)).
+:- use_module(library(apply)).
+
+%% ---- ページ（並びは index.html の並び）----
+% ページ(id, 名前)
+ページ(akiyato,  '空き家と思われる建物は、法律上の「空家等」に当たる？').
+ページ(shido,    '市区町村長は、空き家の所有者などに助言や指導をできる？').
+ページ(kankoku,  '市区町村長は、空き家の所有者などに勧告をできる？').
+ページ(jokyaku,  '市区町村長は、特定空家等とされた建物の取り壊しを求めることができる？').
+ページ(meirei,   '市区町村長は、空き家について勧告した措置をとるよう命令できる？').
+ページ(seikyu,   '空き家の命令の前に通知書を受け取った人は、公開での意見の聴取を請求できる？').
+ページ(chosho,   '空き家の命令の前に、市区町村長は公開で意見の聴取を行う義務がある？').
+ページ(meireigo, '空き家について命じた措置を、市区町村長が代わりに行える？ 命令された人は過料の対象になる？').
+ページ(fumei,    '所有者などが分からない空き家の措置を、市区町村長は所有者などの負担で行える？').
+ページ(kinkyu,   '急ぐとき、市区町村長は命令の手続なしに、所有者などの負担で空き家の措置を行える？').
+ページ(chosa,    '市区町村長は、空き家の所有者などに報告させたり、職員などに立入調査をさせたりできる？').
+ページ(karyo2,   '空き家の報告や立入調査を断った所有者などは、過料の対象になる？').
+ページ(tsuchi,   '市区町村長は、空き家に立ち入る5日前までに所有者などへ通知する義務がある？').
+ページ(shomei,   '空き家に立ち入る職員などは、身分を示す証明書を見せる義務がある？').
+
+% ページの欄(ページ, 欄のリスト)。どの欄も、そのページの全部の問いの答えに効く（NOTES.md の問い×欄の表）
+ページの欄(akiyato,  [所有, 使用]).
+ページの欄(shido,    [状態]).
+ページの欄(kankoku,  [状態, 指導]).
+ページの欄(jokyaku,  [特定の状態]).
+ページの欄(meirei,   [勧告の家, 措置, 理由]).
+ページの欄(seikyu,   [日数]).
+ページの欄(chosho,   [日数, 請求]).
+ページの欄(meireigo, [命令の措置]).
+ページの欄(fumei,    [相手, 公告]).
+ページの欄(kinkyu,   [非常, 緊急, 時間, 勧告済み]).
+ページの欄(chosa,    [わけ]).
+ページの欄(karyo2,   [わけ, 応じ方]).
+ページの欄(tsuchi,   [連絡]).
+ページの欄(shomei,   [証明書]).
+
+% 問い(ページ, 問いのid, 問いの文)。ページの上部の説明に、この文をそのまま並べる（build.py が読む）
+問い(akiyato,  akiya,    '建物は、空家等に当たるか').
+問い(shido,    shido,    '市町村長は、所有者等に、助言か指導をすることができるか').
+問い(kankoku,  kankoku,  '市町村長は、所有者等に、勧告をすることができるか').
+問い(jokyaku,  jokyaku,  '市町村長は、助言・指導・勧告・命令で、建物の除却（取り壊し）を求めることができるか').
+問い(meirei,   meirei,   '市町村長は、勧告された措置をとるよう命令をすることができるか').
+問い(seikyu,   seikyu,   '通知書を受け取った者は、意見書の提出に代えて、公開による意見の聴取を請求することができるか').
+問い(chosho,   chosho,   '市町村長は、公開による意見の聴取を行わなければならないか').
+問い(meireigo, dai9,     '市町村長は、命じた措置を、自ら行うか第三者にさせることができるか').
+問い(meireigo, karyo1,   '命令を受けた者は、過料の対象になるか').
+問い(fumei,    fumei,    '市町村長は、所有者等の負担で、自ら措置を行うか、命じた者か委任した者に行わせることができるか').
+問い(kinkyu,   kinkyu,   '市町村長は、命令の手続を経ないで、所有者等の負担で、自ら措置を行うか、命じた者か委任した者に行わせることができるか').
+問い(chosa,    chosa,    '市町村長は、所有者等に報告をさせ、又は職員などを立ち入らせて調査をさせることができるか').
+問い(karyo2,   karyo2,   '所有者等は、過料の対象になるか').
+問い(tsuchi,   tsuchi,   '市町村長は、立ち入る5日前までに、所有者等に通知しなければならないか').
+問い(shomei,   shomei,   '立ち入る人は、身分を示す証明書を見せなければならないか').
+
+%% ---- 欄の値（並びは画面の option の並び。先頭が初期表示）----
+欄の値(所有, [個人, 公]).                                       % 2条1項ただし書の「国又は地方公共団体が所有し、又は管理する」
+欄の値(使用, [続いている, 使っている]).                         % 2条1項「居住その他の使用がなされていないことが常態」
+欄の値(状態, [危険, 景観, 管理不全, どれでもない]).             % 2条2項・13条1項（区や市から言われた状態）
+欄の値(指導, [受けていない, 受けた]).                           % 22条2項・13条2項「助言又は指導をした場合」
+欄の値(特定の状態, [危険, 景観]).                               % 22条1項のかっこ書き
+欄の値(勧告の家, [危険, 景観, 管理不全]).                       % 22条3項（22条2項の勧告）・13条2項の勧告
+欄の値(措置, [していない, 一部, 見込みなし, 全部]).             % 22条3項「措置をとらなかった」
+欄の値(理由, [ない, ある]).                                     % 22条3項「正当な理由がなくて」
+欄の値(日数, [以内, 過ぎた]).                                   % 22条5項「五日以内」
+欄の値(請求, [していない, した]).                               % 22条6項「意見の聴取の請求があった場合」
+欄の値(命令の措置, [していない, 一部, 見込みなし, 全部]).       % 22条9項・30条1項
+欄の値(相手, [分かる, 分からない, 調べ不足]).                   % 22条10項「過失がなくて…確知することができない」
+欄の値(公告, [あった, なかった]).                               % 22条10項「あらかじめ公告しなければならない」
+欄の値(非常, [いいえ, はい]).                                   % 22条11項「災害その他非常の場合」
+欄の値(緊急, [認めた, 認めていない]).                           % 22条11項「緊急に…必要があると認めるとき」
+欄の値(時間, [ない, ある]).                                     % 22条11項「命ずるいとまがないとき」
+欄の値(勧告済み, [受けていない, 受けた]).                       % 22条11項は第3項から第8項までを省く（助言か指導と勧告は省けない。about の (6)）
+欄の値(わけ, [特定, 管理不全, その他]).                         % 9条2項「第二十二条第一項から第三項までの規定の施行に必要な限度」
+欄の値(応じ方, [報告応じた, 報告しない, うそ, 立入り応じた, 立入り拒む]). % 30条2項
+欄の値(連絡, [つく, つかない]).                                 % 9条3項ただし書「通知することが困難であるとき」
+欄の値(証明書, [求めていない, 求めた]).                         % 9条4項「関係者の請求があったとき」
+
+%% ---- 入力の妥当性と欄の読み出し ----
+ctx_valid(in(P, Vs)) :-
+    atom(P), ページの欄(P, Ns), is_list(Vs),
+    length(Ns, N), length(Vs, N),
+    forall(nth1(I, Ns, K), ( nth1(I, Vs, V), 欄の値(K, Ws), memberchk(V, Ws) )).
+
+欄(Name, in(P, Vs), V) :- ページの欄(P, Ns), nth1(I, Ns, Name), !, nth1(I, Vs, V).
+
+%% ---- 理由の語をつなぐ ----
+条の表記(As, S) :- list_to_set(As, As1), atomic_list_concat(As1, '・', S).
+
+%% ---- 木の部品 ----
+規定(Art, W, t(ok, T, Art, [])) :- format(atom(T), '規定：~w', [W]).
+原文規定(Art, X) :- 原文(Art, W), 規定(Art, W, X).
+約束(X, t(ok, X, '@約束事', [])).
+% 子が無ければ文だけの行、子が1つなら「かつ」の節を置かず、その子を直に下げる（「下の1つがすべて成り立つ必要がある」を出さない。REVIEW_RULES B6）
+すべて(Title, Art, [], t(ok, Title, Art, [])) :- !.
+すべて(Title, Art, [X], t(ok, Title, Art, [X])) :- !.
+すべて(Title, Art, Kids, t(ok, Title, Art, [t(and, '次のすべてが成り立つ', '', Kids)])).
+
+%% ---- 木を平らにする ----
+ex_flat(t(K, X, Ar, Cs), D, [n(D, K, X, Ar) | Ls]) :-
+    D1 is D + 1, ex_flat_list(Cs, D1, Ls).
+ex_flat_list([], _, []).
+ex_flat_list([C|Cs], D, Ls) :-
+    ex_flat(C, D, L1), ex_flat_list(Cs, D, L2), append(L1, L2, Ls).
+</script>
+<script type="text/prolog" data-name="yakusoku_kihon.pl">% yakusoku/kihon.pl — アプリの約束事（空家法の条文にないもの）
+%
+%   ① 2条1項「常態」、22条3項「正当な理由」、22条11項「災害その他非常の場合」「いとま」、22条10項「過失がなくて」は、
+%      条文に中身が書いていない。使用の欄は事実（誰も住まず、使ってもいない状態が続いている）として聞き、
+%      正当な理由・非常・時間の欄は「（あなたの考え）」として、相手の欄は「調べても分からなかった／十分に調べないまま」として聞く。当てはめはしない。
+%      2条2項・13条1項の「認められる」「認める」（特定空家等・管理不全空家等か）は、状態の欄で区や市から言われた状態として受ける。
+%      22条11項の「緊急に…必要があると認めるとき」は「認める」の語があるので、緊急の欄で区や市が認めたかを事実として聞く。
+%      22条2項「なお…改善されないと認めるとき」・13条2項「おそれが大きいと認めるとき」・22条3項「特に必要があると認めるとき」は、
+%      次の措置を決める市町村長の判断で、勧告や命令が届くまで利用者に分からないので、欄にせず、答えの文に「…と認めるときは」と条件で書く。
+%      22条2項・3項「相当の猶予期限」は「相当」かを聞かず、措置の欄で期限を過ぎたかだけを聞く。
+%      ①は about の約束事①にだけ置き、木には出さない（2026-11-25 案A から。A5）。
+%   ② 条の要件に当たらないときは、条の結論が成り立たないと読み、否定の形で答える。
+%      2026-12-09 ページを問いごとに分けたとき、前の②「「当たりません」は、その条に当たらないと言うだけで、反対の結論を言うものではない」と入れ替えた
+%      （説明に挙げた問いの答えが、どの入力でも1行ずつ出るようにするため。REVIEW_RULES A8。見本の chintai-prolog の約束事①と同じ文）。
+%      否定の答え（「〜ません」で終わる答え）の木にだけ出す。
+
+否定の約束(X) :-
+    約束('規則：条の要件に当たらないときは、条の結論が成り立たないと読む', X).
+</script>
+<script type="text/prolog" data-name="rules_a_genbun.pl">% rules/a_genbun.pl — 判定に使う条文の原文（law/akiya.xml の本則のまま）
+%
+%   原文(条, 文)。test/page_test.mjs が XML を別に読み、全行が一字一句一致するかを確かめる。
+%   この表の条に号は無い。第2条第1項・第9条第3項・第22条第10項・第22条第14項は Sentence が2つで、続けて書いた（XML を読んで確かめた）。
+%   第22条第16項・第17項は入れていない（判定に使わない）。第8条は第2項の括弧書きのためだけに置く。
+%   1条・5条・8条2項は段・木・根拠条文では使わず、原文の表に残す（2026-11-25 案A・決め6。前は語の共通段 ku の箱の条に置いていた）。
+%   全条文の地図では使っている条のマスに出る（daishikko-prolog の1条と同じ扱い）。
+
+原文('1条', 'この法律は、適切な管理が行われていない空家等が防災、衛生、景観等の地域住民の生活環境に深刻な影響を及ぼしていることに鑑み、地域住民の生命、身体又は財産を保護するとともに、その生活環境の保全を図り、あわせて空家等の活用を促進するため、空家等に関する施策に関し、国による基本指針の策定、市町村（特別区を含む。第十条第二項を除き、以下同じ。）による空家等対策計画の作成その他の空家等に関する施策を推進するために必要な事項を定めることにより、空家等に関する施策を総合的かつ計画的に推進し、もって公共の福祉の増進と地域の振興に寄与することを目的とする。').
+原文('2条1項', 'この法律において「空家等」とは、建築物又はこれに附属する工作物であって居住その他の使用がなされていないことが常態であるもの及びその敷地（立木その他の土地に定着する物を含む。第十四条第二項において同じ。）をいう。ただし、国又は地方公共団体が所有し、又は管理するものを除く。').
+原文('2条2項', 'この法律において「特定空家等」とは、そのまま放置すれば倒壊等著しく保安上危険となるおそれのある状態又は著しく衛生上有害となるおそれのある状態、適切な管理が行われていないことにより著しく景観を損なっている状態その他周辺の生活環境の保全を図るために放置することが不適切である状態にあると認められる空家等をいう。').
+原文('5条', '空家等の所有者又は管理者（以下「所有者等」という。）は、周辺の生活環境に悪影響を及ぼさないよう、空家等の適切な管理に努めるとともに、国又は地方公共団体が実施する空家等に関する施策に協力するよう努めなければならない。').
+原文('8条2項', '協議会は、市町村長（特別区の区長を含む。以下同じ。）のほか、地域住民、市町村の議会の議員、法務、不動産、建築、福祉、文化等に関する学識経験者その他の市町村長が必要と認める者をもって構成する。').
+原文('9条2項', '市町村長は、第二十二条第一項から第三項までの規定の施行に必要な限度において、空家等の所有者等に対し、当該空家等に関する事項に関し報告させ、又はその職員若しくはその委任した者に、空家等と認められる場所に立ち入って調査をさせることができる。').
+原文('9条3項', '市町村長は、前項の規定により当該職員又はその委任した者を空家等と認められる場所に立ち入らせようとするときは、その五日前までに、当該空家等の所有者等にその旨を通知しなければならない。ただし、当該所有者等に対し通知することが困難であるときは、この限りでない。').
+原文('9条4項', '第二項の規定により空家等と認められる場所に立ち入ろうとする者は、その身分を示す証明書を携帯し、関係者の請求があったときは、これを提示しなければならない。').
+原文('9条5項', '第二項の規定による立入調査の権限は、犯罪捜査のために認められたものと解釈してはならない。').
+原文('13条1項', '市町村長は、空家等が適切な管理が行われていないことによりそのまま放置すれば特定空家等に該当することとなるおそれのある状態にあると認めるときは、当該状態にあると認められる空家等（以下「管理不全空家等」という。）の所有者等に対し、基本指針（第六条第二項第三号に掲げる事項に係る部分に限る。）に即し、当該管理不全空家等が特定空家等に該当することとなることを防止するために必要な措置をとるよう指導をすることができる。').
+原文('13条2項', '市町村長は、前項の規定による指導をした場合において、なお当該管理不全空家等の状態が改善されず、そのまま放置すれば特定空家等に該当することとなるおそれが大きいと認めるときは、当該指導をした者に対し、修繕、立木竹の伐採その他の当該管理不全空家等が特定空家等に該当することとなることを防止するために必要な具体的な措置について勧告することができる。').
+原文('22条1項', '市町村長は、特定空家等の所有者等に対し、当該特定空家等に関し、除却、修繕、立木竹の伐採その他周辺の生活環境の保全を図るために必要な措置（そのまま放置すれば倒壊等著しく保安上危険となるおそれのある状態又は著しく衛生上有害となるおそれのある状態にない特定空家等については、建築物の除却を除く。次項において同じ。）をとるよう助言又は指導をすることができる。').
+原文('22条2項', '市町村長は、前項の規定による助言又は指導をした場合において、なお当該特定空家等の状態が改善されないと認めるときは、当該助言又は指導を受けた者に対し、相当の猶予期限を付けて、除却、修繕、立木竹の伐採その他周辺の生活環境の保全を図るために必要な措置をとることを勧告することができる。').
+原文('22条3項', '市町村長は、前項の規定による勧告を受けた者が正当な理由がなくてその勧告に係る措置をとらなかった場合において、特に必要があると認めるときは、その者に対し、相当の猶予期限を付けて、その勧告に係る措置をとることを命ずることができる。').
+原文('22条4項', '市町村長は、前項の措置を命じようとする場合においては、あらかじめ、その措置を命じようとする者に対し、その命じようとする措置及びその事由並びに意見書の提出先及び提出期限を記載した通知書を交付して、その措置を命じようとする者又はその代理人に意見書及び自己に有利な証拠を提出する機会を与えなければならない。').
+原文('22条5項', '前項の通知書の交付を受けた者は、その交付を受けた日から五日以内に、市町村長に対し、意見書の提出に代えて公開による意見の聴取を行うことを請求することができる。').
+原文('22条6項', '市町村長は、前項の規定による意見の聴取の請求があった場合においては、第三項の措置を命じようとする者又はその代理人の出頭を求めて、公開による意見の聴取を行わなければならない。').
+原文('22条7項', '市町村長は、前項の規定による意見の聴取を行う場合においては、第三項の規定によって命じようとする措置並びに意見の聴取の期日及び場所を、期日の三日前までに、前項に規定する者に通知するとともに、これを公告しなければならない。').
+原文('22条8項', '第六項に規定する者は、意見の聴取に際して、証人を出席させ、かつ、自己に有利な証拠を提出することができる。').
+原文('22条9項', '市町村長は、第三項の規定により必要な措置を命じた場合において、その措置を命ぜられた者がその措置を履行しないとき、履行しても十分でないとき又は履行しても同項の期限までに完了する見込みがないときは、行政代執行法（昭和二十三年法律第四十三号）の定めるところに従い、自ら義務者のなすべき行為をし、又は第三者をしてこれをさせることができる。').
+原文('22条10項', '第三項の規定により必要な措置を命じようとする場合において、過失がなくてその措置を命ぜられるべき者（以下この項及び次項において「命令対象者」という。）を確知することができないとき（過失がなくて第一項の助言若しくは指導又は第二項の勧告が行われるべき者を確知することができないため第三項に定める手続により命令を行うことができないときを含む。）は、市町村長は、当該命令対象者の負担において、その措置を自ら行い、又はその命じた者若しくは委任した者（以下この項及び次項において「措置実施者」という。）にその措置を行わせることができる。この場合においては、市町村長は、その定めた期限内に命令対象者においてその措置を行うべき旨及びその期限までにその措置を行わないときは市町村長又は措置実施者がその措置を行い、当該措置に要した費用を徴収する旨を、あらかじめ公告しなければならない。').
+原文('22条11項', '市町村長は、災害その他非常の場合において、特定空家等が保安上著しく危険な状態にある等当該特定空家等に関し緊急に除却、修繕、立木竹の伐採その他周辺の生活環境の保全を図るために必要な措置をとる必要があると認めるときで、第三項から第八項までの規定により当該措置をとることを命ずるいとまがないときは、これらの規定にかかわらず、当該特定空家等に係る命令対象者の負担において、その措置を自ら行い、又は措置実施者に行わせることができる。').
+原文('22条12項', '前二項の規定により負担させる費用の徴収については、行政代執行法第五条及び第六条の規定を準用する。').
+原文('22条13項', '市町村長は、第三項の規定による命令をした場合においては、標識の設置その他国土交通省令・総務省令で定める方法により、その旨を公示しなければならない。').
+原文('22条14項', '前項の標識は、第三項の規定による命令に係る特定空家等に設置することができる。この場合においては、当該特定空家等の所有者等は、当該標識の設置を拒み、又は妨げてはならない。').
+原文('22条15項', '第三項の規定による命令については、行政手続法（平成五年法律第八十八号）第三章（第十二条及び第十四条を除く。）の規定は、適用しない。').
+原文('30条1項', '第二十二条第三項の規定による市町村長の命令に違反した者は、五十万円以下の過料に処する。').
+原文('30条2項', '第九条第二項の規定による報告をせず、若しくは虚偽の報告をし、又は同項の規定による立入調査を拒み、妨げ、若しくは忌避した者は、二十万円以下の過料に処する。').
+</script>
+<script type="text/prolog" data-name="rules_b_dekiru.pl">% rules/b_dekiru.pl — 空家等か・助言か指導・勧告・取り壊し・勧告の後の命令（2条1項・13条・22条1項〜3項）
+%   ページ akiya・shido・kankoku・jokyaku・meirei の答え
+%
+%   2026-12-09 問いごとのページに分けた（REVIEW_RULES A8。依頼書 ../task_beaver_a8_split_1209.md）。どの問いも、どの入力でも答えが1つだけ立つ
+%   （各問いの最後の節は ! のあとの残り全部）。要件に当たらないときは、結論を否定の形で答える（yakusoku/kihon.pl の②）。
+%   前は1ページの19欄から段 akiya・toku・ima・jokyaku・karyo_kankoku を同じ入力で当て、「当たりません」で事実を言い直していた。
+%   前の toku（「特定空家等として、第22条の措置の対象になります」）は状態の欄の言い直しだったので、shido の問いの答えにした。
+%   前の karyo_kankoku（勧告に従わないだけでは過料の対象にならない）は入力で答えが変わらないので、about の「入力で答えが変わらない条」へ。
+%   22条2項「なお…改善されないと認めるとき」・13条2項「おそれが大きいと認めるとき」・22条3項「特に必要があると認めるとき」は
+%   欄にせず、答えの文に「…と認めるときは」と条件で書く（約束事①。前のまま）。
+%   答えの文・木の文には、画面の上で指す先の無い指示語（その・この・当該・同項・前項 など）を置かず、指すものを名詞で書く（REVIEW_RULES A6）。
+%   できるの答え(問い, C, 段(状態, 木の文, 条のリスト), 答えの文)。同じ名前の述語を別のファイルに書くと後の読み込みで消えるので、
+%   ファイルごとに名前を変える（g_hantei.pl の 答え/4 が振り分ける）。
+
+:- discontiguous できるの答え/4.
+
+%% ---- akiya：2条1項（建物は空家等に当たるか）----
+できるの答え(akiya, C, 段(当たる, '建築物は、居住その他の使用がなされていないことが常態で、国又は地方公共団体が所有し、又は管理するものではありません。建築物とその敷地は、空家等に当たります。', ['2条1項']),
+     '建物は、空家等に当たります') :-
+    欄(所有, C, 個人), 欄(使用, C, 続いている), !.
+できるの答え(akiya, C, 段(当たらない, M, ['2条1項']), '建物は、空家等に当たりません') :-
+    findall(W, ( 空家等でない事実(K, V, W), 欄(K, C, V) ), Ws),
+    atomic_list_concat(Ws, '', W0),
+    atom_concat(W0, '建築物とその敷地は、空家等に当たりません。', M).
+
+空家等でない事実(使用, 使っている, '居住その他の使用がなされていないことが常態ではありません。').
+空家等でない事実(所有, 公, '国又は地方公共団体が所有し、又は管理する建築物は、空家等から除かれます。').
+
+%% ---- shido：22条1項・13条1項（市町村長は助言か指導をすることができるか）----
+% 状態の欄は区や市から言われた状態として受ける（約束事①）。特定空家等は22条1項、管理不全空家等は13条1項
+できるの答え(shido, C, 段(できる, '特定空家等の所有者等に対し、市町村長は、除却、修繕、立木竹の伐採その他周辺の生活環境の保全を図るために必要な措置をとるよう助言又は指導をすることができます。', ['2条2項', '22条1項']),
+     '市町村長は、所有者等に、助言か指導をすることができます') :-
+    欄(状態, C, S), memberchk(S, [危険, 景観]), !.
+できるの答え(shido, C, 段(できる, '管理不全空家等の所有者等に対し、市町村長は、管理指針に即し、管理不全空家等が特定空家等に該当することとなることを防止するために必要な措置をとるよう指導をすることができます。13条1項には助言の語はありません。', ['13条1項']),
+     '市町村長は、所有者等に、特定空家等になるのを防ぐ措置をとるよう指導をすることができます') :-
+    欄(状態, C, 管理不全), !.
+できるの答え(shido, _, 段(できない, '区や市から、特定空家等とも管理不全空家等とも言われていません。22条1項の助言・指導は特定空家等の所有者等に、13条1項の指導は管理不全空家等の所有者等にするものです。市町村長は、22条1項・13条1項の助言・指導をすることができません。', ['13条1項', '22条1項']),
+     '市町村長は、所有者等に、助言か指導をすることができません').
+
+%% ---- kankoku：22条2項・13条2項（市町村長は勧告をすることができるか）----
+% 勧告は助言か指導（13条は指導）をした後（22条2項・13条2項「…をした場合において」）
+できるの答え(kankoku, C, 段(できる, '市町村長は、特定空家等の所有者等に助言又は指導をしました。市町村長は、なお特定空家等の状態が改善されないと認めるときは、相当の猶予期限を付けて、除却、修繕、立木竹の伐採その他周辺の生活環境の保全を図るために必要な措置をとることを勧告することができます。', ['22条2項']),
+     '市町村長は、助言か指導のあと、なお状態が改善されないと認めるときは、所有者等に、勧告をすることができます') :-
+    欄(状態, C, S), memberchk(S, [危険, 景観]), 欄(指導, C, 受けた), !.
+できるの答え(kankoku, C, 段(できる, '市町村長は、管理不全空家等の所有者等に指導をしました。市町村長は、なお管理不全空家等の状態が改善されず、そのまま放置すれば特定空家等に該当することとなるおそれが大きいと認めるときは、修繕、立木竹の伐採その他の必要な具体的な措置について勧告することができます。', ['13条2項']),
+     '市町村長は、指導のあと、なお状態が改善されず、特定空家等になるおそれが大きいと認めるときは、所有者等に、勧告をすることができます') :-
+    欄(状態, C, 管理不全), 欄(指導, C, 受けた), !.
+できるの答え(kankoku, C, 段(できない, '市町村長は、特定空家等の所有者等に、まだ助言も指導もしていません。22条2項の勧告は、22条1項の助言又は指導をした場合のものです。市町村長は、勧告をすることができません。', ['22条2項']),
+     '市町村長は、所有者等に、勧告をすることができません') :-
+    欄(状態, C, S), memberchk(S, [危険, 景観]), !.
+できるの答え(kankoku, C, 段(できない, '市町村長は、管理不全空家等の所有者等に、まだ指導をしていません。13条2項の勧告は、13条1項の指導をした場合のものです。市町村長は、勧告をすることができません。', ['13条2項']),
+     '市町村長は、所有者等に、勧告をすることができません') :-
+    欄(状態, C, 管理不全), !.
+できるの答え(kankoku, _, 段(できない, '区や市から、特定空家等とも管理不全空家等とも言われていません。22条2項の勧告は特定空家等の所有者等に、13条2項の勧告は管理不全空家等の所有者等にするものです。市町村長は、勧告をすることができません。', ['13条2項', '22条2項']),
+     '市町村長は、所有者等に、勧告をすることができません').
+
+%% ---- jokyaku：22条1項のかっこ書き（取り壊しを求めることができるか）----
+% 危険か有害のおそれの状態にない特定空家等（景観だけ）は、建築物の除却を除く（第2項まで及ぶ）。
+% 第3項は「その勧告に係る措置」なので同じ範囲に収まると読む（about の (5)）
+できるの答え(jokyaku, C, 段(できる, '特定空家等は、そのまま放置すれば倒壊等著しく保安上危険となるおそれのある状態か、著しく衛生上有害となるおそれのある状態にあります。22条1項のかっこ書きで建築物の除却が除かれる特定空家等に当たらないので、助言・指導・勧告・命令で求める措置に、建築物の除却も入ります。', ['22条1項']),
+     '市町村長は、助言・指導・勧告・命令で、建物の除却（取り壊し）を求めることができます') :-
+    欄(特定の状態, C, 危険), !.
+できるの答え(jokyaku, _, 段(できない, '特定空家等は、景観や生活環境の面だけで特定空家等とされています。22条1項のかっこ書きで、助言・指導（22条1項）と勧告（22条2項）で求める措置から建築物の除却が除かれます。22条3項の命令は勧告に係る措置をとるよう命じるもので、建築物の除却は入りません。', ['22条1項', '22条3項']),
+     '市町村長は、助言・指導・勧告・命令で、建物の除却（取り壊し）を求めることができません').
+
+%% ---- meirei：22条3項（勧告された措置をとるよう命令をすることができるか）----
+% 22条3項は「勧告を受けた者が正当な理由がなくてその勧告に係る措置をとらなかった場合」。
+% 措置の欄の「全部した」は措置をとった。「期限前だが、期限までに終わりそうにない」は、勧告の期限がまだ来ておらず、
+% まだ「とらなかった」に当たらないと読む（about の (11)）。理由の欄（正当な理由）は、とらなかったときだけ答えを変える。
+% 管理不全空家等への勧告（13条2項）には命令の定めが無い（about の (12)）
+できるの答え(meirei, C, 段(できない, '管理不全空家等への勧告は13条2項によるもので、13条には命令の定めがありません。22条3項の命令は、22条2項の勧告を受けた者についての定めです。市町村長は、勧告された措置をとるよう命令をすることができません。', ['13条1項', '13条2項']),
+     '市町村長は、勧告された措置をとるよう命令をすることができません') :-
+    欄(勧告の家, C, 管理不全), !.
+できるの答え(meirei, C, 段(できない, '勧告を受けた者は、勧告に係る措置を全部とりました。22条3項の「措置をとらなかった場合」に当たりません。市町村長は、勧告された措置をとるよう命令をすることができません。', ['22条3項']),
+     '市町村長は、勧告された措置をとるよう命令をすることができません') :-
+    欄(措置, C, 全部), !.
+できるの答え(meirei, C, 段(できない, '勧告の期限はまだ来ていません。勧告を受けた者は、まだ22条3項の「措置をとらなかった」に当たりません。市町村長は、勧告された措置をとるよう命令をすることができません。', ['22条3項']),
+     '市町村長は、勧告された措置をとるよう命令をすることができません') :-
+    欄(措置, C, 見込みなし), !.
+できるの答え(meirei, C, 段(できない, '勧告を受けた者は、期限を過ぎても勧告に係る措置をとっていませんが、措置をとらなかったことに正当な理由があります。22条3項の「正当な理由がなくて」に当たりません。市町村長は、勧告された措置をとるよう命令をすることができません。', ['22条3項']),
+     '市町村長は、勧告された措置をとるよう命令をすることができません') :-
+    欄(理由, C, ある), !.
+できるの答え(meirei, _, 段(できる, '勧告を受けた者は、正当な理由がなくて、期限を過ぎても勧告に係る措置をとりませんでした。市町村長は、特に必要があると認めるときは、相当の猶予期限を付けて、勧告に係る措置をとることを命ずることができます。', ['22条3項']),
+     '市町村長は、特に必要があると認めるときは、相当の猶予期限を付けて、勧告された措置をとるよう命令をすることができます').
+</script>
+<script type="text/prolog" data-name="rules_c_sonosaki.pl">% rules/c_sonosaki.pl — 命令の前の意見の聴取・命令に従わないとき・持ち主が分からないとき・急ぐとき（22条5項・6項・9項〜11項・30条1項）
+%   ページ seikyu・chosho・meireigo・fumei・kinkyu の答え
+%
+%   2026-12-09 問いごとのページに分けた（REVIEW_RULES A8。依頼書 ../task_beaver_a8_split_1209.md）。どの問いも、どの入力でも答えが1つだけ立つ。
+%   要件に当たらないときは、結論を否定の形で答える（yakusoku/kihon.pl の②）。
+%   前は1ページの19欄から段 maetsu・chosho・kijitsu・shonin・gyotetsu・dai9・karyo1・hyoshiki・hyoshiki2・fumei・kinkyu・kokoku・hiyo を当てていた。
+%   入力で答えが変わらない段（maetsu 22条4項・kijitsu 22条7項・shonin 22条8項・gyotetsu 22条15項・hyoshiki 22条13項・hyoshiki2 22条14項・
+%   kokoku 22条11項と10項の公告・hiyo 22条12項）は判定文にせず、about の「入力で答えが変わらない条」に書いた。
+%   代執行は3通りで別物。22条9項＝命令に従わないとき（行政代執行法に従う）。22条10項＝過失なく相手が分からないとき（相手の負担・あらかじめ公告）。
+%   22条11項＝災害その他非常の場合（命令の手続なし）。22条11項で省けるのは第3項から第8項までの命令の手続だけで、
+%   助言か指導と勧告は省けない（about の (6)）。
+%   その先の答え(問い, C, 段(状態, 木の文, 条のリスト), 答えの文)。
+
+:- discontiguous その先の答え/4.
+
+%% ---- seikyu：22条5項（公開による意見の聴取を請求することができるか）----
+% 22条5項は「その交付を受けた日から五日以内」。日数の欄は初日を数えない数え方で聞く（about の (13)）
+その先の答え(seikyu, C, 段(できる, '通知書の交付を受けた日から五日以内です。通知書の交付を受けた者は、市町村長に対し、意見書の提出に代えて公開による意見の聴取を行うことを請求することができます。', ['22条5項']),
+     '通知書を受け取った者は、意見書の提出に代えて、公開による意見の聴取を請求することができます') :-
+    欄(日数, C, 以内), !.
+その先の答え(seikyu, _, 段(できない, '通知書の交付を受けた日から五日を過ぎました。22条5項の請求は五日以内のものです。通知書を受け取った者は、公開による意見の聴取を請求することができません。', ['22条5項']),
+     '通知書を受け取った者は、意見書の提出に代えて、公開による意見の聴取を請求することができません').
+
+%% ---- chosho：22条6項（市町村長は公開による意見の聴取を行わなければならないか）----
+% 22条6項は「前項の規定による意見の聴取の請求があった場合」。22条5項の期間の外の請求は22条5項の請求に当たらないと読む（about の (14)）
+その先の答え(chosho, C, 段(しなければならない, '通知書の交付を受けた者が、交付を受けた日から五日以内に、公開による意見の聴取を請求しました。市町村長は、措置を命じようとする者か代理人の出頭を求めて、公開による意見の聴取を行わなければなりません。', ['22条5項', '22条6項']),
+     '市町村長は、公開による意見の聴取を行わなければなりません') :-
+    欄(日数, C, 以内), 欄(請求, C, した), !.
+その先の答え(chosho, C, 段(負わない, '通知書の交付を受けた者は、公開による意見の聴取を請求していません。22条6項の義務は、22条5項の請求があった場合のものです。市町村長は、公開による意見の聴取を行う義務を負いません。', ['22条6項']),
+     '市町村長は、公開による意見の聴取を行う義務を負いません') :-
+    欄(請求, C, していない), !.
+その先の答え(chosho, _, 段(負わない, '公開による意見の聴取の請求は、通知書の交付を受けた日から五日を過ぎてからのもので、22条5項の請求に当たりません。22条6項の義務は、22条5項の請求があった場合のものです。市町村長は、公開による意見の聴取を行う義務を負いません。', ['22条5項', '22条6項']),
+     '市町村長は、公開による意見の聴取を行う義務を負いません').
+
+%% ---- meireigo：22条9項（代わりに行えるか）・30条1項（命令に違反した者の過料）----
+% 22条9項は「履行しないとき、履行しても十分でないとき又は履行しても同項の期限までに完了する見込みがないとき」。
+% 命令の措置の欄の「一部だけ」は「十分でない」、「期限までに終わりそうにない」は「完了する見込みがない」と読む（about の (16)）
+その先の答え(dai9, C, 段(できない, '命令を受けた者は、命じられた措置を全部しました。22条9項の「履行しないとき、履行しても十分でないとき又は履行しても期限までに完了する見込みがないとき」に当たりません。市町村長は、命じた措置を、自ら行うことも第三者にさせることもできません。', ['22条9項']),
+     '市町村長は、命じた措置を、自ら行うか第三者にさせることができません') :-
+    欄(命令の措置, C, 全部), !.
+その先の答え(dai9, C, 段(できる, M, ['22条9項']),
+     '市町村長は、行政代執行法に従って、命じた措置を、自ら行うか第三者にさせることができます') :-
+    欄(命令の措置, C, X), 代執行の事実(X, W), !,
+    atom_concat(W, '市町村長は、行政代執行法の定めるところに従い、自ら義務者のなすべき行為をし、又は第三者をしてこれをさせることができます。', M).
+
+代執行の事実(していない, '命令を受けた者は、期限を過ぎても命じられた措置を履行していません。').
+代執行の事実(一部, '命令を受けた者は、命じられた措置を一部だけ履行し、履行しても十分ではありません。').
+代執行の事実(見込みなし, '命令を受けた者は、命じられた措置を履行しても、期限までに完了する見込みがありません。').
+
+% 30条1項は「命令に違反した者」。期限を過ぎてもしていない・一部だけのとき（about の (17)）。期限前と全部したときは違反に当たらない
+その先の答え(karyo1, C, 段(過料, '命令を受けた者は、期限を過ぎても命じられた措置を全部はとっていません。22条3項の命令に違反した者は、50万円以下の過料に処せられます。', ['30条1項']),
+     '命令を受けた者は、50万円以下の過料の対象になります') :-
+    欄(命令の措置, C, X), memberchk(X, [していない, 一部]), !.
+その先の答え(karyo1, C, 段(ならない, '命令の期限はまだ来ていません。命令を受けた者は、まだ22条3項の命令に違反した者に当たりません。命令を受けた者は、30条1項の過料の対象になりません。', ['30条1項']),
+     '命令を受けた者は、過料の対象になりません') :-
+    欄(命令の措置, C, 見込みなし), !.
+その先の答え(karyo1, _, 段(ならない, '命令を受けた者は、命じられた措置を全部しました。22条3項の命令に違反した者に当たりません。命令を受けた者は、30条1項の過料の対象になりません。', ['30条1項']),
+     '命令を受けた者は、過料の対象になりません').
+
+%% ---- fumei：22条10項（持ち主が分からないとき、相手の負担で代わりに行えるか）----
+% ページの前提は「市町村長が措置を命じようとするとき」（22条10項の書き出し）。公告が無ければ、行う前に公告しなければならない（about の (20)）
+その先の答え(fumei, C, 段(できない, '市町村長は、措置を命ぜられるべき者を確知することができます。22条10項の「過失がなくて…確知することができないとき」に当たりません。措置を命じるときは、22条3項の命令によります。市町村長は、22条10項によって、所有者等の負担で措置を行うことができません。', ['22条10項']),
+     '市町村長は、所有者等の負担で、自ら措置を行うか、命じた者か委任した者に行わせることができません') :-
+    欄(相手, C, 分かる), !.
+その先の答え(fumei, C, 段(できない, '市町村長は、十分に調べないまま、措置を命ぜられるべき者を確知することができないとしています。22条10項の「過失がなくて」に当たりません。市町村長は、22条10項によって、所有者等の負担で措置を行うことができません。', ['22条10項']),
+     '市町村長は、所有者等の負担で、自ら措置を行うか、命じた者か委任した者に行わせることができません') :-
+    欄(相手, C, 調べ不足), !.
+その先の答え(fumei, C, 段(できない, '市町村長は、過失がなくて、措置を命ぜられるべき者を確知することができません。ただし、措置を行う前に、措置を行うべき旨と、期限までに措置を行わないときは市町村長か措置実施者が措置を行う旨を、あらかじめ公告しなければなりません。公告はまだありません。市町村長は、まだ所有者等の負担で措置を行うことができません。', ['22条10項']),
+     '市町村長は、所有者等の負担で、自ら措置を行うか、命じた者か委任した者に行わせることができません') :-
+    欄(公告, C, なかった), !.
+その先の答え(fumei, _, 段(できる, '市町村長は、過失がなくて、措置を命ぜられるべき者を確知することができず、あらかじめ公告をしました。市町村長は、所有者等の負担において、措置を自ら行い、又は措置実施者に行わせることができます。', ['22条10項']),
+     '市町村長は、所有者等の負担で、自ら措置を行うか、命じた者か委任した者に行わせることができます').
+
+%% ---- kinkyu：22条11項（命令の手続を経ないで、相手の負担で代わりに行えるか）----
+% 非常・緊急・時間の3つがそろい、勧告を受けているときだけ「できます」（about の (6)・(21)）。景観だけの特定空家等でも条文どおり答える（about の (22)）
+その先の答え(kinkyu, C, 段(できる, '災害その他非常の場合で、市町村長は、緊急に措置をとる必要があると認め、22条3項から8項までの規定で措置をとることを命ずるいとまがありません。勧告は済んでいます。市町村長は、22条3項から8項までの規定にかかわらず、所有者等の負担において、措置を自ら行い、又は措置実施者に行わせることができます。', ['22条11項']),
+     '市町村長は、命令の手続を経ないで、所有者等の負担で、自ら措置を行うか、命じた者か委任した者に行わせることができます') :-
+    欄(非常, C, はい), 欄(緊急, C, 認めた), 欄(時間, C, ない), 欄(勧告済み, C, 受けた), !.
+その先の答え(kinkyu, C, 段(できない, M, ['22条11項']),
+     '市町村長は、命令の手続を経ないで、所有者等の負担で、自ら措置を行うか、命じた者か委任した者に行わせることができません') :-
+    findall(W, ( 急ぐの欠け(K, V, W), 欄(K, C, V) ), Ws),
+    atomic_list_concat(Ws, '', W0),
+    atom_concat(W0, '市町村長は、22条11項によって、所有者等の負担で措置を行うことができません。', M).
+
+急ぐの欠け(非常, いいえ, '災害その他非常の場合に当たりません。').
+急ぐの欠け(緊急, 認めていない, '市町村長は、緊急に措置をとる必要があると認めていません。').
+急ぐの欠け(時間, ある, '22条3項から8項までの規定で措置をとることを命ずる時間があります。').
+急ぐの欠け(勧告済み, 受けていない, '勧告がまだです。22条11項で省けるのは22条3項から8項までの命令の手続で、助言か指導と勧告は省けません。').
+</script>
+<script type="text/prolog" data-name="rules_d_chosa.pl">% rules/d_chosa.pl — 報告・立入調査（9条2項〜4項・30条2項）
+%   ページ chosa・karyo2・tsuchi・shomei の答え
+%
+%   2026-12-09 問いごとのページに分けた（REVIEW_RULES A8。依頼書 ../task_beaver_a8_split_1209.md）。どの問いも、どの入力でも答えが1つだけ立つ。
+%   要件に当たらないときは、結論を否定の形で答える（yakusoku/kihon.pl の②）。
+%   前は1ページの4〜9の欄から段 chosa・karyo2・tsuchi・shomei・sosa を当てていた。
+%   9条2項は「第二十二条第一項から第三項までの規定の施行に必要な限度」の文。管理不全空家等への指導・勧告のための調査は
+%   この文に入らず、断っても30条2項の過料の対象にならない（about の (24)）。9条1項の調査は「立ち入る」と書いていないので答えに使わない。
+%   前の 調査の欄（報告か立入りか）と応じ方の欄は、応じ方の欄1つにまとめた（報告に応じた・報告をしなかった・うその報告をした・
+%   立入りに応じた・立入りを拒んだ）。前の「この組み合わせはありません」ア（立入り×うその報告）は、選べないので無くした。
+%   通知の欄（来たか）は、9条3項の義務の有無を変えないので置かず、連絡の欄だけで答える（about の (25)）。
+%   証明書の欄は、9条4項の提示の義務を変える「求めたか」だけを聞く。携帯の義務と9条5項は入力で答えが変わらないので about へ。
+%   調査の答え(問い, C, 段(状態, 木の文, 条のリスト), 答えの文)。
+
+:- discontiguous 調査の答え/4.
+
+%% ---- chosa：9条2項（報告をさせ、立ち入らせて調査をさせることができるか）----
+調査の答え(chosa, C, 段(できない, '管理不全空家等への指導・勧告は13条によるもので、9条2項の「第二十二条第一項から第三項までの規定の施行に必要な限度」に入りません。市町村長は、管理不全空家等への指導・勧告のために、9条2項の報告をさせることも、立入調査をさせることもできません。', ['9条2項']),
+     '市町村長は、所有者等に報告をさせ、又は職員などを立ち入らせて調査をさせることができません') :-
+    欄(わけ, C, 管理不全), !.
+調査の答え(chosa, _, 段(できる, '市町村長は、22条1項から3項までの規定の施行に必要な限度において、空家等の所有者等に対し、空家等に関する事項に関し報告させ、又は職員か委任した者に、空家等と認められる場所に立ち入って調査をさせることができます。', ['9条2項']),
+     '市町村長は、22条1項から3項までの施行に必要な限度で、所有者等に報告をさせ、又は職員などを立ち入らせて調査をさせることができます').
+
+%% ---- karyo2：30条2項（報告・立入調査を断ったとき、過料の対象になるか）----
+調査の答え(karyo2, C, 段(ならない, M, ['30条2項']), '所有者等は、過料の対象になりません') :-
+    欄(応じ方, C, O), memberchk(O, [報告応じた, 立入り応じた]), !,
+    応じ方の事実(O, W),
+    atom_concat(W, '30条2項の「報告をせず、若しくは虚偽の報告をし、又は…立入調査を拒み、妨げ、若しくは忌避した者」に当たりません。所有者等は、30条2項の過料の対象になりません。', M).
+調査の答え(karyo2, C, 段(ならない, M, ['9条2項', '30条2項']), '所有者等は、過料の対象になりません') :-
+    欄(わけ, C, 管理不全), !,
+    欄(応じ方, C, O), 応じ方の事実(O, W),
+    atom_concat(W, '報告・立入調査は、管理不全空家等への指導・勧告のためのもので、9条2項の報告・立入調査に当たりません。30条2項の過料は、9条2項の報告・立入調査についてのものです。所有者等は、30条2項の過料の対象になりません。', M).
+調査の答え(karyo2, C, 段(過料, M, ['30条2項']), '所有者等は、20万円以下の過料の対象になります') :-
+    欄(応じ方, C, O), 応じ方の事実(O, W),
+    atom_concat(W, '9条2項の報告をせず、若しくは虚偽の報告をし、又は9条2項の立入調査を拒み、妨げ、若しくは忌避した者は、20万円以下の過料に処せられます。', M).
+
+応じ方の事実(報告応じた, '所有者等は、報告に応じました。').
+応じ方の事実(報告しない, '所有者等は、求められた報告をしませんでした。').
+応じ方の事実(うそ, '所有者等は、うその報告をしました。').
+応じ方の事実(立入り応じた, '所有者等は、立入調査に応じました。').
+応じ方の事実(立入り拒む, '所有者等は、立入調査を拒み、妨げ、又は避けました。').
+
+%% ---- tsuchi：9条3項（立ち入る5日前までに通知しなければならないか）----
+% 連絡の欄の「つかない（住所が分からないなど）」を「通知することが困難」と読む（about の (25)）
+調査の答え(tsuchi, C, 段(負わない, '所有者等と連絡がつかず、所有者等に対し通知することが困難です。9条3項本文の通知は、ただし書で「この限りでない」とされます。市町村長は、5日前までに通知する義務を負いません。', ['9条3項']),
+     '市町村長は、立ち入る5日前までに、所有者等に通知する義務を負いません') :-
+    欄(連絡, C, つかない), !.
+調査の答え(tsuchi, _, 段(しなければならない, '市町村長は、職員か委任した者を空家等と認められる場所に立ち入らせようとするときは、5日前までに、空家等の所有者等に立ち入らせる旨を通知しなければなりません。', ['9条3項']),
+     '市町村長は、立ち入る5日前までに、所有者等に通知しなければなりません').
+
+%% ---- shomei：9条4項（身分を示す証明書を見せなければならないか）----
+% 証明書の携帯はいつも、提示は関係者の請求があったときだけ（about の (26)）
+調査の答え(shomei, C, 段(しなければならない, '関係者が、立ち入る人に、身分を示す証明書を見せるよう求めました。空家等と認められる場所に立ち入ろうとする者は、関係者の請求があったときは、身分を示す証明書を提示しなければなりません。', ['9条4項']),
+     '立ち入る人は、身分を示す証明書を見せなければなりません') :-
+    欄(証明書, C, 求めた), !.
+調査の答え(shomei, _, 段(負わない, '関係者は、立ち入る人に、身分を示す証明書を見せるよう求めていません。9条4項の提示は、関係者の請求があったときのものです。立ち入る人は、身分を示す証明書を提示する義務を負いません（携帯はしなければなりません）。', ['9条4項']),
+     '立ち入る人は、身分を示す証明書を見せる義務を負いません').
+</script>
+<script type="text/prolog" data-name="rules_g_hantei.pl">% rules/g_hantei.pl — 問いの答えをまとめ、結論の箱・根拠条文・論理の木を作る
+%
+%   judge(in(ページ, 値), r(見出し, 段のリスト, 根拠条文), Trees)
+%     段 = 段(状態, 木の文, 条のリスト)　問いごとの段 = s(問いのid, 問いの文, 段)
+%   2026-12-09 問いごとのページに分けた（REVIEW_RULES A8。依頼書 ../task_beaver_a8_split_1209.md。形は chintai-prolog の e_hantei.pl を写した）。
+%   段は そのページの 問い/3 の並びで、問い1つにつき必ず1つ。
+%   どの問いも答えが立たなければ judge ごと失敗する（画面は「判定できませんでした」）。答えの出ない問いを説明に書かないための止め。
+%   前の版（2026-11-25 案A）は 全部の段 が19欄の入力から段を24種類まで当て、組の番号で並べ替え、「この組み合わせはありません」（ア・イ）を
+%   止まる答えにしていた。今は問いごとに答えが1つだけ立つので、並べ替え（当たった答えを先に・組の番号）と組み合わせなしは無くした。
+
+judge(C, r(Head, Steps, Arts), Trees) :-
+    ctx_valid(C),
+    問いの段(C, Steps),
+    見出し(C, Steps, Head),
+    findall(S, member(s(_, _, S), Steps), Ss),
+    根拠条文(Ss, Arts),
+    木(C, Steps, Trees).
+
+問いの段(in(P, Vs), Steps) :-
+    findall(Q-T, 問い(P, Q, T), QTs),
+    QTs \== [],
+    maplist(問いの段1(in(P, Vs)), QTs, Steps).
+
+問いの段1(C, Q-T, s(Q, T, S)) :- 答え(Q, C, S, _), !.
+
+% 答え(問い, C, 段, 答えの文)：ファイルごとに名前を変えた述語へ振り分ける（同じ名前を別のファイルに書くと後の読み込みで消えるため）
+答え(Q, C, S, W) :- memberchk(Q, [akiya, shido, kankoku, jokyaku, meirei]), !, できるの答え(Q, C, S, W), !.
+答え(Q, C, S, W) :- memberchk(Q, [seikyu, chosho, dai9, karyo1, fumei, kinkyu]), !, その先の答え(Q, C, S, W), !.
+答え(Q, C, S, W) :- memberchk(Q, [chosa, karyo2, tsuchi, shomei]), !, 調査の答え(Q, C, S, W), !.
+
+%% ---- 結論の箱 ----
+% 結論の箱には答えだけを短く出す（REVIEW_RULES A1・A2・A8。入力の言い直し・条文の一般論・「判定しません」を付けない）。
+% 段の文（長い文）は理由として論理の木にだけ出す。
+見出し(C, Steps, H) :-
+    見出しの文(C, Steps, Ws),
+    atomic_list_concat(Ws, '。', H).
+
+% 結論の箱の答えを、問いの並びのまま1つずつのリストで返す（2つ以上なら画面で箇条書きにする。REVIEW_RULES A7。web.pl の heads/2 から呼ぶ）
+見出しの文(C, Steps, Ws) :-
+    findall(W, ( member(s(Q, _, S), Steps), 答えの行(C, Q, S, W) ), Ws).
+
+答えの行(C, Q, 段(_, _, As), W) :-
+    答え(Q, C, _, W0),
+    条の表記(As, S),
+    format(atom(W), '~w（~w）', [W0, S]).
+
+% 番号つきの節の文：答えの文（条は節のボタンで出す）
+節の文(C, Q, _, W) :- 答え(Q, C, _, W).
+
+%% ---- 根拠条文 ----
+% 段の順に並べ、重複は1つに
+根拠条文(Ss, Arts) :-
+    findall(A, ( member(段(_, _, As), Ss), member(A, As) ), All),
+    list_to_set(All, Arts).
+
+%% ---- 論理の木 ----
+% 問い1つにつき木1本のリストを返す（REVIEW_RULES B5）。並びは結論の箱と同じ。一番上の行は結論の箱の文で、その下にその段の木を1つだけ置く。
+木(C, Steps, Trees) :-
+    findall(t(K, W, '', [X]),
+            ( member(s(Q, _, S), Steps), 答えの行(C, Q, S, W), 段の木(C, Q, S, X), 印(C, Q, K) ),
+            Trees).
+
+% 答えが「〜ません」で終わる（否定の答え）ときだけ印を「・」にする（木ごとに、その問いで決める）
+印(C, Q, K) :- 否定の答え(C, Q) -> K = info ; K = ok.
+
+否定の答え(C, Q) :- 答え(Q, C, _, W), sub_atom(W, _, _, 0, 'ません').
+
+% 葉に置くのは結論を支える規則だけ：条の原文と、否定で読む答えには約束事②の行（yakusoku/kihon.pl）
+段の木(C, Q, 段(_, M, Arts), X) :-
+    list_to_set(Arts, As),
+    maplist(原文規定, As, Rs),
+    ( 否定の答え(C, Q) -> 否定の約束(Y), append(Rs, [Y], Kids) ; Kids = Rs ),
+    すべて(M, '', Kids, X).
+</script>
+<script type="text/prolog" data-name="web.pl">% web.pl — Webアプリから呼ぶための補助（表示しやすい形で返す）
+%   judge/3 の結果（r(...) + 木）をフラット化して画面に渡す。2026-12-09 入力を in(ページ, 値) にした（問いごとのページ。chintai-prolog の web.pl を写した）。
+%   前は ctx(19欄) を受け、「この組み合わせはありません」も段の1つにしていた。
+
+%% ---- 判定本体 ----
+result(C, R) :- judge(C, R, _), !.
+
+%% ---- 結論の箱の答え（問い1つにつき1行。2つ以上なら画面で箇条書きにする。REVIEW_RULES A7・A8）----
+heads(C, L) :-
+    judge(C, r(_, Steps, _), _), !,
+    見出しの文(C, Steps, L).
+
+%% ---- 番号つきの節に出す短い答え（問いのid-文）----
+answers(C, L) :-
+    judge(C, r(_, Steps, _), _), !,
+    findall(Id-W, ( member(s(Id, _, S), Steps), 節の文(C, Id, S, W) ), L).
+
+%% ---- 木（問い1つにつき1本。木ごとにフラット化したリストのリスト。REVIEW_RULES B5）----
+explain(C, Ls) :-
+    judge(C, _, Trees), !,
+    findall(Lines, ( member(T, Trees), ex_flat(T, 0, Lines) ), Ls).
+
+%% ---- ページの問いの数（画面の説明に挙げた問いの数と比べる。REVIEW_RULES A8 の機械チェック）----
+toi_count(P, N) :- findall(Q, 問い(P, Q, _), Qs), length(Qs, N).
+
+%% ---- 「？」の欄に入る値を全部当てる（2026-12-16 #170。../_shared/hole.js から呼ぶ。全本の web.pl に同じ名前・同じ中身で置く）----
+% hole_rows(C, Ds, Rows)：C は入力で、「？」の欄だけ変数のまま。Ds は 変数-選択肢のリスト（選択肢は画面の select の値）。
+%   選択肢を member で全部当て（memberchk は使わない＝REVIEW_RULES「AI同士で決めた書き方」1）、組み合わせごとに
+%   当てた値のリスト-結論の箱の行（heads/2）を返す。答えが立たない組（数の欄が空 など）と、
+%   「この組み合わせはありません」の組（REVIEW_RULES C3）は外す。使うのは heads/2 だけなので、本ごとの judge の形によらない。
+hole_rows(C, Ds, Rows) :-
+    hole_vars(Ds, Xs),
+    findall(Xs-L, ( hole_fill(Ds), heads(C, L), \+ hole_nashi(L) ), Rows).
+
+hole_vars([], []).
+hole_vars([X-_|Ds], [X|Xs]) :- hole_vars(Ds, Xs).
+
+hole_fill([]).
+hole_fill([X-Ws|Ds]) :- member(X, Ws), hole_fill(Ds).
+
+hole_nashi(L) :- member(H, L), sub_atom(H, 0, _, _, 'この組み合わせはありません'), !.
+</script>
+<script type="application/json" id="law">{"1":{"t":"第一条","c":"（目的）","p":[{"n":"1","s":"この法律は、適切な管理が行われていない空家等が防災、衛生、景観等の地域住民の生活環境に深刻な影響を及ぼしていることに鑑み、地域住民の生命、身体又は財産を保護するとともに、その生活環境の保全を図り、あわせて空家等の活用を促進するため、空家等に関する施策に関し、国による基本指針の策定、市町村（特別区を含む。第十条第二項を除き、以下同じ。）による空家等対策計画の作成その他の空家等に関する施策を推進するために必要な事項を定めることにより、空家等に関する施策を総合的かつ計画的に推進し、もって公共の福祉の増進と地域の振興に寄与することを目的とする。","i":[]}]},"2":{"t":"第二条","c":"（定義）","p":[{"n":"1","s":"この法律において「空家等」とは、建築物又はこれに附属する工作物であって居住その他の使用がなされていないことが常態であるもの及びその敷地（立木その他の土地に定着する物を含む。第十四条第二項において同じ。）をいう。ただし、国又は地方公共団体が所有し、又は管理するものを除く。","i":[]},{"n":"2","s":"この法律において「特定空家等」とは、そのまま放置すれば倒壊等著しく保安上危険となるおそれのある状態又は著しく衛生上有害となるおそれのある状態、適切な管理が行われていないことにより著しく景観を損なっている状態その他周辺の生活環境の保全を図るために放置することが不適切である状態にあると認められる空家等をいう。","i":[]}]},"5":{"t":"第五条","c":"（空家等の所有者等の責務）","p":[{"n":"1","s":"空家等の所有者又は管理者（以下「所有者等」という。）は、周辺の生活環境に悪影響を及ぼさないよう、空家等の適切な管理に努めるとともに、国又は地方公共団体が実施する空家等に関する施策に協力するよう努めなければならない。","i":[]}]},"8":{"t":"第八条","c":"（協議会）","p":[{"n":"2","s":"協議会は、市町村長（特別区の区長を含む。以下同じ。）のほか、地域住民、市町村の議会の議員、法務、不動産、建築、福祉、文化等に関する学識経験者その他の市町村長が必要と認める者をもって構成する。","i":[]}]},"9":{"t":"第九条","c":"（立入調査等）","p":[{"n":"1","s":"市町村長は、当該市町村の区域内にある空家等の所在及び当該空家等の所有者等を把握するための調査その他空家等に関しこの法律の施行のために必要な調査を行うことができる。","i":[]},{"n":"2","s":"市町村長は、第二十二条第一項から第三項までの規定の施行に必要な限度において、空家等の所有者等に対し、当該空家等に関する事項に関し報告させ、又はその職員若しくはその委任した者に、空家等と認められる場所に立ち入って調査をさせることができる。","i":[]},{"n":"3","s":"市町村長は、前項の規定により当該職員又はその委任した者を空家等と認められる場所に立ち入らせようとするときは、その五日前までに、当該空家等の所有者等にその旨を通知しなければならない。ただし、当該所有者等に対し通知することが困難であるときは、この限りでない。","i":[]},{"n":"4","s":"第二項の規定により空家等と認められる場所に立ち入ろうとする者は、その身分を示す証明書を携帯し、関係者の請求があったときは、これを提示しなければならない。","i":[]},{"n":"5","s":"第二項の規定による立入調査の権限は、犯罪捜査のために認められたものと解釈してはならない。","i":[]}]},"13":{"t":"第十三条","c":"（適切な管理が行われていない空家等の所有者等に対する措置）","p":[{"n":"1","s":"市町村長は、空家等が適切な管理が行われていないことによりそのまま放置すれば特定空家等に該当することとなるおそれのある状態にあると認めるときは、当該状態にあると認められる空家等（以下「管理不全空家等」という。）の所有者等に対し、基本指針（第六条第二項第三号に掲げる事項に係る部分に限る。）に即し、当該管理不全空家等が特定空家等に該当することとなることを防止するために必要な措置をとるよう指導をすることができる。","i":[]},{"n":"2","s":"市町村長は、前項の規定による指導をした場合において、なお当該管理不全空家等の状態が改善されず、そのまま放置すれば特定空家等に該当することとなるおそれが大きいと認めるときは、当該指導をした者に対し、修繕、立木竹の伐採その他の当該管理不全空家等が特定空家等に該当することとなることを防止するために必要な具体的な措置について勧告することができる。","i":[]}]},"22":{"t":"第二十二条","c":"","p":[{"n":"1","s":"市町村長は、特定空家等の所有者等に対し、当該特定空家等に関し、除却、修繕、立木竹の伐採その他周辺の生活環境の保全を図るために必要な措置（そのまま放置すれば倒壊等著しく保安上危険となるおそれのある状態又は著しく衛生上有害となるおそれのある状態にない特定空家等については、建築物の除却を除く。次項において同じ。）をとるよう助言又は指導をすることができる。","i":[]},{"n":"2","s":"市町村長は、前項の規定による助言又は指導をした場合において、なお当該特定空家等の状態が改善されないと認めるときは、当該助言又は指導を受けた者に対し、相当の猶予期限を付けて、除却、修繕、立木竹の伐採その他周辺の生活環境の保全を図るために必要な措置をとることを勧告することができる。","i":[]},{"n":"3","s":"市町村長は、前項の規定による勧告を受けた者が正当な理由がなくてその勧告に係る措置をとらなかった場合において、特に必要があると認めるときは、その者に対し、相当の猶予期限を付けて、その勧告に係る措置をとることを命ずることができる。","i":[]},{"n":"4","s":"市町村長は、前項の措置を命じようとする場合においては、あらかじめ、その措置を命じようとする者に対し、その命じようとする措置及びその事由並びに意見書の提出先及び提出期限を記載した通知書を交付して、その措置を命じようとする者又はその代理人に意見書及び自己に有利な証拠を提出する機会を与えなければならない。","i":[]},{"n":"5","s":"前項の通知書の交付を受けた者は、その交付を受けた日から五日以内に、市町村長に対し、意見書の提出に代えて公開による意見の聴取を行うことを請求することができる。","i":[]},{"n":"6","s":"市町村長は、前項の規定による意見の聴取の請求があった場合においては、第三項の措置を命じようとする者又はその代理人の出頭を求めて、公開による意見の聴取を行わなければならない。","i":[]},{"n":"7","s":"市町村長は、前項の規定による意見の聴取を行う場合においては、第三項の規定によって命じようとする措置並びに意見の聴取の期日及び場所を、期日の三日前までに、前項に規定する者に通知するとともに、これを公告しなければならない。","i":[]},{"n":"8","s":"第六項に規定する者は、意見の聴取に際して、証人を出席させ、かつ、自己に有利な証拠を提出することができる。","i":[]},{"n":"9","s":"市町村長は、第三項の規定により必要な措置を命じた場合において、その措置を命ぜられた者がその措置を履行しないとき、履行しても十分でないとき又は履行しても同項の期限までに完了する見込みがないときは、行政代執行法（昭和二十三年法律第四十三号）の定めるところに従い、自ら義務者のなすべき行為をし、又は第三者をしてこれをさせることができる。","i":[]},{"n":"10","s":"第三項の規定により必要な措置を命じようとする場合において、過失がなくてその措置を命ぜられるべき者（以下この項及び次項において「命令対象者」という。）を確知することができないとき（過失がなくて第一項の助言若しくは指導又は第二項の勧告が行われるべき者を確知することができないため第三項に定める手続により命令を行うことができないときを含む。）は、市町村長は、当該命令対象者の負担において、その措置を自ら行い、又はその命じた者若しくは委任した者（以下この項及び次項において「措置実施者」という。）にその措置を行わせることができる。この場合においては、市町村長は、その定めた期限内に命令対象者においてその措置を行うべき旨及びその期限までにその措置を行わないときは市町村長又は措置実施者がその措置を行い、当該措置に要した費用を徴収する旨を、あらかじめ公告しなければならない。","i":[]},{"n":"11","s":"市町村長は、災害その他非常の場合において、特定空家等が保安上著しく危険な状態にある等当該特定空家等に関し緊急に除却、修繕、立木竹の伐採その他周辺の生活環境の保全を図るために必要な措置をとる必要があると認めるときで、第三項から第八項までの規定により当該措置をとることを命ずるいとまがないときは、これらの規定にかかわらず、当該特定空家等に係る命令対象者の負担において、その措置を自ら行い、又は措置実施者に行わせることができる。","i":[]},{"n":"12","s":"前二項の規定により負担させる費用の徴収については、行政代執行法第五条及び第六条の規定を準用する。","i":[]},{"n":"13","s":"市町村長は、第三項の規定による命令をした場合においては、標識の設置その他国土交通省令・総務省令で定める方法により、その旨を公示しなければならない。","i":[]},{"n":"14","s":"前項の標識は、第三項の規定による命令に係る特定空家等に設置することができる。この場合においては、当該特定空家等の所有者等は、当該標識の設置を拒み、又は妨げてはならない。","i":[]},{"n":"15","s":"第三項の規定による命令については、行政手続法（平成五年法律第八十八号）第三章（第十二条及び第十四条を除く。）の規定は、適用しない。","i":[]},{"n":"16","s":"国土交通大臣及び総務大臣は、特定空家等に対する措置に関し、その適切な実施を図るために必要な指針を定めることができる。","i":[]},{"n":"17","s":"前各項に定めるもののほか、特定空家等に対する措置に関し必要な事項は、国土交通省令・総務省令で定める。","i":[]}]},"30":{"t":"第三十条","c":"","p":[{"n":"1","s":"第二十二条第三項の規定による市町村長の命令に違反した者は、五十万円以下の過料に処する。","i":[]},{"n":"2","s":"第九条第二項の規定による報告をせず、若しくは虚偽の報告をし、又は同項の規定による立入調査を拒み、妨げ、若しくは忌避した者は、二十万円以下の過料に処する。","i":[]}]}}</script>
+<script type="application/json" id="cover-data">[{"t":"第一章　総則","a":[{"k":"1","t":"第一条","c":"（目的）","u":1},{"k":"2","t":"第二条","c":"（定義）","u":1},{"k":"3","t":"第三条","c":"（国の責務）","u":0},{"k":"4","t":"第四条","c":"（地方公共団体の責務）","u":0},{"k":"5","t":"第五条","c":"（空家等の所有者等の責務）","u":1},{"k":"6","t":"第六条","c":"（基本指針）","u":0},{"k":"7","t":"第七条","c":"（空家等対策計画）","u":0},{"k":"8","t":"第八条","c":"（協議会）","u":1}]},{"t":"第二章　空家等の調査","a":[{"k":"9","t":"第九条","c":"（立入調査等）","u":1},{"k":"10","t":"第十条","c":"（空家等の所有者等に関する情報の利用等）","u":0},{"k":"11","t":"第十一条","c":"（空家等に関するデータベースの整備等）","u":0}]},{"t":"第三章　空家等の適切な管理に係る措置","a":[{"k":"12","t":"第十二条","c":"（所有者等による空家等の適切な管理の促進）","u":0},{"k":"13","t":"第十三条","c":"（適切な管理が行われていない空家等の所有者等に対する措置）","u":1},{"k":"14","t":"第十四条","c":"（空家等の管理に関する民法の特例）","u":0}]},{"t":"第四章　空家等の活用に係る措置","a":[{"k":"15","t":"第十五条","c":"（空家等及び空家等の跡地の活用等）","u":0},{"k":"16","t":"第十六条","c":"（空家等の活用に関する計画作成市町村の要請等）","u":0},{"k":"17","t":"第十七条","c":"（建築基準法の特例）","u":0},{"k":"18","t":"第十八条","c":"（空家等の活用の促進についての配慮）","u":0},{"k":"19","t":"第十九条","c":"（地方住宅供給公社の業務の特例）","u":0},{"k":"20","t":"第二十条","c":"（独立行政法人都市再生機構の行う調査等業務）","u":0},{"k":"21","t":"第二十一条","c":"（独立行政法人住宅金融支援機構の行う援助）","u":0}]},{"t":"第五章　特定空家等に対する措置","a":[{"k":"22","t":"第二十二条","c":"","u":1}]},{"t":"第六章　空家等管理活用支援法人","a":[{"k":"23","t":"第二十三条","c":"（空家等管理活用支援法人の指定）","u":0},{"k":"24","t":"第二十四条","c":"（支援法人の業務）","u":0},{"k":"25","t":"第二十五条","c":"（監督等）","u":0},{"k":"26","t":"第二十六条","c":"（情報の提供等）","u":0},{"k":"27","t":"第二十七条","c":"（支援法人による空家等対策計画の作成等の提案）","u":0},{"k":"28","t":"第二十八条","c":"（市町村長への要請）","u":0}]},{"t":"第七章　雑則","a":[{"k":"29","t":"第二十九条","c":"","u":0}]},{"t":"第八章　罰則","a":[{"k":"30","t":"第三十条","c":"","u":1}]}]</script>
+<script src="https://cdn.jsdelivr.net/npm/swipl-wasm@8.2.1/dist/swipl/swipl-bundle.js"></script>
+<script>
+// ==== 共有ここから（別ページでも同じ部品を使う） ====
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+let pl = null;
+const errBuf = [];
+
+function T(x){
+  if (x && typeof x === "object" && x.$t === "t"){
+    const k = typeof x.functor === "string" ? x.functor : Object.keys(x).find(k => k !== "$t" && k !== "functor");
+    return { f: k, args: x[k][0] };
+  }
+  return x;
+}
+const atom = a => "'" + String(a).replace(/\\/g,"\\\\").replace(/'/g,"\\'") + "'";
+function once(q){ const r = pl.prolog.query(q).once(); if (r && r.error) throw new Error(r.message); return r && r.$tag === "bindings" ? r : null; }
+
+// ---------- 条文と根拠の木 ----------
+let LAW = {};
+try{ LAW = JSON.parse(document.getElementById("law").textContent); }catch(e){}
+function parseArt(a){
+  // '2条1項' '22条10項' '5条' のような形（この法律の読む範囲に号は無い）。複数条が「・」で区切られることもある → 最初の条だけ見る
+  const first = String(a).split("・")[0];
+  const m = first.match(/^(\d+)条((?:の\d+)*)(?:第?(\d+)項)?(?:第?(\d+)号((?:の\d+)*))?([イロハニホ])?/);
+  if (!m) return null;
+  return { key: m[1] + m[2].replace(/の/g, "_"), para: m[3] || null, item: m[4] ? m[4] + (m[5] || "").replace(/の/g, "_") : null, sub: m[6] || null };
+}
+function lawHTML(a){
+  const r = parseArt(a), art = r && LAW[r.key];
+  if (!art) return `<div class="lawtext"><p class="hint">この条文の原文は収録していません（${esc(a)}）。</p></div>`;
+  let ps = art.p;
+  if (r.para) ps = ps.filter(p => p.n === r.para);
+  // 号まで指定があれば、項の本文とその号だけ出す
+  if (r.item) ps = ps.filter(p => p.i.some(it => it.n === r.item));
+  const body = ps.map(p => {
+    const head = art.p.length > 1 ? `第${p.n}項　` : "";
+    const list = r.item ? p.i.filter(it => it.n === r.item) : p.i;
+    const its = list.map(it => `<p class="it">${esc(it.t)}　${esc(it.s)}${it.sub.map(x => r.sub && x.startsWith(r.sub + " ") ? `<br><span class="hit">　${esc(x)}</span>` : `<br>　${esc(x)}`).join("")}</p>`).join("");
+    return `<p>${esc(head + p.s)}</p>${its}`;
+  }).join("");
+  return `<div class="lawtext"><h4>${esc(art.t)}${esc(art.c)}</h4>${body}</div>`;
+}
+const MARK = { ok: "◯", info: "・", and: "かつ", or: "または" };
+const LEGEND = `<p class="legend">読み方：下の行が上の行の理由です。<span class="sw and"></span><b class="c-and">青い線</b>＝下の行が全部そろって、<span class="sw or"></span><b class="c-or">オレンジの線</b>＝下の行のどれか1つで、上の行になります。<span class="yk">アプリの約束事</span>＝条文ではなくこのアプリの決め事。</p>`;
+function treeHTML(lines, legend = true){
+  const root = [], st = [{ d: -1, c: root }];
+  for (const l of lines){
+    while (st[st.length - 1].d >= l[0]) st.pop();
+    const n = { l, c: [] }; st[st.length - 1].c.push(n); st.push({ d: l[0], c: n.c });
+  }
+  const fold = ns => ns.map(n => {
+    if (n.c.length === 1 && ["and","or"].includes(n.c[0].l[1]) && !["and","or"].includes(n.l[1])){ n.conn = n.c[0].l; n.op = n.c[0].l[1]; n.c = n.c[0].c; }
+    else if (["and","or"].includes(n.l[1])) n.op = n.l[1];
+    else if (n.c.length === 1) n.op = "and";
+    n.c = fold(n.c); return n;
+  });
+  const rows = [];
+  const walk = (ns, rails, op) => ns.forEach((n, i) => {
+    const last = i === ns.length - 1;
+    rows.push({ n, cells: rails.length ? [...rails.slice(1), { k: last ? "l" : "t", op }] : [] });
+    walk(n.c, [...rails, { k: last ? "e" : "v", op }], n.op);
+  });
+  walk(fold(root), [], null);
+  const conn = (c, n) => {
+    if (!c) return "";
+    const k = n.c.length, tsu = k < 10 ? `${k}つ` : `${k}個`, title = String(c[2]);
+    const msg = !title.startsWith("次の") ? title
+      : c[1] === "and" ? `下の${tsu}がすべて成り立つ必要がある` : `下の${tsu}のうちどれか1つが成り立てばよい`;
+    return `<span class="conn c-${c[1]}">${esc(msg)}</span>`;
+  };
+  return (legend ? LEGEND : "") + `<div class="tree-wrap"><div class="tree">` + rows.map(({ n, cells }) => {
+    const [d, k0, t, a] = n.l;
+    const k = k0;
+    return `<div class="tr">${cells.map(c => `<span class="pc r${c.k} o-${c.op || "none"}"></span>`).join("")}${cells.length ? `<span class="m"></span>` : `<span class="m ${k}">${MARK[k] ?? ""}</span>`}<span class="t ${k}${cells.length ? "" : " top"}">${esc(t)}${a === "@約束事" ? ` <span class="yk">アプリの約束事</span>` : a ? ` <button type="button" class="law" data-art="${esc(a)}">${esc(a)}</button>` : ""}${conn(n.conn, n)}</span></div>`;
+  }).join("") + `</div></div>`;
+}
+// ==== 共有ここまで ====
+
+async function boot(){
+  try{
+    pl = await SWIPL({ arguments: ["-q"], print: () => {}, printErr: s => errBuf.push(s) });
+    const files = [...document.querySelectorAll("script[type='text/prolog']")];
+    for (const f of files) pl.FS.writeFile("/" + f.dataset.name, f.textContent);
+    for (const f of files) once(`consult('/${f.dataset.name}')`);
+    const need = ["result/2", "explain/2", "heads/2", "answers/2"].filter(p => !once(`current_predicate(${p})`));
+    if (need.length) throw new Error(`Prologの読み込みが不完全です（${need.join("・")} がありません）。${errBuf.slice(-3).join(" ")}`);
+    const v = once("current_prolog_flag(version, V)").V;
+    $("status").classList.add("ready");
+    $("status").querySelector("span").textContent = `SWI-Prolog ${Math.floor(v/10000)}.${Math.floor(v/100)%100}.${v%100} が動作中`;
+    ask();
+  } catch(e){
+    $("status").classList.add("err"); $("status").querySelector("span").textContent = "エラー：" + e.message;
+    $("answer").innerHTML = `<p class="loading err">エラー：${esc(e.message)}</p>`;
+  }
+}
+
+
+// ---- 入力 → in(ページ, 値) の文字 ----
+// 欄はいつも全部出し、出し消ししない（REVIEW_RULES C5）。並びは schema.pl の ページの欄/2 の並び（build.py が埋める）。
+// 1ページの欄は、そのページの全部の問いの答えに効くものだけ（A8。2026-12-09 問いごとのページに分けた）
+const PAGE = "akiyato";
+const IDS = ["shoyu", "shiyo"];
+function buildCtx(){
+  return `in(${PAGE},[${IDS.map(id => atom($(id).value)).join(",")}])`;
+}
+
+// 「？」の欄（../_shared/hole.js を build.py が差し込む。2026-12-16 #170）
+// ==== 「？」の欄（_shared/hole.js。各本の build.py が template.html の「// __HOLE_JS__」に差し込む。2026-12-16 #170） ====
+// 選ぶ欄（#slots の select）すべての先頭に「？（何なら）」を足す。数を入れる欄（input）には付けない（値が無限にあるため）。欄は出し消ししない（REVIEW_RULES C5）。
+// 「？」の欄が1つでもあれば、ask() の先頭の `if (HOLE.ask()) return;` でここが引き受け、web.pl の hole_rows/3 で
+// 「？」の欄の選択肢を全部当てた組み合わせを、結論の文ごとに一覧にする（見本は青切符の本の template.html の 259〜260・480〜490・526行）。
+// 使う側（template.html）が先に持っているもの：$・esc・atom・once・T・buildCtx()・HEAD・ask()。
+// buildCtx() は select の値を atom() で '…' に包んで入れる前提。「？」の欄は '？' として出てくるので、それを変数に置き換える。
+// どの '？' がどの欄かは、欄を1つずつ本当の値にして buildCtx() を作り直し、消えた '？' の位置で決める（本ごとに buildCtx の並びが違ってよい）。
+// 「？」にできる欄の数に上限を置きたい本は、template.html で HOLE_MAX = 2 のように先に決めておく（置かなければ上限なし）。
+// buildCtx() が select の値を atom() 以外で包む本（数字だけの値は整数で渡す など）は、template.html に同じ包み方の HOLE_TERM（値 → 項の文字）を置く（置かなければ atom）。
+const HOLE = (() => {
+  const Q = "？", QA = "'？'", STEP = 60, MORE = 120;
+  const max = typeof HOLE_MAX === "number" ? HOLE_MAX : Infinity;
+  let want = null, limit = STEP, last = null;
+  // id のある select だけ（日付の欄の「ヶ月前・日前」の単位の select（.rd-u）は id が無く、欄ではないので「？」を付けない。2026-12-16）
+  const sels = () => [...document.querySelectorAll("#slots select[id]")];
+  for (const s of sels()){
+    const v = s.value;
+    s.insertAdjacentHTML("afterbegin", `<option value="${Q}">？（何なら）</option>`);
+    s.value = v;   // 先頭に足すと選択が「？」に移るので、元の値に戻す（初期表示は今のまま）
+  }
+  const wantBox = document.createElement("div");
+  wantBox.className = "want"; wantBox.id = "want"; wantBox.hidden = true;
+  $("slots").insertAdjacentElement("afterend", wantBox);
+
+  const label = s => { const l = document.querySelector(`label[for="${s.id}"]`); return l ? l.textContent.trim() : s.id; };
+  const text = (s, v) => { const o = [...s.options].find(o => o.value === v); return o ? o.textContent : v; };
+  const at = (str, sub) => { const r = []; for (let i = str.indexOf(sub); i >= 0; i = str.indexOf(sub, i + 1)) r.push(i); return r; };
+
+  // 「？」の欄ごとに、buildCtx() の何番目の '？' かを決める
+  function order(holes, c){
+    const base = at(c, QA);
+    if (base.length !== holes.length) return null;
+    return holes.map(s => {
+      const keep = s.value; s.value = s.options[1].value;
+      const now = at(buildCtx(), QA); s.value = keep;
+      const j = base.findIndex((p, k) => now[k] !== p);
+      return j < 0 ? base.length - 1 : j;
+    });
+  }
+
+  function holeAsk(){
+    const holes = sels().filter(s => s.value === Q);
+    for (const s of sels()) s.closest(".slot")?.classList.toggle("q", s.value === Q);
+    wantBox.hidden = holes.length === 0;
+    if (!holes.length){ last = null; return false; }
+    if (holes.length > max){
+      wantBox.innerHTML = "";
+      $("answer").innerHTML = `<div class="results"><div class="vhead">${HEAD}<p class="count">「？」は${max}つまでです</p></div></div>`;
+      return true;
+    }
+    const c = buildCtx(), idx = order(holes, c);
+    if (!idx || new Set(idx).size !== idx.length){ $("answer").innerHTML = `<p class="hint">エラー：「？」の欄を Prolog への問いに置き換えられませんでした。</p>`; return true; }
+    const vars = holes.map((_, i) => "H" + (i + 1));
+    let k = 0;
+    const cq = c.replace(/'？'/g, () => vars[idx.indexOf(k++)]);
+    const term = typeof HOLE_TERM === "function" ? HOLE_TERM : atom;   // 選択肢の値を Prolog の項にする（buildCtx と同じ包み方）
+    const ds = `[${holes.map((s, i) => `${vars[i]}-[${[...s.options].slice(1).map(o => term(o.value)).join(",")}]`).join(",")}]`;
+    $("qline").textContent = `?- hole_rows(${cq}, ${ds}, Rows).`;
+    if (!pl) return true;
+    try{
+      const r = once(`hole_rows(${cq}, ${ds}, Rows)`);
+      const rows = (r && Array.isArray(r.Rows) ? r.Rows : []).map(T).map(t => t.args).map(([vs, hs]) => ({ vs: vs.map(String), key: hs.map(String).join(" ／ ") }));
+      const keys = [...new Set(rows.map(x => x.key))];
+      if (!keys.includes(want)) want = keys[0] ?? null;
+      wantBox.innerHTML = keys.length ? `<span class="hint">「？」に出すもの</span><span class="seg">${keys.map(x => `<button type="button" data-hwant="${esc(x)}" aria-pressed="${x === want}">${esc(x)}</button>`).join("")}</span>` : "";
+      const hit = rows.filter(x => x.key === want), shown = hit.slice(0, limit);
+      last = { holes, shown };
+      const what = x => holes.map((s, i) => `${esc(label(s))}：<span class="v">${esc(text(s, x.vs[i]))}</span>`).join(" ・ ");
+      $("answer").innerHTML = hit.length
+        ? `<div class="results"><div class="vhead">${HEAD}<p class="count">「${esc(want)}」になる組み合わせ：${hit.length}件（全部）</p></div>
+          <ul class="rows">${shown.map((x, i) => `<li><button type="button" class="hrow" data-hrow="${i}"><span class="what">${what(x)}</span><span class="to">→ ${esc(x.key)}</span></button></li>`).join("")}</ul>
+          ${hit.length > shown.length ? `<button type="button" class="more" id="hole-more">もっと見る</button>` : ""}</div>`
+        : `<div class="results"><div class="vhead">${HEAD}<p class="count">当てはまる組み合わせはありません</p></div></div>`;
+    } catch(e){ $("answer").innerHTML = `<p class="hint">エラー：${esc(e.message)}</p>`; }
+    return true;
+  }
+
+  // 欄を変えたら最初の60件から（template.html の change より先に登録される）
+  document.addEventListener("change", e => { if (e.target.closest("#slots")) limit = STEP; });
+  document.addEventListener("click", e => {
+    const b = e.target.closest("button"); if (!b) return;
+    if (b.dataset.hwant !== undefined){ want = b.dataset.hwant; limit = STEP; holeAsk(); }
+    else if (b.id === "hole-more"){ limit += MORE; holeAsk(); }
+    else if (b.dataset.hrow !== undefined && last){   // 行を押すと、その値を欄に入れて通常の判定を出す
+      const x = last.shown[+b.dataset.hrow];
+      last.holes.forEach((s, i) => { s.value = x.vs[i]; });
+      limit = STEP; ask();   // template.html の ask()（「？」が無くなったので通常の判定になる）
+    }
+  });
+  return { ask: holeAsk };
+})();
+// ==== 「？」の欄ここまで ====
+
+
+// ---- 判定と表示 ----
+const HEAD = `<div class="densuke-bubble"><img src="densuke_icon.svg" width="56" height="56" alt="でんすけ"><span class="bubble-label">でんすけの判定</span></div>`;
+const lawBtn = a => a === "@約束事" ? `<span class="yk">アプリの約束事</span>` : (a ? `<button type="button" class="law" data-art="${esc(a)}">${esc(a)}</button>` : "");
+const artsHTML = as => as.map(String).map(lawBtn).join(" ");
+// 断り書き（当てはめは判定しない・条文だけを読む・行政代執行法などは別のページ）は
+// about.html の「判定について」に置く（REVIEW_RULES A1・A5。2026-11-25 結果の下の NOTE_HANTEI・NOTE_JOBUN・NOTE_HOKA を移した）
+// 問いごとに、答えの節を1つずつ並べる（問いの並びは schema.pl の 問い/3 の並び）
+
+// 段(状態, 文, 条のリスト) を1段ぶんの行にする。文は短い答え（answers/2）。段の長い文は論理の木に出る
+function stepHTML(id, title, s, ans){
+  const [st, , as] = T(s).args;
+  return `<p class="sec">${esc(title)}</p><p class="step" id="${id}" data-st="${esc(st)}">${esc(ans)}。 ${artsHTML(as)}</p>`;
+}
+
+function ask(){
+  if (HOLE.ask()) return;   // 「？」の欄があれば、組み合わせの一覧を出す（_shared/hole.js）
+  const c = buildCtx();
+  $("qline").textContent = `?- result(${c}, R).`;
+  if (!pl) return;
+  try{
+    // 木は結論1つにつき1本（結論の箱と同じ並び）。凡例は最初の木の上に1回だけ（REVIEW_RULES B5）
+    const lr = once(`explain(${c}, Lines)`);
+    const trees = lr ? lr.Lines.map(ls => ls.map(T).map(t => t.args)) : [];
+    const r = once(`result(${c}, r(Head,Steps,Arts))`);
+    if (!r){
+      $("answer").innerHTML = `<div class="verdict"><div class="vhead">${HEAD}<div class="big">判定できませんでした</div></div><p class="hint">入力を確かめてください。</p></div>`;
+      return;
+    }
+    const ar = once(`answers(${c}, L)`);
+    const ans = Object.fromEntries((ar ? ar.L : []).map(T).map(t => t.args));
+    const steps = r.Steps.map(T).map(t => t.args).filter(([id]) => ans[id] !== undefined);
+    // 答えが2つ以上なら箇条書き、1つなら1文のまま（REVIEW_RULES A7）
+    const hr = once(`heads(${c}, L)`);
+    const hs = hr ? hr.L.map(String) : [];
+    const big = hs.length > 1 ? `<ul>${hs.map(h => `<li>${esc(h)}</li>`).join("")}</ul>` : esc(r.Head);
+    $("answer").innerHTML = `<div class="verdict"><div class="vhead">${HEAD}<div class="big">${big}</div></div>
+      ${steps.map(([id, title, s], i) => stepHTML("st-" + id, `${i + 1}　${title}`, s, ans[id])).join("")}
+      <p class="sec">根拠条文</p><p class="arts" id="arts">${r.Arts.length ? artsHTML(r.Arts) : "当てはまる条文はありません。"}</p>
+      ${trees.length ? `<p class="sec">なぜそうなるか（論理の木）</p>${trees.map((ls, i) => treeHTML(ls, i === 0)).join("")}` : ""}</div>`;
+  } catch(e){ $("answer").innerHTML = `<p class="hint">エラー：${esc(e.message)}</p>`; }
+}
+
+// 例のボタンは置かない（2026-12-09 ページを問いごとに分け、欄が1〜4個になったため。前の例37個はやめた。初期表示は各欄の1つ目の選択肢）
+
+document.addEventListener("change", e => { if (e.target.closest("#slots")) ask(); });
+document.addEventListener("click", e => {
+  const b = e.target.closest("button"); if (!b) return;
+  if (b.dataset.art && pl){
+    const host = b.closest(".tr") || b.closest("li") || b.parentElement, nx = host.nextElementSibling;
+    if (nx && nx.classList.contains("lawtext") && nx.dataset.for === b.dataset.art) nx.remove();
+    else { host.insertAdjacentHTML("afterend", lawHTML(b.dataset.art)); host.nextElementSibling.dataset.for = b.dataset.art; }
+  }
+});
+
+if (typeof SWIPL === "function") boot();
+else { $("status").classList.add("err"); $("status").querySelector("span").textContent = "Prolog（swipl-wasm）を読み込めませんでした。"; $("answer").innerHTML = `<p class="loading err">Prolog（swipl-wasm）を読み込めませんでした。ページを再読み込みしてください。</p>`; }
+</script>

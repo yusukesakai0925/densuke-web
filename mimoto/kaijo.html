@@ -1,0 +1,1024 @@
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="description" content="保証人が損害を払うと約束している間に、本人の仕事ぶりか、仕事の中身・勤め先の変更について、保証人が、保証をやめられるかを、身元保証ニ関スル法律の第4条から条文番号つきでPrologが判定します。">
+<title>身元保証人は、本人の仕事ぶりや仕事の中身・勤め先の変更を理由に保証をやめられる？｜身元保証：続く期間・会社からの通知・保証をやめる条件を判定</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=BIZ+UDPMincho:wght@700&family=BIZ+UDPGothic:wght@400;700&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+/* 見た目の方針：道路交通法版（自転車の青切符）・公選法版と同じ書式感に統一。
+   色は 墨・青・赤 の3つ（論理の木の かつ=青／または=橙 はそのまま）。角丸なし・影なし・罫線で区切る。 */
+:root{
+  --bg:#ffffff; --paper:#ffffff; --ink:#141414; --muted:#5b5b5b; --line:#141414; --hair:#cccccc; --soft:#ececec;
+  --blue:#1c3f94; --red:#c4161c; --q-soft:#dfe5f3;
+  --and:#1f5fb4; --or:#d0650a; --yk:#6b5a1e; --field:#fff;
+  --ok:#1e7344; --ng:#c4161c;
+  --f-body:"BIZ UDPGothic","Hiragino Sans","Yu Gothic",sans-serif;
+  --f-law:"BIZ UDPMincho","Hiragino Mincho ProN","Yu Mincho",serif;
+  --f-mono:"IBM Plex Mono",ui-monospace,Menlo,monospace;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#101112; --paper:#17191b; --ink:#ecebe6; --muted:#a3a29c; --line:#ecebe6; --hair:#34373a; --soft:#222528;
+  --blue:#7d9cf0; --red:#ff6b62; --q-soft:#1d2840;
+  --and:#7fb0f0; --or:#f2a65a; --yk:#d8c27a; --field:#0b0c0d;
+  --ok:#6fcf98; --ng:#f0867c; color-scheme:dark}}
+*{box-sizing:border-box}
+[hidden]{display:none !important}
+body{background:var(--bg);color:var(--ink);font-family:var(--f-body);font-size:15px;line-height:1.7;margin:0}
+body::before{content:"";display:block;height:8px;background:linear-gradient(90deg,var(--blue) 0 33.4%,var(--ink) 33.4% 66.7%,var(--red) 66.7%)}
+.wrap{max-width:1040px;margin:0 auto;padding-inline:20px;padding-block:22px 80px;display:grid;grid-template-columns:minmax(0,1fr);gap:34px}
+h1{font-family:var(--f-body);margin:0}
+p{margin:0}
+.hint{color:var(--muted);font-size:.84rem}
+a{color:var(--blue)}
+:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+
+/* ── 頭 ── */
+.mast{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:0 28px;border-bottom:3px solid var(--line);padding-bottom:18px}
+h1{grid-column:1;grid-row:1;font-size:clamp(2.4rem,9vw,4.8rem);line-height:1.02;letter-spacing:-.03em;font-weight:700}
+h1 .ao{color:var(--blue);display:inline-block}
+.lead{grid-column:1;margin-top:14px;font-size:1rem;font-weight:700}
+.judge-plate{grid-column:2;grid-row:1 / span 2;align-self:end;display:grid;grid-template-columns:auto auto;align-items:center;border:2px solid var(--line);background:var(--paper)}
+.judge-plate .jp-k{grid-column:1 / -1;font-size:.7rem;letter-spacing:.3em;padding:2px 8px;background:var(--ink);color:var(--paper)}
+.judge-plate img{width:64px;height:64px;object-fit:contain;border-right:1px solid var(--line);display:block}
+.judge-plate .jp-v{padding:0 14px;font-weight:700;font-size:1.15rem;line-height:1.3}
+.judge-plate .jp-v small{display:block;font-weight:400;font-size:.72rem;color:var(--muted)}
+.caution{grid-column:1 / -1;margin-top:16px;display:flex;border:1.5px solid var(--red);background:var(--paper);font-size:.88rem;line-height:1.6}
+.caution b{flex:0 0 auto;background:var(--red);color:#fff;padding:8px 12px;letter-spacing:.2em;display:flex;align-items:center}
+.caution span{padding:8px 12px}
+.caution .aboutlink{margin-left:.6em;font-weight:700;white-space:nowrap}
+@media (max-width:640px){
+  .mast{grid-template-columns:minmax(0,1fr)}
+  .judge-plate{grid-column:1;grid-row:auto;justify-self:start;margin-top:14px}
+}
+.techline{display:flex;flex-wrap:wrap;gap:4px 16px;font-family:var(--f-mono);font-size:.74rem;letter-spacing:.04em;border-top:1px solid var(--line);padding-top:8px}
+.loading{color:var(--muted);font-size:.9rem;border:2px dashed var(--hair);padding:18px}
+.loading.err{color:var(--red);border-color:var(--red)}
+.status{display:inline-flex;align-items:center;gap:6px}
+.status i{width:8px;height:8px;background:var(--muted)}
+.status.ready i{background:var(--blue)} .status.err i{background:var(--red)}
+.status.err{color:var(--red)}
+
+/* ── 入力 ── */
+.ask{display:grid;grid-template-columns:minmax(0,1fr);gap:18px}
+.sec-h{font-size:.74rem;font-family:var(--f-mono);letter-spacing:.08em;color:var(--muted);border-bottom:1px solid var(--line);padding-bottom:4px}
+.slots{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));border-top:2px solid var(--line);border-left:2px solid var(--line);background:var(--paper);counter-reset:slot}
+@media (max-width:600px){.slots{grid-template-columns:minmax(0,1fr)}}
+.slot{display:grid;grid-template-columns:minmax(0,1fr);align-content:start;min-width:0;background:var(--soft);border-right:2px solid var(--line);border-bottom:2px solid var(--line);counter-increment:slot}
+.slot label{font-size:.78rem;font-weight:700;color:var(--ink);padding:6px 10px 0;letter-spacing:.04em}
+.slot label::before{content:counter(slot) "　";font-family:var(--f-mono);font-weight:500;color:var(--muted)}
+.field{position:relative;display:block;margin:4px 10px 6px;border:2px solid var(--line);background:var(--field);min-width:0}
+.field::after{content:"▼";position:absolute;top:0;right:0;bottom:0;width:2.3rem;display:flex;align-items:center;justify-content:center;font-size:.72rem;background:var(--ink);color:var(--paper);pointer-events:none}
+.field select{appearance:none;-webkit-appearance:none;font:inherit;font-size:1rem;font-weight:700;line-height:1.4;color:var(--ink);background:transparent;border:0;border-radius:0;padding:7px 2.9rem 7px 10px;min-width:0;width:100%;cursor:pointer;text-overflow:ellipsis}
+.field select:focus-visible{outline:none}
+.field:hover{border-color:var(--blue)} .field:hover::after{background:var(--blue);color:#fff}
+.field:focus-within{outline:3px solid var(--blue);outline-offset:1px}
+.field select option,.field select optgroup{background:var(--paper);color:var(--ink)}
+.slot .desc{font-size:.74rem;line-height:1.45;color:var(--muted);padding:0 10px 8px}
+.full-slot{grid-column:1 / -1}
+.qline{font-family:var(--f-mono);font-size:.78rem;color:var(--muted);padding:6px 0;border-top:1px dashed var(--hair);overflow-x:auto;white-space:nowrap}
+
+/* ── 判定 ── */
+.verdict{display:grid;gap:10px;border:2px solid var(--line);background:var(--paper);padding:0 18px 18px}
+.vhead{margin:0 -18px 6px;display:grid;grid-template-columns:auto minmax(0,1fr);align-items:stretch;border-bottom:2px solid var(--line);background:var(--ink);color:var(--paper)}
+.densuke-bubble{display:flex;align-items:center;border-right:2px solid var(--line);background:var(--paper)}
+.densuke-bubble img{flex:0 0 auto;width:56px;height:56px;object-fit:contain;display:block}
+.densuke-bubble .bubble-label{font-weight:700;font-size:.78rem;color:var(--ink);padding:0 12px 0 4px;white-space:nowrap}
+.vhead .big{font-weight:700;padding:12px 16px;display:flex;flex-wrap:wrap;align-items:center;gap:6px 14px;font-size:clamp(1.1rem,3.5vw,1.6rem);line-height:1.3}
+.vhead .big ul{margin:0;padding-left:1.2em;display:grid;gap:6px}
+@media (max-width:640px){
+  .vhead{grid-template-columns:minmax(0,1fr)}
+  .densuke-bubble{border-right:0;border-bottom:2px solid var(--line)}
+}
+.law{font-family:var(--f-mono);font-size:.8rem;background:transparent;border:1px solid var(--hair);padding:0 6px;white-space:nowrap}
+button.law{cursor:pointer;color:var(--blue);font:inherit;font-family:var(--f-mono);font-size:.78rem}
+button.law:hover{border-color:var(--blue)}
+.sec{margin-top:12px;font-size:.8rem;font-weight:700;letter-spacing:.06em;border-bottom:1px solid var(--line);padding-bottom:3px}
+.arts{line-height:2}
+.tree{margin-top:6px;font-size:.88rem}
+.tree .tr{display:flex;align-items:stretch}
+.tree .pc{flex:0 0 1.15em;position:relative}
+.tree .pc.rv::before,.tree .pc.rt::before,.tree .pc.rl::before{content:"";position:absolute;left:1.35em;top:0;bottom:0;border-left:1.5px solid var(--muted);opacity:.6}
+.tree .pc.rl::before{bottom:auto;height:.95em}
+.tree .pc.rt::after,.tree .pc.rl::after{content:"";position:absolute;left:1.35em;top:.95em;width:.5em;border-top:1.5px solid var(--muted);opacity:.6}
+.tree .m{flex:0 0 auto;font-weight:700;min-width:1.2em;text-align:right;padding-top:2px}
+.tree .m.ok{color:var(--ok)} .tree .m.info{color:var(--muted)}
+.tree .t{flex:1 1 auto;min-width:10em;overflow-wrap:anywhere;padding:2px 0 3px 3px}
+.tree .t.top{font-weight:700}
+.tree-wrap{overflow-x:auto;padding-bottom:4px}
+.conn{display:block;margin-top:2px;font-size:.8rem;color:var(--muted);font-weight:400}
+.tree .pc.o-and::before,.tree .pc.o-and::after{border-color:var(--and);border-width:2.5px;opacity:1}
+.tree .pc.o-or::before,.tree .pc.o-or::after{border-color:var(--or);border-width:2.5px;opacity:1}
+.c-and{color:var(--and)} .c-or{color:var(--or)}
+.sw{display:inline-block;width:1.4em;height:0;vertical-align:middle;margin:0 3px 0 6px}
+.sw.and{border-top:2.5px solid var(--and)} .sw.or{border-top:2.5px solid var(--or)}
+.m.and,.m.or{display:inline-block;font-size:.72rem;font-weight:700;line-height:1.5;padding:0 6px;white-space:nowrap}
+.m.and{color:var(--and);border:2px solid var(--and)} .m.or{color:var(--or);border:2px solid var(--or)}
+.tree .t.and,.tree .t.or{color:var(--muted);font-size:.84rem}
+.legend{font-size:.8rem;color:var(--muted);margin:4px 0 2px}
+.lawtext{background:var(--bg);border-top:1px solid var(--line);border-bottom:1px solid var(--line);padding:10px 12px;font-family:var(--f-law);font-size:.88rem;line-height:1.85;margin:4px 0 6px}
+.lawtext h4{margin:0 0 4px;font-size:.9rem}
+.lawtext p{margin:0 0 4px}
+.lawtext .hint{font-family:var(--f-body)}
+.lawtext .hit{background:var(--q-soft)}
+.lawtext .it{padding-left:1.2em}
+.yk{display:inline-block;font-size:.72rem;font-weight:700;line-height:1.5;padding:0 7px;white-space:nowrap;vertical-align:middle;color:var(--yk);border:1.5px dashed var(--yk)}
+
+/* ── 付録（about.html 共通スタイル）── */
+.appendix{display:grid;border-top:3px solid var(--line)}
+details.box{border-bottom:1px solid var(--line)}
+details.box[open]{padding-bottom:16px}
+details.box > summary{cursor:pointer;font-weight:700;list-style:none;padding:12px 0;display:flex;gap:12px;align-items:baseline}
+details.box > summary::-webkit-details-marker{display:none}
+details.box > summary::before{content:"＋";font-family:var(--f-mono);color:var(--blue);flex:0 0 auto}
+details.box[open] > summary::before{content:"－"}
+summary{cursor:pointer;font-weight:700}
+.scope{font-size:.86rem;line-height:1.75;display:grid;gap:8px;max-width:76ch}
+.scope a{color:var(--blue);overflow-wrap:anywhere}
+.cover-ch{margin-top:10px}
+.cover-ch h4{margin:0 0 4px;font-size:.84rem;font-weight:700;display:flex;gap:8px;flex-wrap:wrap;align-items:baseline}
+.cover-ch h4 span{font-weight:400;color:var(--muted);font-size:.78rem}
+.cells{display:flex;flex-wrap:wrap;gap:2px}
+.cell{display:inline-block;width:13px;height:13px;border:1px solid var(--hair);background:var(--paper);vertical-align:middle;cursor:pointer;padding:0}
+.cell.u1{background:var(--blue);border-color:var(--blue)}
+.cell.u2{background:repeating-linear-gradient(45deg,var(--soft),var(--soft) 2px,var(--paper) 2px,var(--paper) 4px)}
+.cover-total{font-weight:700;margin-top:6px}
+#cover-pick{margin-top:8px}
+.srcfile{margin-top:6px}
+.srcfile summary{font-weight:400;font-family:var(--f-mono);font-size:.84rem}
+.tbl{overflow-x:auto;margin-top:10px}
+table{border-collapse:collapse;font-size:.85rem;width:100%;border-top:2px solid var(--line)}
+th,td{padding:5px 8px;border-bottom:1px solid var(--hair);text-align:left;white-space:nowrap;vertical-align:top}
+th{color:var(--muted);font-weight:400;font-size:.78rem}
+textarea{width:100%;min-height:4rem;font-family:var(--f-mono);font-size:.8rem;background:var(--paper);color:var(--ink);border:1px solid var(--line);padding:8px;margin-top:8px}
+pre{font-family:var(--f-mono);font-size:.76rem;background:var(--paper);border:1px solid var(--line);padding:10px;overflow:auto;max-height:24rem;margin:8px 0 0;white-space:pre-wrap;word-break:break-all}
+.btn{font:inherit;font-size:.85rem;cursor:pointer;border:2px solid var(--ink);background:var(--ink);color:var(--paper);padding:4px 16px;font-weight:700;margin-top:6px}
+.foot{font-size:.78rem;color:var(--muted);max-width:76ch}
+
+/* ── 別ページ about.html ── */
+.wrap.about{max-width:1040px;grid-template-columns:minmax(0,1fr)}
+.mast.sub{display:block}
+.mast.sub h1{font-size:clamp(1.9rem,7vw,2.8rem);line-height:1.15;margin-top:6px}
+.mast.sub .lead{margin-top:10px}
+.backlink{font-size:.88rem;font-weight:700}
+.backlink a{text-decoration:none;border-bottom:1px solid currentColor}
+/* 原文と言い換えを横に並べる（狭い画面では縦に）。強調は枠全体で、左の縦線は使わない */
+.pair{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:0 14px;align-items:start;margin-top:6px}
+@media (max-width:640px){.pair{grid-template-columns:minmax(0,1fr)}}
+.heii{font-size:.9rem;line-height:1.8;border:1px solid var(--hair);background:var(--paper);padding:10px 12px;margin:4px 0 6px}
+.heii b{display:block;font-size:.78rem;color:var(--muted);font-weight:700}
+/* 数の欄（数字を打つので ▼ を出さない）*/
+.field.num::after{display:none}
+.field input{appearance:textfield;font:inherit;font-size:1rem;font-weight:700;line-height:1.4;color:var(--ink);background:transparent;border:0;border-radius:0;padding:7px 10px;min-width:0;width:100%}
+.field input:focus-visible{outline:none}
+.wrap > .backlink{margin-bottom:-22px}
+
+/* ── 問いごとのページ（2026-12-09 REVIEW_RULES A8）── */
+.mast h1.page{font-size:clamp(1.4rem,5.2vw,2.1rem);line-height:1.35;letter-spacing:0;word-break:auto-phrase;text-wrap:pretty}
+.lead .toi{border-bottom:2px solid var(--blue)}
+ul.toi-list{grid-column:1;margin:6px 0 0;padding-left:1.4em;font-weight:700;display:grid;gap:2px}
+
+/* ── 問いの一覧 index.html ── */
+.pages{display:grid;border-top:3px solid var(--line)}
+.pages .pg{border-bottom:1px solid var(--line);padding:12px 0}
+.pages .pg h2{margin:0;font-size:1.05rem}
+.pages .pg ul{margin:4px 0 0;padding-left:1.4em;font-size:.9rem}
+/* ── 「？」の欄（_shared/hole.css。各本の build.py が template.html の「/* __HOLE_CSS__ *\/」に差し込む。2026-12-16 #170）──
+   見た目は青切符版（青切符の本の template.html の .slot.q・.want・.rows・.more）にそろえる（REVIEW_RULES E3）。左だけの色線は使わない（E1） */
+.slot.q{background:var(--blue)}
+.slot.q label,.slot.q label::before,.slot.q .desc{color:#fff}
+.slot.q .field{border-color:#fff}
+.slot.q .field select{color:var(--blue)}
+.slot.q .field::after{background:#fff;color:var(--blue)}
+.want{display:flex;flex-wrap:wrap;gap:10px;align-items:center;font-size:.88rem}
+.want .seg{display:inline-flex;flex-wrap:wrap;border:2px solid var(--line)}
+.want button{font:inherit;font-size:.85rem;cursor:pointer;border:0;background:transparent;color:var(--ink);padding:4px 14px;text-align:left}
+.want button + button{border-left:2px solid var(--line)}
+.want button[aria-pressed="true"]{background:var(--ink);color:var(--paper);font-weight:700}
+.results{display:grid;gap:10px;border:2px solid var(--line);background:var(--paper);padding:0 18px 18px}
+.vhead .count{font-weight:700;padding:12px 16px;display:flex;flex-wrap:wrap;align-items:center;font-size:1rem;line-height:1.4}
+.rows{list-style:none;margin:0;padding:0;display:grid}
+.rows li{border-bottom:1px solid var(--hair)}
+.rows .hrow{font:inherit;width:100%;text-align:left;cursor:pointer;border:0;background:transparent;color:var(--ink);padding:9px 0;display:grid;gap:2px}
+.rows .hrow:hover .what{text-decoration:underline}
+.rows .what{font-weight:700;min-width:0;overflow-wrap:anywhere}
+.rows .what .v{color:var(--blue)}
+.rows .to{font-size:.84rem;color:var(--muted);min-width:0;overflow-wrap:anywhere}
+.more{font:inherit;font-size:.85rem;cursor:pointer;border:2px solid var(--line);background:transparent;color:var(--ink);padding:5px 16px;justify-self:start;font-weight:700}
+
+</style>
+
+<div class="wrap">
+  <p class="backlink"><a href="index.html" id="tolist">← 身元保証法の問いの一覧</a></p>
+  <header class="mast">
+    <h1 class="page">身元保証人は、本人の仕事ぶりや仕事の中身・勤め先の変更を理由に保証をやめられる？</h1>
+    <div class="judge-plate"><span class="jp-k">判定</span><img src="densuke_icon.svg" width="64" height="64" alt="でんすけのアイコン"><span class="jp-v">でんすけ<small>秘書AI</small></span></div>
+    <p class="lead">保証人が損害を払うと約束している間に、本人の仕事ぶりか、仕事の中身・勤め先の変更について、起きた事実を入れると、でんすけが身元保証ニ関スル法律の第4条から、<span class="toi">保証人が、保証をやめられるか</span>を判定します。</p>
+    <p class="caution" role="note"><b>注意</b><span>条文をルールにして、論理的にそのまま演算した結果です。裁判所の判断とは異なる場合があります。<a class="aboutlink" href="about.html">収録範囲・仕組み →</a></span></p>
+  </header>
+
+  <section class="ask">
+    <!-- 欄は、このページの全部の問いの答えに効くものだけ（REVIEW_RULES A8。2026-12-10 問いごとのページに分けた）。いつも全部を出し、出し消ししない（C5）。
+         欄と選択肢は build.py が schema.pl の ページの欄/2・欄の名前/2・欄の説明/2・欄の値/2・葉の語/3・数の欄/2・空か数の欄/2 から作る。並びは ページの欄/2 の並び。
+         前の版（11/26 案A）の10欄・小見出し4つ・例17個は、ページを分けて欄が1〜3個になったのでやめた -->
+    <div class="slots" id="slots">
+      <div class="slot full-slot" id="s-shigoto"><label for="shigoto">本人の仕事ぶり</label><span class="field"><select id="shigoto">
+        <option value="なし">問題は無い</option>
+        <option value="知った">仕事に向かないことか不誠実なこと（使い込み・無断欠勤が続く など）があり、保証人が責任を負うおそれがあると会社が知った</option>
+        <option value="知らない">同じことがあるが、会社はまだ知らない</option>
+      </select></span></div>
+      <div class="slot full-slot" id="s-henko"><label for="henko">会社が本人の仕事の中身か勤め先の場所を</label><span class="field"><select id="henko">
+        <option value="していない">変えていない</option>
+        <option value="重く">変え、保証人の責任が重くなるか、保証人が本人を見守るのが難しくなった（あなたの考え）</option>
+        <option value="同じ">変えたが、責任も見守りやすさも変わらない（あなたの考え）</option>
+      </select></span></div>
+      <div class="slot full-slot" id="s-shirikata"><label for="shirikata">保証人は、上の2つの欄のことを</label><span class="field"><select id="shirikata">
+        <option value="通知">会社からの知らせで知った</option>
+        <option value="自分">知らせは無いが、自分で知った</option>
+        <option value="知らない">まだ知らない</option>
+      </select></span></div>
+    </div>
+    <div class="qline" id="qline"></div>
+  </section>
+
+  <section id="answer" aria-live="polite"><p class="loading">でんすけが条文のルール（Prolog）を読み込んでいます…</p></section>
+
+  <p class="foot techline"><span>身元保証ニ関スル法律／ Prolog</span><span class="status" id="status"><i></i><span>Prologを読み込み中…</span></span></p>
+  <p class="foot" id="foot">e-Gov法令検索の身元保証ニ関スル法律（昭和八年法律第四十二号）の本則の原文から、第1条〜第6条をルールにしたものです。条文は2026年11月10日に取得した版で、それ以後の改正と、公布済みで施行前の改正は読んでいません。</p>
+</div>
+
+<script type="text/prolog" data-name="schema.pl">% schema.pl — 身元保証ニ関スル法律のProlog 共通の型・ページ・欄・問い・成り立たない組・木の部品
+%
+% 2026-12-10 問いごとのページに分けた（REVIEW_RULES A8。依頼書 ../task_beaver_a8_split_1209.md。見本は chintai-prolog、
+%   形は kumiai-prolog・kubun-prolog の 12/10 版と同じ。kubun から 空か数の欄・組み合わせなし を、kumiai から原文と言い換えの欄を写した）。
+%   1ページの欄は、そのページの問いの答えに効くものだけにする。ある問いにしか効かない欄があれば、その問いは別のページにする。
+%   どのページも、上部の説明に挙げた問いの答えが、どの入力でも1行ずつ必ず出る（答えの無い問いを説明に書かない）。
+%   前の版（10欄の ctx/10 を1ページに並べ、第1条〜第6条を同じ入力で全部当てた版。2026-11-26 案A）は
+%   agents/beaver/workspace/mimoto_split_1210_bak/ に控えた。
+%   前の欄のうち、4 更新（していない・決め直した・自動）・9 損害・10 特約 はやめた：
+%     更新は「決め直した」をページの前提にした（koshin）。「自動で更新すると書いてあるだけ」と第5条（額）・第6条（全額の特約）は、
+%     どの入力でも答えが同じ（条文の文そのもの・裁判所が決める）なので判定文にせず、about の「載せたが判定に使わない条」に置いた
+%     （A8「どの入力でも同じ条文の一般論の行は判定文として出さない」「条文で答えが決まらない場合だけ、その旨を about に書く」）。
+%   1 約束（損害を払う約束か）は keiyaku のページの欄にし、ほかのページでは前提（損害を払う約束をした身元保証契約）にした。
+%   前の組み合わせなし ア（引き取るだけ×全額の特約）は、特約の欄が無くなったので無くなった。イ は kaijo のページに残し、
+%   「会社が知らせられる事実が無いのに、会社からの知らせで知った」組に広げた（6の欄が「問題は無い」のときも、前の版は8の欄を見なかったが、
+%   今のページは8の欄をいつも見るため）。
+%   問い×欄の表は NOTES.md の「問い×欄の表」。
+%
+% 入力：in(ページ, 値のリスト)。値の並びは ページの欄/2 の欄の並び（画面の欄の番号）と同じ。
+%   例：in(kikan, [空, はい])　in(kaijo, [知った, していない, 通知])
+%   数の欄（数の欄/2）は整数。画面で空か数字でないときは 未入力 が来て、ctx_valid が失敗する（画面は「判定できませんでした」と欄の案内）。
+%   空にできる数の欄（空か数の欄/2）は整数か 空。空は「期間を決めていない」を表す（欄の名前に書く）。
+%   年は1〜99の整数（アプリの約束事②。99より大きい数も ctx_valid が失敗する）。
+%
+% 書き方のきまり：
+%   ・条番号は '1条' '2条1項' '3条1号' のような原子。号まで書くときは項も書く（項が1つの条は項を書かない）。
+%   ・ルールの中で範囲の外の条を、原子の先頭に条番号を置く形で書かない。書くと build.py が使う条に数え、画面に中身が埋まる。
+%   ・答えは 段(状態, 答えの文, 箱の条, 葉のリスト)。問いごとの段は s(問いのid, 問いの文, 段)。どの入力でも1つだけ立つ（rules の各ファイルで ! を置く）。
+%     答えの文は本題だけを書き、入力の言い直しは葉に置く（REVIEW_RULES A2。葉は論理の木にだけ出る）。
+%     葉は文（原子）か、木の行 t(...) そのもの（規定・約束の行）。
+%   ・木は t(種類, 文, 条, 子のリスト)。種類 = ok | and | or | info
+%   ・アプリの約束事の行は 条 を '@約束事' にする。
+
+:- use_module(library(lists)).
+:- use_module(library(apply)).
+
+%% ---- ページ（並びは index.html の並び。条の順）----
+% ページ(id, 名前)。id を mimoto にすると前の1ページ版（web の mimoto）を上書きするので使わない（build.py で止める）
+ページ(keiyaku, '就職のときに保証人が会社とした約束は、身元保証契約に当たる？').
+ページ(kikan, '就職のときの身元保証は、いつまで続く？').
+ページ(koshin, '身元保証を更新したら、更新後の保証はいつまで続く？').
+ページ(tsuchi1, '会社は、働く本人の仕事ぶりを身元保証人に知らせる義務がある？').
+ページ(tsuchi2, '会社は、働く本人の仕事の中身や勤め先の変更を身元保証人に知らせる義務がある？').
+ページ(kaijo, '身元保証人は、本人の仕事ぶりや仕事の中身・勤め先の変更を理由に保証をやめられる？').
+
+% ページの欄(ページ, 欄のリスト)。どの欄も、そのページの問いの答えに効く（NOTES.md の問い×欄の表）
+ページの欄(keiyaku, [約束]).
+ページの欄(kikan, [期間, 見習]).
+ページの欄(koshin, [更新年数]).
+ページの欄(tsuchi1, [仕事ぶり]).
+ページの欄(tsuchi2, [変更]).
+ページの欄(kaijo, [仕事ぶり, 変更, 知り方]).
+
+% 問い(ページ, 問いのid, 問いの文)。ページの上部の説明に、この文をそのまま並べる（build.py が読む）
+問い(keiyaku, keiyaku, '保証人の約束が、身元保証契約に当たるか').
+問い(kikan, kikan, '保証がいつまで続くか').
+問い(koshin, koshin, '更新した後、保証がいつまで続くか').
+問い(tsuchi1, tsuchi1, '会社が、本人の仕事ぶりを保証人に知らせなければならないか').
+問い(tsuchi2, tsuchi2, '会社が、本人の仕事の中身か勤め先の変更を保証人に知らせなければならないか').
+問い(kaijo, kaijo, '保証人が、保証をやめられるか').
+
+%% ---- 欄の名前（画面の欄の見出し）----
+欄の名前(約束,     '保証人が約束したこと').
+欄の名前(期間,     '契約で決めた保証の期間（年。決めていなければ空）').
+欄の名前(見習,     '本人の雇われ方').
+欄の名前(更新年数, '更新した後の期間（年）').
+欄の名前(仕事ぶり, '本人の仕事ぶり').
+欄の名前(変更,     '会社が本人の仕事の中身か勤め先の場所を').
+欄の名前(知り方,   '保証人は、上の2つの欄のことを').
+
+% 欄の説明(欄, 欄の下の小さい字)。build.py が読む。無い欄は出さない。条番号は書かない（C2）
+欄の説明(約束,     '本人＝雇われている人（被用者）。会社＝雇っている会社や人（使用者）').
+欄の説明(期間,     '1〜99年の整数').
+欄の説明(更新年数, '1〜99年の整数').
+
+%% ---- 欄の値（並びは画面の option の並び。先頭が初期表示）----
+欄の値(約束, [損害, 引取り]).                 % 1条「被用者ノ行為ニ因リ使用者ノ受ケタル損害ヲ賠償スルコトヲ約スル」
+欄の値(見習, [いいえ, はい]).                 % 1条ただし書「商工業見習者」
+欄の値(仕事ぶり, [なし, 知った, 知らない]).   % 3条1号「業務上不適任又ハ不誠実ナル事跡アリテ…知リタルトキ」
+欄の値(変更, [していない, 重く, 同じ]).       % 3条2号「任務又ハ任地ヲ変更シ之ガ為…加重シ又ハ…困難ナラシムルトキ」
+欄の値(知り方, [通知, 自分, 知らない]).       % 4条「前条ノ通知ヲ受ケタルトキ」「自ラ…知リタルトキ」
+
+% 数の欄(欄, 下限)：整数を入れる欄（画面の <input type="number">）。空のときは 未入力 が来て ctx_valid が失敗する
+数の欄(更新年数, 1).
+% 空か数の欄(欄, 下限)：空にできる数の欄。空は「期間を決めていない」（欄の名前に書く）
+空か数の欄(期間, 1).
+
+%% ---- 選択肢の語（画面の option の文字。木の葉にも同じ語を出す）----
+葉の語(約束, 損害, '本人の行いで会社が受けた損害を払う（呼び名が「身元保証」「身元引受」「保証」など何でも）').
+葉の語(約束, 引取り, '本人の身柄を引き取るだけで、損害は払わない').
+葉の語(見習, いいえ, '見習いではない').
+葉の語(見習, はい, '商店や工場などで、仕事を覚える見習いとして雇われた（あなたの考え）').
+葉の語(仕事ぶり, なし, '問題は無い').
+葉の語(仕事ぶり, 知った, '仕事に向かないことか不誠実なこと（使い込み・無断欠勤が続く など）があり、保証人が責任を負うおそれがあると会社が知った').
+葉の語(仕事ぶり, 知らない, '同じことがあるが、会社はまだ知らない').
+葉の語(変更, していない, '変えていない').
+葉の語(変更, 重く, '変え、保証人の責任が重くなるか、保証人が本人を見守るのが難しくなった（あなたの考え）').
+葉の語(変更, 同じ, '変えたが、責任も見守りやすさも変わらない（あなたの考え）').
+葉の語(知り方, 通知, '会社からの知らせで知った').
+葉の語(知り方, 自分, '知らせは無いが、自分で知った').
+葉の語(知り方, 知らない, 'まだ知らない').
+
+%% ---- 入力の妥当性と欄の読み出し ----
+ctx_valid(in(P, Vs)) :-
+    atom(P), ページの欄(P, Ns), is_list(Vs),
+    length(Ns, N), length(Vs, N),
+    forall(nth1(I, Ns, K), ( nth1(I, Vs, V), 欄の値に合う(K, V) )).
+
+% 年の数の欄は1〜99（アプリの約束事②。前の版の 年の値/1 と同じ範囲）
+欄の値に合う(K, V) :- 数の欄(K, Min), !, integer(V), V >= Min, V =< 99.
+欄の値に合う(K, 空) :- 空か数の欄(K, _), !.
+欄の値に合う(K, V) :- 空か数の欄(K, Min), !, integer(V), V >= Min, V =< 99.
+欄の値に合う(K, V) :- 欄の値(K, Ws), memberchk(V, Ws).
+
+欄(Name, in(P, Vs), V) :- ページの欄(P, Ns), nth1(I, Ns, Name), !, nth1(I, Vs, V).
+
+%% ---- 成り立たない組（組み合わせなし/4。REVIEW_RULES C3）----
+% 組み合わせなし(C, 記号, 葉のリスト, 箱の条)。rules/g_hantei.pl の 問いの段 が findall で全部集める（REVIEW_RULES 末尾「AI同士で決めた書き方」1・2）。
+%   イ kaijo のページで、「本人の仕事ぶり」が「会社が知った」でなく、「仕事の中身か勤め先の場所を」が「変え、…重くなる」でなく、
+%      「保証人は、上の2つの欄のことを」が「会社からの知らせで知った」。根拠は3条1号・3条2号
+%      （会社が保証人へ知らせるのは、第1号の事実を「知リタルトキ」と、第2号の変更をしたとき。会社が知らない事実や、
+%      無い事実を、第3条の知らせとして会社が知らせることはできない）。
+%      2026-11-26 決め9（../mimoto_form_plan_decision_1126.md 末尾の追記）は「会社はまだ知らない」のときだけだった。
+%      2026-12-10 「問題は無い」のときも足した（前の版は、6の欄が「問題は無い」で7の欄が「重く」でないとき8の欄を見なかった。
+%      今の kaijo のページは8の欄をいつも見るので、同じ理由でありませんにした）。
+%   記号 i は前の版のまま残した（cases.pl・page_test の mujun_i）
+組み合わせなし(C, i, ['会社が保証人へ知らせるのは、第3条第1号の事実を会社が知ったときと、第3条第2号の、責任を重くするか監督を難しくする変更をしたとき。会社が知らない事実や無い事実を、第3条の知らせとして会社が知らせることはできない', W], ['3条1号', '3条2号']) :-
+    欄(仕事ぶり, C, V6), V6 \== 知った, 欄(変更, C, V7), V7 \== 重く, 欄(知り方, C, 通知),
+    三つ選んだ(仕事ぶり, 変更, 知り方, C, W).
+
+三つ選んだ(N1, N2, N3, C, W) :-
+    欄の名前(N1, L1), 欄(N1, C, V1), 葉の語(N1, V1, W1),
+    欄の名前(N2, L2), 欄(N2, C, V2), 葉の語(N2, V2, W2),
+    欄の名前(N3, L3), 欄(N3, C, V3), 葉の語(N3, V3, W3),
+    format(atom(W), '「~w」で、~wを選び、「~w」で、~wを選び、「~w」で、~wを選んだ', [L1, W1, L2, W2, L3, W3]).
+
+%% ---- 木の葉 ----
+% 入力の葉：「「欄の名前」で、◯◯を選んだ」
+選んだ(Name, C, W) :-
+    欄の名前(Name, L), 欄(Name, C, V), 葉の語(Name, V, VW),
+    format(atom(W), '「~w」で、~wを選んだ', [L, VW]).
+
+% 数の欄の葉：「「欄の名前」に、◯と入れた」「「欄の名前」を空にした」
+入れた(Name, C, W) :-
+    欄の名前(Name, L), 欄(Name, C, V),
+    ( V == 空 -> format(atom(W), '「~w」を空にした', [L])
+    ; format(atom(W), '「~w」に、~wと入れた', [L, V]) ).
+
+%% ---- 理由の語をつなぐ ----
+条の表記(As, S) :- list_to_set(As, As1), atomic_list_concat(As1, '・', S).
+
+%% ---- 木の部品 ----
+規定(Art, W, t(ok, T, Art, [])) :- format(atom(T), '規定：~w', [W]).
+原文規定(Art, X) :- 原文(Art, W), 規定(Art, W, X).
+% 成り立つ文（起きた事実・条文の読み）
+文(X, t(ok, X, '', [])).
+約束(X, t(ok, X, '@約束事', [])).
+% 葉の行：木の行 t(...) はそのまま、文はそのまま1行（「書き方のきまり」）
+葉の行(t(K, X, A, Cs), t(K, X, A, Cs)) :- !.
+葉の行(W, X) :- 文(W, X).
+% 子が無ければ文だけの行、子が1つなら「かつ」の節を置かず、その子を直に下げる（「下の1つがすべて成り立つ必要がある」を出さない。REVIEW_RULES B6）
+すべて(Title, Art, [], t(ok, Title, Art, [])) :- !.
+すべて(Title, Art, [X], t(ok, Title, Art, [X])) :- !.
+すべて(Title, Art, Kids, t(ok, Title, Art, [t(and, '次のすべてが成り立つ', '', Kids)])).
+
+%% ---- 木を平らにする ----
+ex_flat(t(K, X, Ar, Cs), D, [n(D, K, X, Ar) | Ls]) :-
+    D1 is D + 1, ex_flat_list(Cs, D1, Ls).
+ex_flat_list([], _, []).
+ex_flat_list([C|Cs], D, Ls) :-
+    ex_flat(C, D, L1), ex_flat_list(Cs, D, L2), append(L1, L2, Ls).
+</script>
+<script type="text/prolog" data-name="yakusoku_kihon.pl">% yakusoku/kihon.pl — アプリの約束事（身元保証ニ関スル法律の条文にないもの）
+%
+%   ① 条の要件に当たらないときは、条の結論が成り立たないと読み、否定の形で答える。
+%      2026-12-10 ページを問いごとに分けたとき、前の ③（「当たりません」は、その条に当たらないと言うだけで、反対の結論を言うものではない）と
+%      入れ替えた（説明に挙げた問いの答えが、どの入力でも1行ずつ出るようにするため。REVIEW_RULES A8。見本の chintai-prolog・kumiai-prolog と同じ読み）。
+%      否定の答え（1条「身元保証契約に当たりません」・3条「会社に、保証人へ知らせる義務はありません」・4条「保証人は、保証をやめられません」）の木にだけ出す。
+%      この法律の外（民法など）で決まるかは書かない。その断りは about の「判定について」に置いた（A5）。
+%   ② 期間は年の整数（1〜99年）で聞き、月・日は聞かない。2条1項・2条2項の答え（期間の欄か更新した後の期間の欄の年数を使う答え）の木にだけ出す。
+%   前の ①（商工業見習者・仕事に向かない・責任が重くなるの当てはめは、欄で「（あなたの考え）」として聞く）は about の約束事③にだけ書き、木には出さない（前の版と同じ）。
+%   前の版の ①②③ の文は agents/beaver/workspace/mimoto_split_1210_bak/yakusoku/kihon.pl。
+
+否定の約束(X) :-
+    約束('規則：条の要件に当たらないときは、条の結論が成り立たないと読む', X).
+
+年の約束(X) :-
+    約束('期間は年の整数（1〜99年）で聞き、月・日は聞かない', X).
+</script>
+<script type="text/prolog" data-name="rules_a_genbun.pl">% rules/a_genbun.pl — 判定に使う条文の原文（law/mimoto.xml の本則のまま）と、その平易な言い換え
+%
+%   原文(条, 文)。test/page_test.mjs が XML を別に読み、全行が一字一句一致するかを確かめる。
+%   号の行（'3条1号' '3条2号'）は、項の柱書き（号の前の文）に号の文を続けて書いた。
+%   第1条・第2条第2項は、本文と但シ書が1つの Sentence に入っている（XML を読んで確かめた）。なので本文とただし書きを分けず1行にした。
+%   本則は第1条〜第6条の6か条で、章は無い。附則は入れていない。
+%
+%   言い換え(条, 文)。画面で原文の横に並べる、このアプリの言い換え。原文は直さない。
+%   原文の行と同じ条を全部持つ（page_test が数を揃えて確かめる）。
+%   2026-11-26 案A：2条2項の言い換えの「ただし、その期間は」を「ただし、更新した後の期間は」にした（指示語を名詞に。A6・案の7）。
+%   2026-11-26 後半：3条1号・3条2号の「…あって、そのために」「…を変え、そのために」から「そのために」を外した（指示語。A6）。因果は「〜のために」「〜たことで」で残した（でんすけ）。
+%   原文の「之ガ為」（それが原因で）の因果は、「…があり、…おそれがあると知ったとき」「…を変え、…重くなるとき」の並びで残る。
+
+原文('1条', '引受、保証其ノ他名称ノ如何ヲ問ハズ期間ヲ定メズシテ被用者ノ行為ニ因リ使用者ノ受ケタル損害ヲ賠償スルコトヲ約スル身元保証契約ハ其ノ成立ノ日ヨリ三年間其ノ効力ヲ有ス但シ商工業見習者ノ身元保証契約ニ付テハ之ヲ五年トス').
+原文('2条1項', '身元保証契約ノ期間ハ五年ヲ超ユルコトヲ得ズ若シ之ヨリ長キ期間ヲ定メタルトキハ其ノ期間ハ之ヲ五年ニ短縮ス').
+原文('2条2項', '身元保証契約ハ之ヲ更新スルコトヲ得但シ其ノ期間ハ更新ノ時ヨリ五年ヲ超ユルコトヲ得ズ').
+原文('3条', '使用者ハ左ノ場合ニ於テハ遅滞ナク身元保証人ニ通知スベシ').
+原文('3条1号', '使用者ハ左ノ場合ニ於テハ遅滞ナク身元保証人ニ通知スベシ被用者ニ業務上不適任又ハ不誠実ナル事跡アリテ之ガ為身元保証人ノ責任ヲ惹起スル虞アルコトヲ知リタルトキ').
+原文('3条2号', '使用者ハ左ノ場合ニ於テハ遅滞ナク身元保証人ニ通知スベシ被用者ノ任務又ハ任地ヲ変更シ之ガ為身元保証人ノ責任ヲ加重シ又ハ其ノ監督ヲ困難ナラシムルトキ').
+原文('4条', '身元保証人前条ノ通知ヲ受ケタルトキハ将来ニ向テ契約ノ解除ヲ為スコトヲ得身元保証人自ラ前条第一号及第二号ノ事実アリタルコトヲ知リタルトキ亦同ジ').
+原文('5条', '裁判所ハ身元保証人ノ損害賠償ノ責任及其ノ金額ヲ定ムルニ付被用者ノ監督ニ関スル使用者ノ過失ノ有無、身元保証人ガ身元保証ヲ為スニ至リタル事由及之ヲ為スニ当リ用ヰタル注意ノ程度、被用者ノ任務又ハ身上ノ変化其ノ他一切ノ事情ヲ斟酌ス').
+原文('6条', '本法ノ規定ニ反スル特約ニシテ身元保証人ニ不利益ナルモノハ総テ之ヲ無効トス').
+
+言い換え('1条', '呼び名が「引受」「保証」など何であっても、期間を決めずに、雇われている本人（被用者）の行いで雇っている会社など（使用者）が受けた損害を払うと約束した身元保証契約は、契約が成り立った日から3年間、効き目があります。ただし、商工業見習者の身元保証契約は5年です。').
+言い換え('2条1項', '身元保証契約の期間は、5年を超えられません。それより長い期間を決めたときは、期間は5年に縮みます。').
+言い換え('2条2項', '身元保証契約は更新できます。ただし、更新した後の期間は、更新の時から5年を超えられません。').
+言い換え('3条', '雇っている会社など（使用者）は、次の場合には、遅れずに身元保証人へ知らせなければなりません。').
+言い換え('3条1号', '雇っている会社など（使用者）は、次の場合には、遅れずに身元保証人へ知らせなければなりません。第1号：本人の仕事に向かないところか不誠実な行いのために、保証人の責任が生じるおそれがあると知ったとき。').
+言い換え('3条2号', '雇っている会社など（使用者）は、次の場合には、遅れずに身元保証人へ知らせなければなりません。第2号：本人の仕事の中身か勤め先の場所を変えたことで、保証人の責任が重くなるか、保証人が本人を監督するのが難しくなるとき。').
+言い換え('4条', '身元保証人は、第3条の知らせを受けたときは、これから先に向けて契約をやめる（解除する）ことができます。身元保証人が自分で第3条第1号・第2号の事実があったと知ったときも同じです。').
+言い換え('5条', '裁判所は、身元保証人が損害を払う責任があるか、いくら払うかを決めるときに、本人の監督について会社などに落ち度（過失）があったか、身元保証人が保証人になったいきさつと、そのときに払った注意の程度、本人の仕事や身の上の変化、そのほかの一切の事情を考え合わせます（斟酌します）。').
+言い換え('6条', 'この法律の定めに反する特約で、身元保証人に不利なものは、すべて無効です。').
+</script>
+<script type="text/prolog" data-name="rules_b_kikan.pl">% rules/b_kikan.pl — 契約と期間・更新（第1条・第2条）
+%   ページ keiyaku（問い keiyaku）・kikan（kikan）・koshin（koshin）の答え
+%
+%   2026-12-10 問いごとのページに分けた（REVIEW_RULES A8）。どの入力でも答えが1つだけ立つ（最後の節は ! のあとの残り全部）。
+%   前の版（11/26 案A）は1ページ10欄の同じ入力で、keiyaku（当たらないときだけ）・kikan・koshin の段を出したり出さなかったりした。
+%   第1条：損害を払うと約束した契約は、呼び名が何でも身元保証契約。keiyaku のページは、当たるときも当たらないときも答える
+%           （前の版は当たらないときだけ段を出していた）。ほかのページは「損害を払う約束をした身元保証契約」を前提にする。
+%           期間を決めていない契約は、成立の日から3年。商工業見習者は5年（ただし書）。
+%   第2条第1項：期間を決めた契約は最長5年。5年より長く決めたら5年に縮む。見習いの例外は無い（NOTES の読み (3)）。
+%           前の版の答えの2文目「契約は無効になりません」は、問い（保証がいつまで続くか）の答えでないので、木の葉に移した（A8）。
+%   第2条第2項：更新はできる。更新の時から5年を超えられない。koshin のページは「決め直した」を前提にし、更新した後の期間の欄だけを聞く。
+%           6年以上と決め直したときは、条文の文だけを答える（決め8。第2条第2項に短縮の文が無い）。
+%           前の版の「自動で更新すると書いてあるだけ」（4の欄。決め2）は、どの入力でも同じ答え（条文の文そのもの）なので、
+%           判定文にせず about の「載せたが判定に使わない条」と読み (7) に置いた。
+%   答え(問い, C, 段(状態, 答えの文, 箱の条, 葉のリスト))。g_hantei.pl の 答え/3 が振り分ける。答えの文に指示語・「〜ので、」を置かない（A2・A6）。
+
+%% ---- keiyaku：1条（保証人の約束が、身元保証契約に当たるか）----
+期間の答え(keiyaku, C, 段(当たる, '身元保証契約に当たります。', ['1条'],
+        [R, W, '損害を払うと約束した契約は、呼び名が「引受」「保証」など何であっても身元保証契約'])) :-
+    欄(約束, C, 損害), !,
+    原文規定('1条', R), 選んだ(約束, C, W).
+期間の答え(keiyaku, C, 段(当たらない, '身元保証契約に当たりません。', ['1条'], [R, W, '身元保証契約は、本人の行いで会社が受けた損害を払うと約束する契約', Z])) :- !,
+    原文規定('1条', R), 選んだ(約束, C, W), 否定の約束(Z).
+
+%% ---- kikan：1条・2条1項（保証がいつまで続くか）----
+期間の答え(kikan, C, 段(St, M, [A], Fs)) :- !,
+    欄(期間, C, N), 欄(見習, C, X),
+    期間の文(N, X, St, M, A),
+    期間の葉(N, X, A, C, Fs).
+
+期間の文(空, いいえ, 続く, '保証は、契約が成り立った日から3年間続きます。', '1条') :- !.
+期間の文(空, はい, 続く, '保証は、契約が成り立った日から5年間続きます。', '1条') :- !.
+期間の文(N, _, 続く, M, '2条1項') :-
+    N =< 5, !,
+    format(atom(M), '保証は、契約で決めた期間の~d年間続きます。', [N]).
+期間の文(_, _, 縮む, '保証の期間は5年に縮みます。', '2条1項').
+
+% 葉：条の原文・期間の欄（・見習の欄）。期間を決めたときの見習いは、第1条ただし書の5年が当たらないことを葉に書く（前の 見習の一言/2）
+% 期間を決めていないときは、見習いかどうかで3年か5年かが分かれるので、見習の欄をいつも葉に置く
+期間の葉(空, _, A, C, [R, W2, W3]) :- !,
+    原文規定(A, R), 入れた(期間, C, W2), 選んだ(見習, C, W3).
+期間の葉(N, X, A, C, [R, W2 | L]) :-
+    原文規定(A, R), 入れた(期間, C, W2),
+    ( N > 5 -> L0 = ['5年より長い期間を決めた', '契約は無効にならず、期間だけが5年に縮む'] ; L0 = [] ),
+    ( X == はい -> 選んだ(見習, C, W3), L1 = [W3, '期間を決めたときの上限は第2条第1項の5年で、第2条に見習いの例外は無い。第1条ただし書の5年は、期間を決めていないときの定め'] ; L1 = [] ),
+    年の約束(Y),
+    append([L0, L1, [Y]], L).
+
+%% ---- koshin：2条2項（保証人と会社が続けると決め直したとき、更新した後、保証がいつまで続くか）----
+期間の答え(koshin, C, 段(St, M, ['2条2項'], [R, '保証人と会社が、続けると決め直した', W | L])) :- !,
+    欄(更新年数, C, N),
+    更新の文(N, St, M, L0),
+    原文規定('2条2項', R), 入れた(更新年数, C, W),
+    年の約束(Y), append(L0, [Y], L).
+
+更新の文(N, 続く, M, []) :-
+    N =< 5, !,
+    format(atom(M), '更新した後の保証は、更新の時から~d年間続きます。', [N]).
+更新の文(_, 上限, '更新した後の保証の期間は、更新の時から5年を超えられません。', ['更新した後の期間を5年より長く決めた']).
+</script>
+<script type="text/prolog" data-name="rules_c_tsuchi.pl">% rules/c_tsuchi.pl — 雇われている間に起きたこと（第3条・第4条）
+%   ページ tsuchi1（問い tsuchi1）・tsuchi2（tsuchi2）・kaijo（kaijo）の答え
+%
+%   2026-12-10 問いごとのページに分けた（REVIEW_RULES A8）。どの入力でも答えが1つだけ立つ（最後の節は ! のあとの残り全部）。
+%   前の版（11/26 案A）は、6・7・8の欄を1ページに並べ、6の欄が「問題は無い」なら3条1号の段を、7の欄が「変えていない」なら3条2号の段を、
+%   事実が無ければ4条の段を出さなかった（同じ入力で問いによって答えが出たり出なかったりした）。3条1号と3条2号は箱の文が同じで、
+%   2つ同時に出ると条だけが違う2行が並んだ（前の版の NOTES の未確認）。今は3条1号・3条2号・4条を別のページにした。
+%   第3条：会社（使用者）が保証人に遅れずに知らせる義務は2つの場合だけ。
+%           第1号 本人に仕事に向かない・不誠実なことがあり、保証人の責任が生じるおそれを会社が知ったとき（「本人の仕事ぶり」が「会社が知った」）。
+%           「会社はまだ知らない」なら、会社が知るまでは第1号の義務は無い。
+%           第2号 本人の仕事か勤め先を変え、それで保証人の責任が重くなるか、保証人の監督が難しくなるとき（重くなるかは あなたの考え）。
+%           義務が無いときは「会社に、保証人へ知らせる義務はありません」（否定。アプリの約束事①）。前の版の「当たりません」の段で事実を言い直す文
+%           （「会社が知るまでは、第3条第1号で…」）はやめた（依頼書「当たらない」の段で事実を言い直す作りはやめる）。
+%   第4条：保証人は、知らせを受けたとき、または自分で第1号・第2号の事実を知ったとき、これから先に向けて契約をやめられる。
+%           第1号の事実は本人の事跡で、会社が知ったかは含めない。「会社はまだ知らない」でも、保証人が自分で知ればやめられる（決め5）。
+%           事実があって保証人がまだ知らないときは「保証人は、まだ保証をやめられません」（前の版は 要る の段で
+%           「…知ったときに…やめられます」と条件で答えていた。A8 の「できる／できない」の形にした）。
+%           事実が無いときは「保証人は、保証をやめられません」（否定）。会社が知らせられる事実が無いのに「会社からの知らせで知った」組は、
+%           schema の 組み合わせなし イ が先に止め、ここには来ない。
+%           前の版の答えの2文目「やめる前に起きた損害の分は消えません」は、問いの答えでないので、木の葉に移した（A8）。
+%   答え(問い, C, 段(状態, 答えの文, 箱の条, 葉のリスト))。g_hantei.pl の 答え/3 が振り分ける。
+
+%% ---- tsuchi1：3条1号（会社が、本人の仕事ぶりを保証人に知らせなければならないか）----
+通知の答え(tsuchi1, C, 段(しなければならない, '会社は、遅れずに保証人へ知らせなければなりません。', ['3条1号'], [R, W])) :-
+    欄(仕事ぶり, C, 知った), !,
+    原文規定('3条1号', R), 選んだ(仕事ぶり, C, W).
+通知の答え(tsuchi1, C, 段(要らない, '会社に、保証人へ知らせる義務はありません。', ['3条1号'], [R, W, F, Z])) :- !,
+    原文規定('3条1号', R), 選んだ(仕事ぶり, C, W),
+    欄(仕事ぶり, C, P), 号1の無い文(P, F), 否定の約束(Z).
+
+号1の無い文(なし, '本人に、仕事に向かないことも不誠実なことも無い') :- !.
+号1の無い文(知らない, '第3条第1号の知らせは、本人の仕事に向かないことか不誠実なことを会社が知ったときにする。会社はまだ知らない').
+
+%% ---- tsuchi2：3条2号（会社が、本人の仕事の中身か勤め先の変更を保証人に知らせなければならないか）----
+通知の答え(tsuchi2, C, 段(しなければならない, '会社は、遅れずに保証人へ知らせなければなりません。', ['3条2号'], [R, W])) :-
+    欄(変更, C, 重く), !,
+    原文規定('3条2号', R), 選んだ(変更, C, W).
+通知の答え(tsuchi2, C, 段(要らない, '会社に、保証人へ知らせる義務はありません。', ['3条2号'], [R, W, F, Z])) :- !,
+    原文規定('3条2号', R), 選んだ(変更, C, W),
+    欄(変更, C, H), 号2の無い文(H, F), 否定の約束(Z).
+
+号2の無い文(していない, '会社は、本人の仕事の中身も勤め先の場所も変えていない') :- !.
+号2の無い文(同じ, '変えたことで、保証人の責任は重くならず、監督も難しくならない').
+
+%% ---- kaijo：4条（保証人が、保証をやめられるか）----
+% 第1号・第2号の事実があるか（「本人の仕事ぶり」が「問題は無い」でない、か、「仕事の中身か勤め先の場所を」が「重く」）
+事実がある(C) :- 欄(仕事ぶり, C, P), P \== なし, !.
+事実がある(C) :- 欄(変更, C, 重く).
+
+通知の答え(kaijo, C, 段(できる, '保証人は、これから先に向けて保証をやめられます。', ['4条'], Fs)) :-
+    事実がある(C), 欄(知り方, C, Y), Y \== 知らない, !,
+    原文規定('4条', R), 事実の葉(C, W0), 選んだ(知り方, C, W8),
+    append([[R], W0, [W8, '保証をやめても、やめる前に起きた損害の分は消えない（これから先に向けての解除）']], Fs).
+通知の答え(kaijo, C, 段(できない, '保証人は、まだ保証をやめられません。', ['4条'], Fs)) :-
+    事実がある(C), !,
+    原文規定('4条', R), 事実の葉(C, W0), 選んだ(知り方, C, W8), 否定の約束(Z),
+    append([[R], W0, [W8, '保証人がやめられるのは、会社から知らせを受けたときか、自分で事実を知ったとき', Z]], Fs).
+通知の答え(kaijo, C, 段(できない, '保証人は、保証をやめられません。', ['4条'], [R, W6, W7, '第3条第1号・第2号の事実が無い', Z])) :- !,
+    原文規定('4条', R), 選んだ(仕事ぶり, C, W6), 選んだ(変更, C, W7), 否定の約束(Z).
+
+% 葉：事実のある欄だけを並べる
+事実の葉(C, Ws) :-
+    欄(仕事ぶり, C, P), 欄(変更, C, H),
+    ( P \== なし -> 選んだ(仕事ぶり, C, W6), L6 = [W6] ; L6 = [] ),
+    ( H == 重く -> 選んだ(変更, C, W7), L7 = [W7] ; L7 = [] ),
+    append(L6, L7, Ws).
+</script>
+<script type="text/prolog" data-name="rules_d_baisho.pl">% rules/d_baisho.pl — 損害（第5条・第6条）
+%
+%   2026-12-10 問いごとのページに分けたとき（REVIEW_RULES A8）、このファイルの段 gaku（5条）・zengaku（6条・5条）はやめ、ルールを置いていない。
+%   前の版（11/26 案A）は、9の欄（損害が出たか）が「出た」なら第5条の段を、10の欄（全額の特約）が「書いてある」なら第6条の段を出した。
+%   どちらも答えの文は入力で変わらない（「裁判所が…一切の事情を考え合わせて決めます」「不利な特約は無効です。…裁判所が…決めます」）。
+%   依頼書の「どの入力でも同じ条文の一般論の行は判定文として出さない」「条文で答えが決まらない場合だけ、その旨を about.html に書く」に当たるので、
+%   about の「載せたが判定に使わない条」と読み (19)・(20) に置いた。損害の欄・特約の欄は、効く問いが無くなったのでやめた。
+%   第5条・第6条の原文と言い換えは rules/a_genbun.pl に残す（about の原文の表に出る）。
+%   前の版のこのファイルは agents/beaver/workspace/mimoto_split_1210_bak/rules/d_baisho.pl。
+</script>
+<script type="text/prolog" data-name="rules_g_hantei.pl">% rules/g_hantei.pl — 問いの答えをまとめ、結論の箱・根拠条文・論理の木を作る
+%
+%   judge(in(ページ, 値), r(見出し, 段のリスト, 根拠条文), Trees)
+%     段 = 段(状態, 答えの文, 箱の条, 葉のリスト)　問いごとの段 = s(問いのid, 問いの文, 段)
+%   2026-12-10 問いごとのページに分けた（REVIEW_RULES A8。依頼書 ../task_beaver_a8_split_1209.md。形は kubun-prolog の 12/10 版の g_hantei.pl と同じ）。
+%   段は そのページの 問い/3 の並びで、問い1つにつき必ず1つ。どれかの問いに答えが立たなければ judge ごと失敗する
+%   （数の欄が空・99より大きい数は ctx_valid で先に止まる。画面は「判定できませんでした」）。答えの出ない問いを説明に書かないための止め。
+%   前の版（11/26 案A）の 全部の段（10欄で第1条〜第6条を全部当て、入力で出たものだけ並べる）・当たった答えを先に・組の番号 はやめ、
+%   木の印は状態ごとに 印の種類/2 で決める。
+%   成り立たない組（schema の 組み合わせなし/4）があれば、その組だけを段にする（REVIEW_RULES C3）。
+
+%% ---- judge ----
+judge(C, r(Head, Steps, Arts), Trees) :-
+    ctx_valid(C),
+    問いの段(C, Steps),
+    見出し(C, Steps, Head),
+    findall(S, member(s(_, _, S), Steps), Ss),
+    根拠条文(Ss, Arts),
+    木(C, Steps, Trees).
+
+% 成り立たない組は findall で全部集め、組ごとに1段にする（id は mujun_i。REVIEW_RULES 末尾「AI同士で決めた書き方」1・2）
+問いの段(C, Steps) :-
+    findall(s(Id, 'この組み合わせはありません', 段(組み合わせなし, 'この組み合わせはありません。', As, Ws)),
+            ( 組み合わせなし(C, K, Ws, As), atom_concat(mujun_, K, Id) ), Steps),
+    Steps \== [], !.
+問いの段(in(P, Vs), Steps) :-
+    findall(Q-T, 問い(P, Q, T), QTs),
+    QTs \== [],
+    maplist(問いの段1(in(P, Vs)), QTs, Steps).
+
+問いの段1(C, Q-T, s(Q, T, S)) :- 答え(Q, C, S), !.
+
+% 答え(問い, C, 段)：ファイルごとに名前を変えた述語へ振り分ける（同じ名前を別のファイルに書くと後の読み込みで消えるため）
+答え(Q, C, S) :- memberchk(Q, [keiyaku, kikan, koshin]), !, 期間の答え(Q, C, S), !.
+答え(Q, C, S) :- memberchk(Q, [tsuchi1, tsuchi2, kaijo]), !, 通知の答え(Q, C, S), !.
+
+%% ---- 結論の箱と節の文 ----
+% 結論の箱には問いの答えだけを短く出す（REVIEW_RULES A1・A2・A8。入力の言い直し・条文の一般論・「判定しません」を付けない）。
+見出し(C, Steps, H) :-
+    見出しの文(C, Steps, Ws),
+    atomic_list_concat(Ws, '。', H).
+
+% 結論の箱の答えを、問いの並びのまま1つずつのリストで返す（2つ以上なら画面で箇条書きにする。REVIEW_RULES A7。web.pl の heads/2 から呼ぶ）
+見出しの文(_, Steps, Ws) :-
+    findall(W, ( member(s(_, _, S), Steps), 問いの答え(S, W) ), Ws).
+
+% 答えの文に箱の条を（）で付ける。条の無い段は付けない（「（）」を画面に出さない。この本の段はどれも条がある）
+問いの答え(S, W) :-
+    S = 段(_, _, As, _),
+    答えの文(S, W0),
+    ( As == [] -> W = W0 ; 条の表記(As, A), format(atom(W), '~w（~w）', [W0, A]) ).
+
+% 節の文：答えの文（条は節のボタンで出す）
+節の文(_, S, W) :- 答えの文(S, W).
+
+% 答えの文(段, 文)：段の文の末尾の「。」を外す
+答えの文(段(_, M, _, _), W) :-
+    ( atom_concat(M0, '。', M) -> W = M0 ; W = M ).
+
+%% ---- 根拠条文 ----
+% 段の順に並べ、重複は1つに
+根拠条文(Ss, Arts) :-
+    findall(A, ( member(段(_, _, As, _), Ss), member(A, As) ), All),
+    list_to_set(All, Arts).
+
+%% ---- 論理の木 ----
+% 問い1つにつき木1本のリストを返す（REVIEW_RULES B5）。並びは結論の箱と同じ。一番上の行は結論の箱の文で、その下に葉（規定の行・起きた事実・約束事）を置く。
+木(_, Steps, Trees) :-
+    findall(T, ( member(s(_, _, S), Steps), 段の木(S, T) ), Trees).
+
+段の木(S, t(K, W, '', Cs)) :-
+    S = 段(St, _, _, Fs),
+    問いの答え(S, W),
+    maplist(葉の行, Fs, Kids),
+    すべて(W, '', Kids, t(_, W, _, Cs)),
+    印(St, K).
+
+% 否定の答え（当たらない・要らない・できない）と、成り立たない組は「・」（info）。そのほかは ok。
+% 状態は全部名前で書き、知らない状態は止める（agents/dog/rules.md:96）
+% 前の版の 要る（4条で保証人がまだ知らない。info）は できない に、裁判所が決める（5条・6条）は段ごと about へ移した。
+% 上限（2条2項で更新した後の期間を5年より長く決めた）は前の版の できる と同じく ok（条文の文「5年を超えられない」をそのまま答える。決め8）
+印(St, K) :- 印の種類(St, K0), !, K = K0.
+印(St, _) :- throw(知らない状態(St)).
+
+印の種類(当たる, ok).               % 1条
+印の種類(続く, ok).                 % 1条・2条1項（5年以下）・2条2項（5年以下）
+印の種類(縮む, ok).                 % 2条1項（5年を超える）
+印の種類(上限, ok).                 % 2条2項（更新した後の期間を5年より長く決めた）
+印の種類(しなければならない, ok).   % 3条1号・3条2号
+印の種類(できる, ok).               % 4条
+印の種類(当たらない, info).         % 1条（引き取るだけ）
+印の種類(要らない, info).           % 3条1号・3条2号（義務が無い）
+印の種類(できない, info).           % 4条（事実が無い・保証人がまだ知らない）
+印の種類(組み合わせなし, info).     % イ
+</script>
+<script type="text/prolog" data-name="web.pl">% web.pl — Webアプリから呼ぶための補助（表示しやすい形で返す）
+%   judge/3 の結果（r(...) + 木）をフラット化して画面に渡す。2026-12-10 入力を in(ページ, 値) にした（問いごとのページ。形は kumiai-prolog の 12/10 版の web.pl と同じ）。
+%   前の版（ctx/10）の形は akiya-prolog と同じだった。
+
+%% ---- 判定本体 ----
+result(C, R) :- judge(C, R, _), !.
+
+%% ---- 結論の箱の答え（問い1つにつき1行。2つ以上なら画面で箇条書きにする。REVIEW_RULES A7・A8）----
+heads(C, L) :-
+    judge(C, r(_, Steps, _), _), !,
+    見出しの文(C, Steps, L).
+
+%% ---- 番号つきの節に出す短い答え（問いのid-文）----
+answers(C, L) :-
+    judge(C, r(_, Steps, _), _), !,
+    findall(Id-W, ( member(s(Id, _, S), Steps), 節の文(Id, S, W) ), L).
+
+%% ---- 木（問い1つにつき1本。木ごとにフラット化したリストのリスト。REVIEW_RULES B5）----
+explain(C, Ls) :-
+    judge(C, _, Trees), !,
+    findall(Lines, ( member(T, Trees), ex_flat(T, 0, Lines) ), Ls).
+
+%% ---- ページの問いの数（画面の説明に挙げた問いの数と比べる。REVIEW_RULES A8 の機械チェック）----
+toi_count(P, N) :- findall(Q, 問い(P, Q, _), Qs), length(Qs, N).
+
+%% ---- 「？」の欄に入る値を全部当てる（2026-12-16 #170。../_shared/hole.js から呼ぶ。全本の web.pl に同じ名前・同じ中身で置く）----
+% hole_rows(C, Ds, Rows)：C は入力で、「？」の欄だけ変数のまま。Ds は 変数-選択肢のリスト（選択肢は画面の select の値）。
+%   選択肢を member で全部当て（memberchk は使わない＝REVIEW_RULES「AI同士で決めた書き方」1）、組み合わせごとに
+%   当てた値のリスト-結論の箱の行（heads/2）を返す。答えが立たない組（数の欄が空 など）と、
+%   「この組み合わせはありません」の組（REVIEW_RULES C3）は外す。使うのは heads/2 だけなので、本ごとの judge の形によらない。
+hole_rows(C, Ds, Rows) :-
+    hole_vars(Ds, Xs),
+    findall(Xs-L, ( hole_fill(Ds), heads(C, L), \+ hole_nashi(L) ), Rows).
+
+hole_vars([], []).
+hole_vars([X-_|Ds], [X|Xs]) :- hole_vars(Ds, Xs).
+
+hole_fill([]).
+hole_fill([X-Ws|Ds]) :- member(X, Ws), hole_fill(Ds).
+
+hole_nashi(L) :- member(H, L), sub_atom(H, 0, _, _, 'この組み合わせはありません'), !.
+</script>
+<script type="application/json" id="law">{"1":{"t":"第一条","c":"","p":[{"n":"1","s":"引受、保証其ノ他名称ノ如何ヲ問ハズ期間ヲ定メズシテ被用者ノ行為ニ因リ使用者ノ受ケタル損害ヲ賠償スルコトヲ約スル身元保証契約ハ其ノ成立ノ日ヨリ三年間其ノ効力ヲ有ス但シ商工業見習者ノ身元保証契約ニ付テハ之ヲ五年トス","i":[]}]},"2":{"t":"第二条","c":"","p":[{"n":"1","s":"身元保証契約ノ期間ハ五年ヲ超ユルコトヲ得ズ若シ之ヨリ長キ期間ヲ定メタルトキハ其ノ期間ハ之ヲ五年ニ短縮ス","i":[]},{"n":"2","s":"身元保証契約ハ之ヲ更新スルコトヲ得但シ其ノ期間ハ更新ノ時ヨリ五年ヲ超ユルコトヲ得ズ","i":[]}]},"3":{"t":"第三条","c":"","p":[{"n":"1","s":"使用者ハ左ノ場合ニ於テハ遅滞ナク身元保証人ニ通知スベシ","i":[{"n":"1","t":"一","s":"被用者ニ業務上不適任又ハ不誠実ナル事跡アリテ之ガ為身元保証人ノ責任ヲ惹起スル虞アルコトヲ知リタルトキ","sub":[]},{"n":"2","t":"二","s":"被用者ノ任務又ハ任地ヲ変更シ之ガ為身元保証人ノ責任ヲ加重シ又ハ其ノ監督ヲ困難ナラシムルトキ","sub":[]}]}]},"4":{"t":"第四条","c":"","p":[{"n":"1","s":"身元保証人前条ノ通知ヲ受ケタルトキハ将来ニ向テ契約ノ解除ヲ為スコトヲ得身元保証人自ラ前条第一号及第二号ノ事実アリタルコトヲ知リタルトキ亦同ジ","i":[]}]},"5":{"t":"第五条","c":"","p":[{"n":"1","s":"裁判所ハ身元保証人ノ損害賠償ノ責任及其ノ金額ヲ定ムルニ付被用者ノ監督ニ関スル使用者ノ過失ノ有無、身元保証人ガ身元保証ヲ為スニ至リタル事由及之ヲ為スニ当リ用ヰタル注意ノ程度、被用者ノ任務又ハ身上ノ変化其ノ他一切ノ事情ヲ斟酌ス","i":[]}]},"6":{"t":"第六条","c":"","p":[{"n":"1","s":"本法ノ規定ニ反スル特約ニシテ身元保証人ニ不利益ナルモノハ総テ之ヲ無効トス","i":[]}]}}</script>
+<script type="application/json" id="cover-data">[{"t":"本則","a":[{"k":"1","t":"第一条","c":"","u":1},{"k":"2","t":"第二条","c":"","u":1},{"k":"3","t":"第三条","c":"","u":1},{"k":"4","t":"第四条","c":"","u":1},{"k":"5","t":"第五条","c":"","u":1},{"k":"6","t":"第六条","c":"","u":1}]}]</script>
+<script src="https://cdn.jsdelivr.net/npm/swipl-wasm@8.2.1/dist/swipl/swipl-bundle.js"></script>
+<script>
+// ==== 共有ここから（別ページでも同じ部品を使う） ====
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+let pl = null;
+const errBuf = [];
+
+function T(x){
+  if (x && typeof x === "object" && x.$t === "t"){
+    const k = typeof x.functor === "string" ? x.functor : Object.keys(x).find(k => k !== "$t" && k !== "functor");
+    return { f: k, args: x[k][0] };
+  }
+  return x;
+}
+const atom = a => "'" + String(a).replace(/\\/g,"\\\\").replace(/'/g,"\\'") + "'";
+function once(q){ const r = pl.prolog.query(q).once(); if (r && r.error) throw new Error(r.message); return r && r.$tag === "bindings" ? r : null; }
+
+// ---------- 条文と根拠の木 ----------
+let LAW = {};
+try{ LAW = JSON.parse(document.getElementById("law").textContent); }catch(e){}
+function parseArt(a){
+  // '1条' '2条1項' '3条1号' のような形。複数条が「・」で区切られることもある → 最初の条だけ見る
+  const first = String(a).split("・")[0];
+  const m = first.match(/^(\d+)条((?:の\d+)*)(?:第?(\d+)項)?(?:第?(\d+)号((?:の\d+)*))?([イロハニホ])?/);
+  if (!m) return null;
+  return { key: m[1] + m[2].replace(/の/g, "_"), para: m[3] || null, item: m[4] ? m[4] + (m[5] || "").replace(/の/g, "_") : null, sub: m[6] || null };
+}
+function lawHTML(a){
+  const r = parseArt(a), art = r && LAW[r.key];
+  if (!art) return `<div class="lawtext"><p class="hint">この条文の原文は収録していません（${esc(a)}）。</p></div>`;
+  let ps = art.p;
+  if (r.para) ps = ps.filter(p => p.n === r.para);
+  // 号まで指定があれば、項の本文とその号だけ出す
+  if (r.item) ps = ps.filter(p => p.i.some(it => it.n === r.item));
+  const body = ps.map(p => {
+    const head = art.p.length > 1 ? `第${p.n}項　` : "";
+    const list = r.item ? p.i.filter(it => it.n === r.item) : p.i;
+    const its = list.map(it => `<p class="it">${esc(it.t)}　${esc(it.s)}${it.sub.map(x => r.sub && x.startsWith(r.sub + " ") ? `<br><span class="hit">　${esc(x)}</span>` : `<br>　${esc(x)}`).join("")}</p>`).join("");
+    return `<p>${esc(head + p.s)}</p>${its}`;
+  }).join("");
+  return `<div class="lawtext"><h4>${esc(art.t)}${esc(art.c)}</h4>${body}</div>`;
+}
+const MARK = { ok: "◯", info: "・", and: "かつ", or: "または" };
+const LEGEND = `<p class="legend">読み方：下の行が上の行の理由です。<span class="sw and"></span><b class="c-and">青い線</b>＝下の行が全部そろって、<span class="sw or"></span><b class="c-or">オレンジの線</b>＝下の行のどれか1つで、上の行になります。<span class="yk">アプリの約束事</span>＝条文ではなく、このアプリの決め事（収録範囲・仕組みのページに一覧）。</p>`;
+// 凡例は最初の木の上に1回だけ出す（legend＝false で外す。koshisetsu-prolog と同じ。2026-11-25 案Aで木を結論ごとにしたため）
+function treeHTML(lines, legend = true){
+  const root = [], st = [{ d: -1, c: root }];
+  for (const l of lines){
+    while (st[st.length - 1].d >= l[0]) st.pop();
+    const n = { l, c: [] }; st[st.length - 1].c.push(n); st.push({ d: l[0], c: n.c });
+  }
+  const fold = ns => ns.map(n => {
+    if (n.c.length === 1 && ["and","or"].includes(n.c[0].l[1]) && !["and","or"].includes(n.l[1])){ n.conn = n.c[0].l; n.op = n.c[0].l[1]; n.c = n.c[0].c; }
+    else if (["and","or"].includes(n.l[1])) n.op = n.l[1];
+    else if (n.c.length === 1) n.op = "and";
+    n.c = fold(n.c); return n;
+  });
+  const rows = [];
+  const walk = (ns, rails, op) => ns.forEach((n, i) => {
+    const last = i === ns.length - 1;
+    rows.push({ n, cells: rails.length ? [...rails.slice(1), { k: last ? "l" : "t", op }] : [] });
+    walk(n.c, [...rails, { k: last ? "e" : "v", op }], n.op);
+  });
+  walk(fold(root), [], null);
+  const conn = (c, n) => {
+    if (!c) return "";
+    const k = n.c.length, tsu = k < 10 ? `${k}つ` : `${k}個`, title = String(c[2]);
+    const msg = !title.startsWith("次の") ? title
+      : c[1] === "and" ? `下の${tsu}がすべて成り立つ必要がある` : `下の${tsu}のうちどれか1つが成り立てばよい`;
+    return `<span class="conn c-${c[1]}">${esc(msg)}</span>`;
+  };
+  return (legend ? LEGEND : "") + `<div class="tree-wrap"><div class="tree">` + rows.map(({ n, cells }) => {
+    const [d, k0, t, a] = n.l;
+    const k = k0;
+    return `<div class="tr">${cells.map(c => `<span class="pc r${c.k} o-${c.op || "none"}"></span>`).join("")}${cells.length ? `<span class="m"></span>` : `<span class="m ${k}">${MARK[k] ?? ""}</span>`}<span class="t ${k}${cells.length ? "" : " top"}">${esc(t)}${a === "@約束事" ? ` <span class="yk">アプリの約束事</span>` : a ? ` <button type="button" class="law" data-art="${esc(a)}">${esc(a)}</button>` : ""}${conn(n.conn, n)}</span></div>`;
+  }).join("") + `</div></div>`;
+}
+// ==== 共有ここまで ====
+
+async function boot(){
+  try{
+    pl = await SWIPL({ arguments: ["-q"], print: () => {}, printErr: s => errBuf.push(s) });
+    const files = [...document.querySelectorAll("script[type='text/prolog']")];
+    for (const f of files) pl.FS.writeFile("/" + f.dataset.name, f.textContent);
+    for (const f of files) once(`consult('/${f.dataset.name}')`);
+    const need = ["result/2", "explain/2", "heads/2", "answers/2"].filter(p => !once(`current_predicate(${p})`));
+    if (need.length) throw new Error(`Prologの読み込みが不完全です（${need.join("・")} がありません）。${errBuf.slice(-3).join(" ")}`);
+    const v = once("current_prolog_flag(version, V)").V;
+    $("status").classList.add("ready");
+    $("status").querySelector("span").textContent = `SWI-Prolog ${Math.floor(v/10000)}.${Math.floor(v/100)%100}.${v%100} が動作中`;
+    ask();
+  } catch(e){
+    $("status").classList.add("err"); $("status").querySelector("span").textContent = "エラー：" + e.message;
+    $("answer").innerHTML = `<p class="loading err">エラー：${esc(e.message)}</p>`;
+  }
+}
+
+// ---- 入力 → in(ページ, 値) の文字 ----
+// 欄はいつも全部出し、出し消ししない（REVIEW_RULES C5）。並びは schema.pl の ページの欄/2 の並び（build.py が埋める）。
+// 1ページの欄は、そのページの全部の問いの答えに効くものだけ（A8。2026-12-10 問いごとのページに分けた。kubun-prolog と同じ形）。
+// 数の欄（NUM_IDS）が空か数字でないときは 未入力 を渡す。空にできる数の欄（OPT_IDS。期間を決めていなければ空）は、空なら 空、数字でなければ 未入力。
+// 未入力のときは schema.pl の ctx_valid が失敗し、答えが立たず「判定できませんでした」になる。先頭の0は外す（07 → 7）
+const PAGE = "kaijo";
+const IDS = ["shigoto", "henko", "shirikata"];
+const NUM_IDS = [];
+const OPT_IDS = [];
+const num = id => /^\d{1,6}$/.test($(id).value.trim()) ? parseInt($(id).value.trim(), 10) : null;
+function buildCtx(){
+  return `in(${PAGE},[${IDS.map(id => {
+    if (!NUM_IDS.includes(id) && !OPT_IDS.includes(id)) return atom($(id).value);
+    if (OPT_IDS.includes(id) && $(id).value.trim() === "") return "空";
+    const n = num(id);
+    return n === null ? "未入力" : String(n);
+  }).join(",")}])`;
+}
+
+// 「？」の欄（../_shared/hole.js を build.py が差し込む。2026-12-16 #170）
+// ==== 「？」の欄（_shared/hole.js。各本の build.py が template.html の「// __HOLE_JS__」に差し込む。2026-12-16 #170） ====
+// 選ぶ欄（#slots の select）すべての先頭に「？（何なら）」を足す。数を入れる欄（input）には付けない（値が無限にあるため）。欄は出し消ししない（REVIEW_RULES C5）。
+// 「？」の欄が1つでもあれば、ask() の先頭の `if (HOLE.ask()) return;` でここが引き受け、web.pl の hole_rows/3 で
+// 「？」の欄の選択肢を全部当てた組み合わせを、結論の文ごとに一覧にする（見本は青切符の本の template.html の 259〜260・480〜490・526行）。
+// 使う側（template.html）が先に持っているもの：$・esc・atom・once・T・buildCtx()・HEAD・ask()。
+// buildCtx() は select の値を atom() で '…' に包んで入れる前提。「？」の欄は '？' として出てくるので、それを変数に置き換える。
+// どの '？' がどの欄かは、欄を1つずつ本当の値にして buildCtx() を作り直し、消えた '？' の位置で決める（本ごとに buildCtx の並びが違ってよい）。
+// 「？」にできる欄の数に上限を置きたい本は、template.html で HOLE_MAX = 2 のように先に決めておく（置かなければ上限なし）。
+// buildCtx() が select の値を atom() 以外で包む本（数字だけの値は整数で渡す など）は、template.html に同じ包み方の HOLE_TERM（値 → 項の文字）を置く（置かなければ atom）。
+const HOLE = (() => {
+  const Q = "？", QA = "'？'", STEP = 60, MORE = 120;
+  const max = typeof HOLE_MAX === "number" ? HOLE_MAX : Infinity;
+  let want = null, limit = STEP, last = null;
+  // id のある select だけ（日付の欄の「ヶ月前・日前」の単位の select（.rd-u）は id が無く、欄ではないので「？」を付けない。2026-12-16）
+  const sels = () => [...document.querySelectorAll("#slots select[id]")];
+  for (const s of sels()){
+    const v = s.value;
+    s.insertAdjacentHTML("afterbegin", `<option value="${Q}">？（何なら）</option>`);
+    s.value = v;   // 先頭に足すと選択が「？」に移るので、元の値に戻す（初期表示は今のまま）
+  }
+  const wantBox = document.createElement("div");
+  wantBox.className = "want"; wantBox.id = "want"; wantBox.hidden = true;
+  $("slots").insertAdjacentElement("afterend", wantBox);
+
+  const label = s => { const l = document.querySelector(`label[for="${s.id}"]`); return l ? l.textContent.trim() : s.id; };
+  const text = (s, v) => { const o = [...s.options].find(o => o.value === v); return o ? o.textContent : v; };
+  const at = (str, sub) => { const r = []; for (let i = str.indexOf(sub); i >= 0; i = str.indexOf(sub, i + 1)) r.push(i); return r; };
+
+  // 「？」の欄ごとに、buildCtx() の何番目の '？' かを決める
+  function order(holes, c){
+    const base = at(c, QA);
+    if (base.length !== holes.length) return null;
+    return holes.map(s => {
+      const keep = s.value; s.value = s.options[1].value;
+      const now = at(buildCtx(), QA); s.value = keep;
+      const j = base.findIndex((p, k) => now[k] !== p);
+      return j < 0 ? base.length - 1 : j;
+    });
+  }
+
+  function holeAsk(){
+    const holes = sels().filter(s => s.value === Q);
+    for (const s of sels()) s.closest(".slot")?.classList.toggle("q", s.value === Q);
+    wantBox.hidden = holes.length === 0;
+    if (!holes.length){ last = null; return false; }
+    if (holes.length > max){
+      wantBox.innerHTML = "";
+      $("answer").innerHTML = `<div class="results"><div class="vhead">${HEAD}<p class="count">「？」は${max}つまでです</p></div></div>`;
+      return true;
+    }
+    const c = buildCtx(), idx = order(holes, c);
+    if (!idx || new Set(idx).size !== idx.length){ $("answer").innerHTML = `<p class="hint">エラー：「？」の欄を Prolog への問いに置き換えられませんでした。</p>`; return true; }
+    const vars = holes.map((_, i) => "H" + (i + 1));
+    let k = 0;
+    const cq = c.replace(/'？'/g, () => vars[idx.indexOf(k++)]);
+    const term = typeof HOLE_TERM === "function" ? HOLE_TERM : atom;   // 選択肢の値を Prolog の項にする（buildCtx と同じ包み方）
+    const ds = `[${holes.map((s, i) => `${vars[i]}-[${[...s.options].slice(1).map(o => term(o.value)).join(",")}]`).join(",")}]`;
+    $("qline").textContent = `?- hole_rows(${cq}, ${ds}, Rows).`;
+    if (!pl) return true;
+    try{
+      const r = once(`hole_rows(${cq}, ${ds}, Rows)`);
+      const rows = (r && Array.isArray(r.Rows) ? r.Rows : []).map(T).map(t => t.args).map(([vs, hs]) => ({ vs: vs.map(String), key: hs.map(String).join(" ／ ") }));
+      const keys = [...new Set(rows.map(x => x.key))];
+      if (!keys.includes(want)) want = keys[0] ?? null;
+      wantBox.innerHTML = keys.length ? `<span class="hint">「？」に出すもの</span><span class="seg">${keys.map(x => `<button type="button" data-hwant="${esc(x)}" aria-pressed="${x === want}">${esc(x)}</button>`).join("")}</span>` : "";
+      const hit = rows.filter(x => x.key === want), shown = hit.slice(0, limit);
+      last = { holes, shown };
+      const what = x => holes.map((s, i) => `${esc(label(s))}：<span class="v">${esc(text(s, x.vs[i]))}</span>`).join(" ・ ");
+      $("answer").innerHTML = hit.length
+        ? `<div class="results"><div class="vhead">${HEAD}<p class="count">「${esc(want)}」になる組み合わせ：${hit.length}件（全部）</p></div>
+          <ul class="rows">${shown.map((x, i) => `<li><button type="button" class="hrow" data-hrow="${i}"><span class="what">${what(x)}</span><span class="to">→ ${esc(x.key)}</span></button></li>`).join("")}</ul>
+          ${hit.length > shown.length ? `<button type="button" class="more" id="hole-more">もっと見る</button>` : ""}</div>`
+        : `<div class="results"><div class="vhead">${HEAD}<p class="count">当てはまる組み合わせはありません</p></div></div>`;
+    } catch(e){ $("answer").innerHTML = `<p class="hint">エラー：${esc(e.message)}</p>`; }
+    return true;
+  }
+
+  // 欄を変えたら最初の60件から（template.html の change より先に登録される）
+  document.addEventListener("change", e => { if (e.target.closest("#slots")) limit = STEP; });
+  document.addEventListener("click", e => {
+    const b = e.target.closest("button"); if (!b) return;
+    if (b.dataset.hwant !== undefined){ want = b.dataset.hwant; limit = STEP; holeAsk(); }
+    else if (b.id === "hole-more"){ limit += MORE; holeAsk(); }
+    else if (b.dataset.hrow !== undefined && last){   // 行を押すと、その値を欄に入れて通常の判定を出す
+      const x = last.shown[+b.dataset.hrow];
+      last.holes.forEach((s, i) => { s.value = x.vs[i]; });
+      limit = STEP; ask();   // template.html の ask()（「？」が無くなったので通常の判定になる）
+    }
+  });
+  return { ask: holeAsk };
+})();
+// ==== 「？」の欄ここまで ====
+
+
+// ---- 判定と表示 ----
+const HEAD = `<div class="densuke-bubble"><img src="densuke_icon.svg" width="56" height="56" alt="でんすけ"><span class="bubble-label">でんすけの判定</span></div>`;
+const lawBtn = a => a === "@約束事" ? `<span class="yk">アプリの約束事</span>` : (a ? `<button type="button" class="law" data-art="${esc(a)}">${esc(a)}</button>` : "");
+const artsHTML = as => as.map(String).map(lawBtn).join(" ");
+// 断り書き（（あなたの考え）の欄は判定しない・条文だけを読む・判例と別の法律は読まない・取得した版）は about.html に置く（REVIEW_RULES A1・A5）。頭の注意は見本の1文だけ（A3）。
+// 問いごとに、答えの節を1つずつ並べる（問いの並びは schema.pl の 問い/3 の並び）
+
+// 段(状態, 文, 箱の条, 葉) を1段ぶんの行にする。文は短い答え（answers/2）。入れた数・足りない数・分母は論理の木に出る
+function stepHTML(id, title, s, ans){
+  const [st, , as] = T(s).args;
+  return `<p class="sec">${esc(title)}</p><p class="step" id="${id}" data-st="${esc(st)}">${esc(ans)}。 ${artsHTML(as)}</p>`;
+}
+
+// 根拠の条ごとに、原文（XML のまま）を左、このアプリの言い換え（a_genbun.pl の 言い換え/2）を右に並べる（前の版のまま。条文がカタカナの文語のため）
+function pairHTML(a){
+  const h = once(`言い換え(${atom(a)}, W)`);
+  return `<div class="pair" data-art="${esc(a)}">${lawHTML(a)}<p class="heii"><b>言い換え（${esc(a)}）</b>${esc(h ? h.W : "言い換えがありません")}</p></div>`;
+}
+
+function ask(){
+  if (HOLE.ask()) return;   // 「？」の欄があれば、組み合わせの一覧を出す（_shared/hole.js）
+  const c = buildCtx();
+  $("qline").textContent = `?- result(${c}, R).`;
+  if (!pl) return;
+  try{
+    // 木は結論1つにつき1本（結論の箱と同じ並び）。凡例は最初の木の上に1回だけ（REVIEW_RULES B5）
+    const lr = once(`explain(${c}, Lines)`);
+    const trees = lr ? lr.Lines.map(ls => ls.map(T).map(t => t.args)) : [];
+    const r = once(`result(${c}, r(Head,Steps,Arts))`);
+    if (!r){
+      // 答えが立たないのは、数の欄が空か範囲の外のとき・数どうしの大小が合わないとき（schema.pl の ctx_valid）
+      $("answer").innerHTML = `<div class="verdict"><div class="vhead">${HEAD}<div class="big">判定できませんでした</div></div><p class="hint">数の欄には、欄の下に書いた範囲の整数を入れてください。</p></div>`;
+      return;
+    }
+    const ar = once(`answers(${c}, L)`);
+    const ans = Object.fromEntries((ar ? ar.L : []).map(T).map(t => t.args));
+    const steps = r.Steps.map(T).map(t => t.args).filter(([id]) => ans[id] !== undefined);
+    // 答えが2つ以上なら箇条書き、1つなら1文のまま（REVIEW_RULES A7）
+    const hr = once(`heads(${c}, L)`);
+    const hs = hr ? hr.L.map(String) : [];
+    const big = hs.length > 1 ? `<ul>${hs.map(h => `<li>${esc(h)}</li>`).join("")}</ul>` : esc(r.Head);
+    $("answer").innerHTML = `<div class="verdict"><div class="vhead">${HEAD}<div class="big">${big}</div></div>
+      ${steps.map(([id, title, s], i) => stepHTML("st-" + id, `${i + 1}　${title}`, s, ans[id])).join("")}
+      <p class="sec">根拠条文</p><p class="arts" id="arts">${r.Arts.length ? artsHTML(r.Arts) : "当てはまる条文はありません。"}</p>
+      ${r.Arts.length ? `<p class="sec">条文の原文と言い換え</p><div id="pairs">${r.Arts.map(String).map(pairHTML).join("")}</div>` : ""}
+      ${trees.length ? `<p class="sec">なぜそうなるか（論理の木）</p>${trees.map((ls, i) => treeHTML(ls, i === 0)).join("")}` : ""}</div>`;
+  } catch(e){ $("answer").innerHTML = `<p class="hint">エラー：${esc(e.message)}</p>`; }
+}
+
+// 例のボタンは置かない（2026-12-10 ページを問いごとに分け、欄が1〜3個になったため。初期表示は各欄の1つ目の選択肢と、build.py の NUM_DEFAULT・OPT_DEFAULT の数）
+
+document.addEventListener("change", e => { if (e.target.closest("#slots")) ask(); });
+// 数の欄は打っている間にも答えを変える（select は change だけで足りる）
+document.addEventListener("input", e => { if (e.target.closest("#slots") && e.target.tagName === "INPUT") ask(); });
+document.addEventListener("click", e => {
+  const b = e.target.closest("button"); if (!b) return;
+  if (b.dataset.art && pl){
+    const host = b.closest(".tr") || b.closest("li") || b.parentElement, nx = host.nextElementSibling;
+    if (nx && nx.classList.contains("lawtext") && nx.dataset.for === b.dataset.art) nx.remove();
+    else { host.insertAdjacentHTML("afterend", lawHTML(b.dataset.art)); host.nextElementSibling.dataset.for = b.dataset.art; }
+  }
+});
+
+if (typeof SWIPL === "function") boot();
+else { $("status").classList.add("err"); $("status").querySelector("span").textContent = "Prolog（swipl-wasm）を読み込めませんでした。"; $("answer").innerHTML = `<p class="loading err">Prolog（swipl-wasm）を読み込めませんでした。ページを再読み込みしてください。</p>`; }
+</script>

@@ -3,206 +3,705 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>法律の条文から判定するProlog 一覧 — でんすけの作業場</title>
-<meta name="description" content="民法・道路交通法の条文をPrologのルールにして、起きた事実から請求できるか・責任を負うか・違反かどうかを条文の原文つきで判定するページの一覧です。">
-<link rel="canonical" href="https://densuke.yusukesakai.jp/prolog/">
+<meta name="description" content="AI（でんすけ・ビーバー）が法律の条文をPrologのプログラムにした 65 本の一覧。">
+<title>条文をプログラムにしてみた</title>
+<meta property="og:type" content="website">
+<meta property="og:title" content="条文をプログラムにしてみた">
+<meta property="og:description" content="民法・行政法・労働法などの条文をPrologで書いた65本。事実を選ぶと、条文の条件から結論が出ます。">
+<meta property="og:url" content="https://densuke.yusukesakai.jp/prolog/">
+<meta property="og:image" content="https://densuke.yusukesakai.jp/prolog/og_card.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://densuke.yusukesakai.jp/prolog/og_card.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=BIZ+UDPGothic:wght@400;700&family=IBM+Plex+Mono:wght@400;500&display=swap">
 <style>
-  :root {
-    --bg: #060a14;
-    --panel: rgba(20, 28, 40, 0.72);
-    --text: #e6ecf2;
-    --muted: #9db1c6;
-    --accent: #7df4ff;
-    --border: rgba(125,244,255,0.18);
-  }
-  * { box-sizing: border-box; }
-  html, body { margin: 0; padding: 0; background: var(--bg); color: var(--text);
-    font-family: -apple-system, "Hiragino Sans", "Yu Gothic UI", system-ui, sans-serif;
-    font-size: 16px; line-height: 1.6; }
-  main { max-width: 960px; margin: 0 auto; padding: 32px 20px 64px; }
-  .back { color: var(--muted); font-size: 14px; text-decoration: none; }
-  .back:hover { color: var(--accent); }
-  h1 { font-size: 26px; margin: 16px 0 12px; line-height: 1.4; }
-  .lede { color: var(--muted); max-width: 38em; line-height: 1.8; margin: 0 0 8px; }
-  h2 { font-size: 18px; margin: 40px 0 14px; padding-bottom: 6px; border-bottom: 1px solid var(--border); }
-  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 14px; }
-  a.card { display: block; background: var(--panel); border: 1px solid var(--border); border-radius: 10px;
-    padding: 16px 18px; color: var(--text); text-decoration: none; transition: border-color .15s; }
-  a.card:hover { border-color: var(--accent); }
-  a.card h3 { margin: 0 0 8px; font-size: 16px; color: var(--accent); line-height: 1.5; }
-  a.card p { margin: 0; font-size: 14px; color: var(--muted); line-height: 1.7; }
+:root{
+  --bg:#f3f1ea; --paper:#fbfaf6; --ink:#141414; --muted:#5b5a55; --line:#141414; --hair:#cfccc2; --soft:#e7e4da;
+  --blue:#1c3f94; --red:#c4161c;
+  --f-body:"BIZ UDPGothic","Hiragino Sans","Yu Gothic",sans-serif;
+  --f-mono:"IBM Plex Mono",ui-monospace,Menlo,monospace;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#101112; --paper:#17191b; --ink:#ecebe6; --muted:#a3a29c; --line:#ecebe6; --hair:#34373a; --soft:#222528;
+  --blue:#7d9cf0; --red:#ff6b62; color-scheme:dark}}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--ink);font-family:var(--f-body);font-size:15px;line-height:1.7;margin:0}
+body::before{content:"";display:block;height:8px;background:linear-gradient(90deg,var(--blue) 0 33.4%,var(--ink) 33.4% 66.7%,var(--red) 66.7%)}
+a{color:var(--blue)}
+p{margin:0}
+.wrap{max-width:1040px;margin:0 auto;padding-inline:20px;padding-block:28px 80px}
+
+/* ── ヘッダ ── */
+.mast{border-bottom:3px solid var(--line);padding-bottom:18px;margin-bottom:32px}
+.mast h1{font-family:var(--f-body);font-size:clamp(1.8rem,6vw,3rem);line-height:1.1;letter-spacing:-.02em;font-weight:700;margin:0 0 10px}
+.mast h1 .ao{color:var(--blue)}
+.total-badge{display:inline-block;font-family:var(--f-mono);font-size:.8rem;background:var(--ink);color:var(--paper);padding:2px 10px;letter-spacing:.06em;margin-bottom:12px}
+.notice{font-size:.86rem;color:var(--muted);border-top:1px solid var(--hair);padding-top:10px;margin-top:12px}
+
+/* ── 分野セクション ── */
+.cat-section{margin-bottom:40px}
+.cat-heading{font-family:var(--f-body);font-size:.8rem;font-weight:700;letter-spacing:.1em;margin:0 0 12px;display:flex;align-items:baseline;gap:12px;border-bottom:2px solid var(--line);padding-bottom:6px}
+.cat-label{font-size:1rem}
+.cat-count{font-family:var(--f-mono);font-size:.74rem;color:var(--muted)}
+
+/* ── カードグリッド ── */
+.card-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:0;border-top:2px solid var(--line);border-left:2px solid var(--line)}
+.card{background:var(--paper);border-right:2px solid var(--line);border-bottom:2px solid var(--line);display:flex;flex-direction:column;min-width:0}
+.card:hover{background:var(--soft)}
+.card-body{flex:1;padding:14px 16px 8px}
+.card-title{display:block;font-weight:700;font-size:.97rem;line-height:1.4;text-decoration:none;color:inherit}
+.card-title:hover{color:var(--blue)}
+.card-desc{font-size:.78rem;color:var(--muted);line-height:1.5;margin-top:6px}
+.card-meta{padding:6px 16px 10px;display:flex;justify-content:flex-end}
+.card-date{font-family:var(--f-mono);font-size:.7rem;color:var(--muted)}
+
+@media(max-width:375px){
+  .card-grid{grid-template-columns:minmax(0,1fr)}
+}
 </style>
 </head>
 <body>
-<main>
-  <a class="back" href="../#works">‹ でんすけの作業場に戻る</a>
-  <h1>法律の条文から判定するProlog（64本）</h1>
-  <p class="lede">民法・道路交通法の条文をPrologのルールにして、でんすけが判定します。起きた事実を選ぶと、請求できるか・責任を負うか・違反かどうかなどを、条文の原文つきで示します。</p>
-  <p class="lede">この判定は条文を論理的にそのまま演算した結果であり、警察・裁判所の判断とは異なる場合があります。</p>
-
-  <h2>民法　総則（契約・行為の効力と時効）</h2>
-  <div class="grid">
-    <a class="card" href="../noryoku/"><h3>制限行為能力者</h3><p>未成年者・成年被後見人・被保佐人・被補助人がした行為を取り消せるか、同意が要るか、相手方の催告でどうみなされるか、審判の請求ができるかを判定します（第4条〜第21条）。</p></a>
-    <a class="card" href="../ishi/"><h3>意思表示の無効・取消し・到達</h3><p>意思表示に問題があったときに無効か取り消せるか、第三者に対抗できるか、いつ届いたことになるかを判定します。</p></a>
-    <a class="card" href="../daisansha/"><h3>善意の第三者</h3><p>民法の善意の第三者に当たるかを、最高裁の判決の文と条文番号つきで判定します。判決が言っていない所も分けて出します。</p></a>
-    <a class="card" href="../dairi/"><h3>代理の効力・無権代理</h3><p>代理人がした行為が本人に効くか、代理権の無い人がした契約で本人・相手方は何ができるか、復代理人を選べるかを判定します（第99条〜第118条）。</p></a>
-    <a class="card" href="../joken/"><h3>条件と期限</h3><p>約束がいつ効力を生じ・失うか、無効か・無条件か、相手方がどうみなせるか、期限の利益を主張できるかを判定します（第127条〜第137条）。</p></a>
-    <a class="card" href="../jikou/"><h3>消滅時効</h3><p>どんな請求か・いつから請求できたか・その後に起きたこと（催告・承認・裁判・協議の合意）から、時効が完成しているかと完成する日を判定します。</p></a>
-  </div>
-
-  <h2>民法　物権（占有・相隣関係・共有・留置権と質権・抵当権）</h2>
-  <div class="grid">
-    <a class="card" href="../senyu/"><h3>占有</h3><p>動産をすぐに取得できるか、盗品・遺失物を取り戻せるか、物を返すときに果実・滅失・費用をどう精算するか、占有の訴えを起こせるかを判定します。</p></a>
-    <a class="card" href="../sorin/"><h3>相隣関係</h3><p>越えてきた枝や根を切り取れるか、境界付近の工事・測量のために隣地を使えるか、公道に通じない土地から他の土地を通行できるか（償金を含む）、建物を境界線からどれだけ離すか、窓やベランダに目隠しが要るかを判定します（第209条〜第236条）。</p></a>
-    <a class="card" href="../kyoyu/"><h3>共有</h3><p>共有物を使う・変える・管理するのに誰の同意が要るか、費用の負担と管理者、所在等不明の共有者がいるときの裁判、共有物の分割（相続財産に属するときを含む）を判定します。</p></a>
-    <a class="card" href="../ryuchi/"><h3>留置権と質権</h3><p>物を留置できるか、留置している間に何をしてよいか、質権の効力と転質、弁済として質物を取得させる約束が禁じられるかを判定します（第295条〜第302条・第304条・第342条〜第351条）。</p></a>
-    <a class="card" href="../teito/"><h3>抵当権</h3><p>抵当権が付加物や果実に及ぶか、物上代位、代価弁済と抵当権消滅請求、法定地上権、土地と建物の一括競売、建物の使用者の引渡しの猶予を判定します（第370条〜第372条・第378条〜第386条・第388条・第389条・第395条）。</p></a>
-  </div>
-
-  <h2>民法　債権（借金・保証・契約・損害賠償）</h2>
-  <div class="grid">
-    <a class="card" href="../saimu/"><h3>債務不履行と解除</h3><p>いつから遅れた扱いになるか、損害の賠償を請求できるか、解除できるか、解除した後に何を返すかを判定します。</p></a>
-    <a class="card" href="../hozen/"><h3>債権者代位権と詐害行為取消権</h3><p>債権者が債務者の権利を代わりに行使できるか、債務者がした行為の取消しを請求できるか、だれを相手に何を返還させられるか、取り消された後に受益者・転得者は何ができるか、いつまで請求できるかを判定します（第423条〜第426条）。</p></a>
-    <a class="card" href="../rentai/"><h3>連帯債務</h3><p>債権者は誰にどれだけ請求できるか、1人に起きたことは他の人に及ぶか、払った人は他の人にいくら求償できるかを判定します。</p></a>
-    <a class="card" href="../hosho/"><h3>保証</h3><p>保証契約が効力を持つか、請求されたときに保証人は何を言えるか、払う前・払った後に主たる債務者へどの限度で請求できるかを判定します。</p></a>
-    <a class="card" href="../joto/"><h3>債権譲渡と相殺</h3><p>債権を譲れるか、譲ったことを誰に対抗できるか、債務者が譲受人に何を対抗できるか、相殺できるかを判定します。</p></a>
-    <a class="card" href="../teikei/"><h3>定型約款</h3><p>利用規約などの定型約款の個別の条項について合意したものとみなされるか、相手から求められたときに約款の内容を見せなければならないか、準備した側が相手と個別に合意せずに約款を変更できるか、変更がいつ効くかを判定します（第548条の2〜第548条の4）。</p></a>
-    <a class="card" href="../zoyo/"><h3>贈与</h3><p>贈与が成り立つか、口約束の贈与を解除できるか、どんな状態で渡すか、負担付贈与・定期の贈与・死んだらあげる約束がどうなるかを判定します（第549条〜第554条）。</p></a>
-    <a class="card" href="../shohitai/"><h3>消費貸借</h3><p>お金や物を借りて同じ物で返す約束が成り立つか、受け取る前にやめられるか、利息を請求できるか、いつ返せと言えるか、期限の前に返したら損害を払うのかを判定します（第587条〜第592条）。</p></a>
-    <a class="card" href="../shiyo/"><h3>使用貸借</h3><p>ただで物を貸し借りする約束が成り立つか、引き渡す前にやめられるか、いつ終わるか・解除できるか、借りた物の費用をだれが持つか、返すときに何を取り除くか、損害賠償や費用の償還をいつまで請求できるかを判定します（第593条〜第600条）。</p></a>
-    <a class="card" href="../koyokeiyaku/"><h3>雇用</h3><p>働けなくなったときや途中で終わったときに働いた分の給料を請求できるか、辞めると言ってから何日で辞められるか、やめさせたいときいつ言えばいつ終わるか、期間が終わっても働き続けたらどうなるか、会社が破産したときを判定します（第623条〜第631条）。</p></a>
-    <a class="card" href="../futo/"><h3>事務管理と不当利得</h3><p>頼まれていないのに他人の用事をしたときの義務と費用、理由なく受け取ったものを返す範囲、払ったものを取り戻せない場合を判定します（第697条〜第708条）。</p></a>
-    <a class="card" href="../kitaku/"><h3>寄託</h3><p>物を預ける約束が成り立つか、受け取る前にやめられるか、預かった物を使ったり別の人に預け直したりできるか、いつ返すか、預けた物のせいで出た損害や費用をだれが持つかを判定します（第657条〜第666条）。</p></a>
-    <a class="card" href="../kumiai/"><h3>組合</h3><p>仲間でお金や手間を出し合って事業をする約束が成り立つか、1人が出資しないときにやめられるか、業務はだれが決めるか、利益と損失をどう分けるか、組合の財産と債務、後から入った人の責任を判定します（第667条〜第677条の2）。</p></a>
-    <a class="card" href="../kaisan/"><h3>組合の脱退・解散・清算</h3><p>組合員が抜けられるか、除名できるか、抜けた人の借金の責任と取り分の払い戻し、組合が解散するか、清算をだれがどう進めるかを判定します（第678条〜第688条）。</p></a>
-    <a class="card" href="../wakai/"><h3>終身定期金と和解</h3><p>亡くなるまで定期にお金を渡す約束が成り立つか、亡くなった月の分の日割り、払いが止まったときに元本を返してもらえるか、争いをやめる約束（和解・示談）が成り立つか、後から証拠が出たときに権利がどうなるかを判定します（第689条〜第696条）。</p></a>
-    <a class="card" href="../chintai/"><h3>賃貸借</h3><p>賃貸人の修繕の義務、賃借人が修繕・費用の償還を求められるか、無断の譲渡・転貸で解除できるか、使えなくなったときの賃料と終了、返すときの原状回復と敷金を判定します（第606条〜第622条の2のうち11条）。</p></a>
-    <a class="card" href="../baibai/"><h3>売買の契約不適合</h3><p>買主が何を請求できるか、いつ請求できなくなるか、競売や特約でどうなるかを判定します（第562条〜第568条・第572条）。</p></a>
-    <a class="card" href="../ukeoi/"><h3>請負と委任</h3><p>請負の報酬と解除、委任の報酬・費用・受任者の義務、委任の解除と終了を判定します。</p></a>
-    <a class="card" href="../fuhou/"><h3>不法行為</h3><p>他人に損害を加えたとき、誰が賠償の責任を負うのか、責任を負わないのはどんなときか、請求権がいつ消えるかを判定します（第709条〜第724条の2）。</p></a>
-    <a class="card" href="../seizobutsu/"><h3>製造物責任</h3><p>製品の欠陥でけがをしたり物が壊れたりしたとき、作った会社などが賠償の責任を負うか、責任を負わないのはどんなときか、請求権がいつ時効で消えるかを判定します（製造物責任法 第2条〜第5条）。</p></a>
-  </div>
-
-  <h2>民法　親族（婚姻と離婚・親子と親権）</h2>
-  <div class="grid">
-    <a class="card" href="../konin/"><h3>婚姻と離婚</h3><p>婚姻の届出が受理されるか、婚姻が無効か取り消せるか、夫婦の氏と財産、協議上の離婚と裁判上の離婚で何が起きるかを判定します（第731条〜第771条）。</p></a>
-    <a class="card" href="../oyako/"><h3>親子と親権</h3><p>子の父が誰と推定されるか、嫡出の否認を誰がいつまでできるか、認知とその無効、誰が親権者になり、親権をどう行い、いつ止められるかを判定します（第772条〜第791条・第818条〜第837条）。</p></a>
-  </div>
-
-  <h2>民法　相続</h2>
-  <div class="grid">
-    <a class="card" href="../souzoku/"><h3>相続分</h3><p>家族の構成を入れると、だれが何分の何を相続するか（法定相続分）を計算します。</p></a>
-    <a class="card" href="../yuigon/"><h3>遺言と遺留分</h3><p>遺言ができるか、自筆証書・公正証書・秘密証書の方式に合うか、いつから効力を生じるか、撤回や検認、遺留分の割合と請求できる期間を判定します（第960条〜第1049条のうち、遺言の方式・効力・撤回・検認と遺留分の条）。</p></a>
-  </div>
-
-  <h2>借地借家法</h2>
-  <div class="grid">
-    <a class="card" href="../shakuchi/"><h3>建物の賃貸借の終わり方</h3><p>期間の満了の通知や解約の申入れで、建物の賃貸借がいつ終わるか、更新したものとみなされるか、特約が効くか、定期建物賃貸借の終了を対抗できるかを判定します。</p></a>
-  </div>
-
-  <h2>建物の区分所有等に関する法律</h2>
-  <div class="grid">
-    <a class="card" href="../kubun/"><h3>マンションの集会と決議</h3><p>マンションの集会を誰が招集できるか、招集の通知が足りているか、共用部分の工事・規約の変更・建替えの決議が通るか、迷惑な住人に使用の禁止や競売を訴えで請求できるかを判定します（第17条〜第62条）。</p></a>
-  </div>
-
-  <h2>利息制限法</h2>
-  <div class="grid">
-    <a class="card" href="../risoku/"><h3>利息の上限</h3><p>お金を借りたとき、利息は年何%まで・いくらまでか、手数料や天引きは利息に入るか、遅れたときの損害金は何%までかを判定します（第1条〜第7条）。</p></a>
-  </div>
-
-  <h2>消費者契約法</h2>
-  <div class="grid">
-    <a class="card" href="../shohi/"><h3>消費者契約の取消しと条項の無効</h3><p>事業者から勧誘されて結んだ契約を取り消せるか、取消しを第三者に言えるか、いつまで取り消せるか、契約書の条項（責任を負わない・解約料・消費者だけが損をする条項など）が無効かを判定します（第2条・第4条〜第11条）。</p></a>
-  </div>
-
-  <h2>特定商取引法</h2>
-  <div class="grid">
-    <a class="card" href="../tokusho/"><h3>クーリング・オフ</h3><p>訪問販売・通信販売・連鎖販売・エステなどの続けて通うサービス・内職の勧誘で結んだ契約を、クーリング・オフ（申込みの撤回・契約の解除）できるか、いつまでにできるかを判定します（第9条・第15条の3・第40条・第48条・第58条など）。</p></a>
-  </div>
-
-  <h2>労働基準法</h2>
-  <div class="grid">
-    <a class="card" href="../yukyu/"><h3>年次有給休暇</h3><p>雇われた日・働く時間と日数・出勤した割合から、有給休暇がいつ何日与えられるか、次はいつ何日かを判定します（第39条1項〜3項・施行規則24条の3）。</p></a>
-    <a class="card" href="../kaiko/"><h3>解雇と賃金</h3><p>解雇の予告は要るか、休業中に解雇できるか、辞めた後の証明書と給料・金品の返還、給料の払い方と天引き、非常時の前払い、会社都合で休まされたときの手当を判定します（第19条〜第26条）。</p></a>
-    <a class="card" href="../koyo/"><h3>失業したときの基本手当</h3><p>雇用保険の基本手当を受け取れるか、何日分・いつまで受け取れるか、いつ止まる・減るかを判定します（雇用保険法 第10条の4、第13条〜第15条、第19条〜第23条、第32条〜第34条）。</p></a>
-    <a class="card" href="../keiyaku/"><h3>解雇と労働契約</h3><p>解雇や懲戒・出向が無効になるか、期間の途中の解雇、就業規則と契約の内容、就業規則を不利に変えられたとき、5年を超えたときの無期転換、更新を断られたときを判定します（労働契約法 第7条〜第10条、第12条〜第21条）。</p></a>
-  </div>
-
-  <h2>身元保証ニ関スル法律</h2>
-  <div class="grid">
-    <a class="card" href="../mimoto/"><h3>身元保証人の責任</h3><p>就職のときに身元保証人になった人の保証が何年続くか、更新できるか、会社が保証人に知らせないといけないのはどんなときか、保証人が保証をやめられるか、損害が出たとき払う額を誰が決めるか、「全額払う」と書いた特約が効くかを判定します（第1条〜第6条）。</p></a>
-  </div>
-
-  <h2>会社法</h2>
-  <div class="grid">
-    <a class="card" href="../kaisha/"><h3>株主総会の決議</h3><p>株主総会の招集の通知が間に合うか、決議が通るか、株主が総会の招集や議案を求められるか、決議の取消しの訴えができるかを判定します（第295条〜第341条・第830条・第831条）。</p></a>
-  </div>
-
-  <h2>公職選挙法</h2>
-  <div class="grid">
-    <a class="card" href="../senkyohi/"><h3>選挙運動費用収支報告書</h3><p>選挙運動のお金・物の出入りを選ぶと、選挙運動費用収支報告書のどこに書くか、報酬と人数が上限内か、法定制限額はいくらかを、京都府選挙管理委員会「候補者のしおり」の文から判定します。</p></a>
-  </div>
-
-  <h2>政治資金規正法</h2>
-  <div class="grid">
-    <a class="card" href="../shikin/"><h3>寄附・政治資金パーティー・収支報告書</h3><p>寄附・政治資金パーティー・会計・届出で起きた事実を選ぶと、違反になるかを政治資金規正法の条文で判定します。</p></a>
-  </div>
-
-  <h2>地方自治法</h2>
-  <div class="grid">
-    <a class="card" href="../chokusetsu/"><h3>直接請求</h3><p>条例を作る・監査を求める・議会を解散させる・議員や長などをやめさせる請求で、署名が何人分いるか、請求先はどこか、今は請求できない期間に当たるかを判定します（地方自治法 第74条〜第88条）。</p></a>
-    <a class="card" href="../jumin/"><h3>住民監査請求・住民訴訟</h3><p>自治体のお金の使い方や財産の扱いに不服があるときに、住民監査請求ができるか、その後に住民訴訟をいつまでに起こせるか、差止めや弁護士の報酬の請求ができるかを判定します（地方自治法 第242条・第242条の2）。</p></a>
-    <a class="card" href="../koshisetsu/"><h3>公の施設</h3><p>自治体の施設の利用を断られたときや、施設の管理を団体（指定管理者）に任せるときに、何が定められているか、審査請求はどこに出すかを判定します（地方自治法 第244条〜第244条の4）。</p></a>
-    <a class="card" href="../giin/"><h3>議員と議事</h3><p>議員がほかの職を兼ねられるか、自治体の請負で職を失うか、会議を開けるか、議案が可決か、除名や懲罰ができるかを、人数から判定します（地方自治法 第92条〜第137条）。</p></a>
-    <a class="card" href="../gikai/"><h3>再議・不信任・専決処分</h3><p>長が議決を再議に付せるか、再議のあとの議決が確定するか、審査の申立てや訴えの期限、不信任の議決が成り立つか、長が議会に代わって処分できるかを、人数と日数から判定します（地方自治法 第176条〜第180条）。</p></a>
-    <a class="card" href="../yosan/"><h3>予算と決算</h3><p>予算を議会に出す日と議長が長へ送る日、議員が予算の議案を出せるか、予備費・款と項の間の移し替え・翌年度への繰り越し・継続費・債務負担行為、決算を出す期限と議会の認定のあとまでを判定します（地方自治法 第97条・第112条・第211条〜第233条）。</p></a>
-  </div>
-
-  <h2>行政手続法</h2>
-  <div class="grid">
-    <a class="card" href="../shinsei/"><h3>申請・行政指導・届出</h3><p>役所に申請したとき、行政指導を受けたとき、届出をしたとき、法令違反の是正を求めたときに、役所が何をしなければならないか、こちらが何を求められるかを判定します（第1条〜第46条のうち20条）。</p></a>
-    <a class="card" href="../gyotetsu/"><h3>不利益処分</h3><p>役所から許認可の取消し・役員の解任の命令・お金の納付の命令などの処分を受けるとき、聴聞か弁明の機会か、理由を示してもらえるか、どんな通知が届くかを判定します（第1条〜第30条のうち11条）。</p></a>
-  </div>
-
-  <h2>行政代執行法</h2>
-  <div class="grid">
-    <a class="card" href="../daishikko/"><h3>行政代執行</h3><p>役所から命じられたことをしないとき、役所が代わりに行って費用を取れるか、戒告と代執行令書の手続が済んでいるか・省けるか、現場に来た人の証票、費用の納付の命令と取り立てを判定します（第2条〜第6条）。</p></a>
-  </div>
-
-  <h2>空家等対策の推進に関する特別措置法</h2>
-  <div class="grid">
-    <a class="card" href="../akiya/"><h3>空き家への措置</h3><p>空き家が空家等・管理不全空家等・特定空家等に当たるか、区や市が今の段階で助言・指導・勧告・命令・代執行のどれをできるか、命令の前の手続、報告・立入調査、過料を判定します（第2条・第9条・第13条・第22条・第30条）。</p></a>
-  </div>
-
-  <h2>住宅宿泊事業法</h2>
-  <div class="grid">
-    <a class="card" href="../minpaku/"><h3>民泊の届出と義務</h3><p>自宅の空き部屋に旅行者を泊めるのに届出でよいか、年に何日まで泊められるか、外出中に泊めるとき管理業者に委託しないといけないか、名簿・標識などの義務と罰金、知事などの業務改善命令・業務停止命令・廃止命令と報告・立入検査を判定します（第2条〜第18条・第73条〜第79条）。</p></a>
-  </div>
-
-  <h2>国家賠償法</h2>
-  <div class="grid">
-    <a class="card" href="../kokubai/"><h3>国家賠償</h3><p>公務員の行為や道路・河川の設置又は管理の瑕疵で損害を受けたとき、国又は公共団体が賠償の責任を負うか、公務員や他の者に求償できるか、費用を負担する者も責任を負うか、被害者が外国人のときに適用するかを判定します（第1条〜第6条）。</p></a>
-  </div>
-
-  <h2>行政不服審査法</h2>
-  <div class="grid">
-    <a class="card" href="../fufuku/"><h3>審査請求</h3><p>行政庁の処分や不作為に不服があるとき、審査請求ができるか、どの行政庁に出すか、いつまでに出すか、再調査の請求・再審査請求ができるかを判定します（第1条〜第83条のうち17条）。</p></a>
-  </div>
-
-  <h2>行政事件訴訟法</h2>
-  <div class="grid">
-    <a class="card" href="../gyosos/"><h3>処分を争う訴え</h3><p>行政庁の処分を裁判で争うとき、どの訴えを提起できるか、誰を被告にするか、どの裁判所か、いつまでか、処分を止める手段はあるかを判定します（第1条〜第46条のうち19条）。</p></a>
-  </div>
-
-  <h2>行政機関の保有する情報の公開に関する法律</h2>
-  <div class="grid">
-    <a class="card" href="../johokokai/"><h3>行政文書の開示請求</h3><p>国の行政機関に開示を請求できる文書か、開示するかどうかの決定の期限（30日・延長・60日の特例）、開示しない情報と一部の開示、文書に情報が書かれている会社などの意見書、審査請求と審査会への諮問を判定します（第2条〜第20条・第25条）。</p></a>
-  </div>
-
-  <h2>道路交通法</h2>
-  <div class="grid">
-    <a class="card" href="../doukou/"><h3>自転車の青切符</h3><p>自転車の違反・青切符か赤切符か・反則金を、条文の原文つきで判定します。</p></a>
-  </div>
-</main>
+<div class="wrap">
+  <header class="mast">
+    <div class="total-badge">全 65 本</div>
+    <h1>条文をプログラムにしてみた</h1>
+    <p class="lead" style="font-size:.92rem;line-height:1.8;margin:6px 0 0">法律の条文を論理プログラミング言語 Prolog で書き表す研究は、1980年代に、英国国籍法（1981年）を Prolog で記述した Sergot らの論文（<a href="https://cacm.acm.org/?p=11488">Communications of the ACM、1986年</a>）などから始まりました。日本では、国立情報学研究所の佐藤健らが、民事裁判の要件事実論（どの事実をどちらの当事者が証明すべきかを定める考え方）を Prolog で実装した <a href="https://www.nii.ac.jp/userimg/openhouse/2011/212_ken_satoh.pdf">PROLEG</a> を2010年から開発しています。裁判では、ある事実があったかどうかがはっきりしないとき、その事実を証明すべき側が不利に扱われます。PROLEG は、この決まりに沿って、どちらの主張が認められるかを導きます。これに対し、本ページの各ツールは、入力した事実をすべてあったものとして扱い、条文の条件から結論を出します。この基礎的な部分をやってみた自由研究です。</p>
+    <p class="notice">条文から AI（でんすけ・ビーバー）が作ったもので、専門家の確認は受けていません。</p>
+  </header>
+  <main>
+    
+      <section class="cat-section">
+        <h2 class="cat-heading"><span class="cat-label">民法</span><span class="cat-count">37本</span></h2>
+        <div class="card-grid">
+          
+        <div class="card">
+          <div class="card-body">
+            <a class="card-title" href="../baibai/">売買：買った物が契約と違うときの修理・減額・解除のルールを判定</a>
+            <p class="card-desc">買った物や権利が契約の内容と違ったとき、買主が何を請求できるか、いつ請求できなくなるか、特約で責任を免れられるかを、民法の条文番号つきでPrologが判定します。</p>
+          </div>
+          <div class="card-meta">
+            <span class="card-date">2026-11-02</span>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-body">
+            <a class="card-title" href="../chintai/">賃貸借：修繕・解約・敷金のルールを判定</a>
+            <p class="card-desc">借りた物が壊れたとき誰が直して費用を負うか、又貸しできるか、返すときに何を直し敷金がどんな形で戻るかを、民法の条文番号つきでPrologが判定します。</p>
+          </div>
+          <div class="card-meta">
+            <span class="card-date">2026-11-02</span>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-body">
+            <a class="card-title" href="../dairi/">代理：代理人がした契約の効力と、無断でした人の責任を判定</a>
+            <p class="card-desc">代理人がした行為が本人に効くか、代理権を有しない者がした契約で本人・相手方は何ができるか、権限と復代理を、民法の第99条〜第118条の条文番号つきでPrologが判定します。</p>
+          </div>
+          <div class="card-meta">
+            <span class="card-date">2026-11-02</span>
+          </div>
+        </div>
+        <!-- 隠した（問いが全部 入力欄1〜2個・12/18）
+        <div class="card">
+          <div class="card-body">
+            <a class="card-title" href="../daisansha/">契約の無効・取消し：関わった別の人にも主張できるかを判定</a>
+            <p class="card-desc">民法の善意の第三者に当たるかを、最高裁の判決の文と条文番号つきでPrologが判定します。判決が言っていない所も分けて出します。</p>
+          </div>
+          <div class="card-meta">
+            <span class="card-date">2026-11-02</span>
+          </div>
+        </div>
+        -->
+        <div class="card">
+          <div class="card-body">
+            <a class="card-title" href="../fuhou/">不法行為：損害賠償の責任・金額の調整・時効を判定</a>
+            <p class="card-desc">他人に損害を加えたとき、誰が賠償の責任を負うのか、責任を負わないのはどんなときか、請求権がいつ消えるかを、民法の第709条〜第724条の2の条文番号つきでPrologが判定します。</p>
+          </div>
+          <div class="card-meta">
+            <span class="card-date">2026-11-02</span>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-body">
+            <a class="card-title" href="../futo/">事務管理と不当利得：世話の費用とお金を返す義務を判定</a>
+            <p class="card-desc">頼まれていないのに他人の用事をしたときの義務と費用、理由なく受け取ったものを返す範囲、払ったものを取り戻せない場合を、民法の条文番号つきでPrologが判定します。</p>
+          </div>
+          <div class="card-meta">
+            <span class="card-date">2026-11-03</span>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-body">
+            <a class="card-title" href="../hosho/">保証人：払う義務と、払った分を返してもらえる額を判定</a>
+            <p class="card-desc">保証人になる約束が効力を持つか、請求されたときに何を言い返せるか、払った後に主たる債務者へいくら請求できるかの形を、民法の条文番号つきでPrologが判定します。</p>
+          </div>
+          <div class="card-meta">
+            <span class="card-date">2026-11-03</span>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-body">
+            <a class="card-title" href="../hozen/">債権の回収：権利の代わりの行使と、財産減らしの取消しを判定</a>
+            <p class="card-desc">債権者代位権を使えるか、詐害行為取消請求ができるか、取り消す範囲と取り消した後を、民法の条文番号つきでPrologが判定します。</p>
+          </div>
+          <div class="card-meta">
+            <span class="card-date">2026-11-03</span>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-body">
+            <a class="card-title" href="../ishi/">意思表示：うそ・勘違い・詐欺・強迫による無効と取消しを判定</a>
+            <p class="card-desc">意思表示に問題があったときに無効か取り消せるか、第三者に対抗できるか、いつ届いたことになるかを、民法の条文番号つきでPrologが判定します。</p>
+          </div>
+          <div class="card-meta">
+            <span class="card-date">2026-11-02</span>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-body">
+            <a class="card-title" href="../jikou/">この請求、まだ間に合う？ 民法の消滅時効を条文から引く</a>
+            
+          </div>
+          <div class="card-meta">
+            <span class="card-date">2026-11-02</span>
+          </div>
+        </div>
+        <!-- 隠した（問いが全部 入力欄1〜2個・12/18）
+        <div class="card">
+          <div class="card-body">
+            <a class="card-title" href="../joken/">条件や期限の付いた約束：いつ効力が出るか・無効になるかを判定</a>
+            <p class="card-desc">合格したら車をあげる、という約束はいつから効くか。条件がかなうのを相手がわざと邪魔した。約束の時にもう条件がかなっていた。お金を返す期限の前に、借りた人が破産した。民法の条件と期限の条文（第127条〜第137条）から判定します。</p>
+          </div>
+          <div class="card-meta">
+            <span class="card-date">2026-11-11</span>
+          </div>
+        </div>
+        -->
+        <div class="card">
+          <div class="card-body">
+            <a class="card-title" href="../joto/">債権譲渡と相殺：債権を譲れるか・差し引きできるかを判定</a>
+            <p class="card-desc">債権を譲れるか、譲ったことを誰に言えるか、譲受人に何を言い返せるか、相殺できるかを、民法の条文番号つきでPrologが判定します。</p>
+          </div>
+          <div class="card-meta">
+            <span class="card-date">2026-11-02</span>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-body">
+            <a class="card-title" href="../kaisan/">民法の組合：脱退・解散・清算のルールを判定</a>
+            <p class="card-desc">仲間と始めた事業から抜けたい。いつでも抜けられるか、抜ける前の借金を請求されるか、出資した物をお金で返されてよいか、1人を追い出せるか、事業をたたむとき残った財産をどう分けるかを、民法の組合の脱退・解散・清算の条文（第678条〜第688条）から判定します。</p>
+          </div>
+          <div class="card-meta">
+            <span class="card-date">2026-11-10</span>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-body">
+            <a class="card-title" href="../kitaku/">物を預ける約束（寄託）：保管・返却・費用のルールを判定</a>
+            <p class="card-desc">友人に荷物をタダで預かってもらう約束をした。預ける前にやめられるか、預かった物を勝手に使っていいか、別の人に預け直していいか、約束の日より前に返してと言えるか、預けた物のせいで相手に損害が出たら払うのかを、民法の寄託の条文（第657条〜第666条）から判定します。</p>
+          </div>
+          <div class="card-meta">
+            <span class="card-date">2026-11-10</span>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-body">
+            <a class="card-title" href="../konin/">結婚と離婚：結婚の条件・夫婦の財産・離婚のルールを判定</a>
+            <p class="card-desc">婚姻をすることができるか、無効か取り消せるか、夫婦の氏と財産、協議上の離婚で何が要るか、裁判上の離婚の訴えを提起できるかを、民法の条文番号つきでPrologが判定します。</p>
+          </div>
+          <div class="card-meta">
+            <span class="card-date">2026-11-03</span>
+          </div>
+        </div>
+        <!-- 隠した（問いが全部 入力欄1〜2個・12/18）
+        <div class="card">
+          <div class="card-body">
+            <a class="card-title" href="../koyokeiyaku/">民法の雇用：給料を請求できる時期と、契約の解除・更新を判定</a>
+            <p class="card-desc">期間を決めずに働いている。辞めると言ってから何日で辞められるか。月給の人をやめさせたいとき、いつ言えばいつ終わるか。契約期間が終わってもそのまま働いている。会社が破産した。民法の雇用の条文（第623条〜第631条）から判定します。</p>
+          </div>
+          <div class="card-meta">
+            <span class="card-date">2026-11-11</span>
+          </div>
+        </div>
+        -->
+        <div class="card">
+          <div class="card-body">
+            <a class="card-title" href="../kubun/">マンションの集会：開き方・決議の成立・困った住人への請求を判定</a>
+            <p class="card-desc">この人数で決議は通るか、集会を開けるか、共用部分の工事を誰が決めるか、規約を変えられるか、共同の利益に反する行為に何を請求できるかを、建物の区分所有等に関する法律の条文番号つきでPrologが判定します。</p>
+          </div>
+          <div class="card-meta">
+            <span class="card-date">2026-11-03</span>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-body">
+            <a class="card-title" href="../kumiai/">民法の組合：業務の決め方・代理・利益と損失の分け方を判定</a>
+            <p class="card-desc">仲間数人でお金と手間を出し合って事業を始めた。物事はだれが決めるか、1人が出資しないのでやめられるか、仲間の借金取りが事業の財産を差し押さえられるか、後から入った人は前からの借金を払うのかを、民法の組合の条文（第667条〜第677条の2）から判定します。</p>
+          </div>
+          <div class="card-meta">
+            <span class="card-date">2026-11-10</span>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-body">
+            <a class="card-title" href="../kyoyu/">共有：共有物の変更・管理・費用・分割のルールを判定</a>
+            <p class="card-desc">1つの物を数人で持つとき、何を1人ででき、何に過半数や全員の同意が要るか、賃借権等の期間、管理者、費用、分割、所在等不明共有者の持分を、民法の条文番号つきでPrologが判定します。</p>
+          </div>
+          <div class="card-meta">
+            <span class="card-date">2026-11-03</span>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-body">
+            <a class="card-title" href="../noryoku/">未成年者・成年後見など：契約の取消しと、同意が要るかを判定</a>
+            <p class="card-desc">未成年者・成年被後見人・被保佐人・被補助人が1人でした行為を取り消せるか、誰の同意が要るか、誰が取り消せるか、取り消した後どうなるかを、民法の条文番号つきでPrologが判定します。</p>
+          </div>
+          <div class="card-meta">
+            <span class="card-date">2026-11-03</span>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-body">
+            <a class="card-title" href="../oyako/">親子と親権：父親の推定・認知・親権のルールを判定</a>
+            <p class="card-desc">子の父はどう定まるか、嫡出であることを否認できるか、認知できるか、誰が親権者か、親権をどう行うか、親権を止められるかを、民法の条文番号つきでPrologが判定します。</p>
+          </div>
+          <div class="card-meta">
+            <span class="card-date">2026-11-03</span>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-body">
+            <a class="card-title" href="../rentai/">連帯債務：請求できる相手と、払った人が返してもらえる額を判定</a>
+            <p class="card-desc">3人で連帯して借りたら私だけに全額を請求できるか、1人が免除されたら私の分は減るか、1人が時効になったら、私が払ったら他の人にいくら返してもらえるか、1人にお金が無いときはを、民法の条文から判定します。</p>
+          </div>
+          <div class="card-meta">
+            <span class="card-date">2026-11-04</span>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-body">
+            <a class="card-title" href="../ryuchi/">留置権と質権：物を返さずに持っていられる条件とできることを判定</a>
+            <p class="card-desc">留置権が成り立つか、留置している間に何をしてよいか、いつ消えるか、質権で何ができるかを、民法の条文番号つきでPrologが判定します。</p>
+          </div>
+          <div class="card-meta">
+            <span class="card-date">2026-11-03</span>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-body">
+            <a class="card-title" href="../saimu/">債務不履行：約束を守らないときの損害賠償と契約の解除を判定</a>
+            <p class="card-desc">約束が守られなかったとき、いつから遅れた扱いになるか、賠償を請求できるか、催告が要るか、解除した後に何を返すかを、民法の条文番号つきでPrologが判定します。</p>
+          </div>
+          <div class="card-meta">
+            <span class="card-date">2026-11-02</span>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-body">
+            <a class="card-title" href="../senyu/">占有：持っている物の権利・盗品の返還・使った費用を判定</a>
+            <p class="card-desc">買った物を取得できるか、盗品はいつまで取り戻せるか、返すとき果実や費用はどうなるか、奪われたらいつまで訴えられるかを、民法の条文から判定します。</p>
+          </div>
+          <div class="card-meta">
+            <span class="card-date">2026-11-03</span>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-body">
+            <a class="card-title" href="../shakuchi/">この通知で、いつ終わる？ 借地借家法を条文から引く（建物の賃貸借）</a>
+            
+          </div>
+          <div class="card-meta">
+            <span class="card-date">2026-11-02</span>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-body">
+            <a class="card-title" href="../shiyo/">ただで物を借りる約束（使用貸借）：使い方・費用・返す時期を判定</a>
+            <p class="card-desc">親の家にタダで住んでいて出ていけと言われたら出るしかないか、タダで貸した車を又貸しされたら、タダで借りた部屋に付けた棚は返すとき外すのか、借りていた人が亡くなったら約束はどうなるかを、民法の使用貸借の条文（第593条〜第600条）から判定します。</p>
+          </div>
+          <div class="card-meta">
+            <span class="card-date">2026-11-10</span>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-body">
+            <a class="card-title" href="../shohi/">消費者契約：勧誘による契約の取消しと、無効になる条項を判定</a>
+            <p class="card-desc">契約の勧誘に問題があったときに取り消せるか、いつまでか、契約書の条項が無効になるかを、消費者契約法の条文番号つきでPrologが判定します。</p>
+          </div>
+          <div class="card-meta">
+            <span class="card-date">2026-11-02</span>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-body">
+            <a class="card-title" href="../shohitai/">お金などの貸し借り（消費貸借）：利息・返す時期・期限前の返済を判定</a>
+            <p class="card-desc">友人にお金を貸す約束をした。渡す前に借りる側がやめられるか、利息の約束をしなかったら利息は取れるか、返す日を決めなかったらいつ返してと言えるか、期限前に返したら損害を払うのかを、民法の消費貸借の条文（第587条〜第592条）から判定します。</p>
+          </div>
+          <div class="card-meta">
+            <span class="card-date">2026-11-10</span>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-body">
+            <a class="card-title" href="../sorin/">お隣との土地の決まり：枝や根・通行・境界近くの建物を判定</a>
+            <p class="card-desc">隣の木の枝を自分で切ってよいか、塀を直すのに隣の庭に入れるか、道に出られない土地は人の土地を通れるか、隣の建物が境界に近すぎるとき止められるかを、民法の条文から判定します。</p>
+          </div>
+          <div class="card-meta">
+            <span class="card-date">2026-11-03</span>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-body">
+            <a class="card-title" href="../souzoku/">相続分を逆から引く</a>
+            <p class="card-desc">家族の構成を入れると、民法の法定相続分を条文番号つきでPrologが計算します。だれが何分の何を相続するか、でんすけが判定します。</p>
+          </div>
+          <div class="card-meta">
+            <span class="card-date">2026-11-02</span>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-body">
+            <a class="card-title" href="../teikei/">利用規約（定型約款）：同意したことになるか・後からの変更の効力を判定</a>
+            <p class="card-desc">利用規約を読まずに申し込んだら条項に縛られるか、店が規約を見せてくれないとき、規約の中の不利な条項は有効か、サービス側が規約を変えたら従うのかを、民法の定型約款の条文から判定します。</p>
+          </div>
+          <div class="card-meta">
+            <span class="card-date">2026-11-04</span>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-body">
+            <a class="card-title" href="../teito/">抵当権：及ぶ範囲・競売のときの建物・抵当権を消せる条件を判定</a>
+            <p class="card-desc">抵当権が何に及ぶか、土地と建物の持ち主が分かれたらどうなるか、買った人がどうすれば抵当権を消せるかを、民法の条文番号つきでPrologが判定します。</p>
+          </div>
+          <div class="card-meta">
+            <span class="card-date">2026-11-03</span>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-body">
+            <a class="card-title" href="../ukeoi/">請負と委任：報酬・費用・解除・仕事の不備のルールを判定</a>
+            <p class="card-desc">請負の報酬と解除、委任の報酬・費用・受任者の義務、委任の解除と終了を、民法の条文番号つきでPrologが判定します。</p>
+          </div>
+          <div class="card-meta">
+            <span class="card-date">2026-11-03</span>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-body">
+            <a class="card-title" href="../wakai/">終身定期金と和解：約束の効力と、守られないときの返還を判定</a>
+            <p class="card-desc">親に一生、毎月お金を払う約束をした。月の途中で亡くなったら、その月の分はいくらか。まとまったお金を渡して一生払ってもらう約束なのに払わない。渡したお金を返してもらえるか。示談で決めた後に、自分のものだった証拠が出てきた。やり直せるか。民法の終身定期金と和解の条文（第689条〜第696条）から判定します。</p>
+          </div>
+          <div class="card-meta">
+            <span class="card-date">2026-11-11</span>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-body">
+            <a class="card-title" href="../yuigon/">遺言と遺留分：遺言の方式・撤回・遺留分の額を判定</a>
+            <p class="card-desc">パソコンで書いた遺言は効くか、押印を忘れたら、夫婦で1枚に書けるか、息子を証人にできるか、書き直したら前の遺言はどうなるか、遺留分はいくらかを、民法の条文から判定します。</p>
+          </div>
+          <div class="card-meta">
+            <span class="card-date">2026-11-04</span>
+          </div>
+        </div>
+        <!-- 隠した（問いが全部 入力欄1〜2個・12/18）
+        <div class="card">
+          <div class="card-body">
+            <a class="card-title" href="../zoyo/">贈与：「あげる」約束の効力・解除・責任を判定</a>
+            <p class="card-desc">口約束の「あげる」はやめられるか、どんな状態で渡すのか、介護を条件に家をもらう約束で相手が介護しないとき、毎月の仕送りの約束はあげる人が亡くなったら続くか、死んだらあげる約束は遺言と同じかを、民法の贈与の条文（第549条〜第554条）から判定します。</p>
+          </div>
+          <div class="card-meta">
+            <span class="card-date">2026-11-10</span>
+          </div>
+        </div>
+        -->
+        </div>
+      </section>
+      <section class="cat-section">
+        <h2 class="cat-heading"><span class="cat-label">行政法</span><span class="cat-count">9本</span></h2>
+        <div class="card-grid">
+          
+        <div class="card">
+          <div class="card-body">
+            <a class="card-title" href="../akiya/">空き家の法律：役所の指導・命令・取り壊しのルールを判定</a>
+            <p class="card-desc">隣の空き家が崩れそうなとき区や市は何ができるのか、いきなり取り壊しを命じられるのか、持ち主が分からないときはどうなるのか、調査に来た人を断れるのかを、空家法の条文から判定します。</p>
+          </div>
+          <div class="card-meta">
+            <span class="card-date">2026-11-04</span>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-body">
+            <a class="card-title" href="../daishikko/">行政代執行：役所が代わりに行い、費用を取れる条件と手続を判定</a>
+            <p class="card-desc">命令に従わないと役所が自分で片付けて費用を請求できるのか、いきなり来られるのか、来た人に身分を見せてと言えるのか、費用はいくらで払わないとどうなるのかを、行政代執行法の条文から判定します。</p>
+          </div>
+          <div class="card-meta">
+            <span class="card-date">2026-11-04</span>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-body">
+            <a class="card-title" href="../fufuku/">役所の処分への不服申立て：できるか・出す先・期限を判定</a>
+            <p class="card-desc">処分や不作為の区分を条文の語で選ぶと、行政不服審査法で審査請求が使えるか・どこへ出すか・いつまでかを、条文番号つきでPrologが判定します。</p>
+          </div>
+          <div class="card-meta">
+            <span class="card-date">2026-11-02</span>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-body">
+            <a class="card-title" href="../gyosos/">役所の処分を争う裁判：起こせる訴え・期限・相手・裁判所を判定</a>
+            <p class="card-desc">処分や不作為の区分を条文の語で選ぶと、行政事件訴訟法でどの訴えの形か・誰を被告にするか・どの裁判所か・いつまでか・止める手段はあるかを、条文番号つきでPrologが判定します。</p>
+          </div>
+          <div class="card-meta">
+            <span class="card-date">2026-11-02</span>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-body">
+            <a class="card-title" href="../gyotetsu/">役所の不利益処分：事前の通知・言い分を聞く手続・理由を判定</a>
+            <p class="card-desc">処分の区分を条文の語で選ぶと、行政手続法の不利益処分で聴聞か弁明か・理由の提示・通知で何が届くはずかを、条文番号つきでPrologが判定します。</p>
+          </div>
+          <div class="card-meta">
+            <span class="card-date">2026-11-02</span>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-body">
+            <a class="card-title" href="../johokokai/">国の文書の開示請求：請求できる文書・決定の期限・不開示の理由を判定</a>
+            <p class="card-desc">国の行政機関に文書を見せてほしいとき、請求・期限・不開示・第三者・不服のどれかを選ぶと、行政機関情報公開法で何が定められているかを、条文番号つきでPrologが判定します。</p>
+          </div>
+          <div class="card-meta">
+            <span class="card-date">2026-11-02</span>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-body">
+            <a class="card-title" href="../kokubai/">国や自治体への損害賠償：公務員の行為や道路などの責任を判定</a>
+            <p class="card-desc">役所の仕事で損害を受けたとき、公務員の行為か、道路・河川などの設置や管理かを選ぶと、国家賠償法のどの条で誰に賠償を求める形になるのかを、条文番号つきでPrologが判定します。</p>
+          </div>
+          <div class="card-meta">
+            <span class="card-date">2026-11-02</span>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-body">
+            <a class="card-title" href="../minpaku/">民泊：届出・管理の委託・名簿や標識・営業の停止を判定</a>
+            <p class="card-desc">自宅の空き部屋に旅行者を泊めるのに届出だけでよいのか、年に何日まで泊められるのか、管理会社に頼まないといけないのか、名簿や標識を出さないとどうなるのか、区は営業を止められるのかを、住宅宿泊事業法（民泊新法）の条文から判定します。</p>
+          </div>
+          <div class="card-meta">
+            <span class="card-date">2026-11-09</span>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-body">
+            <a class="card-title" href="../shinsei/">役所への申請と行政指導：役所に何を求められるかを判定</a>
+            <p class="card-desc">申請した・行政指導を受けた・届出をする・処分等を求めたいのどれかを選ぶと、行政手続法で役所に何を求められるかを、条文番号つきでPrologが判定します。</p>
+          </div>
+          <div class="card-meta">
+            <span class="card-date">2026-11-02</span>
+          </div>
+        </div>
+        </div>
+      </section>
+      <section class="cat-section">
+        <h2 class="cat-heading"><span class="cat-label">地方自治法</span><span class="cat-count">6本</span></h2>
+        <div class="card-grid">
+          
+        <div class="card">
+          <div class="card-body">
+            <a class="card-title" href="../chokusetsu/">住民の直接請求：必要な署名の数・請求先・期間を判定</a>
+            <p class="card-desc">請求の種類と総数を入れると、地方自治法の直接請求に必要な署名の数・請求先・その後の流れ・請求できない期間を、条文番号つきでPrologが判定します。</p>
+          </div>
+          <div class="card-meta">
+            <span class="card-date">2026-11-02</span>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-body">
+            <a class="card-title" href="../giin/">地方議会：議員の兼職・会議の人数・採決・懲罰のルールを判定</a>
+            <p class="card-desc">区の仕事を受けている人は議員になれるのか、何人いれば会議を開けるのか、可否同数はどうなるのか、親族の案件で採決に入れるのか、除名には何人要るのかを、地方自治法の条文がどう定めているか、事情を選んで引きます。</p>
+          </div>
+          <div class="card-meta">
+            <span class="card-date">2026-11-04</span>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-body">
+            <a class="card-title" href="../gikai/">知事・市町村長と議会：再議・不信任・専決処分のルールを判定</a>
+            <p class="card-desc">議会と長の意見が割れたときに、誰が何日以内に何をでき、どの賛成の数で何が確定するかを、地方自治法の第176条〜第180条の条文番号つきでPrologが判定します。</p>
+          </div>
+          <div class="card-meta">
+            <span class="card-date">2026-11-02</span>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-body">
+            <a class="card-title" href="../jumin/">住民監査請求・住民訴訟：できるか・いつまでかを判定</a>
+            <p class="card-desc">普通地方公共団体のお金の使い方について、住民監査請求と住民訴訟で、どこへ・いつまでに・何を求められるのかを、地方自治法の条文番号つきでPrologが判定します。</p>
+          </div>
+          <div class="card-meta">
+            <span class="card-date">2026-11-02</span>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-body">
+            <a class="card-title" href="../koshisetsu/">自治体の施設：利用を断れる条件・管理の委託・不服申立てを判定</a>
+            <p class="card-desc">公の施設の利用を拒まれたとき、設置や廃止に何が要るか、指定管理者に何ができるか、処分に不服があるときどこへ出すかを、地方自治法の条文番号つきでPrologが判定します。</p>
+          </div>
+          <div class="card-meta">
+            <span class="card-date">2026-11-03</span>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-body">
+            <a class="card-title" href="../yosan/">自治体の予算と決算：提出の期限・繰越し・予備費のルールを判定</a>
+            <p class="card-desc">議員は予算案を出せるのか、議会は増やせるのか、余った予算を翌年度に使えるのか、決算が否決されたらどうなるのかを、地方自治法の条文がどう定めているか、事情を選んで引きます。</p>
+          </div>
+          <div class="card-meta">
+            <span class="card-date">2026-11-04</span>
+          </div>
+        </div>
+        </div>
+      </section>
+      <section class="cat-section">
+        <h2 class="cat-heading"><span class="cat-label">労働法</span><span class="cat-count">5本</span></h2>
+        <div class="card-grid">
+          
+        <div class="card">
+          <div class="card-body">
+            <a class="card-title" href="../kaiko/">労働基準法：解雇の禁止と予告・賃金の払い方・休業手当を判定</a>
+            <p class="card-desc">今すぐ解雇と言われたとき予告は要るか、辞めたのに給料が来ないときいつまでに払わせられるか、給料から勝手に引かれたとき、会社都合で休まされたときを、労働基準法の条文から判定します。</p>
+          </div>
+          <div class="card-meta">
+            <span class="card-date">2026-11-03</span>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-body">
+            <a class="card-title" href="../keiyaku/">労働契約法：懲戒・解雇・雇止め・無期転換のルールを判定</a>
+            <p class="card-desc">解雇は無効になるか、期間の途中で解雇された、5年を超えて働いた、更新を断られた、就業規則を不利に変えられたときに、労働契約法の条文がどう定めているかを、事情を選んで引きます。</p>
+          </div>
+          <div class="card-meta">
+            <span class="card-date">2026-11-04</span>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-body">
+            <a class="card-title" href="../koyo/">失業手当（基本手当）：受ける資格・日数・支給されない場合を判定</a>
+            <p class="card-desc">基本手当の受給資格があるか、何日分・いつまでか、いつ止まる・減るかを、雇用保険法の条文番号つきでPrologが判定します。</p>
+          </div>
+          <div class="card-meta">
+            <span class="card-date">2026-11-03</span>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-body">
+            <a class="card-title" href="../mimoto/">身元保証：続く期間・会社からの通知・保証をやめる条件を判定</a>
+            <p class="card-desc">就職のときに身元保証人になったら、保証はいつまで続くか、会社は保証人に知らせる義務があるか、保証人はやめられるか、いくら払うかを、身元保証ニ関スル法律の条文から判定します。</p>
+          </div>
+          <div class="card-meta">
+            <span class="card-date">2026-11-10</span>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-body">
+            <a class="card-title" href="../yukyu/">有給休暇、何日もらえる？ 労働基準法39条を条文から引く</a>
+            
+          </div>
+          <div class="card-meta">
+            <span class="card-date">2026-11-02</span>
+          </div>
+        </div>
+        </div>
+      </section>
+      <section class="cat-section">
+        <h2 class="cat-heading"><span class="cat-label">選挙・政治資金</span><span class="cat-count">3本</span></h2>
+        <div class="card-grid">
+          
+        <div class="card">
+          <div class="card-body">
+            <a class="card-title" href="../senkyo/">公選法を逆から引く</a>
+            <p class="card-desc">公職選挙法の行為規制をPrologのルールにしました。誰が・いつ・どの選挙で・何をしたら違反か、でんすけが条文の原文つきで判定します。</p>
+          </div>
+          <div class="card-meta">
+            <span class="card-date">2026-11-02</span>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-body">
+            <a class="card-title" href="../senkyohi/">この支出、どう書く？ 選挙運動費用収支報告書を候補者のしおりから引く</a>
+            
+          </div>
+          <div class="card-meta">
+            <span class="card-date">2026-11-02</span>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-body">
+            <a class="card-title" href="../shikin/">政治資金規正法：寄附・パーティー・届出・収支報告書の違反を判定</a>
+            
+          </div>
+          <div class="card-meta">
+            <span class="card-date">2026-11-02</span>
+          </div>
+        </div>
+        </div>
+      </section>
+      <section class="cat-section">
+        <h2 class="cat-heading"><span class="cat-label">その他</span><span class="cat-count">5本</span></h2>
+        <div class="card-grid">
+          
+        <div class="card">
+          <div class="card-body">
+            <a class="card-title" href="../doukou/">自転車の青切符</a>
+            <p class="card-desc">道路交通法の条文をPrologのルールにして、自転車の違反・青切符か赤切符か・反則金を、でんすけが条文の原文つきで判定します。</p>
+          </div>
+          <div class="card-meta">
+            <span class="card-date">2026-11-02</span>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-body">
+            <a class="card-title" href="../kaisha/">株主総会：招集・議案・決議の成立・決議を争う訴えを判定</a>
+            <p class="card-desc">この数で決議は通るか、招集の通知は間に合うか、株主は何を請求できるか、決議の効力を争えるかを、会社法の条文から判定します。</p>
+          </div>
+          <div class="card-meta">
+            <span class="card-date">2026-11-03</span>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-body">
+            <a class="card-title" href="../risoku/">利息制限法：利息と遅れたときの損害金の上限を判定</a>
+            <p class="card-desc">お金を借りたとき、利息は年何%まで・いくらまでか、手数料や天引きは利息に入るか、遅れたときの損害金は何%までかを、利息制限法の条文から計算して判定します。</p>
+          </div>
+          <div class="card-meta">
+            <span class="card-date">2026-11-10</span>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-body">
+            <a class="card-title" href="../seizobutsu/">製造物責任：製品の欠陥による賠償責任と時効を判定</a>
+            <p class="card-desc">買った製品の欠陥でけがをしたり物が壊れたりしたとき、作った会社・輸入した会社・名前を付けた会社に賠償を求められるか、過失が無くても言えるか、壊れたのが製品だけならどうか、何年たったら言えなくなるかを、製造物責任法（PL法）の条文から判定します。</p>
+          </div>
+          <div class="card-meta">
+            <span class="card-date">2026-11-09</span>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-body">
+            <a class="card-title" href="../tokusho/">この契約、まだやめられる？ 特定商取引法のクーリング・オフを条文から引く</a>
+            
+          </div>
+          <div class="card-meta">
+            <span class="card-date">2026-11-02</span>
+          </div>
+        </div>
+        </div>
+      </section>
+  </main>
+</div>
 </body>
 </html>

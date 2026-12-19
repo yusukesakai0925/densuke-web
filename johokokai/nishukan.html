@@ -1,0 +1,1253 @@
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="description" content="文書に情報が書かれたほかの人が、意見書を出す機会を与えられ、開示に反対の意見書を出したとき、行政機関の長は、開示決定の日と開示を実施する日の間に、少なくとも2週間を置かなければならないかを、行政機関情報公開法の第13条第3項から条文番号つきでPrologが判定します。">
+<title>反対の意見書が出たら、国の機関は開示の決定から実施まで2週間以上空ける義務がある？｜国の文書の開示請求：請求できる文書・決定の期限・不開示の理由を判定</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=BIZ+UDPMincho:wght@700&family=BIZ+UDPGothic:wght@400;700&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+/* 2026-12-09 問いごとのページに分けたとき、akiya-prolog の template.html（同じ日の版）の「問いごとのページ」「問いの一覧」の style を足し、
+   例のボタン（.presets）と小見出し（.slot-h）の style を外した。前の版（21欄・例35個・小見出し6つ）は
+   agents/beaver/workspace/johokokai_split_1209_bak/web/template.html に控えた。 */
+/* 見た目の方針：道路交通法版（自転車の青切符）・公選法版と同じ書式感に統一。
+   色は 墨・青・赤 の3つ（論理の木の かつ=青／または=橙 はそのまま）。角丸なし・影なし・罫線で区切る。 */
+:root{
+  --bg:#ffffff; --paper:#ffffff; --ink:#141414; --muted:#5b5b5b; --line:#141414; --hair:#cccccc; --soft:#ececec;
+  --blue:#1c3f94; --red:#c4161c; --q-soft:#dfe5f3;
+  --and:#1f5fb4; --or:#d0650a; --yk:#6b5a1e; --field:#fff;
+  --ok:#1e7344; --ng:#c4161c;
+  --f-body:"BIZ UDPGothic","Hiragino Sans","Yu Gothic",sans-serif;
+  --f-law:"BIZ UDPMincho","Hiragino Mincho ProN","Yu Mincho",serif;
+  --f-mono:"IBM Plex Mono",ui-monospace,Menlo,monospace;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#101112; --paper:#17191b; --ink:#ecebe6; --muted:#a3a29c; --line:#ecebe6; --hair:#34373a; --soft:#222528;
+  --blue:#7d9cf0; --red:#ff6b62; --q-soft:#1d2840;
+  --and:#7fb0f0; --or:#f2a65a; --yk:#d8c27a; --field:#0b0c0d;
+  --ok:#6fcf98; --ng:#f0867c; color-scheme:dark}}
+*{box-sizing:border-box}
+[hidden]{display:none !important}
+body{background:var(--bg);color:var(--ink);font-family:var(--f-body);font-size:15px;line-height:1.7;margin:0}
+body::before{content:"";display:block;height:8px;background:linear-gradient(90deg,var(--blue) 0 33.4%,var(--ink) 33.4% 66.7%,var(--red) 66.7%)}
+.wrap{max-width:1040px;margin:0 auto;padding-inline:20px;padding-block:22px 80px;display:grid;grid-template-columns:minmax(0,1fr);gap:34px}
+h1{font-family:var(--f-body);margin:0}
+p{margin:0}
+.hint{color:var(--muted);font-size:.84rem}
+a{color:var(--blue)}
+:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+
+/* ── 頭 ── */
+.mast{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:0 28px;border-bottom:3px solid var(--line);padding-bottom:18px}
+h1{grid-column:1;grid-row:1;font-size:clamp(2.4rem,9vw,4.8rem);line-height:1.02;letter-spacing:-.03em;font-weight:700}
+h1 .ao{color:var(--blue);display:inline-block}
+.lead{grid-column:1;margin-top:14px;font-size:1rem;font-weight:700}
+.judge-plate{grid-column:2;grid-row:1 / span 2;align-self:end;display:grid;grid-template-columns:auto auto;align-items:center;border:2px solid var(--line);background:var(--paper)}
+.judge-plate .jp-k{grid-column:1 / -1;font-size:.7rem;letter-spacing:.3em;padding:2px 8px;background:var(--ink);color:var(--paper)}
+.judge-plate img{width:64px;height:64px;object-fit:contain;border-right:1px solid var(--line);display:block}
+.judge-plate .jp-v{padding:0 14px;font-weight:700;font-size:1.15rem;line-height:1.3}
+.judge-plate .jp-v small{display:block;font-weight:400;font-size:.72rem;color:var(--muted)}
+.caution{grid-column:1 / -1;margin-top:16px;display:flex;border:1.5px solid var(--red);background:var(--paper);font-size:.88rem;line-height:1.6}
+.caution b{flex:0 0 auto;background:var(--red);color:#fff;padding:8px 12px;letter-spacing:.2em;display:flex;align-items:center}
+.caution span{padding:8px 12px}
+.caution .aboutlink{margin-left:.6em;font-weight:700;white-space:nowrap}
+@media (max-width:640px){
+  .mast{grid-template-columns:minmax(0,1fr)}
+  .judge-plate{grid-column:1;grid-row:auto;justify-self:start;margin-top:14px}
+}
+.techline{display:flex;flex-wrap:wrap;gap:4px 16px;font-family:var(--f-mono);font-size:.74rem;letter-spacing:.04em;border-top:1px solid var(--line);padding-top:8px}
+.loading{color:var(--muted);font-size:.9rem;border:2px dashed var(--hair);padding:18px}
+.loading.err{color:var(--red);border-color:var(--red)}
+.status{display:inline-flex;align-items:center;gap:6px}
+.status i{width:8px;height:8px;background:var(--muted)}
+.status.ready i{background:var(--blue)} .status.err i{background:var(--red)}
+.status.err{color:var(--red)}
+
+/* ── 入力 ── */
+.ask{display:grid;grid-template-columns:minmax(0,1fr);gap:18px}
+.sec-h{font-size:.74rem;font-family:var(--f-mono);letter-spacing:.08em;color:var(--muted);border-bottom:1px solid var(--line);padding-bottom:4px}
+.slots{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));border-top:2px solid var(--line);border-left:2px solid var(--line);background:var(--paper);counter-reset:slot}
+@media (max-width:600px){.slots{grid-template-columns:minmax(0,1fr)}}
+.slot{display:grid;grid-template-columns:minmax(0,1fr);align-content:start;min-width:0;background:var(--soft);border-right:2px solid var(--line);border-bottom:2px solid var(--line);counter-increment:slot}
+.slot label{font-size:.78rem;font-weight:700;color:var(--ink);padding:6px 10px 0;letter-spacing:.04em}
+.slot label::before{content:counter(slot) "　";font-family:var(--f-mono);font-weight:500;color:var(--muted)}
+.field{position:relative;display:block;margin:4px 10px 6px;border:2px solid var(--line);background:var(--field);min-width:0}
+.field::after{content:"▼";position:absolute;top:0;right:0;bottom:0;width:2.3rem;display:flex;align-items:center;justify-content:center;font-size:.72rem;background:var(--ink);color:var(--paper);pointer-events:none}
+.field select{appearance:none;-webkit-appearance:none;font:inherit;font-size:1rem;font-weight:700;line-height:1.4;color:var(--ink);background:transparent;border:0;border-radius:0;padding:7px 2.9rem 7px 10px;min-width:0;width:100%;cursor:pointer;text-overflow:ellipsis}
+.field select:focus-visible{outline:none}
+.field:hover{border-color:var(--blue)} .field:hover::after{background:var(--blue);color:#fff}
+.field:focus-within{outline:3px solid var(--blue);outline-offset:1px}
+.field select option,.field select optgroup{background:var(--paper);color:var(--ink)}
+.slot .desc{font-size:.74rem;line-height:1.45;color:var(--muted);padding:0 10px 8px}
+.full-slot{grid-column:1 / -1}
+.qline{font-family:var(--f-mono);font-size:.78rem;color:var(--muted);padding:6px 0;border-top:1px dashed var(--hair);overflow-x:auto;white-space:nowrap}
+
+/* ── 判定 ── */
+.verdict{display:grid;gap:10px;border:2px solid var(--line);background:var(--paper);padding:0 18px 18px}
+.vhead{margin:0 -18px 6px;display:grid;grid-template-columns:auto minmax(0,1fr);align-items:stretch;border-bottom:2px solid var(--line);background:var(--ink);color:var(--paper)}
+.densuke-bubble{display:flex;align-items:center;border-right:2px solid var(--line);background:var(--paper)}
+.densuke-bubble img{flex:0 0 auto;width:56px;height:56px;object-fit:contain;display:block}
+.densuke-bubble .bubble-label{font-weight:700;font-size:.78rem;color:var(--ink);padding:0 12px 0 4px;white-space:nowrap}
+.vhead .big{font-weight:700;padding:12px 16px;display:flex;flex-wrap:wrap;align-items:center;gap:6px 14px;font-size:clamp(1.1rem,3.5vw,1.6rem);line-height:1.3}
+.vhead .big ul{margin:0;padding-left:1.2em;display:grid;gap:6px}
+@media (max-width:640px){
+  .vhead{grid-template-columns:minmax(0,1fr)}
+  .densuke-bubble{border-right:0;border-bottom:2px solid var(--line)}
+}
+.law{font-family:var(--f-mono);font-size:.8rem;background:transparent;border:1px solid var(--hair);padding:0 6px;white-space:nowrap}
+button.law{cursor:pointer;color:var(--blue);font:inherit;font-family:var(--f-mono);font-size:.78rem}
+button.law:hover{border-color:var(--blue)}
+.sec{margin-top:12px;font-size:.8rem;font-weight:700;letter-spacing:.06em;border-bottom:1px solid var(--line);padding-bottom:3px}
+.arts{line-height:2}
+.tree{margin-top:6px;font-size:.88rem}
+.tree .tr{display:flex;align-items:stretch}
+.tree .pc{flex:0 0 1.15em;position:relative}
+.tree .pc.rv::before,.tree .pc.rt::before,.tree .pc.rl::before{content:"";position:absolute;left:1.35em;top:0;bottom:0;border-left:1.5px solid var(--muted);opacity:.6}
+.tree .pc.rl::before{bottom:auto;height:.95em}
+.tree .pc.rt::after,.tree .pc.rl::after{content:"";position:absolute;left:1.35em;top:.95em;width:.5em;border-top:1.5px solid var(--muted);opacity:.6}
+.tree .m{flex:0 0 auto;font-weight:700;min-width:1.2em;text-align:right;padding-top:2px}
+.tree .m.ok{color:var(--ok)} .tree .m.info{color:var(--muted)}
+.tree .t{flex:1 1 auto;min-width:10em;overflow-wrap:anywhere;padding:2px 0 3px 3px}
+.tree .t.top{font-weight:700}
+.tree-wrap{overflow-x:auto;padding-bottom:4px}
+.conn{display:block;margin-top:2px;font-size:.8rem;color:var(--muted);font-weight:400}
+.tree .pc.o-and::before,.tree .pc.o-and::after{border-color:var(--and);border-width:2.5px;opacity:1}
+.tree .pc.o-or::before,.tree .pc.o-or::after{border-color:var(--or);border-width:2.5px;opacity:1}
+.c-and{color:var(--and)} .c-or{color:var(--or)}
+.sw{display:inline-block;width:1.4em;height:0;vertical-align:middle;margin:0 3px 0 6px}
+.sw.and{border-top:2.5px solid var(--and)} .sw.or{border-top:2.5px solid var(--or)}
+.m.and,.m.or{display:inline-block;font-size:.72rem;font-weight:700;line-height:1.5;padding:0 6px;white-space:nowrap}
+.m.and{color:var(--and);border:2px solid var(--and)} .m.or{color:var(--or);border:2px solid var(--or)}
+.tree .t.and,.tree .t.or{color:var(--muted);font-size:.84rem}
+.legend{font-size:.8rem;color:var(--muted);margin:4px 0 2px}
+.lawtext{background:var(--bg);border-top:1px solid var(--line);border-bottom:1px solid var(--line);padding:10px 12px;font-family:var(--f-law);font-size:.88rem;line-height:1.85;margin:4px 0 6px}
+.lawtext h4{margin:0 0 4px;font-size:.9rem}
+.lawtext p{margin:0 0 4px}
+.lawtext .hint{font-family:var(--f-body)}
+.lawtext .hit{background:var(--q-soft)}
+.lawtext .it{padding-left:1.2em}
+.yk{display:inline-block;font-size:.72rem;font-weight:700;line-height:1.5;padding:0 7px;white-space:nowrap;vertical-align:middle;color:var(--yk);border:1.5px dashed var(--yk)}
+
+/* ── 付録（about.html 共通スタイル）── */
+.appendix{display:grid;border-top:3px solid var(--line)}
+details.box{border-bottom:1px solid var(--line)}
+details.box[open]{padding-bottom:16px}
+details.box > summary{cursor:pointer;font-weight:700;list-style:none;padding:12px 0;display:flex;gap:12px;align-items:baseline}
+details.box > summary::-webkit-details-marker{display:none}
+details.box > summary::before{content:"＋";font-family:var(--f-mono);color:var(--blue);flex:0 0 auto}
+details.box[open] > summary::before{content:"－"}
+summary{cursor:pointer;font-weight:700}
+.scope{font-size:.86rem;line-height:1.75;display:grid;gap:8px;max-width:76ch}
+.scope a{color:var(--blue);overflow-wrap:anywhere}
+.cover-ch{margin-top:10px}
+.cover-ch h4{margin:0 0 4px;font-size:.84rem;font-weight:700;display:flex;gap:8px;flex-wrap:wrap;align-items:baseline}
+.cover-ch h4 span{font-weight:400;color:var(--muted);font-size:.78rem}
+.cells{display:flex;flex-wrap:wrap;gap:2px}
+.cell{display:inline-block;width:13px;height:13px;border:1px solid var(--hair);background:var(--paper);vertical-align:middle;cursor:pointer;padding:0}
+.cell.u1{background:var(--blue);border-color:var(--blue)}
+.cell.u2{background:repeating-linear-gradient(45deg,var(--soft),var(--soft) 2px,var(--paper) 2px,var(--paper) 4px)}
+.cover-total{font-weight:700;margin-top:6px}
+#cover-pick{margin-top:8px}
+.srcfile{margin-top:6px}
+.srcfile summary{font-weight:400;font-family:var(--f-mono);font-size:.84rem}
+.tbl{overflow-x:auto;margin-top:10px}
+table{border-collapse:collapse;font-size:.85rem;width:100%;border-top:2px solid var(--line)}
+th,td{padding:5px 8px;border-bottom:1px solid var(--hair);text-align:left;white-space:nowrap;vertical-align:top}
+th{color:var(--muted);font-weight:400;font-size:.78rem}
+textarea{width:100%;min-height:4rem;font-family:var(--f-mono);font-size:.8rem;background:var(--paper);color:var(--ink);border:1px solid var(--line);padding:8px;margin-top:8px}
+pre{font-family:var(--f-mono);font-size:.76rem;background:var(--paper);border:1px solid var(--line);padding:10px;overflow:auto;max-height:24rem;margin:8px 0 0;white-space:pre-wrap;word-break:break-all}
+.btn{font:inherit;font-size:.85rem;cursor:pointer;border:2px solid var(--ink);background:var(--ink);color:var(--paper);padding:4px 16px;font-weight:700;margin-top:6px}
+.foot{font-size:.78rem;color:var(--muted);max-width:76ch}
+
+/* ── 別ページ about.html ── */
+.wrap.about{max-width:1040px;grid-template-columns:minmax(0,1fr)}
+.mast.sub{display:block}
+.mast.sub h1{font-size:clamp(1.9rem,7vw,2.8rem);line-height:1.15;margin-top:6px}
+.mast.sub .lead{margin-top:10px}
+.backlink{font-size:.88rem;font-weight:700}
+.backlink a{text-decoration:none;border-bottom:1px solid currentColor}
+/* 数字の欄（数字を打つので ▼ を出さない。この本に数字の欄は無いが、akiya・daishikko と style を揃えて残す）*/
+.field.num::after{display:none}
+.field input{appearance:textfield;font:inherit;font-size:1rem;font-weight:700;line-height:1.4;color:var(--ink);background:transparent;border:0;border-radius:0;padding:7px 10px;min-width:0;width:100%}
+.field input:focus-visible{outline:none}
+/* 日付の欄（kigen のページの請求日。前の johokokai の template.html :76–80 のまま）*/
+.input{display:block;margin:4px 10px 6px;border:2px solid var(--line);background:var(--field);min-width:0}
+.input input{font:inherit;font-size:1rem;font-weight:700;line-height:1.4;color:var(--ink);background:transparent;border:0;border-radius:0;padding:7px 10px;min-width:0;width:100%}
+.input input:focus-visible{outline:none}
+.input:hover{border-color:var(--blue)}
+.input:focus-within{outline:3px solid var(--blue);outline-offset:1px}
+/* 日付の欄を「◯ヶ月前」で入れる（rd-。8本で同じ文字列。前の johokokai の template.html :176–192 のまま）*/
+.rd{display:flex;flex-wrap:wrap;align-items:center;gap:4px 6px;min-width:0}
+.rd.rd-m{margin:4px 10px 6px}
+.rd input,.rd select{font:inherit;font-size:1rem;color:var(--ink);background:var(--field,var(--bg));border:1px solid var(--line);border-radius:0;padding:6px 8px;min-width:0}
+.rd input:disabled,.rd select:disabled{opacity:.45}
+.rd select option{background:var(--paper);color:var(--ink)}
+.rd .rd-n{flex:0 0 4.6em;width:4.6em}
+.rd .rd-u{flex:0 1 auto;width:auto}
+.rd-hide{display:none!important}
+.rd-when{font-size:.84rem;font-weight:700;color:var(--muted);margin:0 0 6px}
+.rd-note{margin:0;padding:6px 10px;font-size:.84rem;line-height:1.5;color:var(--ink);background:var(--paper);border-right:2px solid var(--line);border-bottom:2px solid var(--line)}
+/* ── 問いごとのページ（2026-12-09 REVIEW_RULES A8）── */
+.mast h1.page{font-size:clamp(1.4rem,5.2vw,2.1rem);line-height:1.35;letter-spacing:0;word-break:auto-phrase;text-wrap:pretty}
+.lead .toi{border-bottom:2px solid var(--blue)}
+ul.toi-list{grid-column:1;margin:6px 0 0;padding-left:1.4em;font-weight:700;display:grid;gap:2px}
+
+/* ── 問いの一覧 index.html ── */
+.pages{display:grid;border-top:3px solid var(--line)}
+.pages .pg{border-bottom:1px solid var(--line);padding:12px 0}
+.pages .pg h2{margin:0;font-size:1.05rem}
+.pages .pg ul{margin:4px 0 0;padding-left:1.4em;font-size:.9rem}
+/* ── 「？」の欄（_shared/hole.css。各本の build.py が template.html の「/* __HOLE_CSS__ *\/」に差し込む。2026-12-16 #170）──
+   見た目は青切符版（青切符の本の template.html の .slot.q・.want・.rows・.more）にそろえる（REVIEW_RULES E3）。左だけの色線は使わない（E1） */
+.slot.q{background:var(--blue)}
+.slot.q label,.slot.q label::before,.slot.q .desc{color:#fff}
+.slot.q .field{border-color:#fff}
+.slot.q .field select{color:var(--blue)}
+.slot.q .field::after{background:#fff;color:var(--blue)}
+.want{display:flex;flex-wrap:wrap;gap:10px;align-items:center;font-size:.88rem}
+.want .seg{display:inline-flex;flex-wrap:wrap;border:2px solid var(--line)}
+.want button{font:inherit;font-size:.85rem;cursor:pointer;border:0;background:transparent;color:var(--ink);padding:4px 14px;text-align:left}
+.want button + button{border-left:2px solid var(--line)}
+.want button[aria-pressed="true"]{background:var(--ink);color:var(--paper);font-weight:700}
+.results{display:grid;gap:10px;border:2px solid var(--line);background:var(--paper);padding:0 18px 18px}
+.vhead .count{font-weight:700;padding:12px 16px;display:flex;flex-wrap:wrap;align-items:center;font-size:1rem;line-height:1.4}
+.rows{list-style:none;margin:0;padding:0;display:grid}
+.rows li{border-bottom:1px solid var(--hair)}
+.rows .hrow{font:inherit;width:100%;text-align:left;cursor:pointer;border:0;background:transparent;color:var(--ink);padding:9px 0;display:grid;gap:2px}
+.rows .hrow:hover .what{text-decoration:underline}
+.rows .what{font-weight:700;min-width:0;overflow-wrap:anywhere}
+.rows .what .v{color:var(--blue)}
+.rows .to{font-size:.84rem;color:var(--muted);min-width:0;overflow-wrap:anywhere}
+.more{font:inherit;font-size:.85rem;cursor:pointer;border:2px solid var(--line);background:transparent;color:var(--ink);padding:5px 16px;justify-self:start;font-weight:700}
+
+</style>
+
+<div class="wrap">
+  <p class="backlink"><a href="index.html" id="tolist">← 行政機関情報公開法の問いの一覧</a></p>
+  <header class="mast">
+    <h1 class="page">反対の意見書が出たら、国の機関は開示の決定から実施まで2週間以上空ける義務がある？</h1>
+    <div class="judge-plate"><span class="jp-k">判定</span><img src="densuke_icon.svg" width="64" height="64" alt="でんすけのアイコン"><span class="jp-v">でんすけ<small>秘書AI</small></span></div>
+    <p class="lead">文書に情報が書かれたほかの人が、意見書を出す機会を与えられ、開示に反対の意見書を出したとき、起きた事実を選ぶと、でんすけが行政機関情報公開法の第13条第3項から、<span class="toi">行政機関の長は、開示決定の日と開示を実施する日の間に、少なくとも2週間を置かなければならないか</span>を判定します。</p>
+    <p class="caution" role="note"><b>注意</b><span>条文をルールにして、論理的にそのまま演算した結果です。行政機関や裁判所の判断とは異なる場合があります。<a class="aboutlink" href="about.html">収録範囲・仕組み →</a></span></p>
+  </header>
+
+  <section class="ask">
+    <!-- 欄は、このページの全部の問いの答えに効くものだけ（REVIEW_RULES A8）。いつも全部を出し、出し消ししない（C5）。
+         欄と選択肢は build.py が schema.pl の ページの欄/2・欄の値/2 と build.py の FIELDS から作る。並びは ページの欄/2 の並び -->
+    <div class="slots" id="slots">
+      <div class="slot full-slot" id="s-kettei"><label for="kettei">決定の通知</label><span class="field"><select id="kettei">
+        <option value="まだ">まだ来ていない</option>
+        <option value="全部開示">全部を開示する</option>
+        <option value="一部開示">一部を開示する（黒塗りがある）</option>
+        <option value="不開示">全部を開示しない</option>
+        <option value="存否">文書があるかないかも答えない</option>
+        <option value="持っていない">文書を持っていない</option>
+      </select></span></div>
+    </div>
+    <div class="qline" id="qline"></div>
+  </section>
+
+  <section id="answer" aria-live="polite"><p class="loading">でんすけが条文のルール（Prolog）を読み込んでいます…</p></section>
+
+  <p class="foot techline"><span>行政機関情報公開法／ Prolog</span><span class="status" id="status"><i></i><span>Prologを読み込み中…</span></span></p>
+  <p class="foot" id="foot">e-Gov法令検索の行政機関の保有する情報の公開に関する法律（平成十一年法律第四十二号）の本則の原文から、第2条・第3条・第5条から第7条まで・第10条から第13条まで・第19条をルールにしたものです。条文は2026年11月2日に取得した版で、それ以後の改正と、公布済みで施行前の改正は読んでいません。</p>
+</div>
+
+<script type="text/prolog" data-name="schema.pl">% schema.pl — 行政機関情報公開法Prolog 共通の型・ページ・欄・問い・日付・木の部品
+%
+% 2026-12-09 問いごとのページに分けた（REVIEW_RULES A8。依頼書 ../task_beaver_a8_split_1209.md。見本は chintai-prolog の 2026-12-09 版、
+%   形は同じ日に私が分けた akiya-prolog を写した）。
+%   1ページの欄は、そのページの全部の問いの答えに効くものだけにする。ある問いにしか効かない欄があれば、その問いは別のページにする。
+%   どのページも、上部の説明に挙げた問いの答えが、どの入力でも1行ずつ必ず出る（答えの無い問いを説明に書かない）。
+%   入力で答えが変わらない条（4条1項・4条2項・6条2項・8条・9条・13条3項後段・16条1項・16条3項・18条1項・19条2項・20条1項・22条・25条）は
+%   判定文にせず、about の「入力で答えが変わらない条」に書く。問い×欄の表は NOTES.md の「問い×欄の表（2026-12-09）」。
+%   前は ctx(21欄) の1ページで、21欄をいつも全部出し、段ごとに使わない欄を見ないだけにしていた（2026-11-25 案A）。
+%   1つの段にしか効かない欄（たとえば 9の欄 延長の記載 は10条2項の段だけ）が多く、上部の説明の問いと結論の箱の行が対応していなかった。
+%   前の「この組み合わせはありません」（ア・イ・ウ）は無くした。ア・イ（決定×部分）は、6条1項のページの欄を「部分」だけにし、
+%   決定の種類（一部を開示する・全部を開示しない）を前提にして無くした。ウ（審査請求していない×審査の後）は、審査請求をしたことを
+%   諮問のページの前提にして無くした。
+%   請求者（3条「何人も」）・手数料（16条3項）・ほかの人の情報が書かれているか（前の16の欄）は、欄にしない（前提か about）。
+%
+% 入力：in(ページ, 値のリスト)。値の並びは ページの欄/2 の欄の並び（画面の欄の番号）と同じ。
+%   例：in(kigen, [言われていない, date(2026, 11, 2)])
+%
+% 書き方のきまり：
+%   ・条番号は '2条2項1号' '10条1項ただし書' '12条の2第1項' '5条1号の2' '5条1号イ' のような原子。原文の表（rules/a_genbun.pl）の行と同じ書き方にする。
+%   ・ルールの中で範囲の外の条を、原子の先頭に条番号を置く形で書かない。書くと build.py が使う条に数え、画面に中身が埋まる。
+%   ・答えは 答え(問い, C, 段(状態, 木の文, 箱の条のリスト, 木に出す原文の行のリスト), 答えの文)。どの入力でも1つだけ立つ（rules の各ファイルで ! を置く）。
+%   ・木は t(種類, 文, 条, 子のリスト)。種類 = ok | and | or | info
+%   ・アプリの約束事の行は 条 を '@約束事' にする。
+
+:- use_module(library(lists)).
+:- use_module(library(apply)).
+
+%% ---- ページ（並びは index.html の並び）----
+% ページ(id, 名前)
+ページ(seikyu,      '役所の文書は、国の情報公開の法律で開示を請求できる？').
+ページ(kigen,       '国の機関は、文書を開示するかどうかをいつまでに決めなければならない？').
+ページ(encho,       '国の機関は、開示するかどうかの決定の期限を、通知に書いた日数だけ延ばせる？').
+ページ(enchotsuchi, '開示の決定を延ばす通知は、延長後の期間と延長の理由を書面で知らせている？').
+ページ(tokurei,     '文書を一部ずつ決めるという通知は、その理由や残りの期限を書面で知らせている？').
+ページ(iso,         '開示の請求が別の機関に回されたら、開示するかはどこがどの法律で決める？').
+ページ(riyu,        '国の機関は、開示しないとした文書を開示する義務がある？ 公益のために開示できる？').
+ページ(bubun,       '国の機関は、開示できない情報を除いた残りの部分を、開示する義務がある？').
+ページ(kikai,       '国の機関は、文書に情報が書かれた会社などに、意見書を出す機会を与える義務がある？').
+ページ(nishukan,    '反対の意見書が出たら、国の機関は開示の決定から実施まで2週間以上空ける義務がある？').
+ページ(shimon,      '文書の開示について審査請求を受けた国の機関は、審査会に意見を求める義務がある？').
+
+% ページの欄(ページ, 欄のリスト)。どの欄も、そのページの全部の問いの答えに効く（NOTES.md の問い×欄の表）
+ページの欄(seikyu,      [相手, 作成, 使い方, 種類]).
+ページの欄(kigen,       [請求書, 請求日]).
+ページの欄(encho,       [延長の日数]).
+ページの欄(enchotsuchi, [延長の通知, 延長の記載]).
+ページの欄(tokurei,     [特例, 特例の記載]).
+ページの欄(iso,         [移送]).
+ページの欄(riyu,        [理由]).
+ページの欄(bubun,       [部分]).
+ページの欄(kikai,       [知らせた理由, 居場所]).
+ページの欄(nishukan,    [決定]).
+ページの欄(shimon,      [審査の後, 反対意見書]).
+
+% 問い(ページ, 問いのid, 問いの文)。ページの上部の説明に、この文をそのまま並べる（build.py が読む）
+問い(seikyu,      seikyu,      '文書の開示を、行政機関情報公開法で請求できるか').
+問い(kigen,       kigen,       '開示するかどうかの決定は、いつまでにしなければならないか').
+問い(encho,       encho,       '行政機関の長は、決定の期限を、通知に書かれた日数だけ延ばすことができるか').
+問い(enchotsuchi, enchotsuchi, '延長の通知は、延長後の期間と延長の理由を書面で知らせるものになっているか').
+問い(tokurei,     tokurei,     '一部ずつ決めるという通知は、一部ずつ決めることと理由、残りの文書を決める期限を書面で知らせるものになっているか').
+問い(iso,         iso,         '開示するかどうかは、どこが、どの法律で決めるか').
+問い(riyu,        gimu,        '行政機関の長は、文書を開示しなければならないか').
+問い(riyu,        koueki,      '行政機関の長は、公益上特に必要があると認めるときに、文書を開示することができるか').
+問い(bubun,       bubun,       '行政機関の長は、文書のうち不開示情報の部分を除いた残りを、開示しなければならないか').
+問い(kikai,       kikai,       '行政機関の長は、ほかの人に、意見書を出す機会を与えなければならないか').
+問い(nishukan,    nishukan,    '行政機関の長は、開示決定の日と開示を実施する日の間に、少なくとも2週間を置かなければならないか').
+問い(shimon,      shimon,      '審査請求を受けた行政機関の長は、情報公開・個人情報保護審査会に諮問しなければならないか').
+
+%% ---- 欄の値（並びは画面の option の並び。先頭が初期表示）----
+% 請求日 だけは選ぶ欄でなく日付の欄（未入力 か date(年,月,日)）。欄の型/2 で分ける
+欄の値(相手, [国, 地方, どちらでもない]).                       % 2条1項（開示を請求した先）
+欄の値(作成, [職員, ちがう]).                                   % 2条2項本文「行政機関の職員が職務上作成し、又は取得した」
+欄の値(使い方, [組織, 個人]).                                   % 2条2項本文「組織的に用いるもの」
+欄の値(種類, [どれでもない, 販売, 歴史, 特別]).                 % 2条2項ただし書の1号・2号・3号
+欄の値(請求書, [言われていない, 不備]).                         % 4条2項・10条1項ただし書（補正を求められたか）
+欄の値(延長の日数, [以内, 超える]).                             % 10条2項「三十日以内に限り」
+欄の値(延長の通知, [書面, 口頭]).                               % 10条2項「書面により通知しなければならない」
+欄の値(延長の記載, [両方, 欠ける]).                             % 10条2項「延長後の期間及び延長の理由」
+欄の値(特例, [書面, 書面でない]).                               % 11条「書面により通知しなければならない」
+欄の値(特例の記載, [両方, 欠ける]).                             % 11条1号・2号
+欄の値(移送, [行政機関, 独法]).                                 % 12条1項・12条の2第1項
+欄の値(理由, [なし, 個人, 匿名, 法人, 安全, 犯罪, 審議, 事務]).  % 5条の号（通知に書かれた号）
+欄の値(部分, [全部, 除いた, 除けない, 意味なし]).               % 6条1項（本文・ただし書）
+欄の値(知らせた理由, [とくにない, 命, 公益]).                   % 13条2項1号・2号
+欄の値(居場所, [分かる, 分からない]).                           % 13条2項ただし書「所在が判明しない場合」
+欄の値(決定, [まだ, 全部開示, 一部開示, 不開示, 存否, 持っていない]). % 13条3項「開示決定をするとき」
+欄の値(審査の後, [来ていない, 諮問, 却下, 全部開示, ほか]).     % 19条1項・1号・2号
+欄の値(反対意見書, [出ていない, 出ている]).                     % 19条1項2号の括弧（反対意見書）
+
+欄の型(請求日, 日付).
+
+%% ---- 入力の妥当性と欄の読み出し ----
+ctx_valid(in(P, Vs)) :-
+    atom(P), ページの欄(P, Ns), is_list(Vs),
+    length(Ns, N), length(Vs, N),
+    forall(nth1(I, Ns, K), ( nth1(I, Vs, V), 値OK(K, V) )).
+
+値OK(K, V) :- 欄の型(K, 日付), !, 日付の欄OK(V).
+値OK(K, V) :- 欄の値(K, Ws), memberchk(V, Ws).
+
+日付の欄OK(未入力) :- !.
+日付の欄OK(D) :- 日付OK(D).
+
+欄(Name, in(P, Vs), V) :- ページの欄(P, Ns), nth1(I, Ns, Name), !, nth1(I, Vs, V).
+
+%% ---- 理由の語をつなぐ ----
+条の表記(As, S) :- list_to_set(As, As1), atomic_list_concat(As1, '・', S).
+
+%% ---- 日付（date(年,月,日)。gyosos-prolog/schema.pl と同じ。前のまま）----
+閏年(Y) :- Y mod 400 =:= 0, !.
+閏年(Y) :- Y mod 100 =\= 0, Y mod 4 =:= 0.
+月日数(Y, 2, 29) :- 閏年(Y), !.
+月日数(_, 2, 28) :- !.
+月日数(_, M, 30) :- memberchk(M, [4, 6, 9, 11]), !.
+月日数(_, M, 31) :- integer(M), M >= 1, M =< 12.
+
+日付OK(date(Y, M, D)) :-
+    integer(Y), integer(M), integer(D),
+    M >= 1, M =< 12, D >= 1,
+    月日数(Y, M, Max), D =< Max.
+
+翌日(date(Y, M, D), date(Y, M, D1)) :- 月日数(Y, M, Max), D < Max, !, D1 is D + 1.
+翌日(date(Y, M, _), date(Y, M1, 1)) :- M < 12, !, M1 is M + 1.
+翌日(date(Y, 12, _), date(Y1, 1, 1)) :- Y1 is Y + 1.
+
+日数後(D, 0, D) :- !.
+日数後(D0, N, D) :- 翌日(D0, D1), N1 is N - 1, 日数後(D1, N1, D).
+
+% ---- 判定する時点からの書き方（2026-12-18 #170 酒井さん「日付を現実の日付とリンクさせるのやめて」。8冊で同じ文字列）----
+% 判定する時点(date(Y, M, D))：画面が今日の日付を入れる（web/template.html の rdBase）。入っていれば、答えの文の日付を
+% 「判定する時点の3ヶ月前」「判定する時点の20日後」と書き、実の暦日を出さない（月でちょうど戻せるなら月、戻せなければ日。画面の rdFrom と同じ）。
+% 入っていないとき（test/ から直接呼んだとき）は 時点からの表示/2 が失敗し、前のとおり暦日で書く。期限の計算は変えない
+:- dynamic(判定する時点/1).
+時点からの表示(Dt, S) :-
+    判定する時点(T), Dt = date(_, _, _), !, 時点からの差(T, Dt, N, U),
+    ( N =:= 0 -> S = '判定する時点' ; format(atom(S), '判定する時点の~d~w', [N, U]) ).
+時点からの差(T, Dt, N, U) :-
+    T = date(Ty, Tm, _), Dt = date(Y, M, _), K is (Y - Ty) * 12 + M - Tm, K =\= 0,
+    時点の月ずらし(T, K, Dt), !, N is abs(K), ( K < 0 -> U = 'ヶ月前' ; U = 'ヶ月後' ).
+時点からの差(T, Dt, N, U) :-
+    時点の通し日(T, A), 時点の通し日(Dt, B), X is B - A, N is abs(X), ( X < 0 -> U = '日前' ; U = '日後' ).
+% K か月ずらした同じ日（その日が無い月は月末）
+時点の月ずらし(date(Y, M, D), K, date(Y2, M2, D2)) :-
+    I is Y * 12 + M - 1 + K, Y2 is I // 12, M2 is I mod 12 + 1,
+    J is I + 1, Y3 is J // 12, M3 is J mod 12 + 1,
+    時点の通し日(date(Y2, M2, 1), A), 時点の通し日(date(Y3, M3, 1), B), D2 is min(D, B - A).
+時点の通し日(date(Y, M, D), N) :- date_time_stamp(date(Y, M, D, 0, 0, 0, 0, -, -), St), N is round(St / 86400).
+日付表示(Dt, S) :- 時点からの表示(Dt, S), !.
+日付表示(date(Y, M, D), S) :- format(atom(S), '~w年~w月~w日', [Y, M, D]).
+
+%% ---- 木の部品 ----
+規定(Art, W, t(ok, T, Art, [])) :- format(atom(T), '規定：~w', [W]).
+原文規定(Art, X) :- 原文(Art, W), 規定(Art, W, X).
+約束(X, t(ok, X, '@約束事', [])).
+% 子が無ければ文だけの行、子が1つなら「かつ」の節を置かず、その子を直に下げる（「下の1つがすべて成り立つ必要がある」を出さない。REVIEW_RULES B6）
+すべて(Title, Art, [], t(ok, Title, Art, [])) :- !.
+すべて(Title, Art, [X], t(ok, Title, Art, [X])) :- !.
+すべて(Title, Art, Kids, t(ok, Title, Art, [t(and, '次のすべてが成り立つ', '', Kids)])).
+
+%% ---- 木を平らにする ----
+ex_flat(t(K, X, Ar, Cs), D, [n(D, K, X, Ar) | Ls]) :-
+    D1 is D + 1, ex_flat_list(Cs, D1, Ls).
+ex_flat_list([], _, []).
+ex_flat_list([C|Cs], D, Ls) :-
+    ex_flat(C, D, L1), ex_flat_list(Cs, D, L2), append(L1, L2, Ls).
+</script>
+<script type="text/prolog" data-name="yakusoku_kihon.pl">% yakusoku/kihon.pl — アプリの約束事（行政機関情報公開法の条文にないもの）
+%
+%   ① 行政機関の長が「認める」「認めるとき」の判断（10条2項「事務処理上の困難その他正当な理由」、11条「著しく大量」
+%      「事務の遂行に著しい支障」、6条1項「容易に区分して除く」「有意の情報」、7条「公益上特に必要があると認めるとき」、
+%      13条2項1号「認められる」、19条1項1号「不適法」）と、記録された情報が5条の号に当たるかは、このアプリは判定しない。
+%      判定ページでは欄にせず、通知や裁決に何と書いてあったかを事実として聞く。
+%      欄にしない「認める」は、答えの文に「…と認めるときは」と条件で書く（2026-11-25 案Aのまま）。
+%      ①は about の約束事①にだけ置き、木には出さない（2026-11-25 案A から。A5）。
+%   ② 条の要件に当たらないときは、条の結論が成り立たないと読み、否定の形で答える。
+%      2026-12-09 ページを問いごとに分けたとき、前の②「「当たりません」は、その条に当たらないと言うだけで、反対の結論を言うものではない」と入れ替えた
+%      （説明に挙げた問いの答えが、どの入力でも1行ずつ出るようにするため。REVIEW_RULES A8。akiya-prolog の約束事②と同じ文）。
+%      否定の答えのうち、要件に当たらないので否定で読んだ答え（状態 できない・負わない・なっていない）の木にだけ出す。
+
+否定の約束(X) :-
+    約束('規則：条の要件に当たらないときは、条の結論が成り立たないと読む', X).
+</script>
+<script type="text/prolog" data-name="rules_a_genbun.pl">% rules/a_genbun.pl — 判定に使う条文の原文（law/johokokai.xml の本則のまま）
+%
+%   原文(条, 文)。test/page_test.mjs が XML を別に読み、全行が一字一句一致するかを確かめる。
+%   本文・ただし書の語は、XML の Sentence に Function="main"・"proviso" があるものだけに使う（19条1項には無い）。
+
+原文('2条1項', 'この法律において「行政機関」とは、次に掲げる機関をいう。').
+原文('2条2項本文', 'この法律において「行政文書」とは、行政機関の職員が職務上作成し、又は取得した文書、図画及び電磁的記録（電子的方式、磁気的方式その他人の知覚によっては認識することができない方式で作られた記録をいう。以下同じ。）であって、当該行政機関の職員が組織的に用いるものとして、当該行政機関が保有しているものをいう。').
+原文('2条2項ただし書', 'ただし、次に掲げるものを除く。').
+原文('2条2項1号', '官報、白書、新聞、雑誌、書籍その他不特定多数の者に販売することを目的として発行されるもの').
+原文('2条2項2号', '公文書等の管理に関する法律（平成二十一年法律第六十六号）第二条第七項に規定する特定歴史公文書等').
+原文('2条2項3号', '政令で定める研究所その他の施設において、政令で定めるところにより、歴史的若しくは文化的な資料又は学術研究用の資料として特別の管理がされているもの（前号に掲げるものを除く。）').
+
+原文('3条', '何人も、この法律の定めるところにより、行政機関の長（前条第一項第五号から第七号までの政令で定める機関にあっては、その機関ごとに政令で定める者をいう。以下同じ。）に対し、当該行政機関の保有する行政文書の開示を請求することができる。').
+
+原文('4条1項', '前条の規定による開示の請求（以下「開示請求」という。）は、次に掲げる事項を記載した書面（以下「開示請求書」という。）を行政機関の長に提出してしなければならない。').
+原文('4条1項1号', '開示請求をする者の氏名又は名称及び住所又は居所並びに法人その他の団体にあっては代表者の氏名').
+原文('4条1項2号', '行政文書の名称その他の開示請求に係る行政文書を特定するに足りる事項').
+原文('4条2項', '行政機関の長は、開示請求書に形式上の不備があると認めるときは、開示請求をした者（以下「開示請求者」という。）に対し、相当の期間を定めて、その補正を求めることができる。この場合において、行政機関の長は、開示請求者に対し、補正の参考となる情報を提供するよう努めなければならない。').
+
+原文('5条', '行政機関の長は、開示請求があったときは、開示請求に係る行政文書に次の各号に掲げる情報（以下「不開示情報」という。）のいずれかが記録されている場合を除き、開示請求者に対し、当該行政文書を開示しなければならない。').
+原文('5条1号', '個人に関する情報（事業を営む個人の当該事業に関する情報を除く。）であって、当該情報に含まれる氏名、生年月日その他の記述等（文書、図画若しくは電磁的記録に記載され、若しくは記録され、又は音声、動作その他の方法を用いて表された一切の事項をいう。次条第二項において同じ。）により特定の個人を識別することができるもの（他の情報と照合することにより、特定の個人を識別することができることとなるものを含む。）又は特定の個人を識別することはできないが、公にすることにより、なお個人の権利利益を害するおそれがあるもの。ただし、次に掲げる情報を除く。').
+原文('5条1号ただし書', 'ただし、次に掲げる情報を除く。').
+原文('5条1号イ', '法令の規定により又は慣行として公にされ、又は公にすることが予定されている情報').
+原文('5条1号ロ', '人の生命、健康、生活又は財産を保護するため、公にすることが必要であると認められる情報').
+原文('5条1号ハ', '当該個人が公務員等（国家公務員法（昭和二十二年法律第百二十号）第二条第一項に規定する国家公務員（独立行政法人通則法（平成十一年法律第百三号）第二条第四項に規定する行政執行法人の役員及び職員を除く。）、独立行政法人等（独立行政法人等の保有する情報の公開に関する法律（平成十三年法律第百四十号。以下「独立行政法人等情報公開法」という。）第二条第一項に規定する独立行政法人等をいう。以下同じ。）の役員及び職員、地方公務員法（昭和二十五年法律第二百六十一号）第二条に規定する地方公務員並びに地方独立行政法人（地方独立行政法人法（平成十五年法律第百十八号）第二条第一項に規定する地方独立行政法人をいう。以下同じ。）の役員及び職員をいう。）である場合において、当該情報がその職務の遂行に係る情報であるときは、当該情報のうち、当該公務員等の職及び当該職務遂行の内容に係る部分').
+原文('5条1号の2', '個人情報の保護に関する法律（平成十五年法律第五十七号）第六十条第三項に規定する行政機関等匿名加工情報（同条第四項に規定する行政機関等匿名加工情報ファイルを構成するものに限る。以下この号において「行政機関等匿名加工情報」という。）又は行政機関等匿名加工情報の作成に用いた同条第一項に規定する保有個人情報から削除した同法第二条第一項第一号に規定する記述等若しくは同条第二項に規定する個人識別符号').
+原文('5条2号', '法人その他の団体（国、独立行政法人等、地方公共団体及び地方独立行政法人を除く。以下「法人等」という。）に関する情報又は事業を営む個人の当該事業に関する情報であって、次に掲げるもの。ただし、人の生命、健康、生活又は財産を保護するため、公にすることが必要であると認められる情報を除く。').
+原文('5条2号ただし書', 'ただし、人の生命、健康、生活又は財産を保護するため、公にすることが必要であると認められる情報を除く。').
+原文('5条2号イ', '公にすることにより、当該法人等又は当該個人の権利、競争上の地位その他正当な利益を害するおそれがあるもの').
+原文('5条2号ロ', '行政機関の要請を受けて、公にしないとの条件で任意に提供されたものであって、法人等又は個人における通例として公にしないこととされているものその他の当該条件を付することが当該情報の性質、当時の状況等に照らして合理的であると認められるもの').
+原文('5条3号', '公にすることにより、国の安全が害されるおそれ、他国若しくは国際機関との信頼関係が損なわれるおそれ又は他国若しくは国際機関との交渉上不利益を被るおそれがあると行政機関の長が認めることにつき相当の理由がある情報').
+原文('5条4号', '公にすることにより、犯罪の予防、鎮圧又は捜査、公訴の維持、刑の執行その他の公共の安全と秩序の維持に支障を及ぼすおそれがあると行政機関の長が認めることにつき相当の理由がある情報').
+原文('5条5号', '国の機関、独立行政法人等、地方公共団体及び地方独立行政法人の内部又は相互間における審議、検討又は協議に関する情報であって、公にすることにより、率直な意見の交換若しくは意思決定の中立性が不当に損なわれるおそれ、不当に国民の間に混乱を生じさせるおそれ又は特定の者に不当に利益を与え若しくは不利益を及ぼすおそれがあるもの').
+原文('5条6号', '国の機関、独立行政法人等、地方公共団体又は地方独立行政法人が行う事務又は事業に関する情報であって、公にすることにより、次に掲げるおそれその他当該事務又は事業の性質上、当該事務又は事業の適正な遂行に支障を及ぼすおそれがあるもの').
+原文('5条6号イ', '監査、検査、取締り、試験又は租税の賦課若しくは徴収に係る事務に関し、正確な事実の把握を困難にするおそれ又は違法若しくは不当な行為を容易にし、若しくはその発見を困難にするおそれ').
+原文('5条6号ロ', '契約、交渉又は争訟に係る事務に関し、国、独立行政法人等、地方公共団体又は地方独立行政法人の財産上の利益又は当事者としての地位を不当に害するおそれ').
+原文('5条6号ハ', '調査研究に係る事務に関し、その公正かつ能率的な遂行を不当に阻害するおそれ').
+原文('5条6号ニ', '人事管理に係る事務に関し、公正かつ円滑な人事の確保に支障を及ぼすおそれ').
+原文('5条6号ホ', '独立行政法人等、地方公共団体が経営する企業又は地方独立行政法人に係る事業に関し、その企業経営上の正当な利益を害するおそれ').
+
+原文('6条1項', '行政機関の長は、開示請求に係る行政文書の一部に不開示情報が記録されている場合において、不開示情報が記録されている部分を容易に区分して除くことができるときは、開示請求者に対し、当該部分を除いた部分につき開示しなければならない。ただし、当該部分を除いた部分に有意の情報が記録されていないと認められるときは、この限りでない。').
+原文('6条1項本文', '行政機関の長は、開示請求に係る行政文書の一部に不開示情報が記録されている場合において、不開示情報が記録されている部分を容易に区分して除くことができるときは、開示請求者に対し、当該部分を除いた部分につき開示しなければならない。').
+原文('6条1項ただし書', 'ただし、当該部分を除いた部分に有意の情報が記録されていないと認められるときは、この限りでない。').
+原文('6条2項', '開示請求に係る行政文書に前条第一号の情報（特定の個人を識別することができるものに限る。）が記録されている場合において、当該情報のうち、氏名、生年月日その他の特定の個人を識別することができることとなる記述等の部分を除くことにより、公にしても、個人の権利利益が害されるおそれがないと認められるときは、当該部分を除いた部分は、同号の情報に含まれないものとみなして、前項の規定を適用する。').
+
+原文('7条', '行政機関の長は、開示請求に係る行政文書に不開示情報（第五条第一号の二に掲げる情報を除く。）が記録されている場合であっても、公益上特に必要があると認めるときは、開示請求者に対し、当該行政文書を開示することができる。').
+原文('8条', '開示請求に対し、当該開示請求に係る行政文書が存在しているか否かを答えるだけで、不開示情報を開示することとなるときは、行政機関の長は、当該行政文書の存否を明らかにしないで、当該開示請求を拒否することができる。').
+
+原文('9条1項', '行政機関の長は、開示請求に係る行政文書の全部又は一部を開示するときは、その旨の決定をし、開示請求者に対し、その旨及び開示の実施に関し政令で定める事項を書面により通知しなければならない。').
+原文('9条2項', '行政機関の長は、開示請求に係る行政文書の全部を開示しないとき（前条の規定により開示請求を拒否するとき及び開示請求に係る行政文書を保有していないときを含む。）は、開示をしない旨の決定をし、開示請求者に対し、その旨を書面により通知しなければならない。').
+
+原文('10条1項本文', '前条各項の決定（以下「開示決定等」という。）は、開示請求があった日から三十日以内にしなければならない。').
+原文('10条1項ただし書', 'ただし、第四条第二項の規定により補正を求めた場合にあっては、当該補正に要した日数は、当該期間に算入しない。').
+原文('10条2項', '前項の規定にかかわらず、行政機関の長は、事務処理上の困難その他正当な理由があるときは、同項に規定する期間を三十日以内に限り延長することができる。この場合において、行政機関の長は、開示請求者に対し、遅滞なく、延長後の期間及び延長の理由を書面により通知しなければならない。').
+
+原文('11条1項', '開示請求に係る行政文書が著しく大量であるため、開示請求があった日から六十日以内にそのすべてについて開示決定等をすることにより事務の遂行に著しい支障が生ずるおそれがある場合には、前条の規定にかかわらず、行政機関の長は、開示請求に係る行政文書のうちの相当の部分につき当該期間内に開示決定等をし、残りの行政文書については相当の期間内に開示決定等をすれば足りる。この場合において、行政機関の長は、同条第一項に規定する期間内に、開示請求者に対し、次に掲げる事項を書面により通知しなければならない。').
+原文('11条1項1号', '本条を適用する旨及びその理由').
+原文('11条1項2号', '残りの行政文書について開示決定等をする期限').
+
+原文('12条1項', '行政機関の長は、開示請求に係る行政文書が他の行政機関により作成されたものであるときその他他の行政機関の長において開示決定等をすることにつき正当な理由があるときは、当該他の行政機関の長と協議の上、当該他の行政機関の長に対し、事案を移送することができる。この場合においては、移送をした行政機関の長は、開示請求者に対し、事案を移送した旨を書面により通知しなければならない。').
+原文('12条2項', '前項の規定により事案が移送されたときは、移送を受けた行政機関の長において、当該開示請求についての開示決定等をしなければならない。この場合において、移送をした行政機関の長が移送前にした行為は、移送を受けた行政機関の長がしたものとみなす。').
+原文('12条3項', '前項の場合において、移送を受けた行政機関の長が第九条第一項の決定（以下「開示決定」という。）をしたときは、当該行政機関の長は、開示の実施をしなければならない。この場合において、移送をした行政機関の長は、当該開示の実施に必要な協力をしなければならない。').
+原文('12条の2第1項', '行政機関の長は、開示請求に係る行政文書が独立行政法人等により作成されたものであるときその他独立行政法人等において独立行政法人等情報公開法第十条第一項に規定する開示決定等をすることにつき正当な理由があるときは、当該独立行政法人等と協議の上、当該独立行政法人等に対し、事案を移送することができる。この場合においては、移送をした行政機関の長は、開示請求者に対し、事案を移送した旨を書面により通知しなければならない。').
+原文('12条の2第2項', '前項の規定により事案が移送されたときは、当該事案については、行政文書を移送を受けた独立行政法人等が保有する独立行政法人等情報公開法第二条第二項に規定する法人文書と、開示請求を移送を受けた独立行政法人等に対する独立行政法人等情報公開法第四条第一項に規定する開示請求とみなして、独立行政法人等情報公開法の規定を適用する。この場合において、独立行政法人等情報公開法第十条第一項中「第四条第二項」とあるのは「行政機関の保有する情報の公開に関する法律（平成十一年法律第四十二号）第四条第二項」と、独立行政法人等情報公開法第十七条第一項中「開示請求をする者又は法人文書」とあるのは「法人文書」と、「により、それぞれ」とあるのは「により」と、「開示請求に係る手数料又は開示」とあるのは「開示」とする。').
+原文('12条の2第3項', '第一項の規定により事案が移送された場合において、移送を受けた独立行政法人等が開示の実施をするときは、移送をした行政機関の長は、当該開示の実施に必要な協力をしなければならない。').
+
+原文('13条1項', '開示請求に係る行政文書に国、独立行政法人等、地方公共団体、地方独立行政法人及び開示請求者以外の者（以下この条、第十九条第二項及び第二十条第一項において「第三者」という。）に関する情報が記録されているときは、行政機関の長は、開示決定等をするに当たって、当該情報に係る第三者に対し、開示請求に係る行政文書の表示その他政令で定める事項を通知して、意見書を提出する機会を与えることができる。').
+原文('13条2項本文', '行政機関の長は、次の各号のいずれかに該当するときは、開示決定に先立ち、当該第三者に対し、開示請求に係る行政文書の表示その他政令で定める事項を書面により通知して、意見書を提出する機会を与えなければならない。').
+原文('13条2項ただし書', 'ただし、当該第三者の所在が判明しない場合は、この限りでない。').
+原文('13条2項1号', '第三者に関する情報が記録されている行政文書を開示しようとする場合であって、当該情報が第五条第一号ロ又は同条第二号ただし書に規定する情報に該当すると認められるとき。').
+原文('13条2項2号', '第三者に関する情報が記録されている行政文書を第七条の規定により開示しようとするとき。').
+原文('13条3項', '行政機関の長は、前二項の規定により意見書の提出の機会を与えられた第三者が当該行政文書の開示に反対の意思を表示した意見書を提出した場合において、開示決定をするときは、開示決定の日と開示を実施する日との間に少なくとも二週間を置かなければならない。この場合において、行政機関の長は、開示決定後直ちに、当該意見書（第十九条において「反対意見書」という。）を提出した第三者に対し、開示決定をした旨及びその理由並びに開示を実施する日を書面により通知しなければならない。').
+
+原文('16条1項', '開示請求をする者又は行政文書の開示を受ける者は、政令で定めるところにより、それぞれ、実費の範囲内において政令で定める額の開示請求に係る手数料又は開示の実施に係る手数料を納めなければならない。').
+原文('16条3項', '行政機関の長は、経済的困難その他特別の理由があると認めるときは、政令で定めるところにより、第一項の手数料を減額し、又は免除することができる。').
+
+原文('18条1項', '開示決定等又は開示請求に係る不作為に係る審査請求については、行政不服審査法（平成二十六年法律第六十八号）第九条、第十七条、第二十四条、第二章第三節及び第四節並びに第五十条第二項の規定は、適用しない。').
+
+原文('19条1項', '開示決定等又は開示請求に係る不作為について審査請求があったときは、当該審査請求に対する裁決をすべき行政機関の長は、次の各号のいずれかに該当する場合を除き、情報公開・個人情報保護審査会（審査請求に対する裁決をすべき行政機関の長が会計検査院の長である場合にあっては、別に法律で定める審査会）に諮問しなければならない。').
+原文('19条1項1号', '審査請求が不適法であり、却下する場合').
+原文('19条1項2号', '裁決で、審査請求の全部を認容し、当該審査請求に係る行政文書の全部を開示することとする場合（当該行政文書の開示について反対意見書が提出されている場合を除く。）').
+原文('19条2項', '前項の規定により諮問をした行政機関の長は、次に掲げる者に対し、諮問をした旨を通知しなければならない。').
+原文('19条2項1号', '審査請求人及び参加人（行政不服審査法第十三条第四項に規定する参加人をいう。以下この項及び次条第一項第二号において同じ。）').
+原文('19条2項2号', '開示請求者（開示請求者が審査請求人又は参加人である場合を除く。）').
+原文('19条2項3号', '当該審査請求に係る行政文書の開示について反対意見書を提出した第三者（当該第三者が審査請求人又は参加人である場合を除く。）').
+
+原文('20条1項', '第十三条第三項の規定は、次の各号のいずれかに該当する裁決をする場合について準用する。').
+原文('20条1項1号', '開示決定に対する第三者からの審査請求を却下し、又は棄却する裁決').
+原文('20条1項2号', '審査請求に係る開示決定等（開示請求に係る行政文書の全部を開示する旨の決定を除く。）を変更し、当該審査請求に係る行政文書を開示する旨の裁決（第三者である参加人が当該行政文書の開示に反対の意思を表示している場合に限る。）').
+
+原文('22条1項', '行政機関の長は、開示請求をしようとする者が容易かつ的確に開示請求をすることができるよう、公文書等の管理に関する法律第七条第二項に規定するもののほか、当該行政機関が保有する行政文書の特定に資する情報の提供その他開示請求をしようとする者の利便を考慮した適切な措置を講ずるものとする。').
+原文('22条2項', '総務大臣は、この法律の円滑な運用を確保するため、開示請求に関する総合的な案内所を整備するものとする。').
+
+原文('25条', '地方公共団体は、この法律の趣旨にのっとり、その保有する情報の公開に関し必要な施策を策定し、及びこれを実施するよう努めなければならない。').
+</script>
+<script type="text/prolog" data-name="rules_b_seikyu.pl">% rules/b_seikyu.pl — 開示を請求できる文書か（2条1項・2条2項・3条）
+%   ページ seikyu の答え
+%
+%   2026-12-09 問いごとのページに分けた（REVIEW_RULES A8。依頼書 ../task_beaver_a8_split_1209.md）。どの入力でも答えが1つだけ立つ
+%   （最後の節は ! のあとの残り全部）。要件に当たらないときは、結論を否定の形で答える（yakusoku/kihon.pl の②）。
+%   前は段 aite（2条1項・25条）と bunsho（3条・2条2項）の2つで、地方公共団体の機関なら25条の努力義務だけを出し、
+%   国でも地方でもなければ「開示請求の相手に当たりません」、文書の欄が欠ければ「行政文書に当たりません」と事実を言い直していた。
+%   今は「行政機関情報公開法で開示を請求できるか」の1問に答え、25条はどの入力でも同じ文なので about の「入力で答えが変わらない条」へ移した。
+%   前の段 hosei・hosei_joho（4条2項）・genmen（16条3項）も、どの入力でも同じ文なので about へ移し、5の欄（補正）は kigen のページで使う。
+%   答えの文・木の文には、画面の上で指す先の無い指示語（その・この・当該・同項・前項 など）を置かず、指すものを名詞で書く（REVIEW_RULES A6）。
+%   請求の答え(問い, C, 段(状態, 木の文, 箱の条, 木に出す原文の行), 答えの文)。
+
+:- discontiguous 請求の答え/4.
+
+% 2条2項本文が成り立つための欄の値（欄の順）と、欠けたときの木の文
+行政文書の条件(作成, 職員, '文書は、行政機関の職員が職務上作成し、又は取得したものではありません。').
+行政文書の条件(使い方, 組織, '文書は、行政機関の職員が組織的に用いるものではありません。').
+
+% 2条2項ただし書の号（4の欄の値 → 条・木の文）
+除く号(販売, '2条2項1号', '売るために発行される官報・白書・新聞・雑誌・本などは、行政文書から除かれます。').
+除く号(歴史, '2条2項2号', '公文書管理法の特定歴史公文書等は、行政文書から除かれます。').
+除く号(特別, '2条2項3号', '研究所などの施設で、歴史・文化・学術研究の資料として特別に管理されているものは、行政文書から除かれます。').
+
+%% ---- seikyu：2条1項（開示を請求した先が行政機関でない）----
+請求の答え(seikyu, C, 段(できない, M, ['2条1項'], ['3条', '2条1項']), '文書の開示を、行政機関情報公開法で請求することはできません') :-
+    欄(相手, C, K), K \== 国, !,
+    ( K == 地方 -> W = '都道府県・市区町村の機関は' ; W = '独立行政法人・会社などは' ),
+    atomic_list_concat(['行政機関情報公開法の開示請求は、行政機関の長に対してするものです。', W, '、2条1項の行政機関に当たりません。'], M).
+
+%% ---- seikyu：2条2項本文（行政文書に当たらない）----
+請求の答え(seikyu, C, 段(できない, M, ['2条2項'], ['3条', '2条2項本文']), '文書の開示を、行政機関情報公開法で請求することはできません') :-
+    findall(W, ( 行政文書の条件(K, V, W), \+ 欄(K, C, V) ), Ws), Ws \== [], !,
+    atomic_list_concat(Ws, '', W0),
+    atom_concat(W0, '文書は、行政文書に当たりません。', M).
+
+%% ---- seikyu：2条2項ただし書（行政文書から除かれる）----
+請求の答え(seikyu, C, 段(できない, M0, [A], ['3条', '2条2項ただし書', A]), '文書の開示を、行政機関情報公開法で請求することはできません') :-
+    欄(種類, C, K), 除く号(K, A, M), !,
+    atom_concat(M, '文書は、行政文書に当たりません。', M0).
+
+%% ---- seikyu：3条（請求できる）----
+請求の答え(seikyu, _, 段(できる, '何人も、行政機関の長に対し、行政機関の保有する行政文書の開示を請求することができます。文書は、行政機関の職員が職務上作成し、又は取得したもので、職員が組織的に用いるものとして行政機関が保有しているもので、2条2項ただし書の各号に当たらないので、行政文書です。', ['3条', '2条2項'], ['3条', '2条2項本文', '2条2項ただし書']),
+     '文書の開示を、行政機関情報公開法で請求することができます').
+</script>
+<script type="text/prolog" data-name="rules_c_kigen.pl">% rules/c_kigen.pl — 決定の期限・延長・延長の通知・大量の文書の通知・別の機関への移送（10条・11条・12条・12条の2）
+%   ページ kigen・encho・enchotsuchi・tokurei・iso の答え
+%
+%   2026-12-09 問いごとのページに分けた（REVIEW_RULES A8。依頼書 ../task_beaver_a8_split_1209.md）。どの問いも、どの入力でも答えが1つだけ立つ。
+%   前は段 kigen・kigen_hosei・encho・tokurei・iso を5・7〜12の欄から同じ入力で当てていた。9の欄（延長の記載）は10条2項の段だけ、
+%   7の欄（請求日）は10条1項の段だけに効き、延長・特例・移送の通知が来ていないときは段を出さなかった。
+%   今は「期限はいつか」（延長・一部ずつ・独立行政法人等への移送の通知が来ていないことを前提にする）・「延長できるか」・
+%   「延長の通知は条文の形か」・「一部ずつ決める通知は条文の形か」・「どこがどの法律で決めるか」の5問に分けた。
+%   前の8の欄（来ていない・以内・超える・口頭）は、延長の日数（encho）と通知の形（enchotsuchi）の2つの欄に分けた。日数は通知の形に効かず、
+%   通知の形は延長できるかに効かないため（A8）。通知の形が欠けたら延長が無効になるかは条文に無い（about の (3)）。
+%   10条1項ただし書（補正に要した日数）は、前は別の段だったが、kigen の答えの中に入れた（同じ問い「いつまでか」への答えのため）。
+%   10条2項「事務処理上の困難その他正当な理由」・11条「著しく大量」「事務の遂行に著しい支障」は欄にせず、答えの文に条件で書く（約束事①）。
+%   最終日は請求の翌日を1日目として30日目（数え方は about の (1)）。補正を求められたときは、補正に要した日数が分からないので日付を出さない。
+%   期限の答え(問い, C, 段(状態, 木の文, 箱の条, 木に出す原文の行), 答えの文)。
+
+:- discontiguous 期限の答え/4.
+
+%% ---- kigen：10条1項（決定の期限）----
+期限の答え(kigen, C, 段(期限, '開示決定等は、開示請求があった日から30日以内にしなければなりません。ただし、補正を求めた場合は、補正に要した日数は30日に数えません。', ['10条1項'], ['10条1項本文', '10条1項ただし書']),
+     '開示するかどうかの決定は、開示請求があった日から、補正に要した日数を除いて30日以内にしなければなりません') :-
+    欄(請求書, C, 不備), !.
+期限の答え(kigen, C, 段(期限, M, ['10条1項'], ['10条1項本文']), W) :-
+    欄(請求日, C, D), D \== 未入力, !,
+    日数後(D, 30, E), 日付表示(D, SD), 日付表示(E, SE),
+    format(atom(M), '開示決定等は、開示請求があった日から30日以内にしなければなりません。開示請求があった日は~wで、翌日を1日目として数えた30日目は~wです。', [SD, SE]),
+    format(atom(W), '開示するかどうかの決定は、~wまでにしなければなりません', [SE]).
+期限の答え(kigen, _, 段(期限, '開示決定等は、開示請求があった日から30日以内にしなければなりません。', ['10条1項'], ['10条1項本文']),
+     '開示するかどうかの決定は、開示請求があった日から30日以内にしなければなりません').
+
+%% ---- encho：10条2項前段（延長できるか）----
+期限の答え(encho, C, 段(できる, '行政機関の長は、事務処理上の困難その他正当な理由があるときは、決定の期限を30日以内に限り延長することができます。通知に書かれた日数は30日以内です。', ['10条2項'], ['10条2項']),
+     '行政機関の長は、事務処理上の困難などの正当な理由があるときは、決定の期限を、通知に書かれた日数だけ延ばすことができます') :-
+    欄(延長の日数, C, 以内), !.
+期限の答え(encho, _, 段(定めでできない, '行政機関の長が決定の期限を延長できるのは、30日以内に限られます。通知に書かれた日数は30日を超えます。', ['10条2項'], ['10条2項']),
+     '行政機関の長は、決定の期限を、通知に書かれた日数だけ延ばすことはできません').
+
+%% ---- enchotsuchi：10条2項後段（延長の通知の形）----
+期限の答え(enchotsuchi, C, 段(なっている, '行政機関の長は、延長するときは、開示請求者に、遅滞なく、延長後の期間と延長の理由を書面で知らせなければなりません。通知は書面で、延長後の期間と延長の理由の両方が書かれています。', ['10条2項'], ['10条2項']),
+     '延長の通知は、延長後の期間と延長の理由を書面で知らせるものになっています') :-
+    欄(延長の通知, C, 書面), 欄(延長の記載, C, 両方), !.
+期限の答え(enchotsuchi, C, 段(なっていない, M, ['10条2項'], ['10条2項']),
+     '延長の通知は、延長後の期間と延長の理由を書面で知らせるものになっていません') :-
+    findall(W, ( 延長の通知の欠け(K, V, W), 欄(K, C, V) ), Ws),
+    atomic_list_concat(['行政機関の長は、延長するときは、開示請求者に、遅滞なく、延長後の期間と延長の理由を書面で知らせなければなりません。' | Ws], M).
+
+延長の通知の欠け(延長の通知, 口頭, '通知は口頭だけで、書面ではありません。').
+延長の通知の欠け(延長の記載, 欠ける, '通知には、延長後の期間か延長の理由のどちらかがありません。').
+
+%% ---- tokurei：11条（一部ずつ決めるという通知の形）----
+期限の答え(tokurei, C, 段(なっている, '開示請求に係る行政文書が著しく大量で、開示請求があった日から60日以内に全部を決めると事務の遂行に著しい支障が生ずるおそれがあるときは、行政機関の長は、相当の部分を60日以内に決め、残りは相当の期間内に決めれば足ります。このとき、30日の期間内に、11条を適用することと理由、残りの文書を決める期限を、開示請求者に書面で知らせなければなりません。通知は書面で、全部が書かれています。', ['11条'], ['11条1項', '11条1項1号', '11条1項2号']),
+     '一部ずつ決めるという通知は、一部ずつ決めることと理由、残りの文書を決める期限を書面で知らせるものになっています') :-
+    欄(特例, C, 書面), 欄(特例の記載, C, 両方), !.
+期限の答え(tokurei, C, 段(なっていない, M, ['11条'], ['11条1項', '11条1項1号', '11条1項2号']),
+     '一部ずつ決めるという通知は、一部ずつ決めることと理由、残りの文書を決める期限を書面で知らせるものになっていません') :-
+    findall(W, ( 特例の通知の欠け(K, V, W), 欄(K, C, V) ), Ws),
+    atomic_list_concat(['行政機関の長は、11条で一部ずつ決めるときは、30日の期間内に、11条を適用することと理由、残りの文書を決める期限を、開示請求者に書面で知らせなければなりません。' | Ws], M).
+
+特例の通知の欠け(特例, 書面でない, '通知は書面ではありません。').
+特例の通知の欠け(特例の記載, 欠ける, '通知には、一部ずつ決めることと理由か、残りの文書を決める期限のどちらかがありません。').
+
+%% ---- iso：12条2項・12条の2第2項（移送された開示請求は、どこがどの法律で決めるか）----
+期限の答え(iso, C, 段(しなければならない, '行政機関の長は、ほかの行政機関の長と協議の上、事案を移送することができます。移送を受けた行政機関の長は、開示請求について開示決定等をしなければなりません。移送前にした行為は、移送を受けた行政機関の長がしたものとみなされます。', ['12条2項'], ['12条1項', '12条2項', '12条3項']),
+     '移送を受けた行政機関の長が、行政機関情報公開法で、開示するかどうかを決めなければなりません') :-
+    欄(移送, C, 行政機関), !.
+期限の答え(iso, _, 段(別の法律, '行政機関の長は、独立行政法人等と協議の上、事案を移送することができます。移送されたときは、行政文書は移送を受けた独立行政法人等が保有する法人文書と、開示請求は独立行政法人等への開示請求とみなされ、独立行政法人等情報公開法の規定が適用されます。', ['12条の2第2項'], ['12条の2第1項', '12条の2第2項', '12条の2第3項']),
+     '移送を受けた独立行政法人等が、独立行政法人等情報公開法で、開示するかどうかを決めます').
+</script>
+<script type="text/prolog" data-name="rules_d_fukaiji.pl">% rules/d_fukaiji.pl — 開示しない理由の情報・公益上の理由による開示・一部を除いた開示（5条・6条1項・7条）
+%   ページ riyu（問い gimu・koueki）・bubun の答え
+%
+%   2026-12-09 問いごとのページに分けた（REVIEW_RULES A8。依頼書 ../task_beaver_a8_split_1209.md）。どの問いも、どの入力でも答えが1つだけ立つ。
+%   前は段 kettei（9条）・gou（5条）・bubun（6条1項）・kojin（6条2項）・koueki（7条）・sonpi（8条）を13〜15の欄から同じ入力で当てていた。
+%   14の欄（理由）は5条・6条2項・7条に、15の欄（部分）は6条1項だけに効いた。
+%   今は riyu（理由の欄だけ。5条の開示の義務と7条の公益上の開示の2問）と bubun（部分の欄だけ。6条1項）に分け、
+%   どちらも「一部を開示する・全部を開示しないという決定の通知が来たとき」を前提にした（13の欄は使わない）。
+%   これで前の「この組み合わせはありません」ア（一部を開示する×全部に不開示）・イ（全部を開示しない×その部分だけ除いた）は無くなった。
+%   9条（決定は書面で知らせる）・6条2項（個人の情報の一部を除いた開示）・8条（あるかないかを答えない拒否）は、どの入力でも同じ文なので
+%   about の「入力で答えが変わらない条」へ移した。
+%   14の欄は通知に書かれた5条の号を選択肢に添えて聞く。情報が本当にその号に当たるかは判定しない（約束事①）。
+%   15の欄は通知に書かれたことを事実として聞く。「容易に区分して除く」「有意の情報」の当否は判定しない（約束事①）。
+%   不開示の答え(問い, C, 段(状態, 木の文, 箱の条, 木に出す原文の行), 答えの文)。
+
+:- discontiguous 不開示の答え/4.
+
+% 5条の号（14の欄の値 → 条・情報の名前・木の文・下に付ける原文の行）
+不開示の号(個人, '5条1号', '個人の情報', '個人に関する情報で特定の個人を識別できるものなどは、不開示情報です。', ['5条1号ただし書', '5条1号イ', '5条1号ロ', '5条1号ハ']).
+不開示の号(匿名, '5条1号の2', '行政機関等匿名加工情報など', '行政機関等匿名加工情報などは、不開示情報です。', []).
+不開示の号(法人, '5条2号', '会社など団体の情報', '法人などの正当な利益を害するおそれがある情報などは、不開示情報です。', ['5条2号ただし書', '5条2号イ', '5条2号ロ']).
+不開示の号(安全, '5条3号', '国の安全・外交の情報', '国の安全が害されるおそれなどがあると行政機関の長が認めることに相当の理由がある情報は、不開示情報です。', []).
+不開示の号(犯罪, '5条4号', '犯罪の予防・捜査などの情報', '犯罪の予防・捜査などに支障を及ぼすおそれがあると行政機関の長が認めることに相当の理由がある情報は、不開示情報です。', []).
+不開示の号(審議, '5条5号', '役所の中の審議・検討の情報', '国の機関などの中の審議・検討の情報で、率直な意見の交換などが不当に損なわれるおそれがあるものは、不開示情報です。', []).
+不開示の号(事務, '5条6号', '役所の事務・事業の情報', '国の機関などの事務・事業の適正な遂行に支障を及ぼすおそれがある情報は、不開示情報です。', ['5条6号イ', '5条6号ロ', '5条6号ハ', '5条6号ニ', '5条6号ホ']).
+
+%% ---- gimu：5条（行政機関の長は、文書を開示しなければならないか）----
+不開示の答え(gimu, C, 段(しなければならない, '行政機関の長は、開示請求があったときは、不開示情報が記録されている場合を除き、行政文書を開示しなければなりません。通知には、開示しない理由の情報が書かれていません。', ['5条'], ['5条']),
+     '行政機関の長は、文書を開示しなければなりません') :-
+    欄(理由, C, なし), !.
+不開示の答え(gimu, C, 段(定めで負わない, M0, [A], Ls), W) :-
+    欄(理由, C, G), 不開示の号(G, A, Name, M, Subs), !,
+    atom_concat(M, '行政機関の長は、不開示情報が記録されている場合を除き、行政文書を開示しなければなりません。不開示情報が記録されている文書は、開示の義務から除かれます。', M0),
+    append(['5条', A], Subs, Ls),
+    format(atom(W), '文書に~wが記録されているときは、行政機関の長は、文書を開示する義務を負いません', [Name]).
+
+%% ---- koueki：7条（公益上特に必要があると認めるときに、文書を開示することができるか）----
+不開示の答え(koueki, C, 段(できない, '7条で公益上の理由により開示できる不開示情報からは、5条1号の2の情報（行政機関等匿名加工情報など）が除かれています。通知には、開示しない理由として5条1号の2の情報が書かれています。', ['7条'], ['7条', '5条1号の2']),
+     '行政機関の長は、公益上特に必要があると認めるときでも、文書を開示することはできません') :-
+    欄(理由, C, 匿名), !.
+不開示の答え(koueki, _, 段(できる, '行政機関の長は、行政文書に不開示情報（5条1号の2の情報を除く）が記録されている場合でも、公益上特に必要があると認めるときは、開示請求者に行政文書を開示することができます。', ['7条'], ['7条']),
+     '行政機関の長は、公益上特に必要があると認めるときは、文書を開示することができます').
+
+%% ---- bubun：6条1項（不開示情報の部分を除いた残りを、開示しなければならないか）----
+不開示の答え(bubun, C, 段(しなければならない, '行政機関の長は、行政文書の一部に不開示情報が記録されていて、不開示情報の部分を容易に区分して除くことができるときは、不開示情報の部分を除いた部分を開示しなければなりません。通知には、不開示情報の部分だけを除いたと書かれています。', ['6条1項'], ['6条1項本文']),
+     '行政機関の長は、不開示情報の部分を除いた残りを、開示しなければなりません') :-
+    欄(部分, C, 除いた), !.
+不開示の答え(bubun, C, 段(定めで負わない, '不開示情報の部分を除いた残りに有意の情報が記録されていないと認められるときは、6条1項本文の開示の義務は、6条1項ただし書で除かれます。通知には、一部を除くと残りに意味のある情報が無いと書かれています。', ['6条1項ただし書'], ['6条1項本文', '6条1項ただし書']),
+     '行政機関の長は、不開示情報の部分を除いた残りを、開示する義務を負いません') :-
+    欄(部分, C, 意味なし), !.
+不開示の答え(bubun, C, 段(負わない, M, ['6条1項'], ['6条1項本文']),
+     '行政機関の長は、不開示情報の部分を除いた残りを、開示する義務を負いません') :-
+    欄(部分, C, P),
+    ( P == 全部 -> W = '通知には、文書の全部に不開示情報があると書かれています。'
+    ; W = '通知には、不開示情報の部分を分けて除けないと書かれています。' ),
+    atom_concat('6条1項の開示の義務は、行政文書の一部に不開示情報が記録されていて、不開示情報の部分を容易に区分して除くことができるときのものです。', W, M).
+</script>
+<script type="text/prolog" data-name="rules_e_daisansha.pl">% rules/e_daisansha.pl — 文書に書かれたほかの人（13条）
+%   ページ kikai・nishukan の答え
+%
+%   2026-12-09 問いごとのページに分けた（REVIEW_RULES A8。依頼書 ../task_beaver_a8_split_1209.md）。どの問いも、どの入力でも答えが1つだけ立つ。
+%   前は段 kikai（13条1項・2項）・hantai（13条3項）・junyo（20条1項）を16〜19の欄と13の欄から同じ入力で当てていた。
+%   17・18の欄は kikai だけ、13の欄は hantai だけに効いた。
+%   今は kikai（知らせた理由・居場所。前提は文書にほかの人の情報が書かれていること）と、nishukan（決定。前提はほかの人が反対の意見書を出したこと）に分けた。
+%   前の16の欄（ほかの人の情報が書かれているか）と19の欄（意見書）は、ページの前提にして欄から外した（書かれていない・反対でないときは、どちらの問いも起きない）。
+%   20条1項（裁決にも2週間の定めを準用）と13条3項後段（反対意見書を出した人への通知）は、どの入力でも同じ文なので about へ移した。
+%   13条2項1号「認められる」は判定しない（約束事①）。17の欄で、役所がほかの人に知らせた開示の理由として聞く。
+%   第三者の答え(問い, C, 段(状態, 木の文, 箱の条, 木に出す原文の行), 答えの文)。
+
+:- discontiguous 第三者の答え/4.
+
+% 13条2項の号（17の欄の値 → 号の条・木の文）
+知らせた号(命, '13条2項1号', '役所は、ほかの人の情報を、人の命・健康・生活・財産を守るため（5条1号ロ・2号ただし書の情報）として開示しようとしています。').
+知らせた号(公益, '13条2項2号', '役所は、ほかの人の情報を、公益上とくに必要なため（7条）として開示しようとしています。').
+
+%% ---- kikai：13条1項・2項（意見書を出す機会を与えなければならないか）----
+第三者の答え(kikai, C, 段(しなければならない, M, ['13条2項'], ['13条2項本文', A]),
+     '行政機関の長は、開示決定の前に、ほかの人に書面で知らせて、意見書を出す機会を与えなければなりません') :-
+    欄(知らせた理由, C, K), 知らせた号(K, A, W), 欄(居場所, C, 分かる), !,
+    atom_concat(W, '行政機関の長は、13条2項の各号に当たるときは、開示決定の前に、ほかの人に書面で知らせて、意見書を出す機会を与えなければなりません。', M).
+第三者の答え(kikai, C, 段(定めで負わない, M, ['13条2項ただし書'], ['13条2項本文', A, '13条2項ただし書']),
+     '行政機関の長は、ほかの人に、意見書を出す機会を与える義務を負いません') :-
+    欄(知らせた理由, C, K), 知らせた号(K, A, W), !,
+    atom_concat(W, 'ほかの人の所在が分からないときは、13条2項本文の義務は、13条2項ただし書で除かれます。', M).
+第三者の答え(kikai, _, 段(負わない, '行政機関の長は、文書にほかの人の情報が記録されているときは、ほかの人に意見書を出す機会を与えることができます（13条1項）。与えなければならないのは13条2項の各号に当たるときで、役所は、13条2項の各号の理由をほかの人に知らせていません。', ['13条1項'], ['13条1項', '13条2項本文']),
+     '行政機関の長は、ほかの人に、意見書を出す機会を与える義務を負いません').
+
+%% ---- nishukan：13条3項前段（開示決定の日と開示を実施する日の間に2週間を置かなければならないか）----
+第三者の答え(nishukan, C, 段(しなければならない, '意見書を出す機会を与えられたほかの人が、開示に反対の意見書を出した場合に、行政機関の長が開示決定をするときは、開示決定の日と開示を実施する日の間に、少なくとも2週間を置かなければなりません。決定はまだ来ていません。', ['13条3項'], ['13条3項']),
+     '行政機関の長は、開示決定をするときは、開示決定の日と開示を実施する日の間に、少なくとも2週間を置かなければなりません') :-
+    欄(決定, C, まだ), !.
+第三者の答え(nishukan, C, 段(しなければならない, '意見書を出す機会を与えられたほかの人が、開示に反対の意見書を出した場合に、行政機関の長が開示決定をするときは、開示決定の日と開示を実施する日の間に、少なくとも2週間を置かなければなりません。決定は、文書の全部か一部を開示する決定（開示決定）です。', ['13条3項'], ['13条3項']),
+     '行政機関の長は、開示決定の日と開示を実施する日の間に、少なくとも2週間を置かなければなりません') :-
+    欄(決定, C, K), memberchk(K, [全部開示, 一部開示]), !.
+第三者の答え(nishukan, _, 段(負わない, '13条3項の2週間は、行政機関の長が開示決定をするときのものです。決定は、文書を開示しない決定で、開示決定ではありません。', ['13条3項'], ['13条3項']),
+     '行政機関の長は、開示決定の日と開示を実施する日の間に2週間を置く義務を負いません').
+</script>
+<script type="text/prolog" data-name="rules_f_fufuku.pl">% rules/f_fufuku.pl — 審査会への諮問（19条1項）
+%   ページ shimon の答え
+%
+%   2026-12-09 問いごとのページに分けた（REVIEW_RULES A8。依頼書 ../task_beaver_a8_split_1209.md）。どの入力でも答えが1つだけ立つ。
+%   前は段 shinri（18条1項）・shimon（19条1項）・shimontsuchi（19条2項）を20・21の欄から当て、反対意見書は16〜19の欄から読んでいた。
+%   今は「審査請求をした」をページの前提にし（前の「この組み合わせはありません」ウ（していない×何か来た）は無くなった）、
+%   欄は 審査の後（前の21の欄）と 反対意見書 の2つにした。反対意見書は前は16〜19の欄から組み立てていたが、19条1項2号に効くのは
+%   「反対意見書が出ているか」だけなので、1つの欄で聞く（C1）。
+%   18条1項（審理員の規定は適用しない）と19条2項（諮問したことの通知）は、どの入力でも同じ文なので about へ移した。
+%   19条1項1号「不適法」の当否は判定しない（約束事①）。審査の後の欄で、諮問の通知が無いまま却下の裁決が来たかを聞く。
+%   審査の答え(問い, C, 段(状態, 木の文, 箱の条, 木に出す原文の行), 答えの文)。
+
+:- discontiguous 審査の答え/4.
+
+%% ---- shimon：19条1項（審査会に諮問しなければならないか）----
+審査の答え(shimon, C, 段(定めで負わない, '審査請求が不適法で却下する場合は、審査会への諮問から除かれます。裁決は、却下の裁決です。', ['19条1項1号'], ['19条1項', '19条1項1号']),
+     '審査請求を受けた行政機関の長は、情報公開・個人情報保護審査会に諮問する義務を負いません') :-
+    欄(審査の後, C, 却下), !.
+審査の答え(shimon, C, 段(定めで負わない, '裁決で審査請求の全部を認め、行政文書の全部を開示する場合は、反対意見書が出ているときを除き、審査会への諮問から除かれます。裁決は全部を開示する裁決で、反対意見書は出ていません。', ['19条1項2号'], ['19条1項', '19条1項2号']),
+     '審査請求を受けた行政機関の長は、情報公開・個人情報保護審査会に諮問する義務を負いません') :-
+    欄(審査の後, C, 全部開示), 欄(反対意見書, C, 出ていない), !.
+審査の答え(shimon, C, 段(しなければならない, '裁決で行政文書の全部を開示する場合でも、反対意見書が出ているときは、審査会への諮問から除かれません。反対意見書が出ています。', ['19条1項2号'], ['19条1項', '19条1項2号']),
+     '審査請求を受けた行政機関の長は、情報公開・個人情報保護審査会に諮問しなければなりません') :-
+    欄(審査の後, C, 全部開示), !.
+審査の答え(shimon, _, 段(しなければならない, '開示決定等か、開示請求に係る不作為について審査請求があったときは、裁決をすべき行政機関の長は、審査請求が不適法で却下する場合と、反対意見書が出ておらず行政文書の全部を開示する場合を除き、情報公開・個人情報保護審査会に諮問しなければなりません。', ['19条1項'], ['19条1項', '19条1項1号', '19条1項2号']),
+     '審査請求を受けた行政機関の長は、情報公開・個人情報保護審査会に諮問しなければなりません').
+</script>
+<script type="text/prolog" data-name="rules_g_hantei.pl">% rules/g_hantei.pl — 問いの答えをまとめ、結論の箱・根拠条文・論理の木を作る
+%
+%   judge(in(ページ, 値), r(見出し, 段のリスト, 根拠条文), Trees)
+%     段 = 段(状態, 木の文, 箱の条のリスト, 木に出す原文の行のリスト)　問いごとの段 = s(問いのid, 問いの文, 段)
+%   2026-12-09 問いごとのページに分けた（REVIEW_RULES A8。依頼書 ../task_beaver_a8_split_1209.md。形は akiya-prolog の g_hantei.pl を写した）。
+%   段は そのページの 問い/3 の並びで、問い1つにつき必ず1つ。
+%   どの問いも答えが立たなければ judge ごと失敗する（画面は「判定できませんでした」）。答えの出ない問いを説明に書かないための止め。
+%   前の版（2026-11-25 案A）は 全部の段 が21欄の入力から段を24種類まで当て、組の番号で並べ替え、「この組み合わせはありません」（ア・イ・ウ）を
+%   止まる答えにしていた。今は問いごとに答えが1つだけ立つので、並べ替え（当たった答えを先に）と組み合わせなしは無くした。
+%   akiya との違い：段に「木に出す原文の行」を持たせた（箱の条 '2条2項' のように、原文の表の行と同じ名前でない条があるため）。
+%   印と約束事②は、答えの文の語尾でなく状態で決める（baibai-prolog 12/9 で、語尾で決めると肯定の「〜なりません」に「・」が付いたため）。
+
+judge(C, r(Head, Steps, Arts), Trees) :-
+    ctx_valid(C),
+    問いの段(C, Steps),
+    見出し(C, Steps, Head),
+    findall(S, member(s(_, _, S), Steps), Ss),
+    根拠条文(Ss, Arts),
+    木(C, Steps, Trees).
+
+問いの段(in(P, Vs), Steps) :-
+    findall(Q-T, 問い(P, Q, T), QTs),
+    QTs \== [],
+    maplist(問いの段1(in(P, Vs)), QTs, Steps).
+
+問いの段1(C, Q-T, s(Q, T, S)) :- 答え(Q, C, S, _), !.
+
+% 答え(問い, C, 段, 答えの文)：ファイルごとに名前を変えた述語へ振り分ける（同じ名前を別のファイルに書くと後の読み込みで消えるため）
+答え(Q, C, S, W) :- Q == seikyu, !, 請求の答え(Q, C, S, W), !.
+答え(Q, C, S, W) :- memberchk(Q, [kigen, encho, enchotsuchi, tokurei, iso]), !, 期限の答え(Q, C, S, W), !.
+答え(Q, C, S, W) :- memberchk(Q, [gimu, koueki, bubun]), !, 不開示の答え(Q, C, S, W), !.
+答え(Q, C, S, W) :- memberchk(Q, [kikai, nishukan]), !, 第三者の答え(Q, C, S, W), !.
+答え(Q, C, S, W) :- Q == shimon, !, 審査の答え(Q, C, S, W), !.
+
+%% ---- 結論の箱 ----
+% 結論の箱には答えだけを短く出す（REVIEW_RULES A1・A2・A8。入力の言い直し・条文の一般論・「判定しません」を付けない）。
+% 木の文（長い文）は理由として論理の木にだけ出る。
+見出し(C, Steps, H) :-
+    見出しの文(C, Steps, Ws),
+    atomic_list_concat(Ws, '。', H).
+
+% 結論の箱の答えを、問いの並びのまま1つずつのリストで返す（2つ以上なら画面で箇条書きにする。REVIEW_RULES A7。web.pl の heads/2 から呼ぶ）
+見出しの文(C, Steps, Ws) :-
+    findall(W, ( member(s(Q, _, S), Steps), 答えの行(C, Q, S, W) ), Ws).
+
+答えの行(C, Q, 段(_, _, As, _), W) :-
+    答え(Q, C, _, W0),
+    条の表記(As, S),
+    format(atom(W), '~w（~w）', [W0, S]).
+
+% 番号つきの節の文：答えの文（条は節のボタンで出す）
+節の文(C, Q, _, W) :- 答え(Q, C, _, W).
+
+%% ---- 根拠条文 ----
+% 段の順に並べ、重複は1つに
+根拠条文(Ss, Arts) :-
+    findall(A, ( member(段(_, _, As, _), Ss), member(A, As) ), All),
+    list_to_set(All, Arts).
+
+%% ---- 状態 ----
+% 状態(状態, 印, 約束事②を木に出すか)。状態は全部名前で書き、知らない状態は止める（agents/dog/rules.md:96）
+%   否定の答えのうち、条の要件に当たらないので否定で読んだもの（できない・負わない）だけに約束事②を出す。
+%   条の文そのものが除く・限る（ただし書・「…場合を除き」・「以内に限り」）ときは 定めで負わない・定めでできない で、約束事②を出さない。
+%   なっていない は、通知の形を条の定めと比べた答えで、否定で読んだものではないので約束事②を出さない。
+状態(できる, ok, いいえ) :- !.
+状態(しなければならない, ok, いいえ) :- !.
+状態(期限, ok, いいえ) :- !.
+状態(なっている, ok, いいえ) :- !.
+状態(別の法律, ok, いいえ) :- !.
+状態(できない, info, はい) :- !.
+状態(負わない, info, はい) :- !.
+状態(定めでできない, info, いいえ) :- !.
+状態(定めで負わない, info, いいえ) :- !.
+状態(なっていない, info, いいえ) :- !.
+状態(St, _, _) :- throw(知らない状態(St)).
+
+%% ---- 論理の木 ----
+% 問い1つにつき木1本のリストを返す（REVIEW_RULES B5）。並びは結論の箱と同じ。一番上の行は結論の箱の文で、その下にその段の木を1つだけ置く。
+木(C, Steps, Trees) :-
+    findall(t(K, W, '', [X]),
+            ( member(s(Q, _, S), Steps), 答えの行(C, Q, S, W), 段の木(S, X), S = 段(St, _, _, _), 状態(St, K, _) ),
+            Trees).
+
+% 葉に置くのは結論を支える規則だけ：条の原文と、否定で読む答えには約束事②の行（yakusoku/kihon.pl）
+段の木(段(St, M, _, Ls), X) :-
+    list_to_set(Ls, Ls1),
+    maplist(原文規定, Ls1, Rs),
+    状態(St, _, Y),
+    ( Y == はい -> 否定の約束(Z), append(Rs, [Z], Kids) ; Kids = Rs ),
+    すべて(M, '', Kids, X).
+</script>
+<script type="text/prolog" data-name="web.pl">% web.pl — Webアプリから呼ぶための補助（表示しやすい形で返す）
+%   judge/3 の結果（r(...) + 木）をフラット化して画面に渡す。2026-12-09 入力を in(ページ, 値) にした（問いごとのページ。akiya-prolog の web.pl を写した）。
+%   前は ctx(21欄) を受け、「この組み合わせはありません」も段の1つにしていた。
+
+%% ---- 判定本体 ----
+result(C, R) :- judge(C, R, _), !.
+
+%% ---- 結論の箱の答え（問い1つにつき1行。2つ以上なら画面で箇条書きにする。REVIEW_RULES A7・A8）----
+heads(C, L) :-
+    judge(C, r(_, Steps, _), _), !,
+    見出しの文(C, Steps, L).
+
+%% ---- 番号つきの節に出す短い答え（問いのid-文）----
+answers(C, L) :-
+    judge(C, r(_, Steps, _), _), !,
+    findall(Id-W, ( member(s(Id, _, S), Steps), 節の文(C, Id, S, W) ), L).
+
+%% ---- 木（問い1つにつき1本。木ごとにフラット化したリストのリスト。REVIEW_RULES B5）----
+explain(C, Ls) :-
+    judge(C, _, Trees), !,
+    findall(Lines, ( member(T, Trees), ex_flat(T, 0, Lines) ), Ls).
+
+%% ---- ページの問いの数（画面の説明に挙げた問いの数と比べる。REVIEW_RULES A8 の機械チェック）----
+toi_count(P, N) :- findall(Q, 問い(P, Q, _), Qs), length(Qs, N).
+
+%% ---- 「？」の欄に入る値を全部当てる（2026-12-16 #170。../_shared/hole.js から呼ぶ。全本の web.pl に同じ名前・同じ中身で置く）----
+% hole_rows(C, Ds, Rows)：C は入力で、「？」の欄だけ変数のまま。Ds は 変数-選択肢のリスト（選択肢は画面の select の値）。
+%   選択肢を member で全部当て（memberchk は使わない＝REVIEW_RULES「AI同士で決めた書き方」1）、組み合わせごとに
+%   当てた値のリスト-結論の箱の行（heads/2）を返す。答えが立たない組（数の欄が空 など）と、
+%   「この組み合わせはありません」の組（REVIEW_RULES C3）は外す。使うのは heads/2 だけなので、本ごとの judge の形によらない。
+hole_rows(C, Ds, Rows) :-
+    hole_vars(Ds, Xs),
+    findall(Xs-L, ( hole_fill(Ds), heads(C, L), \+ hole_nashi(L) ), Rows).
+
+hole_vars([], []).
+hole_vars([X-_|Ds], [X|Xs]) :- hole_vars(Ds, Xs).
+
+hole_fill([]).
+hole_fill([X-Ws|Ds]) :- member(X, Ws), hole_fill(Ds).
+
+hole_nashi(L) :- member(H, L), sub_atom(H, 0, _, _, 'この組み合わせはありません'), !.
+</script>
+<script type="application/json" id="law">{"2":{"t":"第二条","c":"（定義）","p":[{"n":"1","s":"この法律において「行政機関」とは、次に掲げる機関をいう。","i":[{"n":"1","t":"一","s":"法律の規定に基づき内閣に置かれる機関（内閣府及び防災庁を除く。）及び内閣の所轄の下に置かれる機関","sub":[]},{"n":"2","t":"二","s":"内閣府、宮内庁並びに内閣府設置法（平成十一年法律第八十九号）第四十九条第一項及び第二項に規定する機関（これらの機関のうち第五号の政令で定める機関が置かれる機関にあっては、当該政令で定める機関を除く。）","sub":[]},{"n":"3","t":"三","s":"防災庁（第六号の政令で定める施設等機関を除く。）","sub":[]},{"n":"4","t":"四","s":"国家行政組織法（昭和二十三年法律第百二十号）第三条第二項に規定する機関（第七号の政令で定める機関が置かれる機関にあっては、当該政令で定める機関を除く。）","sub":[]},{"n":"5","t":"五","s":"内閣府設置法第三十九条及び第五十五条並びに宮内庁法（昭和二十二年法律第七十号）第十六条第二項の機関並びに内閣府設置法第四十条及び第五十六条（宮内庁法第十八条第一項において準用する場合を含む。）の特別の機関で、政令で定めるもの","sub":[]},{"n":"6","t":"六","s":"防災庁設置法（令和八年法律第六十一号）第十五条の施設等機関で、政令で定めるもの","sub":[]},{"n":"7","t":"七","s":"国家行政組織法第八条の二の施設等機関及び同法第八条の三の特別の機関で、政令で定めるもの","sub":[]},{"n":"8","t":"八","s":"会計検査院","sub":[]}]},{"n":"2","s":"この法律において「行政文書」とは、行政機関の職員が職務上作成し、又は取得した文書、図画及び電磁的記録（電子的方式、磁気的方式その他人の知覚によっては認識することができない方式で作られた記録をいう。以下同じ。）であって、当該行政機関の職員が組織的に用いるものとして、当該行政機関が保有しているものをいう。ただし、次に掲げるものを除く。","i":[{"n":"1","t":"一","s":"官報、白書、新聞、雑誌、書籍その他不特定多数の者に販売することを目的として発行されるもの","sub":[]},{"n":"2","t":"二","s":"公文書等の管理に関する法律（平成二十一年法律第六十六号）第二条第七項に規定する特定歴史公文書等","sub":[]},{"n":"3","t":"三","s":"政令で定める研究所その他の施設において、政令で定めるところにより、歴史的若しくは文化的な資料又は学術研究用の資料として特別の管理がされているもの（前号に掲げるものを除く。）","sub":[]}]}]},"3":{"t":"第三条","c":"（開示請求権）","p":[{"n":"1","s":"何人も、この法律の定めるところにより、行政機関の長（前条第一項第五号から第七号までの政令で定める機関にあっては、その機関ごとに政令で定める者をいう。以下同じ。）に対し、当該行政機関の保有する行政文書の開示を請求することができる。","i":[]}]},"4":{"t":"第四条","c":"（開示請求の手続）","p":[{"n":"1","s":"前条の規定による開示の請求（以下「開示請求」という。）は、次に掲げる事項を記載した書面（以下「開示請求書」という。）を行政機関の長に提出してしなければならない。","i":[{"n":"1","t":"一","s":"開示請求をする者の氏名又は名称及び住所又は居所並びに法人その他の団体にあっては代表者の氏名","sub":[]},{"n":"2","t":"二","s":"行政文書の名称その他の開示請求に係る行政文書を特定するに足りる事項","sub":[]}]},{"n":"2","s":"行政機関の長は、開示請求書に形式上の不備があると認めるときは、開示請求をした者（以下「開示請求者」という。）に対し、相当の期間を定めて、その補正を求めることができる。この場合において、行政機関の長は、開示請求者に対し、補正の参考となる情報を提供するよう努めなければならない。","i":[]}]},"5":{"t":"第五条","c":"（行政文書の開示義務）","p":[{"n":"1","s":"行政機関の長は、開示請求があったときは、開示請求に係る行政文書に次の各号に掲げる情報（以下「不開示情報」という。）のいずれかが記録されている場合を除き、開示請求者に対し、当該行政文書を開示しなければならない。","i":[{"n":"1","t":"一","s":"個人に関する情報（事業を営む個人の当該事業に関する情報を除く。）であって、当該情報に含まれる氏名、生年月日その他の記述等（文書、図画若しくは電磁的記録に記載され、若しくは記録され、又は音声、動作その他の方法を用いて表された一切の事項をいう。次条第二項において同じ。）により特定の個人を識別することができるもの（他の情報と照合することにより、特定の個人を識別することができることとなるものを含む。）又は特定の個人を識別することはできないが、公にすることにより、なお個人の権利利益を害するおそれがあるもの。ただし、次に掲げる情報を除く。","sub":["イ 法令の規定により又は慣行として公にされ、又は公にすることが予定されている情報","ロ 人の生命、健康、生活又は財産を保護するため、公にすることが必要であると認められる情報","ハ 当該個人が公務員等（国家公務員法（昭和二十二年法律第百二十号）第二条第一項に規定する国家公務員（独立行政法人通則法（平成十一年法律第百三号）第二条第四項に規定する行政執行法人の役員及び職員を除く。）、独立行政法人等（独立行政法人等の保有する情報の公開に関する法律（平成十三年法律第百四十号。以下「独立行政法人等情報公開法」という。）第二条第一項に規定する独立行政法人等をいう。以下同じ。）の役員及び職員、地方公務員法（昭和二十五年法律第二百六十一号）第二条に規定する地方公務員並びに地方独立行政法人（地方独立行政法人法（平成十五年法律第百十八号）第二条第一項に規定する地方独立行政法人をいう。以下同じ。）の役員及び職員をいう。）である場合において、当該情報がその職務の遂行に係る情報であるときは、当該情報のうち、当該公務員等の職及び当該職務遂行の内容に係る部分"]},{"n":"1_2","t":"一の二","s":"個人情報の保護に関する法律（平成十五年法律第五十七号）第六十条第三項に規定する行政機関等匿名加工情報（同条第四項に規定する行政機関等匿名加工情報ファイルを構成するものに限る。以下この号において「行政機関等匿名加工情報」という。）又は行政機関等匿名加工情報の作成に用いた同条第一項に規定する保有個人情報から削除した同法第二条第一項第一号に規定する記述等若しくは同条第二項に規定する個人識別符号","sub":[]},{"n":"2","t":"二","s":"法人その他の団体（国、独立行政法人等、地方公共団体及び地方独立行政法人を除く。以下「法人等」という。）に関する情報又は事業を営む個人の当該事業に関する情報であって、次に掲げるもの。ただし、人の生命、健康、生活又は財産を保護するため、公にすることが必要であると認められる情報を除く。","sub":["イ 公にすることにより、当該法人等又は当該個人の権利、競争上の地位その他正当な利益を害するおそれがあるもの","ロ 行政機関の要請を受けて、公にしないとの条件で任意に提供されたものであって、法人等又は個人における通例として公にしないこととされているものその他の当該条件を付することが当該情報の性質、当時の状況等に照らして合理的であると認められるもの"]},{"n":"3","t":"三","s":"公にすることにより、国の安全が害されるおそれ、他国若しくは国際機関との信頼関係が損なわれるおそれ又は他国若しくは国際機関との交渉上不利益を被るおそれがあると行政機関の長が認めることにつき相当の理由がある情報","sub":[]},{"n":"4","t":"四","s":"公にすることにより、犯罪の予防、鎮圧又は捜査、公訴の維持、刑の執行その他の公共の安全と秩序の維持に支障を及ぼすおそれがあると行政機関の長が認めることにつき相当の理由がある情報","sub":[]},{"n":"5","t":"五","s":"国の機関、独立行政法人等、地方公共団体及び地方独立行政法人の内部又は相互間における審議、検討又は協議に関する情報であって、公にすることにより、率直な意見の交換若しくは意思決定の中立性が不当に損なわれるおそれ、不当に国民の間に混乱を生じさせるおそれ又は特定の者に不当に利益を与え若しくは不利益を及ぼすおそれがあるもの","sub":[]},{"n":"6","t":"六","s":"国の機関、独立行政法人等、地方公共団体又は地方独立行政法人が行う事務又は事業に関する情報であって、公にすることにより、次に掲げるおそれその他当該事務又は事業の性質上、当該事務又は事業の適正な遂行に支障を及ぼすおそれがあるもの","sub":["イ 監査、検査、取締り、試験又は租税の賦課若しくは徴収に係る事務に関し、正確な事実の把握を困難にするおそれ又は違法若しくは不当な行為を容易にし、若しくはその発見を困難にするおそれ","ロ 契約、交渉又は争訟に係る事務に関し、国、独立行政法人等、地方公共団体又は地方独立行政法人の財産上の利益又は当事者としての地位を不当に害するおそれ","ハ 調査研究に係る事務に関し、その公正かつ能率的な遂行を不当に阻害するおそれ","ニ 人事管理に係る事務に関し、公正かつ円滑な人事の確保に支障を及ぼすおそれ","ホ 独立行政法人等、地方公共団体が経営する企業又は地方独立行政法人に係る事業に関し、その企業経営上の正当な利益を害するおそれ"]}]}]},"6":{"t":"第六条","c":"（部分開示）","p":[{"n":"1","s":"行政機関の長は、開示請求に係る行政文書の一部に不開示情報が記録されている場合において、不開示情報が記録されている部分を容易に区分して除くことができるときは、開示請求者に対し、当該部分を除いた部分につき開示しなければならない。ただし、当該部分を除いた部分に有意の情報が記録されていないと認められるときは、この限りでない。","i":[]},{"n":"2","s":"開示請求に係る行政文書に前条第一号の情報（特定の個人を識別することができるものに限る。）が記録されている場合において、当該情報のうち、氏名、生年月日その他の特定の個人を識別することができることとなる記述等の部分を除くことにより、公にしても、個人の権利利益が害されるおそれがないと認められるときは、当該部分を除いた部分は、同号の情報に含まれないものとみなして、前項の規定を適用する。","i":[]}]},"7":{"t":"第七条","c":"（公益上の理由による裁量的開示）","p":[{"n":"1","s":"行政機関の長は、開示請求に係る行政文書に不開示情報（第五条第一号の二に掲げる情報を除く。）が記録されている場合であっても、公益上特に必要があると認めるときは、開示請求者に対し、当該行政文書を開示することができる。","i":[]}]},"8":{"t":"第八条","c":"（行政文書の存否に関する情報）","p":[{"n":"1","s":"開示請求に対し、当該開示請求に係る行政文書が存在しているか否かを答えるだけで、不開示情報を開示することとなるときは、行政機関の長は、当該行政文書の存否を明らかにしないで、当該開示請求を拒否することができる。","i":[]}]},"9":{"t":"第九条","c":"（開示請求に対する措置）","p":[{"n":"1","s":"行政機関の長は、開示請求に係る行政文書の全部又は一部を開示するときは、その旨の決定をし、開示請求者に対し、その旨及び開示の実施に関し政令で定める事項を書面により通知しなければならない。","i":[]},{"n":"2","s":"行政機関の長は、開示請求に係る行政文書の全部を開示しないとき（前条の規定により開示請求を拒否するとき及び開示請求に係る行政文書を保有していないときを含む。）は、開示をしない旨の決定をし、開示請求者に対し、その旨を書面により通知しなければならない。","i":[]}]},"10":{"t":"第十条","c":"（開示決定等の期限）","p":[{"n":"1","s":"前条各項の決定（以下「開示決定等」という。）は、開示請求があった日から三十日以内にしなければならない。ただし、第四条第二項の規定により補正を求めた場合にあっては、当該補正に要した日数は、当該期間に算入しない。","i":[]},{"n":"2","s":"前項の規定にかかわらず、行政機関の長は、事務処理上の困難その他正当な理由があるときは、同項に規定する期間を三十日以内に限り延長することができる。この場合において、行政機関の長は、開示請求者に対し、遅滞なく、延長後の期間及び延長の理由を書面により通知しなければならない。","i":[]}]},"11":{"t":"第十一条","c":"（開示決定等の期限の特例）","p":[{"n":"1","s":"開示請求に係る行政文書が著しく大量であるため、開示請求があった日から六十日以内にそのすべてについて開示決定等をすることにより事務の遂行に著しい支障が生ずるおそれがある場合には、前条の規定にかかわらず、行政機関の長は、開示請求に係る行政文書のうちの相当の部分につき当該期間内に開示決定等をし、残りの行政文書については相当の期間内に開示決定等をすれば足りる。この場合において、行政機関の長は、同条第一項に規定する期間内に、開示請求者に対し、次に掲げる事項を書面により通知しなければならない。","i":[{"n":"1","t":"一","s":"本条を適用する旨及びその理由","sub":[]},{"n":"2","t":"二","s":"残りの行政文書について開示決定等をする期限","sub":[]}]}]},"12":{"t":"第十二条","c":"（事案の移送）","p":[{"n":"1","s":"行政機関の長は、開示請求に係る行政文書が他の行政機関により作成されたものであるときその他他の行政機関の長において開示決定等をすることにつき正当な理由があるときは、当該他の行政機関の長と協議の上、当該他の行政機関の長に対し、事案を移送することができる。この場合においては、移送をした行政機関の長は、開示請求者に対し、事案を移送した旨を書面により通知しなければならない。","i":[]},{"n":"2","s":"前項の規定により事案が移送されたときは、移送を受けた行政機関の長において、当該開示請求についての開示決定等をしなければならない。この場合において、移送をした行政機関の長が移送前にした行為は、移送を受けた行政機関の長がしたものとみなす。","i":[]},{"n":"3","s":"前項の場合において、移送を受けた行政機関の長が第九条第一項の決定（以下「開示決定」という。）をしたときは、当該行政機関の長は、開示の実施をしなければならない。この場合において、移送をした行政機関の長は、当該開示の実施に必要な協力をしなければならない。","i":[]}]},"12_2":{"t":"第十二条の二","c":"（独立行政法人等への事案の移送）","p":[{"n":"1","s":"行政機関の長は、開示請求に係る行政文書が独立行政法人等により作成されたものであるときその他独立行政法人等において独立行政法人等情報公開法第十条第一項に規定する開示決定等をすることにつき正当な理由があるときは、当該独立行政法人等と協議の上、当該独立行政法人等に対し、事案を移送することができる。この場合においては、移送をした行政機関の長は、開示請求者に対し、事案を移送した旨を書面により通知しなければならない。","i":[]},{"n":"2","s":"前項の規定により事案が移送されたときは、当該事案については、行政文書を移送を受けた独立行政法人等が保有する独立行政法人等情報公開法第二条第二項に規定する法人文書と、開示請求を移送を受けた独立行政法人等に対する独立行政法人等情報公開法第四条第一項に規定する開示請求とみなして、独立行政法人等情報公開法の規定を適用する。この場合において、独立行政法人等情報公開法第十条第一項中「第四条第二項」とあるのは「行政機関の保有する情報の公開に関する法律（平成十一年法律第四十二号）第四条第二項」と、独立行政法人等情報公開法第十七条第一項中「開示請求をする者又は法人文書」とあるのは「法人文書」と、「により、それぞれ」とあるのは「により」と、「開示請求に係る手数料又は開示」とあるのは「開示」とする。","i":[]},{"n":"3","s":"第一項の規定により事案が移送された場合において、移送を受けた独立行政法人等が開示の実施をするときは、移送をした行政機関の長は、当該開示の実施に必要な協力をしなければならない。","i":[]}]},"13":{"t":"第十三条","c":"（第三者に対する意見書提出の機会の付与等）","p":[{"n":"1","s":"開示請求に係る行政文書に国、独立行政法人等、地方公共団体、地方独立行政法人及び開示請求者以外の者（以下この条、第十九条第二項及び第二十条第一項において「第三者」という。）に関する情報が記録されているときは、行政機関の長は、開示決定等をするに当たって、当該情報に係る第三者に対し、開示請求に係る行政文書の表示その他政令で定める事項を通知して、意見書を提出する機会を与えることができる。","i":[]},{"n":"2","s":"行政機関の長は、次の各号のいずれかに該当するときは、開示決定に先立ち、当該第三者に対し、開示請求に係る行政文書の表示その他政令で定める事項を書面により通知して、意見書を提出する機会を与えなければならない。ただし、当該第三者の所在が判明しない場合は、この限りでない。","i":[{"n":"1","t":"一","s":"第三者に関する情報が記録されている行政文書を開示しようとする場合であって、当該情報が第五条第一号ロ又は同条第二号ただし書に規定する情報に該当すると認められるとき。","sub":[]},{"n":"2","t":"二","s":"第三者に関する情報が記録されている行政文書を第七条の規定により開示しようとするとき。","sub":[]}]},{"n":"3","s":"行政機関の長は、前二項の規定により意見書の提出の機会を与えられた第三者が当該行政文書の開示に反対の意思を表示した意見書を提出した場合において、開示決定をするときは、開示決定の日と開示を実施する日との間に少なくとも二週間を置かなければならない。この場合において、行政機関の長は、開示決定後直ちに、当該意見書（第十九条において「反対意見書」という。）を提出した第三者に対し、開示決定をした旨及びその理由並びに開示を実施する日を書面により通知しなければならない。","i":[]}]},"16":{"t":"第十六条","c":"（手数料）","p":[{"n":"1","s":"開示請求をする者又は行政文書の開示を受ける者は、政令で定めるところにより、それぞれ、実費の範囲内において政令で定める額の開示請求に係る手数料又は開示の実施に係る手数料を納めなければならない。","i":[]},{"n":"2","s":"前項の手数料の額を定めるに当たっては、できる限り利用しやすい額とするよう配慮しなければならない。","i":[]},{"n":"3","s":"行政機関の長は、経済的困難その他特別の理由があると認めるときは、政令で定めるところにより、第一項の手数料を減額し、又は免除することができる。","i":[]}]},"18":{"t":"第十八条","c":"（審理員による審理手続に関する規定の適用除外等）","p":[{"n":"1","s":"開示決定等又は開示請求に係る不作為に係る審査請求については、行政不服審査法（平成二十六年法律第六十八号）第九条、第十七条、第二十四条、第二章第三節及び第四節並びに第五十条第二項の規定は、適用しない。","i":[]},{"n":"2","s":"開示決定等又は開示請求に係る不作為に係る審査請求についての行政不服審査法第二章の規定の適用については、同法第十一条第二項中「第九条第一項の規定により指名された者（以下「審理員」という。）」とあるのは「第四条（行政機関の保有する情報の公開に関する法律（平成十一年法律第四十二号）第二十条第二項の規定に基づく政令を含む。）の規定により審査請求がされた行政庁（第十四条の規定により引継ぎを受けた行政庁を含む。以下「審査庁」という。）」と、同法第十三条第一項及び第二項中「審理員」とあるのは「審査庁」と、同法第二十五条第七項中「あったとき、又は審理員から第四十条に規定する執行停止をすべき旨の意見書が提出されたとき」とあるのは「あったとき」と、同法第四十四条中「行政不服審査会等」とあるのは「情報公開・個人情報保護審査会（審査庁が会計検査院の長である場合にあっては、別に法律で定める審査会。第五十条第一項第四号において同じ。）」と、「受けたとき（前条第一項の規定による諮問を要しない場合（同項第二号又は第三号に該当する場合を除く。）にあっては審理員意見書が提出されたとき、同項第二号又は第三号に該当する場合にあっては同項第二号又は第三号に規定する議を経たとき）」とあるのは「受けたとき」と、同法第五十条第一項第四号中「審理員意見書又は行政不服審査会等若しくは審議会等」とあるのは「情報公開・個人情報保護審査会」とする。","i":[]}]},"19":{"t":"第十九条","c":"（審査会への諮問）","p":[{"n":"1","s":"開示決定等又は開示請求に係る不作為について審査請求があったときは、当該審査請求に対する裁決をすべき行政機関の長は、次の各号のいずれかに該当する場合を除き、情報公開・個人情報保護審査会（審査請求に対する裁決をすべき行政機関の長が会計検査院の長である場合にあっては、別に法律で定める審査会）に諮問しなければならない。","i":[{"n":"1","t":"一","s":"審査請求が不適法であり、却下する場合","sub":[]},{"n":"2","t":"二","s":"裁決で、審査請求の全部を認容し、当該審査請求に係る行政文書の全部を開示することとする場合（当該行政文書の開示について反対意見書が提出されている場合を除く。）","sub":[]}]},{"n":"2","s":"前項の規定により諮問をした行政機関の長は、次に掲げる者に対し、諮問をした旨を通知しなければならない。","i":[{"n":"1","t":"一","s":"審査請求人及び参加人（行政不服審査法第十三条第四項に規定する参加人をいう。以下この項及び次条第一項第二号において同じ。）","sub":[]},{"n":"2","t":"二","s":"開示請求者（開示請求者が審査請求人又は参加人である場合を除く。）","sub":[]},{"n":"3","t":"三","s":"当該審査請求に係る行政文書の開示について反対意見書を提出した第三者（当該第三者が審査請求人又は参加人である場合を除く。）","sub":[]}]}]},"20":{"t":"第二十条","c":"（第三者からの審査請求を棄却する場合等における手続等）","p":[{"n":"1","s":"第十三条第三項の規定は、次の各号のいずれかに該当する裁決をする場合について準用する。","i":[{"n":"1","t":"一","s":"開示決定に対する第三者からの審査請求を却下し、又は棄却する裁決","sub":[]},{"n":"2","t":"二","s":"審査請求に係る開示決定等（開示請求に係る行政文書の全部を開示する旨の決定を除く。）を変更し、当該審査請求に係る行政文書を開示する旨の裁決（第三者である参加人が当該行政文書の開示に反対の意思を表示している場合に限る。）","sub":[]}]},{"n":"2","s":"開示決定等又は開示請求に係る不作為についての審査請求については、政令で定めるところにより、行政不服審査法第四条の規定の特例を設けることができる。","i":[]}]},"22":{"t":"第二十二条","c":"（開示請求をしようとする者に対する情報の提供等）","p":[{"n":"1","s":"行政機関の長は、開示請求をしようとする者が容易かつ的確に開示請求をすることができるよう、公文書等の管理に関する法律第七条第二項に規定するもののほか、当該行政機関が保有する行政文書の特定に資する情報の提供その他開示請求をしようとする者の利便を考慮した適切な措置を講ずるものとする。","i":[]},{"n":"2","s":"総務大臣は、この法律の円滑な運用を確保するため、開示請求に関する総合的な案内所を整備するものとする。","i":[]}]},"25":{"t":"第二十五条","c":"（地方公共団体の情報公開）","p":[{"n":"1","s":"地方公共団体は、この法律の趣旨にのっとり、その保有する情報の公開に関し必要な施策を策定し、及びこれを実施するよう努めなければならない。","i":[]}]}}</script>
+<script type="application/json" id="cover-data">[{"t":"第一章　総則","a":[{"k":"1","t":"第一条","c":"（目的）","u":0},{"k":"2","t":"第二条","c":"（定義）","u":1}]},{"t":"第二章　行政文書の開示","a":[{"k":"3","t":"第三条","c":"（開示請求権）","u":1},{"k":"4","t":"第四条","c":"（開示請求の手続）","u":1},{"k":"5","t":"第五条","c":"（行政文書の開示義務）","u":1},{"k":"6","t":"第六条","c":"（部分開示）","u":1},{"k":"7","t":"第七条","c":"（公益上の理由による裁量的開示）","u":1},{"k":"8","t":"第八条","c":"（行政文書の存否に関する情報）","u":1},{"k":"9","t":"第九条","c":"（開示請求に対する措置）","u":1},{"k":"10","t":"第十条","c":"（開示決定等の期限）","u":1},{"k":"11","t":"第十一条","c":"（開示決定等の期限の特例）","u":1},{"k":"12","t":"第十二条","c":"（事案の移送）","u":1},{"k":"12_2","t":"第十二条の二","c":"（独立行政法人等への事案の移送）","u":1},{"k":"13","t":"第十三条","c":"（第三者に対する意見書提出の機会の付与等）","u":1},{"k":"14","t":"第十四条","c":"（開示の実施）","u":0},{"k":"15","t":"第十五条","c":"（他の法令による開示の実施との調整）","u":0},{"k":"16","t":"第十六条","c":"（手数料）","u":1},{"k":"17","t":"第十七条","c":"（権限又は事務の委任）","u":0}]},{"t":"第三章　審査請求等","a":[{"k":"18","t":"第十八条","c":"（審理員による審理手続に関する規定の適用除外等）","u":1},{"k":"19","t":"第十九条","c":"（審査会への諮問）","u":1},{"k":"20","t":"第二十条","c":"（第三者からの審査請求を棄却する場合等における手続等）","u":1},{"k":"21","t":"第二十一条","c":"（訴訟の移送の特例）","u":0}]},{"t":"第四章　補則","a":[{"k":"22","t":"第二十二条","c":"（開示請求をしようとする者に対する情報の提供等）","u":1},{"k":"23","t":"第二十三条","c":"（施行の状況の公表）","u":0},{"k":"24","t":"第二十四条","c":"（行政機関の保有する情報の提供に関する施策の充実）","u":0},{"k":"25","t":"第二十五条","c":"（地方公共団体の情報公開）","u":1},{"k":"26","t":"第二十六条","c":"（政令への委任）","u":0}]}]</script>
+<script src="https://cdn.jsdelivr.net/npm/swipl-wasm@8.2.1/dist/swipl/swipl-bundle.js"></script>
+<script>// ==== 共有ここから（別ページでも同じ部品を使う） ====
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+// ---- 日付の欄：「◯ヶ月前」で入れる（8本で同じ文字列。前の johokokai の template.html :474–534 のまま）----
+// 実の暦日は画面に出さない（2026-12-18 #170 酒井さん「日付を現実の日付とリンクさせるのやめて」）。入れ方は、判定する時点（今日）から見た
+// 「◯ヶ月前・◯日前・◯ヶ月後・◯日後」だけ。前の「日付で入れる」「→ 日付」「別の日で判定する」「◯時点の判定」はやめた。
+// 計算した日付を今の date 入力（画面には出さない）へ入れて change を出すだけ。値の読み方と判定の処理は変えない。
+// 既定の値・page_test は .value へ日付を直接書くので、その日付を「◯ヶ月前」などに読み直して欄に出す（利用者の入力はこの setter を通らない）
+const RD_UNITS = ["ヶ月前", "日前", "ヶ月後", "日後"], RD_NATIVE = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, "value");
+const rdIso = t => `${t.getFullYear()}-${String(t.getMonth() + 1).padStart(2, "0")}-${String(t.getDate()).padStart(2, "0")}`;   // toISOString は UTC になり、朝9時前は前日にずれる
+function rdCalc(raw, unit){
+  const n = Number(raw);
+  if (raw === "" || !Number.isInteger(n) || n < 0) return "";
+  const t = new Date(), y = t.getFullYear(), m = t.getMonth(), day = t.getDate(), s = unit.endsWith("後") ? n : -n;
+  // 月は同じ日にそろえ、その日が無い月は月末にする
+  const r = unit.includes("ヶ月") ? new Date(y, m + s, Math.min(day, new Date(y, m + s + 1, 0).getDate())) : new Date(y, m, day + s);
+  return r.getFullYear() >= 1000 && r.getFullYear() <= 9999 ? rdIso(r) : "";
+}
+// rdCalc の逆：日付を、今日から見た数と単位にする。月でちょうど戻せるなら月、戻せなければ日（どちらも rdCalc で同じ日付に戻る）
+function rdFrom(iso){
+  const a = String(iso).match(/^(\d{4})-(\d{2})-(\d{2})$/);
+  if (!a) return null;
+  const t = new Date(), k = (+a[1] - t.getFullYear()) * 12 + (+a[2] - 1 - t.getMonth());
+  if (k !== 0){ const u = k < 0 ? "ヶ月前" : "ヶ月後"; if (rdCalc(String(Math.abs(k)), u) === iso) return { n: Math.abs(k), u }; }
+  const days = Math.round((new Date(+a[1], +a[2] - 1, +a[3]) - new Date(t.getFullYear(), t.getMonth(), t.getDate())) / 864e5);
+  return { n: Math.abs(days), u: days > 0 ? "日後" : "日前" };
+}
+// 答えの中に日付を書くときの形（「判定する時点の3ヶ月前」。今日なら「判定する時点」）。Prolog の 時点からの表示/2 と同じ言い方
+function rdRel(iso){
+  const r = rdFrom(iso);
+  return !r ? String(iso) : r.n === 0 ? "判定する時点" : `判定する時点の${r.n}${r.u}`;
+}
+// 問いの行（#qline）に出す文字：日付（'2026-04-30' と date(2026,4,30) の2つの形）を、今日なら 判定する時点、ほかは画面の入力どおりの '3ヶ月前' に言い換える。
+// 表示だけで、Prolog に渡す値は変えない（2026-12-18 #170 2回目。問いの行に今日の日付が出ていた）
+function rdQ(s){
+  const p2 = x => String(x).padStart(2, "0");
+  return String(s).replace(/'(\d{4})-(\d{2})-(\d{2})'|date\((\d{4}),(\d{1,2}),(\d{1,2})\)/g, (m, y1, m1, d1, y2, m2, d2) => {
+    const r = rdFrom(y1 ? `${y1}-${m1}-${d1}` : `${y2}-${p2(m2)}-${p2(d2)}`);
+    return !r ? m : r.n === 0 ? "判定する時点" : `'${r.n}${r.u}'`;
+  });
+}
+// 既定の値の「20ヶ月前」などを、今日から数えた日付にする（日付の形・ほかの値はそのまま）。
+// 既定を暦日で持つと、開いた日によって「607日前」のような半端な数になるため（2026-12-18 #170 2回目）
+function rdDef(v){
+  const a = String(v).match(/^(\d+)(ヶ月前|日前|ヶ月後|日後)$/);
+  return a ? rdCalc(a[1], a[2]) : v;
+}
+// 判定する時点（今日）を Prolog に渡す（schema.pl の 判定する時点/1。答えの文の日付を「判定する時点の◯日後」と書くため）。ask() の頭で呼ぶ
+function rdBase(){
+  if (!pl) return;
+  const t = new Date();
+  once(`retractall(判定する時点(_)), assertz(判定する時点(date(${t.getFullYear()},${t.getMonth() + 1},${t.getDate()})))`);
+}
+for (const d of document.querySelectorAll('input[type="date"]')){
+  const box = d.closest(".input") || d, m = box !== d ? " rd-m" : "";   // 欄の形は2種類（.input の中／.slot の直下）
+  const lab = document.querySelector(`label[for="${d.id}"]`);
+  if (d.hasAttribute("data-rd-today")){   // 判定の基準日：欄ごと画面に出さず、読むたびに今日を返す（page_test が .value に書いた日付はそのまま読む）
+    d.closest(".slot").classList.add("rd-hide");
+    Object.defineProperty(d, "value", { get: () => RD_NATIVE.get.call(d) || rdIso(new Date()), set: v => RD_NATIVE.set.call(d, v) });
+    continue;
+  }
+  // 最初に見える日付の欄の直前に1回だけ、何から見た前・後かを書く（2026-12-19 #170 初見読みで「判定する時点」「◯ヶ月前」が何から見てか通じなかった）
+  if (!document.querySelector(".rd-note")){
+    const note = document.createElement("p");
+    note.className = "rd-note full-slot";
+    note.textContent = "判定する時点は、知りたいことの基準にする日です（「この日の時点でどうなっているか」「この日から見ていつ終わるか」など）。日付の欄は、その日から見て何ヶ月前・何日前か（何ヶ月後・何日後か）で入れます。今日の日付とは比べません。";
+    (d.closest(".slot") || box).before(note);
+  }
+  const base = d.dataset.rdUnit || "ヶ月前", row = document.createElement("span");
+  row.className = "rd" + m;
+  row.innerHTML = `<input class="rd-n" type="number" min="0" step="1" inputmode="numeric"><select class="rd-u" aria-label="単位">${RD_UNITS.map(u => `<option>${u}</option>`).join("")}</select>`;
+  box.before(row);
+  box.classList.add("rd-hide");
+  const n = row.querySelector(".rd-n"), u = row.querySelector(".rd-u");
+  const calc = () => {
+    RD_NATIVE.set.call(d, rdCalc(n.value, u.value));
+    d.dispatchEvent(new Event("change", { bubbles: true }));
+  };
+  n.addEventListener("input", calc);
+  u.addEventListener("change", calc);
+  Object.defineProperty(d, "value", { get: () => RD_NATIVE.get.call(d), set: v => { const r = rdFrom(v); RD_NATIVE.set.call(d, r ? v : ""); n.value = r ? r.n : ""; u.value = r ? r.u : base; } });
+  if (!lab.id) lab.id = "l-" + d.id;
+  n.setAttribute("aria-labelledby", lab.id);
+  lab.addEventListener("click", e => { e.preventDefault(); n.focus(); });
+  const sameDisabled = () => { n.disabled = u.disabled = d.disabled; };   // 今のコードは date 入力の disabled だけを切り替える
+  new MutationObserver(sameDisabled).observe(d, { attributes: true, attributeFilter: ["disabled"] });
+  sameDisabled();
+  u.value = base;
+}
+let pl = null;
+const errBuf = [];
+
+function T(x){
+  if (x && typeof x === "object" && x.$t === "t"){
+    const k = typeof x.functor === "string" ? x.functor : Object.keys(x).find(k => k !== "$t" && k !== "functor");
+    return { f: k, args: x[k][0] };
+  }
+  return x;
+}
+const atom = a => "'" + String(a).replace(/\\/g,"\\\\").replace(/'/g,"\\'") + "'";
+function once(q){ const r = pl.prolog.query(q).once(); if (r && r.error) throw new Error(r.message); return r && r.$tag === "bindings" ? r : null; }
+
+// ---------- 条文と根拠の木 ----------
+let LAW = {};
+try{ LAW = JSON.parse(document.getElementById("law").textContent); }catch(e){}
+function parseArt(a){
+  // '2条2項1号' '10条1項ただし書' '12条の2第1項' '5条1号の2' '5条1号イ' のような形。複数条が「・」で区切られることもある → 最初の条だけ見る
+  // 号の枝番は XML では Num="1_2"（5条1号の2）。正規表現は前の johokokai と akiya で同じ
+  const first = String(a).split("・")[0];
+  const m = first.match(/^(\d+)条((?:の\d+)*)(?:第?(\d+)項)?(?:第?(\d+)号((?:の\d+)*))?([イロハニホ])?/);
+  if (!m) return null;
+  return { key: m[1] + m[2].replace(/の/g, "_"), para: m[3] || null, item: m[4] ? m[4] + (m[5] || "").replace(/の/g, "_") : null, sub: m[6] || null };
+}
+function lawHTML(a){
+  const r = parseArt(a), art = r && LAW[r.key];
+  if (!art) return `<div class="lawtext"><p class="hint">この条文の原文は収録していません（${esc(a)}）。</p></div>`;
+  let ps = art.p;
+  if (r.para) ps = ps.filter(p => p.n === r.para);
+  // 号まで指定があれば、項の本文とその号だけ出す
+  if (r.item) ps = ps.filter(p => p.i.some(it => it.n === r.item));
+  const body = ps.map(p => {
+    const head = art.p.length > 1 ? `第${p.n}項　` : "";
+    const list = r.item ? p.i.filter(it => it.n === r.item) : p.i;
+    const its = list.map(it => `<p class="it">${esc(it.t)}　${esc(it.s)}${it.sub.map(x => r.sub && x.startsWith(r.sub + " ") ? `<br><span class="hit">　${esc(x)}</span>` : `<br>　${esc(x)}`).join("")}</p>`).join("");
+    return `<p>${esc(head + p.s)}</p>${its}`;
+  }).join("");
+  return `<div class="lawtext"><h4>${esc(art.t)}${esc(art.c)}</h4>${body}</div>`;
+}
+const MARK = { ok: "◯", info: "・", and: "かつ", or: "または" };
+const LEGEND = `<p class="legend">読み方：下の行が上の行の理由です。<span class="sw and"></span><b class="c-and">青い線</b>＝下の行が全部そろって、<span class="sw or"></span><b class="c-or">オレンジの線</b>＝下の行のどれか1つで、上の行になります。<span class="yk">アプリの約束事</span>＝条文ではなく、このアプリの決め事（収録範囲・仕組みのページに一覧）。</p>`;
+// 凡例は最初の木の上に1回だけ出す（legend＝false で外す。daishikko-prolog と同じ。2026-11-25 案Aで木を結論ごとにしたため）
+function treeHTML(lines, legend = true){
+  const root = [], st = [{ d: -1, c: root }];
+  for (const l of lines){
+    while (st[st.length - 1].d >= l[0]) st.pop();
+    const n = { l, c: [] }; st[st.length - 1].c.push(n); st.push({ d: l[0], c: n.c });
+  }
+  const fold = ns => ns.map(n => {
+    if (n.c.length === 1 && ["and","or"].includes(n.c[0].l[1]) && !["and","or"].includes(n.l[1])){ n.conn = n.c[0].l; n.op = n.c[0].l[1]; n.c = n.c[0].c; }
+    else if (["and","or"].includes(n.l[1])) n.op = n.l[1];
+    else if (n.c.length === 1) n.op = "and";
+    n.c = fold(n.c); return n;
+  });
+  const rows = [];
+  const walk = (ns, rails, op) => ns.forEach((n, i) => {
+    const last = i === ns.length - 1;
+    rows.push({ n, cells: rails.length ? [...rails.slice(1), { k: last ? "l" : "t", op }] : [] });
+    walk(n.c, [...rails, { k: last ? "e" : "v", op }], n.op);
+  });
+  walk(fold(root), [], null);
+  const conn = (c, n) => {
+    if (!c) return "";
+    const k = n.c.length, tsu = k < 10 ? `${k}つ` : `${k}個`, title = String(c[2]);
+    const msg = !title.startsWith("次の") ? title
+      : c[1] === "and" ? `下の${tsu}がすべて成り立つ必要がある` : `下の${tsu}のうちどれか1つが成り立てばよい`;
+    return `<span class="conn c-${c[1]}">${esc(msg)}</span>`;
+  };
+  return (legend ? LEGEND : "") + `<div class="tree-wrap"><div class="tree">` + rows.map(({ n, cells }) => {
+    const [d, k0, t, a] = n.l;
+    const k = k0;
+    return `<div class="tr">${cells.map(c => `<span class="pc r${c.k} o-${c.op || "none"}"></span>`).join("")}${cells.length ? `<span class="m"></span>` : `<span class="m ${k}">${MARK[k] ?? ""}</span>`}<span class="t ${k}${cells.length ? "" : " top"}">${esc(t)}${a === "@約束事" ? ` <span class="yk">アプリの約束事</span>` : a ? ` <button type="button" class="law" data-art="${esc(a)}">${esc(a)}</button>` : ""}${conn(n.conn, n)}</span></div>`;
+  }).join("") + `</div></div>`;
+}
+// ==== 共有ここまで ====
+
+async function boot(){
+  try{
+    pl = await SWIPL({ arguments: ["-q"], print: () => {}, printErr: s => errBuf.push(s) });
+    const files = [...document.querySelectorAll("script[type='text/prolog']")];
+    for (const f of files) pl.FS.writeFile("/" + f.dataset.name, f.textContent);
+    for (const f of files) once(`consult('/${f.dataset.name}')`);
+    const need = ["result/2", "explain/2", "heads/2", "answers/2"].filter(p => !once(`current_predicate(${p})`));
+    if (need.length) throw new Error(`Prologの読み込みが不完全です（${need.join("・")} がありません）。${errBuf.slice(-3).join(" ")}`);
+    const v = once("current_prolog_flag(version, V)").V;
+    $("status").classList.add("ready");
+    $("status").querySelector("span").textContent = `SWI-Prolog ${Math.floor(v/10000)}.${Math.floor(v/100)%100}.${v%100} が動作中`;
+    ask();
+  } catch(e){
+    $("status").classList.add("err"); $("status").querySelector("span").textContent = "エラー：" + e.message;
+    $("answer").innerHTML = `<p class="loading err">エラー：${esc(e.message)}</p>`;
+  }
+}
+
+
+// ---- 入力 → in(ページ, 値) の文字 ----
+// 欄はいつも全部出し、出し消ししない（REVIEW_RULES C5）。並びは schema.pl の ページの欄/2 の並び（build.py が埋める）。
+// 1ページの欄は、そのページの全部の問いの答えに効くものだけ（A8。2026-12-09 問いごとのページに分けた。akiya-prolog の template.html を写した）。
+// 日付の欄（DATE_IDS。kigen の請求日）だけは dateOf で date(年,月,日) か 未入力 にする（前の johokokai の dateOf のまま）。ほかは全部 select
+const PAGE = "nishukan";
+const IDS = ["kettei"];
+const DATE_IDS = [];
+function dateOf(id){
+  const m = String($(id).value).match(/^(\d{4})-(\d{2})-(\d{2})$/);
+  return m ? `date(${+m[1]},${+m[2]},${+m[3]})` : "未入力";
+}
+function buildCtx(){
+  return `in(${PAGE},[${IDS.map(id => DATE_IDS.includes(id) ? dateOf(id) : atom($(id).value)).join(",")}])`;
+}
+
+// 「？」の欄（../_shared/hole.js を build.py が差し込む。2026-12-16 #170）
+// ==== 「？」の欄（_shared/hole.js。各本の build.py が template.html の「// __HOLE_JS__」に差し込む。2026-12-16 #170） ====
+// 選ぶ欄（#slots の select）すべての先頭に「？（何なら）」を足す。数を入れる欄（input）には付けない（値が無限にあるため）。欄は出し消ししない（REVIEW_RULES C5）。
+// 「？」の欄が1つでもあれば、ask() の先頭の `if (HOLE.ask()) return;` でここが引き受け、web.pl の hole_rows/3 で
+// 「？」の欄の選択肢を全部当てた組み合わせを、結論の文ごとに一覧にする（見本は青切符の本の template.html の 259〜260・480〜490・526行）。
+// 使う側（template.html）が先に持っているもの：$・esc・atom・once・T・buildCtx()・HEAD・ask()。
+// buildCtx() は select の値を atom() で '…' に包んで入れる前提。「？」の欄は '？' として出てくるので、それを変数に置き換える。
+// どの '？' がどの欄かは、欄を1つずつ本当の値にして buildCtx() を作り直し、消えた '？' の位置で決める（本ごとに buildCtx の並びが違ってよい）。
+// 「？」にできる欄の数に上限を置きたい本は、template.html で HOLE_MAX = 2 のように先に決めておく（置かなければ上限なし）。
+// buildCtx() が select の値を atom() 以外で包む本（数字だけの値は整数で渡す など）は、template.html に同じ包み方の HOLE_TERM（値 → 項の文字）を置く（置かなければ atom）。
+const HOLE = (() => {
+  const Q = "？", QA = "'？'", STEP = 60, MORE = 120;
+  const max = typeof HOLE_MAX === "number" ? HOLE_MAX : Infinity;
+  let want = null, limit = STEP, last = null;
+  // id のある select だけ（日付の欄の「ヶ月前・日前」の単位の select（.rd-u）は id が無く、欄ではないので「？」を付けない。2026-12-16）
+  const sels = () => [...document.querySelectorAll("#slots select[id]")];
+  for (const s of sels()){
+    const v = s.value;
+    s.insertAdjacentHTML("afterbegin", `<option value="${Q}">？（何なら）</option>`);
+    s.value = v;   // 先頭に足すと選択が「？」に移るので、元の値に戻す（初期表示は今のまま）
+  }
+  const wantBox = document.createElement("div");
+  wantBox.className = "want"; wantBox.id = "want"; wantBox.hidden = true;
+  $("slots").insertAdjacentElement("afterend", wantBox);
+
+  const label = s => { const l = document.querySelector(`label[for="${s.id}"]`); return l ? l.textContent.trim() : s.id; };
+  const text = (s, v) => { const o = [...s.options].find(o => o.value === v); return o ? o.textContent : v; };
+  const at = (str, sub) => { const r = []; for (let i = str.indexOf(sub); i >= 0; i = str.indexOf(sub, i + 1)) r.push(i); return r; };
+
+  // 「？」の欄ごとに、buildCtx() の何番目の '？' かを決める
+  function order(holes, c){
+    const base = at(c, QA);
+    if (base.length !== holes.length) return null;
+    return holes.map(s => {
+      const keep = s.value; s.value = s.options[1].value;
+      const now = at(buildCtx(), QA); s.value = keep;
+      const j = base.findIndex((p, k) => now[k] !== p);
+      return j < 0 ? base.length - 1 : j;
+    });
+  }
+
+  function holeAsk(){
+    const holes = sels().filter(s => s.value === Q);
+    for (const s of sels()) s.closest(".slot")?.classList.toggle("q", s.value === Q);
+    wantBox.hidden = holes.length === 0;
+    if (!holes.length){ last = null; return false; }
+    if (holes.length > max){
+      wantBox.innerHTML = "";
+      $("answer").innerHTML = `<div class="results"><div class="vhead">${HEAD}<p class="count">「？」は${max}つまでです</p></div></div>`;
+      return true;
+    }
+    const c = buildCtx(), idx = order(holes, c);
+    if (!idx || new Set(idx).size !== idx.length){ $("answer").innerHTML = `<p class="hint">エラー：「？」の欄を Prolog への問いに置き換えられませんでした。</p>`; return true; }
+    const vars = holes.map((_, i) => "H" + (i + 1));
+    let k = 0;
+    const cq = c.replace(/'？'/g, () => vars[idx.indexOf(k++)]);
+    const term = typeof HOLE_TERM === "function" ? HOLE_TERM : atom;   // 選択肢の値を Prolog の項にする（buildCtx と同じ包み方）
+    const ds = `[${holes.map((s, i) => `${vars[i]}-[${[...s.options].slice(1).map(o => term(o.value)).join(",")}]`).join(",")}]`;
+    $("qline").textContent = `?- hole_rows(${cq}, ${ds}, Rows).`;
+    if (!pl) return true;
+    try{
+      const r = once(`hole_rows(${cq}, ${ds}, Rows)`);
+      const rows = (r && Array.isArray(r.Rows) ? r.Rows : []).map(T).map(t => t.args).map(([vs, hs]) => ({ vs: vs.map(String), key: hs.map(String).join(" ／ ") }));
+      const keys = [...new Set(rows.map(x => x.key))];
+      if (!keys.includes(want)) want = keys[0] ?? null;
+      wantBox.innerHTML = keys.length ? `<span class="hint">「？」に出すもの</span><span class="seg">${keys.map(x => `<button type="button" data-hwant="${esc(x)}" aria-pressed="${x === want}">${esc(x)}</button>`).join("")}</span>` : "";
+      const hit = rows.filter(x => x.key === want), shown = hit.slice(0, limit);
+      last = { holes, shown };
+      const what = x => holes.map((s, i) => `${esc(label(s))}：<span class="v">${esc(text(s, x.vs[i]))}</span>`).join(" ・ ");
+      $("answer").innerHTML = hit.length
+        ? `<div class="results"><div class="vhead">${HEAD}<p class="count">「${esc(want)}」になる組み合わせ：${hit.length}件（全部）</p></div>
+          <ul class="rows">${shown.map((x, i) => `<li><button type="button" class="hrow" data-hrow="${i}"><span class="what">${what(x)}</span><span class="to">→ ${esc(x.key)}</span></button></li>`).join("")}</ul>
+          ${hit.length > shown.length ? `<button type="button" class="more" id="hole-more">もっと見る</button>` : ""}</div>`
+        : `<div class="results"><div class="vhead">${HEAD}<p class="count">当てはまる組み合わせはありません</p></div></div>`;
+    } catch(e){ $("answer").innerHTML = `<p class="hint">エラー：${esc(e.message)}</p>`; }
+    return true;
+  }
+
+  // 欄を変えたら最初の60件から（template.html の change より先に登録される）
+  document.addEventListener("change", e => { if (e.target.closest("#slots")) limit = STEP; });
+  document.addEventListener("click", e => {
+    const b = e.target.closest("button"); if (!b) return;
+    if (b.dataset.hwant !== undefined){ want = b.dataset.hwant; limit = STEP; holeAsk(); }
+    else if (b.id === "hole-more"){ limit += MORE; holeAsk(); }
+    else if (b.dataset.hrow !== undefined && last){   // 行を押すと、その値を欄に入れて通常の判定を出す
+      const x = last.shown[+b.dataset.hrow];
+      last.holes.forEach((s, i) => { s.value = x.vs[i]; });
+      limit = STEP; ask();   // template.html の ask()（「？」が無くなったので通常の判定になる）
+    }
+  });
+  return { ask: holeAsk };
+})();
+// ==== 「？」の欄ここまで ====
+
+
+// ---- 判定と表示 ----
+const HEAD = `<div class="densuke-bubble"><img src="densuke_icon.svg" width="56" height="56" alt="でんすけ"><span class="bubble-label">でんすけの判定</span></div>`;
+const lawBtn = a => a === "@約束事" ? `<span class="yk">アプリの約束事</span>` : (a ? `<button type="button" class="law" data-art="${esc(a)}">${esc(a)}</button>` : "");
+const artsHTML = as => as.map(String).map(lawBtn).join(" ");
+// 断り書き（当否・号に当たるかは判定しない・金額を出さない・自治体の条例・最終日の数え方）は about.html に置く（REVIEW_RULES A1・A5。2026-11-25 案Aのまま）
+// 問いごとに、答えの節を1つずつ並べる（問いの並びは schema.pl の 問い/3 の並び）
+
+// 段(状態, 文, 条のリスト) を1段ぶんの行にする。文は短い答え（answers/2）。段の長い文は論理の木に出る
+function stepHTML(id, title, s, ans){
+  const [st, , as] = T(s).args;
+  return `<p class="sec">${esc(title)}</p><p class="step" id="${id}" data-st="${esc(st)}">${esc(ans)}。 ${artsHTML(as)}</p>`;
+}
+
+function ask(){
+  rdBase();   // 判定する時点（今日）を Prolog に渡す（答えの文の日付を相対で書くため。2026-12-18 #170）
+  if (HOLE.ask()){ $("qline").textContent = rdQ($("qline").textContent); return; }   // 「？」の欄があれば、組み合わせの一覧を出す（_shared/hole.js）。問いの行の日付は rdQ で言い換える
+  const c = buildCtx();
+  $("qline").textContent = rdQ(`?- result(${c}, R).`);   // 日付は言い換えて出す（rdQ）
+  if (!pl) return;
+  try{
+    // 木は結論1つにつき1本（結論の箱と同じ並び）。凡例は最初の木の上に1回だけ（REVIEW_RULES B5）
+    const lr = once(`explain(${c}, Lines)`);
+    const trees = lr ? lr.Lines.map(ls => ls.map(T).map(t => t.args)) : [];
+    const r = once(`result(${c}, r(Head,Steps,Arts))`);
+    if (!r){
+      $("answer").innerHTML = `<div class="verdict"><div class="vhead">${HEAD}<div class="big">判定できませんでした</div></div><p class="hint">入力を確かめてください。</p></div>`;
+      return;
+    }
+    const ar = once(`answers(${c}, L)`);
+    const ans = Object.fromEntries((ar ? ar.L : []).map(T).map(t => t.args));
+    const steps = r.Steps.map(T).map(t => t.args).filter(([id]) => ans[id] !== undefined);
+    // 答えが2つ以上なら箇条書き、1つなら1文のまま（REVIEW_RULES A7）
+    const hr = once(`heads(${c}, L)`);
+    const hs = hr ? hr.L.map(String) : [];
+    const big = hs.length > 1 ? `<ul>${hs.map(h => `<li>${esc(h)}</li>`).join("")}</ul>` : esc(r.Head);
+    $("answer").innerHTML = `<div class="verdict"><div class="vhead">${HEAD}<div class="big">${big}</div></div>
+      ${steps.map(([id, title, s], i) => stepHTML("st-" + id, `${i + 1}　${title}`, s, ans[id])).join("")}
+      <p class="sec">根拠条文</p><p class="arts" id="arts">${r.Arts.length ? artsHTML(r.Arts) : "当てはまる条文はありません。"}</p>
+      ${trees.length ? `<p class="sec">なぜそうなるか（論理の木）</p>${trees.map((ls, i) => treeHTML(ls, i === 0)).join("")}` : ""}</div>`;
+  } catch(e){ $("answer").innerHTML = `<p class="hint">エラー：${esc(e.message)}</p>`; }
+}
+
+// 例のボタンは置かない（2026-12-09 ページを問いごとに分け、欄が1〜4個になったため。前の例35個はやめた。初期表示は各欄の1つ目の選択肢、日付は空）
+
+document.addEventListener("change", e => { if (e.target.closest("#slots")) ask(); });
+document.addEventListener("click", e => {
+  const b = e.target.closest("button"); if (!b) return;
+  if (b.dataset.art && pl){
+    const host = b.closest(".tr") || b.closest("li") || b.parentElement, nx = host.nextElementSibling;
+    if (nx && nx.classList.contains("lawtext") && nx.dataset.for === b.dataset.art) nx.remove();
+    else { host.insertAdjacentHTML("afterend", lawHTML(b.dataset.art)); host.nextElementSibling.dataset.for = b.dataset.art; }
+  }
+});
+
+if (typeof SWIPL === "function") boot();
+else { $("status").classList.add("err"); $("status").querySelector("span").textContent = "Prolog（swipl-wasm）を読み込めませんでした。"; $("answer").innerHTML = `<p class="loading err">Prolog（swipl-wasm）を読み込めませんでした。ページを再読み込みしてください。</p>`; }
+</script>

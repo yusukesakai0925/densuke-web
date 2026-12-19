@@ -5,10 +5,12 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=BIZ+UDPMincho:wght@700&family=BIZ+UDPGothic:wght@400;700&family=IBM+Plex+Mono:wght@400;500&display=swap">
 <style>
-/* 見た目の方針：道路交通法版（自転車の青切符）・賃貸借版（chintai-prolog）と同じ書式感に統一（2026-11-21 10月の形から写した）。
+/* 2026-12-10 問いごとのページに分けたとき（REVIEW_RULES A8）、12/09 に分けた jikou-prolog の template.html を写した（日付の欄の形が同じため）。
+   前の版（10欄・例つきの1ページ）は agents/beaver/workspace/shakuchi_split_1210_bak/web/template.html に控えた。 */
+/* 見た目の方針：道路交通法版（自転車の青切符）・公選法版と同じ書式感に統一。
    色は 墨・青・赤 の3つ（論理の木の かつ=青／または=橙 はそのまま）。角丸なし・影なし・罫線で区切る。 */
 :root{
-  --bg:#f3f1ea; --paper:#fbfaf6; --ink:#141414; --muted:#5b5a55; --line:#141414; --hair:#cfccc2; --soft:#e7e4da;
+  --bg:#ffffff; --paper:#ffffff; --ink:#141414; --muted:#5b5b5b; --line:#141414; --hair:#cccccc; --soft:#ececec;
   --blue:#1c3f94; --red:#c4161c; --q-soft:#dfe5f3;
   --and:#1f5fb4; --or:#d0650a; --yk:#6b5a1e; --field:#fff;
   --ok:#1e7344; --ng:#c4161c;
@@ -59,9 +61,10 @@ h1 .ao{color:var(--blue);display:inline-block}
 .status.err{color:var(--red)}
 
 /* ── 入力 ── */
-.ask{display:grid;grid-template-columns:minmax(0,1fr);gap:18px}
+/* 欄の番号は小見出しをまたいで続けて振る（.slots を小見出しごとに分けたので、番号の振り直しは .ask で1回だけ） */
+.ask{display:grid;grid-template-columns:minmax(0,1fr);gap:18px;counter-reset:slot}
 .sec-h{font-size:.74rem;font-family:var(--f-mono);letter-spacing:.08em;color:var(--muted);border-bottom:1px solid var(--line);padding-bottom:4px}
-.slots{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));border-top:2px solid var(--line);border-left:2px solid var(--line);background:var(--paper);counter-reset:slot}
+.slots{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));border-top:2px solid var(--line);border-left:2px solid var(--line);background:var(--paper)}
 @media (max-width:600px){.slots{grid-template-columns:minmax(0,1fr)}}
 .slot{display:grid;grid-template-columns:minmax(0,1fr);align-content:start;min-width:0;background:var(--soft);border-right:2px solid var(--line);border-bottom:2px solid var(--line);counter-increment:slot}
 .slot label{font-size:.78rem;font-weight:700;color:var(--ink);padding:6px 10px 0;letter-spacing:.04em}
@@ -73,10 +76,13 @@ h1 .ao{color:var(--blue);display:inline-block}
 .field:hover{border-color:var(--blue)} .field:hover::after{background:var(--blue);color:#fff}
 .field:focus-within{outline:3px solid var(--blue);outline-offset:1px}
 .field select option,.field select optgroup{background:var(--paper);color:var(--ink)}
+.input{display:block;margin:4px 10px 6px;border:2px solid var(--line);background:var(--field);min-width:0}
+.input input{font:inherit;font-size:1rem;font-weight:700;line-height:1.4;color:var(--ink);background:transparent;border:0;border-radius:0;padding:7px 10px;min-width:0;width:100%}
+.input input:focus-visible{outline:none}
+.input:hover{border-color:var(--blue)}
+.input:focus-within{outline:3px solid var(--blue);outline-offset:1px}
+.slot .desc{font-size:.74rem;line-height:1.45;color:var(--muted);padding:0 10px 8px}
 .full-slot{grid-column:1 / -1}
-/* 日付の欄（.slot の直下の input と、「◯ヶ月前」の行） */
-.slot > input{font:inherit;font-size:1rem;font-weight:700;color:var(--ink);background:var(--field);border:2px solid var(--line);border-radius:0;padding:6px 8px;margin:4px 10px 6px;min-width:0}
-.slot > .rd{margin:4px 10px 6px}
 .presets{display:flex;flex-wrap:wrap}
 .presets button{font:inherit;font-size:.86rem;cursor:pointer;background:transparent;color:var(--ink);border:0;border-bottom:1px solid var(--hair);padding:7px 0;margin-right:22px;text-align:left}
 .presets button::before{content:"→ ";color:var(--blue);font-weight:700}
@@ -99,6 +105,8 @@ h1 .ao{color:var(--blue);display:inline-block}
 button.law{cursor:pointer;color:var(--blue);font:inherit;font-family:var(--f-mono);font-size:.78rem}
 button.law:hover{border-color:var(--blue)}
 .sec{margin-top:12px;font-size:.8rem;font-weight:700;letter-spacing:.06em;border-bottom:1px solid var(--line);padding-bottom:3px}
+.step.off{color:var(--muted)}
+.flow{margin:0;padding-left:1.2em}
 .arts{line-height:2}
 .tree{margin-top:6px;font-size:.88rem}
 .tree .tr{display:flex;align-items:stretch}
@@ -107,7 +115,7 @@ button.law:hover{border-color:var(--blue)}
 .tree .pc.rl::before{bottom:auto;height:.95em}
 .tree .pc.rt::after,.tree .pc.rl::after{content:"";position:absolute;left:1.35em;top:.95em;width:.5em;border-top:1.5px solid var(--muted);opacity:.6}
 .tree .m{flex:0 0 auto;font-weight:700;min-width:1.2em;text-align:right;padding-top:2px}
-.tree .m.ng,.tree .m.stay{color:var(--ng)} .tree .m.fine,.tree .m.end,.tree .m.ok{color:var(--ok)} .tree .m.renew{color:var(--blue)} .tree .m.open{color:var(--or)} .tree .m.info{color:var(--muted)}
+.tree .m.ok{color:var(--ok)} .tree .m.info{color:var(--muted)}
 .tree .t{flex:1 1 auto;min-width:10em;overflow-wrap:anywhere;padding:2px 0 3px 3px}
 .tree .t.top{font-weight:700}
 .tree-wrap{overflow-x:auto;padding-bottom:4px}
@@ -117,6 +125,8 @@ button.law:hover{border-color:var(--blue)}
 .c-and{color:var(--and)} .c-or{color:var(--or)}
 .sw{display:inline-block;width:1.4em;height:0;vertical-align:middle;margin:0 3px 0 6px}
 .sw.and{border-top:2.5px solid var(--and)} .sw.or{border-top:2.5px solid var(--or)}
+.m.and,.m.or{display:inline-block;font-size:.72rem;font-weight:700;line-height:1.5;padding:0 6px;white-space:nowrap}
+.m.and{color:var(--and);border:2px solid var(--and)} .m.or{color:var(--or);border:2px solid var(--or)}
 .tree .t.and,.tree .t.or{color:var(--muted);font-size:.84rem}
 .legend{font-size:.8rem;color:var(--muted);margin:4px 0 2px}
 .lawtext{background:var(--bg);border-top:1px solid var(--line);border-bottom:1px solid var(--line);padding:10px 12px;font-family:var(--f-law);font-size:.88rem;line-height:1.85;margin:4px 0 6px}
@@ -126,6 +136,7 @@ button.law:hover{border-color:var(--blue)}
 .lawtext .hit{background:var(--q-soft)}
 .lawtext .it{padding-left:1.2em}
 .yk{display:inline-block;font-size:.72rem;font-weight:700;line-height:1.5;padding:0 7px;white-space:nowrap;vertical-align:middle;color:var(--yk);border:1.5px dashed var(--yk)}
+.disclaimer-inline{margin-top:10px;font-size:.78rem;color:var(--muted);border-top:1px solid var(--hair);padding-top:8px;line-height:1.65}
 
 /* ── 付録（about.html 共通スタイル）── */
 .appendix{display:grid;border-top:3px solid var(--line)}
@@ -149,6 +160,10 @@ summary{cursor:pointer;font-weight:700}
 #cover-pick{margin-top:8px}
 .srcfile{margin-top:6px}
 .srcfile summary{font-weight:400;font-family:var(--f-mono);font-size:.84rem}
+.tbl{overflow-x:auto;margin-top:10px}
+table{border-collapse:collapse;font-size:.85rem;width:100%;border-top:2px solid var(--line)}
+th,td{padding:5px 8px;border-bottom:1px solid var(--hair);text-align:left;white-space:nowrap;vertical-align:top}
+th{color:var(--muted);font-weight:400;font-size:.78rem}
 textarea{width:100%;min-height:4rem;font-family:var(--f-mono);font-size:.8rem;background:var(--paper);color:var(--ink);border:1px solid var(--line);padding:8px;margin-top:8px}
 pre{font-family:var(--f-mono);font-size:.76rem;background:var(--paper);border-left:2px solid var(--line);padding:10px;overflow:auto;max-height:24rem;margin:8px 0 0;white-space:pre-wrap;word-break:break-all}
 .btn{font:inherit;font-size:.85rem;cursor:pointer;border:2px solid var(--ink);background:var(--ink);color:var(--paper);padding:4px 16px;font-weight:700;margin-top:6px}
@@ -161,7 +176,6 @@ pre{font-family:var(--f-mono);font-size:.76rem;background:var(--paper);border-le
 .mast.sub .lead{margin-top:10px}
 .backlink{font-size:.88rem;font-weight:700}
 .backlink a{text-decoration:none;border-bottom:1px solid currentColor}
-
 /* 日付の欄を「◯ヶ月前」で入れる（rd-。8本で同じ文字列） */
 .rd{display:flex;flex-wrap:wrap;align-items:center;gap:4px 6px;min-width:0}
 .rd.rd-m{margin:4px 10px 6px}
@@ -170,22 +184,52 @@ pre{font-family:var(--f-mono);font-size:.76rem;background:var(--paper);border-le
 .rd select option{background:var(--paper);color:var(--ink)}
 .rd .rd-n{flex:0 0 4.6em;width:4.6em}
 .rd .rd-u{flex:0 1 auto;width:auto}
-.rd-to{font-size:.8rem;color:var(--muted);white-space:nowrap}
 .rd-hide{display:none!important}
-.rd-other{min-width:0}
-.rd-other summary{cursor:pointer;font-size:.84rem;font-weight:400;color:var(--muted)}
-.rd-other label{display:block}
-.rd-other.rd-m > summary{padding:6px 10px}
-.rd-note{font-size:.76rem;color:var(--muted)}
-.rd-other.rd-m .rd-note{padding:0 10px 6px}
 .rd-when{font-size:.84rem;font-weight:700;color:var(--muted);margin:0 0 6px}
+.rd-note{margin:0;padding:6px 10px;font-size:.84rem;line-height:1.5;color:var(--ink);background:var(--paper);border-right:2px solid var(--line);border-bottom:2px solid var(--line)}
+/* ── 問いごとのページ（2026-12-09 REVIEW_RULES A8。chokusetsu-prolog と同じ）── */
+.mast h1.page{font-size:clamp(1.4rem,5.2vw,2.1rem);line-height:1.35;letter-spacing:0;word-break:auto-phrase;text-wrap:pretty}
+.lead .toi{border-bottom:2px solid var(--blue)}
+ul.toi-list{grid-column:1;margin:6px 0 0;padding-left:1.4em;font-weight:700;display:grid;gap:2px}
+.wrap > .backlink{margin-bottom:-22px}
+
+/* ── 問いの一覧 index.html ── */
+.pages{display:grid;border-top:3px solid var(--line)}
+.pages .pg{border-bottom:1px solid var(--line);padding:12px 0}
+.pages .pg h2{margin:0;font-size:1.05rem}
+.pages .pg ul{margin:4px 0 0;padding-left:1.4em;font-size:.9rem}
+/* ── 「？」の欄（_shared/hole.css。各本の build.py が template.html の「/* __HOLE_CSS__ *\/」に差し込む。2026-12-16 #170）──
+   見た目は青切符版（青切符の本の template.html の .slot.q・.want・.rows・.more）にそろえる（REVIEW_RULES E3）。左だけの色線は使わない（E1） */
+.slot.q{background:var(--blue)}
+.slot.q label,.slot.q label::before,.slot.q .desc{color:#fff}
+.slot.q .field{border-color:#fff}
+.slot.q .field select{color:var(--blue)}
+.slot.q .field::after{background:#fff;color:var(--blue)}
+.want{display:flex;flex-wrap:wrap;gap:10px;align-items:center;font-size:.88rem}
+.want .seg{display:inline-flex;flex-wrap:wrap;border:2px solid var(--line)}
+.want button{font:inherit;font-size:.85rem;cursor:pointer;border:0;background:transparent;color:var(--ink);padding:4px 14px;text-align:left}
+.want button + button{border-left:2px solid var(--line)}
+.want button[aria-pressed="true"]{background:var(--ink);color:var(--paper);font-weight:700}
+.results{display:grid;gap:10px;border:2px solid var(--line);background:var(--paper);padding:0 18px 18px}
+.vhead .count{font-weight:700;padding:12px 16px;display:flex;flex-wrap:wrap;align-items:center;font-size:1rem;line-height:1.4}
+.rows{list-style:none;margin:0;padding:0;display:grid}
+.rows li{border-bottom:1px solid var(--hair)}
+.rows .hrow{font:inherit;width:100%;text-align:left;cursor:pointer;border:0;background:transparent;color:var(--ink);padding:9px 0;display:grid;gap:2px}
+.rows .hrow:hover .what{text-decoration:underline}
+.rows .what{font-weight:700;min-width:0;overflow-wrap:anywhere}
+.rows .what .v{color:var(--blue)}
+.rows .to{font-size:.84rem;color:var(--muted);min-width:0;overflow-wrap:anywhere}
+.more{font:inherit;font-size:.85rem;cursor:pointer;border:2px solid var(--line);background:transparent;color:var(--ink);padding:5px 16px;justify-self:start;font-weight:700}
+
 </style>
 
 <div class="wrap about">
   <header class="mast sub">
-    <p class="backlink"><a href="./" id="back">← 判定ページに戻る</a></p>
+    <p class="backlink"><a href="index.html" id="back">← 建物の賃貸借の終わり方の問いの一覧</a></p>
     <h1>収録範囲・仕組み</h1>
     <p class="lead">「この通知で、いつ終わる？ 借地借家法を条文から引く」で、どの条文をどこまでルールにしたか、アプリが決めたこと、プログラムの中身です。</p>
+    <!-- 2026-12-10 問いごとのページに分けたとき（REVIEW_RULES A8）：戻り先を問いの一覧にし、前の判定ページの結果の下の注意書き（26条2項・142条・40条）を
+         「入力で答えが変わらない条」（Prolog の 変わらない条/2 から作る。#fixed）へ移した。条文だけで決まらなかった点（#kimaranai）は NOTES.md の同じ節と同じ並び -->
   </header>
 
   <div class="appendix">
@@ -196,14 +240,33 @@ pre{font-family:var(--f-mono);font-size:.76rem;background:var(--paper);border-le
       <p>入っていないもの：借地（土地）・取壊し予定の建物（39条）・一時使用（40条）・借賃の増減（32条）は入っていません（<a href="#cover-box">全条文の地図</a>）。消費者契約法など、ほかの法律で特約が無効になる場合（借主の予告期間が長すぎる特約など）は入っていません。判例・学説・実務の運用は入れていません（借主の予告期間の特約の読みだけは公開の解説によります。下の「判定について」）。</p>
       <p><b>判定について：</b></p>
       <ul id="hantei-notes" style="margin:0;padding-left:1.2em">
-        <li id="note-seito">正当の事由（28条）はプログラムでは判定しません。入力で「ある／ない／わからない」を選びます。あるかどうかは、裁判所が28条の事情を考慮して判断します。「わからない」を選ぶと、結論は「正当の事由があれば」「正当の事由がなければ」の2つに分けて出します。</li>
+        <li id="scope-ran">問いごとにページを分けています（5ページ。<a href="index.html">問いの一覧</a>）。誰が（貸主か借主か）と、何をしたか（期間の満了で終える通知か、解約の申入れか）でページが分かれます。正当の事由は貸主の通知・申入れにだけ、やむを得ない事情は借主の解約の申入れにだけ、解約予告の特約は解約の申入れにだけ効くので、それぞれの欄は効くページにだけ置きました。特約が効くかは、特約の中身だけで答えが決まるので、別のページにしました。</li>
+        <li id="note-seito">正当の事由（28条）はプログラムでは判定しません。「ある／ない」をあなたの考えで選びます。あるかどうかは、裁判所が28条の事情（貸主と借主が建物を必要とする事情、これまでの経過、建物の利用状況と現況、立退料の申出など）を考慮して判断します。</li>
         <li id="note-nini">借主の予告期間の特約は、民法617条1項2号（3箇月）を任意規定と読み、特約どおりにします（公開の解説 <a href="https://www.mc-law.jp/fudousan/25443/">「民法６１７条１項 任意規定である →他の期間を合意することができる」</a>）。3か月より長い特約も特約どおりです。30条は借地借家法26条〜30条の規定に反する特約だけを無効にし、借主の申入れの期間はそこに定めがないので、30条では無効になりません。</li>
-        <li id="note-ryuho">期間の定めがある賃貸借で、貸主に期間内の解約の権利を残した特約（民法618条）が、30条でいう「この節の規定に反する特約」に当たるかは、条文に書かれていません。結論は「特約が効くなら」「特約が無効なら」の2つに分けて出します。</li>
-        <li id="note-kankei">欄はいつも全部出します。正当の事由の欄は、貸主が通知・申入れをしたときだけ判定に使います。やむを得ない事情の欄は、定期建物賃貸借で借主が解約の申入れをしたときだけ判定に使います（38条7項）。ほかの組では、この2つの欄は答えを変えません。</li>
-        <li id="note-mankyo">契約の満了日は、期間の定めがないときは空のままにします。期間の定めがないのに満了日が入っている組と、期間の定めがあるのに満了日が空の組は、「この組み合わせはありません」と出します。</li>
-        <li id="note-shiyo">終わったあとも借主が使い続け、貸主が遅滞なく異議を述べなかったときは、更新したものとみなされます（26条2項。解約の申入れで終わる場合も27条2項で同じ）。このアプリは満了・終了の後のことを入力に取っていません。</li>
-        <li id="note-kyujitsu">期間の末日が日曜日・休日に当たるとき、その日に取引をしない慣習がある場合に限り翌日に満了します（民法142条）。このアプリは休日を見ていません。</li>
-        <li id="note-ichiji">一時使用のための建物の賃貸借であることが明らかな場合は、借地借家法の第3章は適用されません（40条）。このアプリは一時使用でないものとして判定しています。</li>
+        <li id="note-ryuho">期間の定めがある賃貸借で、貸主に期間内の解約の権利を残した特約（民法618条）が、30条でいう「この節の規定に反する特約」に当たるかは、条文に書かれていません。このアプリは、26条〜29条に期間内の解約の申入れを禁じる語が無いので当たらないと読み（アプリの約束事）、貸主の申入れに27条1項の6月と28条の正当の事由を当てはめます。予告期間が6月より短い部分は、27条1項に反して借主に不利なので30条で無効です。</li>
+        <li id="note-mankyo">解約の申入れのページでは、契約の満了日が空なら期間の定めがない契約として判定します。期間の満了で終える通知のページは、期間の満了があることが前提なので、満了日を必ず入れます。</li>
+      </ul>
+    </div>
+  </details>
+
+  <details class="box" id="fixed-box">
+    <summary>入力で答えが変わらない条（判定のページに置いていないもの）</summary>
+    <p class="hint" style="margin-top:6px">次の条は、どの事実を入れても答えが同じなので、判定文にしていません。条を押すと原文が出ます。</p>
+    <ul id="fixed" class="hint" style="margin:8px 0 0;padding-left:1.2em"></ul>
+  </details>
+
+  <details class="box" id="notes-box">
+    <summary>条文だけで決まらなかった点</summary>
+    <div class="scope">
+      <p><b>条文だけで決まらなかった点（7点）：</b></p>
+      <ul id="kimaranai" style="font-size:.86rem;line-height:1.75;padding-left:1.2em">
+        <li>（a）借主の解約予告の特約の予告期間と、民法617条1項2号の3箇月のどちらによるか → 617条が特約で変えられるかは条文に書いていない。公開の解説に合わせ、617条1項2号を任意規定と読んで特約の予告期間どおりにした（3か月より長い特約も同じ）</li>
+        <li>（b）期間の定めがある賃貸借で、貸主に期間内の解約の権利を残した特約（民法618条）が、30条で無効になるか → 「この節の規定に反する特約」に当たるかは条文に書いていない。26条〜29条に期間内の解約の申入れを禁じる語が無いので当たらないと読み、申入れに27条1項の6月と28条の正当の事由を当てはめる（アプリの約束事）</li>
+        <li>（c）「満了の1年前から6月前までの間」（26条1項・38条6項）のさかのぼる数え方 → 民法140条・143条は起算日から先へ数える書き方で、さかのぼる場合の定めがない。通知日から6か月を経過する日が満了日以前で、12か月を経過する日が満了日以後になる通知日と読む（アプリの約束事）</li>
+        <li>（d）書面で契約していない「定期」の、更新がない旨の定め → 38条1項は「書面によって契約をするときに限り」定められるとだけ書く。26条1項に反して借主に不利なので30条で無効と当てはめ、普通の建物賃貸借として判定する</li>
+        <li>（e）正当の事由があるか（28条） → 28条は考慮する事情を並べるだけで、あるかどうかは裁判所が判断する。欄「貸主の側に正当の事由があるか」のあなたの考えに従う</li>
+        <li>（f）期間の定めがある賃貸借は、26条1項で更新したものとみなされなければ、期間の満了で終わるか → 26条1項は更新したものとみなす場合だけを書く。みなされなければ期間の満了で終わると読む（アプリの約束事）</li>
+        <li>（g）期間の途中の解約の申入れで、留保の特約も38条7項の事情も無いとき → 条文はそのときの結論を書いていない。ページの上に挙げた問いに必ず答えるため、収録した条文の中にほかに終わらせる規定が無いので「解約の申入れでは契約は終わりません」と否定の形で答える（アプリの約束事）</li>
       </ul>
     </div>
   </details>
@@ -218,14 +281,15 @@ pre{font-family:var(--f-mono);font-size:.76rem;background:var(--paper);border-le
     <summary>アプリの約束事（法律にないもの）</summary>
     <p class="hint" style="margin-top:6px">判定のためにこのアプリが決めたことで、条文そのものではありません。プログラムでは <code>yakusoku/</code> のファイルと、ルールの中の「約束」の行に書いています。論理の木では <span class="yk">アプリの約束事</span> の印が付きます。</p>
     <ul class="hint" style="margin:8px 0 0;padding-left:1.2em">
-      <li>欄の選択肢。特約は「〈貸主／借主〉は N か月前の予告で解約できる」（N＝1・2・3・6）の形だけを扱う</li>
+      <li>欄の選択肢。特約は「〈貸主／借主〉は N か月前の予告で解約できる」（N＝1・2・3・6）の形だけを扱う。解約の申入れのページでは、申し入れた人の特約だけを選ぶ</li>
       <li>通知・申入れは日の途中にされるものとして、初日を数えない（民法140条本文）。契約期間は開始日の午前零時から始まるものとして、開始日を1日目に数える（民法140条ただし書）</li>
       <li>「満了の1年前から6月前までの間」は、通知日から6か月を経過する日が満了日以前で、12か月を経過する日が満了日以後になる通知日、と読む（さかのぼる数え方は民法に書かれていないため、前向きの数え方を使う）</li>
       <li>期間の定めがある賃貸借は、26条1項で更新したものとみなされなければ、期間の満了で終わると読む</li>
       <li>貸主の解約の申入れには、民法617条1項2号（3箇月）より借地借家法27条1項（6月）を先に当てはめる（1条：借地借家法は特別の定め）</li>
-      <li>期間の途中の解約の申入れで契約を終わらせる規定は、収録した条文の中では民法618条（留保）と38条7項だけとして扱う</li>
-      <li>正当の事由は判定しない。「わからない」なら結論も「正当の事由しだい」と出す</li>
-      <li>満了日と開始日・通知日の前後（満了日は開始日より後、通知日は開始日以後）が合わない組は「この組み合わせはありません」と出す</li>
+      <li>期間の途中の解約の申入れで契約を終わらせる規定は、収録した条文の中では民法618条（留保）と38条7項だけとして扱う。どちらにも当たらなければ「終わりません」と答える</li>
+      <li>貸主に期間内の解約の権利を残した特約は、30条でいう「この節の規定に反する特約」に当たらないと読み、申入れに27条1項の6月と28条を当てはめる</li>
+      <li>正当の事由は判定しない。「ある／ない」はあなたの考えで選ぶ</li>
+      <li>満了日と開始日・通知日の前後（満了日は開始日より後、通知・申入れの日は開始日以後）が合わない組は「この組み合わせはありません」と出す</li>
     </ul>
   </details>
 
@@ -237,10 +301,10 @@ pre{font-family:var(--f-mono);font-size:.76rem;background:var(--paper);border-le
 
   <details class="box" id="core-box">
     <summary>仕組みを見る（上級者向け）</summary>
-    <p class="hint" style="margin-top:6px">まず契約の期間の扱い（定期／期間あり／29条1項で期間の定めがないとみなす／期間の定めがない）を決め、通知の種類 × 期間の扱い × 誰が で場合を分けます。場合ごとの節が、結論と「なぜそうなるか」の木を一緒に作ります。日付は民法140条・141条・143条のとおりに数えます。</p>
+    <p class="hint" style="margin-top:6px">まず契約の期間の扱い（定期／期間あり／29条1項で期間の定めがないとみなす／期間の定めがない）を決め、通知の種類 × 期間の扱い × 誰が（どちらもページで決まる）で場合を分けます。場合ごとの節が、結論と「なぜそうなるか」の木の行を一緒に作ります。日付は民法140条・141条・143条のとおりに数えます。入力は <code>in(ページ, 欄の値のリスト)</code> の形です。</p>
     <pre id="core"></pre>
     <p class="hint" style="margin-top:10px">Prologに直接聞く（最初の30件まで）：</p>
-    <textarea id="q" spellcheck="false">judge(ctx(貸主, あり, '2026-04-01', '2028-03-31', 定期でない, 期間満了で終える通知, '2027-09-30', なし, ある, ない), R).</textarea>
+    <textarea id="q" spellcheck="false">heads(in(manki_kashi, ['2026-04-01', '2028-03-31', 定期でない, '2027-09-30', ある]), L).</textarea>
     <button type="button" class="btn" id="run">実行</button>
     <pre id="out"></pre>
   </details>
@@ -250,67 +314,138 @@ pre{font-family:var(--f-mono);font-size:.76rem;background:var(--paper);border-le
   <p class="foot">e-Gov法令検索の借地借家法（平成三年法律第九十号）と民法（明治二十九年法律第八十九号）の原文から、建物の賃貸借の終わり方に当たる規定をルールにしたものです。法律の解釈・判例・行政の運用は含みません。</p>
 </div>
 
-<script type="text/prolog" data-name="schema.pl">% schema.pl — 借地借家法Prolog（建物の賃貸借はいつ終わるか）の共通の型・日付・木の部品
+<script type="text/prolog" data-name="schema.pl">% schema.pl — 借地借家法Prolog（建物の賃貸借はいつ終わるか）の共通の型・ページ・欄・問い・日付・木の部品
 %
-% 文脈 ctx(誰が, 期間の定め, 開始日, 満了日, 定期の定め, 通知の種類, 通知日, 特約, 正当の事由, やむを得ない事情) のもとで
-%   ① その通知で建物の賃貸借が終わるか／更新したものとみなされるか、いつ終わるか（結論/3）
-%   ② 契約書の特約が効くか（特約の効力/3）
-% を判定する。どちらも、結論と一緒に「なぜそうなるか」の木を返す。
+% 2026-12-10 問いごとのページに分けた（REVIEW_RULES A8。依頼書 ../task_beaver_a8_split_1209.md。見本は chintai-prolog、
+%   日付の欄の形は jikou-prolog の 12/09 版と同じ）。
+%   1ページの欄は、そのページの問いの答えに効くものだけにする。ある問いにしか効かない欄があれば、その問いは別のページにする。
+%   前の版（ctx/10 を1ページに並べ、①その通知でいつ終わるか ②特約が効くか の2つを答えた版。2026-11-21）は
+%   agents/beaver/workspace/shakuchi_split_1210_bak/ に控えた。問い×欄の表は NOTES.md の「問い×欄の表（2026-12-10）」。
+%   前の欄から変えたもの：
+%     誰が・通知の種類 → やめた。ページの前提にした（貸主か借主か × 期間の満了で終える通知か解約の申入れか の4ページ）。
+%       正当の事由は貸主の通知・申入れにしか効かず、やむを得ない事情は借主の解約の申入れにしか効かず、
+%       特約は解約の申入れにしか効かないため。
+%     期間の定め → やめた。満了日の欄が空なら期間の定めがない（前は2つの欄が同じことを聞いていた。REVIEW_RULES C1）。
+%       期間の満了で終える通知のページは、期間の満了があることが前提なので満了日を必ず入れる。
+%     特約 → 解約の申入れのページでは、申し入れた人の特約だけを選ぶ（相手の特約は答えを変えないため）。
+%       特約が効くかは別のページ（tokuyaku）にした。答えが特約の中身だけで決まり、日付・定期の定めに効かないため。
+%     正当の事由 → わからない をやめた（ある／ない を本人の考えで選ぶ）。前は「正当の事由があれば…／なければ…」の2行を出していた。
+%     貸主に期間内の解約の権利を残した特約 → 30条の「この節の規定に反する特約」に当たらないと読む（アプリの約束事。about の（e））。
+%       前は「特約が効くなら…／無効なら…」の2行を出していた。
 %
-% 政治資金規正法Prolog（shikin-prolog）との違い：
-%   ・欄に日付がある（'2026-08-31' の形の原子）。日付は全部は並べられないので、画面の「？」探しはしない。
-%   ・違反かどうかではなく「いつ終わるか」なので、禁止（prohibited）＋ただし書（excepted）の形ではなく、
-%     場合分けの節を rules/ に条文ごとに書き、各節が結論と木を一緒に作る。
-%     節の頭の条件はたがいに重ならないように書く（どの ctx でも結論は1つ）。
+% 入力：in(ページ, 値のリスト)。値の並びは ページの欄/2 の欄の並び（画面の欄の番号）と同じ。
+%   日付は '2026-04-30' の形の原子。必ず入れる日付の欄が空なら 未入力、空けられる日付の欄（満了日か空）が空なら なし。
+%   例：in(manki_kashi, ['2026-04-01', '2028-03-31', 定期でない, '2027-09-30', ある])
 %
 % rules/*.pl が書くもの（借地借家法・民法の条文から来たものだけ）：
-%   結論(ctx(...), 結論, 木).          a_shuryo.pl
-%   特約の効力(ctx(...), 効力, 木).    b_tokuyaku.pl
-%   期間の扱い(ctx(...), 種類, 木).    a_shuryo.pl（定期／期間あり／期間なし（29条）／期間なし）
+%   期間の扱い(C, 種類, 木).    a_shuryo.pl（定期／期間あり／期間なし29（29条1項でみなす）／期間なし）
+%   終わり(C, 結論, 箱の条, 木).  a_shuryo.pl（期間の満了・解約の申入れのページ）
+%   特約の答え(C, 効力, 箱の条, 木).  b_tokuyaku.pl（tokuyaku のページ）
 %   期間を経過する日(通知日, 月数, 末日, 木).  c_kikan.pl（民法140条・141条・143条）
+%   judge(C, r(見出し, 段のリスト, 根拠条文), 木のリスト).  d_hantei.pl（問いごとの答え）
 % yakusoku/*.pl が書くもの（法律にないアプリの約束事）：
-%   選択肢(欄, 値, 説明).  特約の中身(特約, 当事者, 月数).  no_such(ctx(...), 理由, 根拠条のリスト).
+%   特約の中身(特約, 当事者, 月数).  組み合わせなし(C, 欄の名前のリスト, 理由, 根拠条のリスト).
 %
 % 結論の形（日付は '2027-03-31' の形の原子）：
-%   終わる(日)                     日 の終了をもって終わる
-%   更新とみなす(日)               日（満了日）に従前と同じ条件で更新したものとみなされ、以後は期間の定めがない（26条1項）
-%   終わらない                     この通知では終わらない
-%   対抗できない                   定期建物賃貸借の終了を借主に対抗できない（38条6項）
-%   遅れて対抗(満了日, 日)         満了日で終わるが、借主に対抗できるのは 日 の経過後（38条6項ただし書）
-%   正当の事由しだい(あれば, なければ)   28条。裁判所の判断次第
-%   特約しだい(効くなら, 無効なら)       貸主に期間内の解約の権利を残した特約が30条で無効になるか次第（30条でいう特約に当たるかは条文に書かれていない）
+%   終わる(日)                 日 の終了をもって終わる
+%   更新とみなす(日)           日（満了日）に従前と同じ条件で更新したものとみなされ、以後は期間の定めがない（26条1項）
+%   終わらない                 この通知・申入れでは終わらない
+%   対抗できない(満了日)       満了日で終わるが、その終了を借主に対抗できない（38条6項）
+%   遅れて対抗(満了日, 日)     満了日で終わるが、借主に対抗できるのは 日 の経過後（38条6項ただし書）
 %
 % 書き方のきまり：
 %   ・条番号は '26条1項' のような原子。借地借家法は番号だけ、民法は '民法617条1項2号' のように「民法」をつける
 %     （借地借家法30条と民法30条のように番号が重なるため）。
-%   ・木は t(種類, 文, 条, 子のリスト)。種類 = end（終わる）| renew（更新とみなす）| stay（終わらない）| open（決まらない）
-%     | ok（成り立つ文）| info（ありえない組み合わせ）| and（子がすべて）| or（子のどれか）。
+%   ・木は t(種類, 文, 条, 子のリスト)。種類 = ok（成り立つ文）| info（否定の答え・ありえない組み合わせ）| and | or。
+%     印（◯／・）は一番上の行だけに出す（REVIEW_RULES B1）。
 %     規定を当てはめる行は (A, A→B) ⊢ B の形：「規定：…」の行（A→B）と、条件の行（A）を and で並べる。
 %   ・アプリの約束事の行は 条 を '@約束事' にする（画面で印がつく）。
 
 :- use_module(library(lists)).
 :- use_module(library(apply)).
-:- use_module(library(aggregate)).
-:- discontiguous 結論/3, 特約の効力/3, 期間の扱い/3, no_such/3, 選択肢/3, 特約の中身/3.
-:- multifile 結論/3, 特約の効力/3, 期間の扱い/3, no_such/3, 選択肢/3, 特約の中身/3.
-:- dynamic 結論/3, 特約の効力/3, 期間の扱い/3, no_such/3, 選択肢/3, 特約の中身/3.
+:- discontiguous 期間の扱い/3, 組み合わせなし/4, 特約の中身/3.
 
-%% ---------- 欄 ----------
-ctx_kinds([誰が, 期間の定め, 開始日, 満了日, 定期の定め, 通知の種類, 通知日, 特約, 正当の事由, やむを得ない事情]).
+%% ---------- ページ（並びは index.html の並び）----------
+% ページ(id, 名前)。id を shakuchi にすると前の1ページ版（web/shakuchi.html）を上書きするので使わない（build.py で止める）
+ページ(manki_kashi,   '貸主が期間の満了で終えると通知したら、建物の賃貸借は満了で終わる？').
+ページ(manki_kari,    '借主が期間の満了で終えると通知したら、建物の賃貸借は満了で終わる？').
+ページ(kaiyaku_kashi, '貸主が解約を申し入れたら、建物の賃貸借はいつ終わる？').
+ページ(kaiyaku_kari,  '借主が解約を申し入れたら、建物の賃貸借はいつ終わる？').
+ページ(tokuyaku,      '建物の賃貸借の契約書にある解約予告の特約は、効力がある？').
 
-% 欄(C, 欄の名前, 値)
-欄(C, K, V) :- ctx_kinds(Ks), nth1(I, Ks, K), arg(I, C, V).
+% ページの欄(ページ, 欄のリスト)。どの欄も、そのページの全部の問いの答えに効く（NOTES.md の問い×欄の表）
+ページの欄(manki_kashi,   [開始日, 満了日, 定期の定め, 通知日, 正当の事由]).
+ページの欄(manki_kari,    [開始日, 満了日, 定期の定め, 通知日]).
+ページの欄(kaiyaku_kashi, [開始日, 満了日か空, 定期の定め, 申入れ日, 貸主の特約, 正当の事由]).
+ページの欄(kaiyaku_kari,  [開始日, 満了日か空, 定期の定め, 申入れ日, 借主の特約, やむを得ない事情]).
+ページの欄(tokuyaku,      [特約]).
 
-% 日付の欄は選択肢ではなく、暦にある日なら何でもよい
-日付の欄(開始日).
-日付の欄(通知日).
+% 問い(ページ, 問いのid, 問いの文)。ページの上部の説明に、この文をそのまま並べる（build.py が読む）
+問い(manki_kashi,   manki_kashi,   '契約は、期間の満了で終わるか').
+問い(manki_kari,    manki_kari,    '契約は、期間の満了で終わるか').
+問い(kaiyaku_kashi, kaiyaku_kashi, '解約の申入れで、契約はいつ終わるか').
+問い(kaiyaku_kari,  kaiyaku_kari,  '解約の申入れで、契約はいつ終わるか').
+問い(tokuyaku,      tokuyaku,      '特約は効くか').
 
-ctx(C) :-
-    ctx_kinds(Ks), length(Ks, N), functor(C, ctx, N),
-    forall(( nth1(I, Ks, K), \+ 日付の欄(K), K \== 満了日 ), ( arg(I, C, V), 選択肢(K, V, _) )),
-    欄(C, 開始日, S), 日付(S, _),
-    欄(C, 通知日, D), 日付(D, _),
-    欄(C, 満了日, E), ( E == なし -> true ; 日付(E, _) ).
+% ページの前提(ページ, 誰が, 通知の種類)：欄に置かず、ページで決まる値
+ページの前提(manki_kashi,   貸主, 期間満了で終える通知).
+ページの前提(manki_kari,    借主, 期間満了で終える通知).
+ページの前提(kaiyaku_kashi, 貸主, 解約の申入れ).
+ページの前提(kaiyaku_kari,  借主, 解約の申入れ).
+
+%% ---------- 欄の値（並びは画面の option の並び。先頭が初期表示）----------
+欄の値(定期の定め, [定期でない, '定期（書面で契約・事前に書面を交付して説明した）', '定期（書面で契約・事前の書面での説明なし）', '定期（書面で契約していない）']).
+欄の値(正当の事由, [ある, ない]).
+欄の値(やむを得ない事情, [ない, ある]).
+欄の値(貸主の特約, [なし, '貸主は1か月前の予告で解約できる', '貸主は2か月前の予告で解約できる', '貸主は3か月前の予告で解約できる', '貸主は6か月前の予告で解約できる']).
+欄の値(借主の特約, [なし, '借主は1か月前の予告で解約できる', '借主は2か月前の予告で解約できる', '借主は3か月前の予告で解約できる', '借主は6か月前の予告で解約できる']).
+欄の値(特約, ['貸主は1か月前の予告で解約できる', '貸主は2か月前の予告で解約できる', '貸主は3か月前の予告で解約できる', '貸主は6か月前の予告で解約できる',
+             '借主は1か月前の予告で解約できる', '借主は2か月前の予告で解約できる', '借主は3か月前の予告で解約できる', '借主は6か月前の予告で解約できる']).
+
+% 日付の欄。欄の型(欄, 日付)＝必ず入れる（空なら 未入力）、欄の型(欄, 日付なし可)＝期間の定めがなければ空（なし）
+欄の型(開始日, 日付).
+欄の型(満了日, 日付).
+欄の型(満了日か空, 日付なし可).
+欄の型(通知日, 日付).
+欄の型(申入れ日, 日付).
+
+%% ---------- 入力の妥当性と欄の読み出し ----------
+ctx_valid(in(P, Vs)) :-
+    atom(P), ページの欄(P, Ks), is_list(Vs),
+    length(Ks, N), length(Vs, N),
+    forall(nth1(I, Ks, K), ( nth1(I, Vs, V), 値OK(K, V) )).
+
+値OK(K, V) :- 欄の値(K, Ws), !, memberchk(V, Ws).
+値OK(K, V) :- 欄の型(K, 日付), !, ( V == 未入力 -> true ; 日付(V, _) ).
+値OK(K, V) :- 欄の型(K, 日付なし可), ( V == なし -> true ; 日付(V, _) ).
+
+% 欄(C, 欄の名前, 値)。そのページに無い欄は失敗する
+欄(in(P, Vs), K, V) :- ページの欄(P, Ks), nth1(I, Ks, K), !, nth1(I, Vs, V).
+
+% 欄の番号(C, 欄の名前, 番号)：画面の欄の番号＝ページの欄/2 の並び（web.pl の impossible_head が使う）
+欄の番号(in(P, _), K, N) :- ページの欄(P, Ks), nth1(N, Ks, K), !.
+
+% ページで呼び名が違う欄を、rules からは1つの名前で読む
+満了(C, E)   :- ( 欄(C, 満了日, E) -> true ; 欄(C, 満了日か空, E) ).
+通知した日(C, A) :- ( 欄(C, 通知日, A) -> true ; 欄(C, 申入れ日, A) ).
+% 解約の申入れのページの特約（申し入れた人の特約だけを選ぶ欄）。tokuyaku のページは 特約 の欄
+特約(C, P) :- ( 欄(C, 貸主の特約, P) -> true ; 欄(C, 借主の特約, P) -> true ; 欄(C, 特約, P) ).
+誰が(in(P, _), W) :- ページの前提(P, W, _).
+通知の種類(in(P, _), N) :- ページの前提(P, _, N).
+
+% 入力の誤り(C, 文)：必ず入れる日付が空のとき。答えを出さず、この1文だけを出す
+入力の誤り(C, W) :-
+    C = in(P, _), ページの欄(P, Ks),
+    findall(L, ( member(K, Ks), 欄の型(K, 日付), 欄(C, K, 未入力), 欄の見出し(K, L) ), Ls),
+    Ls \== [],
+    atomic_list_concat(Ls, '・', S),
+    format(atom(W), '日付を入れてください（~w）。', [S]).
+
+% 入力の誤りの文に出す欄の見出し（画面の欄の見出しと同じ語。build.py の FIELDS）
+欄の見出し(開始日, '契約の開始日').
+欄の見出し(満了日, '契約の満了日').
+欄の見出し(通知日, '通知をした日').
+欄の見出し(申入れ日, '解約の申入れをした日').
 
 %% ---------- 日付（暦の計算。期間の数え方そのものは rules/c_kikan.pl） ----------
 % '2026-08-31' ⇔ date(2026, 8, 31)
@@ -326,6 +461,26 @@ ctx(C) :-
 二桁(N, A) :- format(atom(A), '~d', [N]).
 
 % 画面に出す形：'2026-08-31' → '2026年8月31日'
+% ---- 判定する時点からの書き方（2026-12-18 #170 酒井さん「日付を現実の日付とリンクさせるのやめて」。8冊で同じ文字列）----
+% 判定する時点(date(Y, M, D))：画面が今日の日付を入れる（web/template.html の rdBase）。入っていれば、答えの文の日付を
+% 「判定する時点の3ヶ月前」「判定する時点の20日後」と書き、実の暦日を出さない（月でちょうど戻せるなら月、戻せなければ日。画面の rdFrom と同じ）。
+% 入っていないとき（test/ から直接呼んだとき）は 時点からの表示/2 が失敗し、前のとおり暦日で書く。期限の計算は変えない
+:- dynamic(判定する時点/1).
+時点からの表示(Dt, S) :-
+    判定する時点(T), Dt = date(_, _, _), !, 時点からの差(T, Dt, N, U),
+    ( N =:= 0 -> S = '判定する時点' ; format(atom(S), '判定する時点の~d~w', [N, U]) ).
+時点からの差(T, Dt, N, U) :-
+    T = date(Ty, Tm, _), Dt = date(Y, M, _), K is (Y - Ty) * 12 + M - Tm, K =\= 0,
+    時点の月ずらし(T, K, Dt), !, N is abs(K), ( K < 0 -> U = 'ヶ月前' ; U = 'ヶ月後' ).
+時点からの差(T, Dt, N, U) :-
+    時点の通し日(T, A), 時点の通し日(Dt, B), X is B - A, N is abs(X), ( X < 0 -> U = '日前' ; U = '日後' ).
+% K か月ずらした同じ日（その日が無い月は月末）
+時点の月ずらし(date(Y, M, D), K, date(Y2, M2, D2)) :-
+    I is Y * 12 + M - 1 + K, Y2 is I // 12, M2 is I mod 12 + 1,
+    J is I + 1, Y3 is J // 12, M3 is J mod 12 + 1,
+    時点の通し日(date(Y2, M2, 1), A), 時点の通し日(date(Y3, M3, 1), B), D2 is min(D, B - A).
+時点の通し日(date(Y, M, D), N) :- date_time_stamp(date(Y, M, D, 0, 0, 0, 0, -, -), St), N is round(St / 86400).
+日付の表示(A, S) :- ( 日付(A, Dt) -> true ; Dt = A ), 時点からの表示(Dt, S), !.
 日付の表示(A, S) :- 日付(A, date(Y, M, D)), !, format(atom(S), '~d年~d月~d日', [Y, M, D]).
 日付の表示(date(Y, M, D), S) :- !, format(atom(S), '~d年~d月~d日', [Y, M, D]).
 日付の表示(X, X).
@@ -357,23 +512,16 @@ ctx(C) :-
 日が前(A, B)       :- 日付(A, X), 日付(B, Y), 通日(X, NX), 通日(Y, NY), NX < NY.
 日が同じか前(A, B) :- 日付(A, X), 日付(B, Y), 通日(X, NX), 通日(Y, NY), NX =< NY.
 
-%% ---------- 特約 ----------
-% 特約がこの通知に使われるか：特約の当事者が、通知をした人と同じで、通知が解約の申入れのとき
-留保した(C) :- 欄(C, 特約, P), 特約の中身(P, Who, _), 欄(C, 誰が, Who).
-
 %% ---------- 推論の入口 ----------
-act_ctx(C) :- ctx(C), \+ no_such(C, _, _).
+act_ctx(C) :- ctx_valid(C), \+ 入力の誤り(C, _), \+ 組み合わせなし(C, _, _, _).
 
-impossible(C, Why, Arts) :- no_such(C, Why, Arts), !.
+impossible(C, Why, Arts) :- 組み合わせなし(C, _, Why, Arts), !.
 
 %% ---------- 木の部品 ----------
-% 子が2つ以上のときだけ「かつ」「または」の節をはさむ
+% 子が2つ以上のときだけ「かつ」「または」の節をはさむ（子が1つなら「かつ」の節を置かない。REVIEW_RULES B6）
 ex_and(_, [], []) :- !.
 ex_and(_, [X], [X]) :- !.
 ex_and(Title, Xs, [t(and, Title, '', Xs)]).
-ex_or(_, [], []) :- !.
-ex_or(_, [X], [X]) :- !.
-ex_or(Title, Xs, [t(or, Title, '', Xs)]).
 
 % 規定の行（A→B にあたる前提）
 規定(Art, W, t(ok, T, Art, [])) :- format(atom(T), '規定：~w', [W]).
@@ -381,41 +529,24 @@ ex_or(Title, Xs, [t(or, Title, '', Xs)]).
 文(X, t(ok, X, '', [])).
 % アプリの約束事の行
 約束(X, t(ok, X, '@約束事', [])).
-% 上の行 H（種類 K・条 Ar）を、子 Cs のすべてから導く
-導く(K, H, Ar, Cs, t(K, H, Ar, Cs1)) :- ex_and('次のすべてが成り立つ', Cs, Cs1).
+% 上の行 H（条 Ar）を、子 Cs のすべてから導く
+導く(H, Ar, Cs, t(ok, H, Ar, Cs1)) :- ex_and('次のすべてが成り立つ', Cs, Cs1).
 
-% 文の中に入れる日付・値の表示
+% 文の中に入れる日付の表示
 d(A, S) :- 日付の表示(A, S).
 </script>
-<script type="text/prolog" data-name="yakusoku_kihon.pl">% yakusoku/kihon.pl — アプリの約束事（法律にないもの）：欄の選択肢・特約の型・ありえない組み合わせ
+<script type="text/prolog" data-name="yakusoku_kihon.pl">% yakusoku/kihon.pl — アプリの約束事（法律にないもの）：特約の型・ありえない組み合わせ
 %
 % ここに書くのは、このアプリが判定のために決めた約束事。借地借家法・民法の条文そのものではない。
-%   ・欄の選択肢（どう区切るか）。日付の欄（開始日・満了日・通知日）は選択肢を持たない
 %   ・特約は「〈当事者〉は N か月前の予告で解約できる」の形だけを扱う（N = 1・2・3・6）
-%   ・ありえない組み合わせの除外（no_such/3）
+%   ・ありえない組み合わせの除外（組み合わせなし/4。ぶつかった欄の名前と根拠条つき）
 % 対象は建物の賃貸借だけ（土地の賃貸借・借地権は入れていない）。一時使用（40条）でないことを前提にする。
+% 2026-12-10 問いごとのページに分けたとき（REVIEW_RULES A8）：
+%   ・欄の選択肢は schema.pl の 欄の値/2 に移し、選択肢の説明の文は build.py の FIELDS に移した（前の 選択肢/3 はやめた）。
+%   ・誰が・期間の定め・通知の種類の欄をやめたので、前の組み合わせなし6つのうち、期間の定めと満了日のくい違い2つと、
+%     期間の定めがない契約の「期間満了で終える通知」は無くなった（満了日が空なら期間の定めがない。満了の通知のページは満了日を必ず入れる）。
 
-%% ---------- 誰が終わらせようとしているか ----------
-選択肢(誰が, 貸主, '建物の賃貸人（大家・オーナー）').
-選択肢(誰が, 借主, '建物の賃借人（入居者）').
-
-%% ---------- 期間の定め ----------
-選択肢(期間の定め, あり, '「2026年4月1日から2027年3月31日まで」のように期間を決めた契約').
-選択肢(期間の定め, なし, '期間を決めていない契約').
-
-%% ---------- 定期建物賃貸借（38条） ----------
-選択肢(定期の定め, 定期でない, '普通の建物賃貸借（更新がある）').
-選択肢(定期の定め, '定期（書面で契約・事前に書面を交付して説明した）', '「更新がない」旨を書面（電磁的記録を含む）で定め、契約の前に、更新がなく期間満了で終わることを書いた書面を交付して説明した（38条1項〜4項）').
-選択肢(定期の定め, '定期（書面で契約・事前の書面での説明なし）', '書面で「更新がない」と定めたが、契約の前に書面を交付しての説明をしていない（38条5項）').
-選択肢(定期の定め, '定期（書面で契約していない）', '「更新がない」と口頭などで決めただけで、書面（電磁的記録を含む）で契約していない（38条1項・2項）').
-
-%% ---------- 通知の種類 ----------
-選択肢(通知の種類, 解約の申入れ, '期間の途中や、期間の定めがない契約で「この契約を終わらせる」と申し入れる').
-選択肢(通知の種類, 期間満了で終える通知, '期間の満了で終わらせる通知（普通の賃貸借なら26条1項の「更新をしない旨の通知」、定期建物賃貸借なら38条6項の「期間の満了により終了する旨の通知」）').
-
-%% ---------- 特約（契約書の解約予告の条項） ----------
-選択肢(特約, なし, '解約予告の特約はない').
-選択肢(特約, P, '契約書の解約予告の条項') :- 特約の中身(P, _, _).
+%% ---------- 特約（契約書の解約予告の条項）----------
 特約の中身('貸主は1か月前の予告で解約できる', 貸主, 1).
 特約の中身('貸主は2か月前の予告で解約できる', 貸主, 2).
 特約の中身('貸主は3か月前の予告で解約できる', 貸主, 3).
@@ -425,40 +556,38 @@ d(A, S) :- 日付の表示(A, S).
 特約の中身('借主は3か月前の予告で解約できる', 借主, 3).
 特約の中身('借主は6か月前の予告で解約できる', 借主, 6).
 
-%% ---------- 正当の事由（28条）：プログラムでは判定しない ----------
-選択肢(正当の事由, ある, '裁判所が正当の事由があると認める見込み（貸主・借主が建物を必要とする事情、これまでの経過、利用状況、建物の現況、立退料の申出などを考慮する：28条）').
-選択肢(正当の事由, ない, '正当の事由があるとは認められない').
-選択肢(正当の事由, わからない, '正当の事由があるかは、裁判所が28条の事情を考慮して判断する。このアプリは判定しない').
-
-%% ---------- 38条7項の事情（定期建物賃貸借の借主の中途解約） ----------
-選択肢(やむを得ない事情, ない, '').
-選択肢(やむを得ない事情, ある, '居住用で床面積200平方メートル未満の建物で、転勤・療養・親族の介護その他のやむを得ない事情により、借主が建物を生活の本拠として使うことが難しくなった（38条7項）').
-
 %% ---------- ありえない組み合わせ ----------
-no_such(C, '期間の定めがある契約には満了日を入れる', []) :-
-    欄(C, 期間の定め, あり), 欄(C, 満了日, なし).
-no_such(C, '期間の定めがない契約には満了日がない', []) :-
-    欄(C, 期間の定め, なし), 欄(C, 満了日, E), E \== なし.
-no_such(C, '満了日は開始日より後の日にする', []) :-
-    欄(C, 期間の定め, あり), 欄(C, 開始日, S), 欄(C, 満了日, E), E \== なし, 日が同じか前(E, S).
-no_such(C, '通知日は契約の開始日以後の日にする', []) :-
-    欄(C, 開始日, S), 欄(C, 通知日, D), 日が前(D, S).
-no_such(C, '定期建物賃貸借は、期間の定めがある建物の賃貸借でしか定められない', ['38条1項']) :-
-    欄(C, 期間の定め, なし), 欄(C, 定期の定め, T), T \== 定期でない.
-no_such(C, '期間の定めがない契約には期間の満了がないので、「期間満了で終える通知」はない（解約の申入れを選ぶ）', []) :-
-    欄(C, 期間の定め, なし), 欄(C, 通知の種類, 期間満了で終える通知).
+% 組み合わせなし(C, ぶつかった欄の名前のリスト, 理由の文, 根拠条のリスト)（REVIEW_RULES C3。jikou-prolog と同じ形）
+% 根拠条は、条文が除外の理由になるものだけ書く。日付の前後だけの除外は条を付けず、欄の番号だけを出す。
+% 並びは前の no_such の並びのまま（最初に当たった1つを画面に出す）
+組み合わせなし(C, [開始日, K], '満了日は開始日より後の日にする', []) :-
+    欄(C, 開始日, S), 満了の欄(C, K, E), E \== なし, 日が同じか前(E, S).
+組み合わせなし(C, [開始日, K], '通知・申入れの日は契約の開始日以後の日にする', []) :-
+    欄(C, 開始日, S), 通知の欄(C, K, D), 日が前(D, S).
+組み合わせなし(C, [満了日か空, 定期の定め], '定期建物賃貸借は、期間の定めがある建物の賃貸借でしか定められない', ['38条1項']) :-
+    欄(C, 満了日か空, なし), 欄(C, 定期の定め, T), T \== 定期でない.
+
+% 日付が入っていないときは組み合わせなしを見ない（入力の誤りが先）
+満了の欄(C, K, E) :- member(K, [満了日, 満了日か空]), 欄(C, K, E), E \== 未入力, !.
+通知の欄(C, K, D) :- member(K, [通知日, 申入れ日]), 欄(C, K, D), D \== 未入力, !.
 </script>
-<script type="text/prolog" data-name="rules_a_shuryo.pl">% rules/a_shuryo.pl — その通知で建物の賃貸借が終わるか（借地借家法26条〜29条・38条、民法617条・618条）
+<script type="text/prolog" data-name="rules_a_shuryo.pl">% rules/a_shuryo.pl — その通知・申入れで建物の賃貸借が終わるか（借地借家法26条〜29条・38条、民法617条・618条）
 %
-%   結論(C, R, 木)：R は schema.pl の「結論の形」のどれか。
+%   終わり(C, R, 箱の条, 葉)：R は schema.pl の「結論の形」のどれか。葉は論理の木で答えの行の下に置く行（t/4 のリスト）。
 %   まず 期間の扱い（定期／期間あり／期間なし29（29条1項でみなす）／期間なし）を決め、
 %   通知の種類 × 期間の扱い × 誰が で場合を分ける。場合の頭の条件はたがいに重ならない。
+%   誰が・通知の種類はページの前提（schema.pl の ページの前提/3）。
+%   2026-12-10 問いごとのページに分けたとき（REVIEW_RULES A8）：
+%     ・前の 結論/3 は木の一番上の行まで作っていた。答えの行は d_hantei.pl で作るので、ここは結論・箱の条・葉だけを返す。
+%     ・正当の事由の「わからない」をやめたので、正当の事由しだい(…) は無くなった。
+%     ・貸主に期間内の解約の権利を残した特約は、30条の「この節の規定に反する特約」に当たらないと読む（約束事）。前の 特約しだい(…) は無くなった。
+%     ・「〜をしたのは〜」の行（入力の言い直し）は、誰が・通知の種類がページの前提になったので置かない。
 
 %% ---------- 期間の扱い ----------
-期間の扱い(C, 期間なし, t(ok, '期間の定めがない建物の賃貸借', '', [])) :-
-    欄(C, 期間の定め, なし).
+期間の扱い(C, 期間なし, t(ok, '期間の定めがない建物の賃貸借（満了日が空）', '', [])) :-
+    満了(C, なし), !.
 期間の扱い(C, 定期, t(ok, '定期建物賃貸借（契約の更新がない）', '38条1項', Cs)) :-
-    欄(C, 期間の定め, あり), 欄(C, 定期の定め, '定期（書面で契約・事前に書面を交付して説明した）'),
+    欄(C, 定期の定め, '定期（書面で契約・事前に書面を交付して説明した）'), !,
     規定('38条1項', '期間の定めがある建物の賃貸借をする場合、書面によって契約をするときに限り、30条にかかわらず、契約の更新がないこととする旨を定めることができる', R1),
     文('期間の定めがあり、更新がない旨を書面（電磁的記録を含む：38条2項）で定めた', F1),
     規定('38条3項', '貸主は、あらかじめ、更新がなく期間の満了で終了することを記載した書面を交付して説明しなければならない（電磁的方法も可：38条4項）', R3),
@@ -466,8 +595,8 @@ no_such(C, '期間の定めがない契約には期間の満了がないので�
     規定('38条1項後段', 'この場合には、29条1項（1年未満は期間の定めがないとみなす）を適用しない', R1b),
     ex_and('次のすべてが成り立つ', [R1, F1, R3, F3, R1b], Cs).
 期間の扱い(C, K, t(ok, H, Art, Cs)) :-
-    欄(C, 期間の定め, あり), 欄(C, 定期の定め, T), T \== '定期（書面で契約・事前に書面を交付して説明した）',
-    欄(C, 開始日, S), 欄(C, 満了日, E),
+    欄(C, 定期の定め, T),
+    欄(C, 開始日, S), 満了(C, E),
     期間の長さ(S, E, Len, LN),
     定期が効かない(T, VN),
     ( Len == 以上 -> K = 期間あり, H = '期間の定めがある普通の建物賃貸借', Art = '', Cs0 = [LN | VN]
@@ -489,118 +618,114 @@ no_such(C, '期間の定めがない契約には期間の満了がないので�
     文('契約の前に書面を交付しての説明をしていない', F5),
     ex_and('次のすべてが成り立つ', [R5, F5], Cs).
 
-%% ---------- 結論 ----------
-結論(C, R, T) :-
+%% ---------- 終わり ----------
+終わり(C, R, Art, Fs) :-
     act_ctx(C),
-    欄(C, 通知の種類, N), 欄(C, 誰が, W),
+    通知の種類(C, N), 誰が(C, W),
     期間の扱い(C, K, KN),
-    format(atom(WT), '~wをしたのは~w', [N, W]), 文(WT, WN),
-    場合(N, K, W, C, KN, WN, R, Cs0, Art),
-    種類(R, Kind), 結論の文(R, N, H),
-    導く(Kind, H, Art, Cs0, T).
+    場合(N, K, W, C, KN, R, Fs, Art), !.
 
 % ---- (1) 定期建物賃貸借で、期間満了で終える通知 ----
-場合(期間満了で終える通知, 定期, 借主, C, KN, WN, 終わる(E), [KN, WN, R1, F], '38条1項') :-
-    欄(C, 満了日, E),
+場合(期間満了で終える通知, 定期, 借主, C, KN, 終わる(E), [KN, R1, F], '38条1項') :-
+    満了(C, E),
     規定('38条1項', '更新がない旨を定めた建物の賃貸借は、期間の満了で終わり、更新しない', R1),
     d(E, SE),
     format(atom(X), '満了日は ~w。38条6項の通知は貸主がするもので、借主の通知は条文に求められていない', [SE]), 文(X, F).
-場合(期間満了で終える通知, 定期, 貸主, C, KN, WN, R, Cs, Art) :-
-    欄(C, 開始日, S), 欄(C, 満了日, E), 欄(C, 通知日, A),
+場合(期間満了で終える通知, 定期, 貸主, C, KN, R, Cs, Art) :-
+    欄(C, 開始日, S), 満了(C, E), 通知した日(C, A),
     期間の長さ(S, E, Len, LN),
     規定('38条6項', '期間が1年以上の定期建物賃貸借では、貸主は満了の1年前から6月前までの間（通知期間）に、期間の満了で終了する旨を借主に通知しなければ、その終了を借主に対抗できない', R6),
-    ( Len == 未満
+    (   Len == 未満
     ->  R = 終わる(E), Art = '38条1項',
-        文('期間が1年未満なので38条6項はかからず、通知がなくても期間の満了で終わる', F), Cs = [KN, WN, LN, R6, F]
+        文('期間が1年未満なので38条6項はかからず、通知がなくても期間の満了で終わる', F), Cs = [KN, LN, R6, F]
     ;   通知期間(A, E, '38条6項', Ans, PN),
-        (   Ans == 内 -> R = 終わる(E), Art = '38条6項', Cs = [KN, WN, LN, R6, PN]
+        (   Ans == 内 -> R = 終わる(E), Art = '38条6項', Cs = [KN, LN, R6, PN]
         ;   Ans == 遅い ->
             期間を経過する日(A, 6, L6, TL), R = 遅れて対抗(E, L6), Art = '38条6項ただし書',
             規定('38条6項ただし書', '通知期間の経過後に通知したときは、その通知の日から6月を経過した後は、終了を借主に対抗できる', R6b),
-            Cs = [KN, WN, LN, R6, PN, R6b, TL]
-        ;   R = 対抗できない, Art = '38条6項',
+            Cs = [KN, LN, R6, PN, R6b, TL]
+        ;   R = 対抗できない(E), Art = '38条6項',
             文('1年前より前の通知は、通知期間内の通知にも、ただし書の「通知期間の経過後」の通知にも当たらない', F),
-            Cs = [KN, WN, LN, R6, PN, F] ) ).
+            Cs = [KN, LN, R6, PN, F] ) ).
 
 % ---- (2) 期間の定めがある普通の建物賃貸借で、期間満了で終える通知（26条1項の更新をしない旨の通知） ----
-場合(期間満了で終える通知, 期間あり, W, C, KN, WN, R, Cs, Art) :-
-    欄(C, 満了日, E), 欄(C, 通知日, A),
+場合(期間満了で終える通知, 期間あり, W, C, KN, R, Cs, Art) :-
+    満了(C, E), 通知した日(C, A),
     通知期間(A, E, '26条1項', Ans, PN),
     規定('26条1項', '期間の定めがある建物の賃貸借で、当事者が満了の1年前から6月前までの間に更新をしない旨の通知をしなかったときは、従前の契約と同一の条件で更新したものとみなす。ただし、その期間は定めがないものとする', R26),
     (   Ans \== 内
     ->  R = 更新とみなす(E), Art = '26条1項',
         文('通知は「満了の1年前から6月前までの間」にされていないので、その間に通知をしなかったことになる', F),
-        Cs = [KN, WN, PN, R26, F]
+        Cs = [KN, PN, R26, F]
     ;   約束('期間の定めがある賃貸借は、26条1項で更新したものとみなされなければ、期間の満了で終わると読む', Y),
-        (   W == 借主 -> R = 終わる(E), Art = '26条1項', Cs = [KN, WN, PN, R26, Y]
+        (   W == 借主 -> R = 終わる(E), Art = '26条1項', Cs = [KN, PN, R26, Y]
         ;   規定('28条', '貸主の26条1項の通知は、正当の事由があると認められる場合でなければ、することができない', R28),
             欄(C, 正当の事由, J), 正当の事由の行(J, JN),
-            正当事由の分岐(J, 終わる(E), 更新とみなす(E), R), Art = '28条',
-            Cs = [KN, WN, PN, R26, R28, JN, Y] ) ).
+            (   J == ある -> R = 終わる(E), Art = '26条1項・28条', Cs = [KN, PN, R26, R28, JN, Y]
+            ;   R = 更新とみなす(E), Art = '26条1項・28条', Cs = [KN, PN, R26, R28, JN] ) ) ).
 
 % ---- (3) 29条1項で期間の定めがないとみなされる賃貸借で、期間満了で終える通知 ----
-場合(期間満了で終える通知, 期間なし29, _, _, KN, WN, 終わらない, [KN, WN, R26, F], '29条1項') :-
+場合(期間満了で終える通知, 期間なし29, _, _, KN, 終わらない, [KN, R26, F], '29条1項') :-
     規定('26条1項', '更新をしない旨の通知は、建物の賃貸借について期間の定めがある場合の規定', R26),
     文('期間の定めがないとみなされるので、期間の満了で終わることはない。終わらせるには解約の申入れが要る（貸主は27条1項で6月、借主は民法617条1項2号で3箇月）', F).
 
 % ---- (4) 期間の定めがない（29条1項でみなされるものを含む）賃貸借で、解約の申入れ ----
-場合(解約の申入れ, K, 貸主, C, KN, WN, R, [KN, WN, R617 | Ts], '27条1項') :-
+場合(解約の申入れ, K, 貸主, C, KN, R, [KN, R617 | Ts], Art) :-
     memberchk(K, [期間なし, 期間なし29]),
     規定('民法617条1項', '期間を定めなかったときは、各当事者は、いつでも解約の申入れをすることができる', R617),
-    貸主の申入れ(C, R, Ts).
-場合(解約の申入れ, K, 借主, C, KN, WN, R, Cs, Art) :-
+    貸主の申入れ(C, R, Art, Ts).
+場合(解約の申入れ, K, 借主, C, KN, R, Cs, Art) :-
     memberchk(K, [期間なし, 期間なし29]),
     規定('民法617条1項', '期間を定めなかったときは、各当事者は、いつでも解約の申入れをすることができる', R617),
     規定('民法617条1項2号', '建物の賃貸借は、解約の申入れの日から3箇月を経過することによって終了する', R2),
     文('借主からの解約の申入れの期間は、借地借家法に定めがない（27条1項は貸主がした申入れの規定）', F),
     借主の期間(C, R, Ts, Art),
-    append([KN, WN, R617, R2, F], Ts, Cs).
+    append([KN, R617, R2, F], Ts, Cs).
 
 % ---- (5) 期間の定めがある賃貸借（定期を含む）で、期間の途中の解約の申入れ ----
-場合(解約の申入れ, K, 借主, C, KN, WN, R, Cs, Art) :-
+場合(解約の申入れ, K, 借主, C, KN, R, Cs, Art) :-
     memberchk(K, [期間あり, 定期]),
     欄(C, やむを得ない事情, X),
     (   K == 定期, X == ある
-    ->  欄(C, 通知日, A), 期間を経過する日(A, 1, L1, T1), R = 終わる(L1), Art = '38条7項',
+    ->  通知した日(C, A), 期間を経過する日(A, 1, L1, T1), R = 終わる(L1), Art = '38条7項',
         規定('38条7項', '居住用（床面積200平方メートル未満）の定期建物賃貸借で、転勤・療養・親族の介護その他のやむを得ない事情により借主が建物を生活の本拠として使うことが困難となったときは、借主は解約の申入れができ、申入れの日から1月を経過することによって終了する', R7),
         文('やむを得ない事情：ある（入力）', F),
-        Cs = [KN, WN, R7, F, T1]
+        Cs = [KN, R7, F, T1]
     ;   留保した(C)
     ->  留保の行(C, R618, F),
         規定('民法617条1項2号', '（民法618条で準用）建物の賃貸借は、解約の申入れの日から3箇月を経過することによって終了する', R2),
-        借主の期間(C, R, Ts, _), Art = '民法618条',
-        append([KN, WN, R618, F, R2], Ts, Cs)
-    ;   R = 終わらない, Art = '民法618条', 解約できない理由(C, K, Fs), Cs = [KN, WN | Fs] ).
-場合(解約の申入れ, K, 貸主, C, KN, WN, R, Cs, Art) :-
+        借主の期間(C, R, Ts, Art0), Art = Art0,
+        append([KN, R618, F, R2], Ts, Cs)
+    ;   R = 終わらない, Art = '民法618条', 解約できない理由(C, K, Fs), Cs = [KN | Fs] ).
+場合(解約の申入れ, K, 貸主, C, KN, R, Cs, Art) :-
     memberchk(K, [期間あり, 定期]),
     (   留保した(C)
     ->  留保の行(C, R618, F),
         規定('30条', 'この節（26条〜30条）の規定に反する特約で借主に不利なものは、無効とする', R30),
-        文('貸主に期間内の解約の権利を残す特約が、30条でいう「この節の規定に反する特約」に当たるかは、条文に書かれていない', FY),
-        貸主の申入れ(C, R2, Ts),
-        結論の文(R2, 解約の申入れ, H2), format(atom(HY), '特約が効くなら：~w', [H2]),
-        導く(ok, HY, '27条1項', Ts, TY),
-        文('特約が無効なら：貸主に期間内の解約の権利はなく、期間の途中の解約の申入れでは契約は終わらない', TN),
-        R = 特約しだい(R2, 終わらない), Art = '30条',
-        Cs = [KN, WN, R618, F, R30, FY, TY, TN]
-    ;   R = 終わらない, Art = '民法618条', 解約できない理由(C, K, Fs), Cs = [KN, WN | Fs] ).
+        約束('貸主に期間内の解約の権利を残す特約は、30条でいう「この節の規定に反する特約」に当たらないと読む（26条〜29条に、期間内の解約の申入れを禁じる語は無い。申入れには27条1項と28条がかかる）', Y),
+        貸主の申入れ(C, R, Art, Ts),
+        append([KN, R618, F, R30, Y], Ts, Cs)
+    ;   R = 終わらない, Art = '民法618条', 解約できない理由(C, K, Fs), Cs = [KN | Fs] ).
 
 %% ---------- 部品 ----------
+% 特約がこの申入れに使われるか：特約の当事者が、申し入れた人と同じとき（解約の申入れのページは、申し入れた人の特約だけを選ぶ欄）
+留保した(C) :- 特約(C, P), 特約の中身(P, Who, _), 誰が(C, Who).
+
 % 貸主の解約の申入れ：27条1項（6月）＋28条（正当の事由）
-貸主の申入れ(C, R, Ts) :-
-    欄(C, 通知日, A), 期間を経過する日(A, 6, L6, TL),
+貸主の申入れ(C, R, Art, Ts) :-
+    通知した日(C, A), 期間を経過する日(A, 6, L6, TL),
     規定('1条', 'この法律は、建物の賃貸借の契約の更新、効力等に関し特別の定めをする', R1),
     約束('特別の定めがあるところは、民法より借地借家法を先に当てはめる（貸主の申入れには、民法617条1項2号の3箇月ではなく27条1項の6月）', Y),
     規定('27条1項', '貸主が解約の申入れをしたときは、建物の賃貸借は、解約の申入れの日から6月を経過することによって終了する', R27),
     短い特約の行(C, SF),
     規定('28条', '貸主の解約の申入れは、正当の事由があると認められる場合でなければ、することができない', R28),
     欄(C, 正当の事由, J), 正当の事由の行(J, JN),
-    正当事由の分岐(J, 終わる(L6), 終わらない, R),
+    ( J == ある -> R = 終わる(L6), Art = '27条1項' ; R = 終わらない, Art = '28条' ),
     append([R1, Y, R27 | SF], [TL, R28, JN], Ts).
 
 % 貸主の特約の予告期間が6月より短いときの1行（30条で無効なので6月で数える）
 短い特約の行(C, [F]) :-
-    欄(C, 特約, P), 特約の中身(P, 貸主, M), M < 6, !,
+    特約(C, P), 特約の中身(P, 貸主, M), M < 6, !,
     format(atom(X), '特約の予告期間（~dか月）は27条1項の6月より短く借主に不利なので、30条で無効。6月で数える', [M]),
     F = t(ok, X, '30条', []).
 短い特約の行(_, []).
@@ -609,8 +734,8 @@ no_such(C, '期間の定めがない契約には期間の満了がないので�
 %   617条1項2号は任意規定と読む（公開の解説 https://www.mc-law.jp/fudousan/25443/「民法６１７条１項 任意規定である →他の期間を合意することができる」。
 %   3か月より長い特約も同じ。about の「判定について」note-nini に1行。2026-11-21 LLMレビュー 例5）
 借主の期間(C, R, Ts, '民法617条1項2号') :-
-    欄(C, 通知日, A),
-    (   留保した(C), 欄(C, 特約, P), 特約の中身(P, 借主, M), M =\= 3
+    通知した日(C, A),
+    (   留保した(C), 特約(C, P), 特約の中身(P, 借主, M), M =\= 3
     ->  期間を経過する日(A, M, LM, TM), R = 終わる(LM),
         任意規定の行(M, F), Ts = [F, TM]
     ;   期間を経過する日(A, 3, L3, T3), R = 終わる(L3), Ts = [T3] ).
@@ -620,13 +745,13 @@ no_such(C, '期間の定めがない契約には期間の満了がないので�
 
 留保の行(C, R618, F) :-
     規定('民法618条', '期間を定めた場合でも、当事者の一方又は双方がその期間内に解約をする権利を留保したときは、民法617条を準用する', R618),
-    欄(C, 特約, P), 欄(C, 誰が, W),
+    特約(C, P), 誰が(C, W),
     format(atom(X), '特約「~w」は、~wが期間内に解約する権利を留保したもの', [P, W]), 文(X, F).
 
 解約できない理由(C, K, Fs) :-
     規定('民法617条1項', '期間を定めなかったときは、各当事者は、いつでも解約の申入れをすることができる', R617),
     規定('民法618条', '期間を定めた場合でも、その期間内に解約をする権利を留保したときは、民法617条を準用する', R618),
-    欄(C, 誰が, W),
+    誰が(C, W),
     format(atom(X), '期間の定めがあり、~wが期間内に解約する権利を留保した特約はない', [W]), 文(X, F),
     (   K == 定期, W == 借主
     ->  規定('38条7項', '居住用（200平方メートル未満）の定期建物賃貸借では、やむを得ない事情があれば借主は解約の申入れができる', R7),
@@ -635,103 +760,52 @@ no_such(C, '期間の定めがない契約には期間の満了がないので�
     約束('このアプリが収録した条文の中に、ほかに期間の途中の解約の申入れで契約を終わらせる規定はない（期間の満了まで続く）', Y),
     append([R617, R618, F | Ex], [Y], Fs).
 
-正当の事由の行(ある, t(ok, '正当の事由：ある（入力）', '', [])).
+正当の事由の行(ある, t(ok, '正当の事由：ある（入力。あるかどうかは、裁判所が28条の事情を考慮して判断する）', '', [])).
 正当の事由の行(ない, t(ok, '正当の事由：ない（入力）。正当の事由がなければ、貸主はこの通知・申入れをすることができない', '28条', [])).
-正当の事由の行(わからない, t(ok, '正当の事由：わからない（入力）。あるかどうかは、裁判所が28条の事情を考慮して判断する', '@約束事', [])).
-
-正当事由の分岐(ある, Y, _, Y).
-正当事由の分岐(ない, _, N, N).
-正当事由の分岐(わからない, Y, N, 正当の事由しだい(Y, N)).
-
-%% ---------- 結論の種類と文 ----------
-種類(終わる(_), end).
-種類(遅れて対抗(_, _), end).
-種類(更新とみなす(_), renew).
-種類(終わらない, stay).
-種類(対抗できない, stay).
-種類(正当の事由しだい(_, _), open).
-種類(特約しだい(_, _), open).
-
-% 結論の文(結論, 通知の種類, 文)：木の一番上の行。通知の種類は「終わらない」で何の通知・申入れかを名指しするのに使う
-%   （「この通知では」は木の一番上だけ読むと何の通知か分からない。REVIEW_RULES A6。2026-11-21 LLMレビュー 2回目）
-結論の文(終わる(D), _, S) :- d(D, SD), format(atom(S), '~w の終了をもって契約は終わる', [SD]).
-結論の文(遅れて対抗(E, D), _, S) :- d(E, SE), d(D, SD), format(atom(S), '満了日 ~w を過ぎても、~w が終わるまでは、終了を借主に対抗できない（~w の終了後は対抗できる）', [SE, SD, SD]).
-結論の文(更新とみなす(D), _, S) :- d(D, SD), format(atom(S), '~w の満了時に、従前と同じ条件で更新したものとみなされる（以後は期間の定めがない）', [SD]).
-結論の文(終わらない, K, S) :- format(atom(S), '~wでは契約は終わらない', [K]).
-結論の文(対抗できない, _, '期間の満了による終了を、借主に対抗できない（通知期間内か、その経過後にあらためて通知が要る）').
-結論の文(正当の事由しだい(Y, N), K, S) :- 結論の文(Y, K, SY), 結論の文(N, K, SN),
-    format(atom(S), '正当の事由しだい：あれば「~w」、なければ「~w」', [SY, SN]).   % 「裁判所の判断次第」は about の「判定について」へ（REVIEW_RULES A5。2026-11-21）
-結論の文(特約しだい(Y, N), K, S) :- 結論の文(Y, K, SY), 結論の文(N, K, SN),
-    format(atom(S), '特約しだい：効くなら「~w」、無効なら「~w」', [SY, SN]).   % 30条で無効になるかは木の中と about に（REVIEW_RULES A1。2026-11-21）
 </script>
-<script type="text/prolog" data-name="rules_b_tokuyaku.pl">% rules/b_tokuyaku.pl — 契約書の解約予告の特約が効くか（30条、27条1項、民法617条・618条）
+<script type="text/prolog" data-name="rules_b_tokuyaku.pl">% rules/b_tokuyaku.pl — 契約書の解約予告の特約が効くか（30条、27条1項、28条、民法617条・618条）。tokuyaku のページ
 %
-%   特約の効力(C, T, 木)：T = なし | 効く | 無効 | 決まらない（決まらないは、期間あり・定期で貸主が期間内の解約を留保した6か月の特約だけ）
+%   特約の答え(C, 効力, 箱の条, 葉)：効力 = 効く | 無効。葉は論理の木で答えの行の下に置く行（t/4 のリスト）。
 %   特約は「〈当事者〉は N か月前の予告で解約できる」の形だけ（yakusoku/kihon.pl）。
-%   効力は、誰が通知したかに関係なく示す（この通知で使う特約かどうかは、木の1行目に書く）。
+%   2026-12-10 問いごとのページに分けたとき（REVIEW_RULES A8）：
+%     ・前の 特約の効力/3 は、期間の扱い（期間あり・定期かどうか）と誰が通知したかで木を変えていたが、効くか無効かの答えは特約の中身だけで決まった
+%       （決まらない を出していた「期間の定めがある賃貸借で、貸主に期間内の解約の権利を残した6か月の特約」は、30条の特約に当たらないと読むことにした。
+%        a_shuryo.pl と同じ約束事）。そのため、このページの欄は特約だけにし、期間の定めがあるときの民法618条の行は、どの特約にも同じ形で置く。
+%     ・前の「特約はない」の答え（入力の言い直し）はやめた。このページは特約があることが前提。
 
-特約の効力(C, なし, t(fine, '解約予告の特約はない', '', [])) :-
-    act_ctx(C), 欄(C, 特約, なし).
-特約の効力(C, T, Tree) :-
-    act_ctx(C), 欄(C, 特約, P), 特約の中身(P, Who, M),
-    期間の扱い(C, K, _),
-    使うかの行(C, P, UN),
-    特約の判定(Who, M, K, T, H, Art, Cs0),
-    特約の種類(T, Kind),
-    導く(Kind, H, Art, [UN | Cs0], Tree).
-
-特約の種類(効く, fine).
-特約の種類(無効, ng).
-特約の種類(決まらない, open).
-
-使うかの行(C, P, F) :-
-    欄(C, 誰が, W), 欄(C, 通知の種類, N),
-    (   N == 解約の申入れ, 特約の中身(P, W, _)
-    ->  format(atom(X), '特約「~w」は、今回の~wの解約の申入れに使う特約', [P, W])
-    ;   format(atom(X), '特約「~w」は、今回の通知（~wの~w）には使わない。効力だけを示す', [P, W, N]) ),
-    文(X, F).
+特約の答え(C, T, Art, Fs) :-
+    act_ctx(C), 特約(C, P), 特約の中身(P, Who, M),
+    特約の判定(Who, M, T, Art, Fs), !.
 
 % ---- 貸主の特約 ----
-特約の判定(貸主, M, K, 無効, H, '30条', Cs) :-
+特約の判定(貸主, M, 無効, '30条', [R27, F, R30, R618, Y]) :-
     M < 6,
-    format(atom(H), '予告期間（~dか月）の部分は無効（貸主の解約の申入れは6月を経過して終了する）', [M]),
     規定('27条1項', '貸主が解約の申入れをしたときは、建物の賃貸借は、解約の申入れの日から6月を経過することによって終了する', R27),
     format(atom(X), '~dか月は27条1項の6月より短く、借主に不利', [M]), 文(X, F),
     規定('30条', 'この節（26条〜30条）の規定に反する特約で借主に不利なものは、無効とする', R30),
-    (   memberchk(K, [期間あり, 定期])
-    ->  文('期間の途中に貸主が解約できるとした部分まで無効になるかは、条文だけでは決まらない', F2), Ex = [F2]
-    ;   Ex = [] ),
-    append([R27, F, R30], Ex, Cs).
-特約の判定(貸主, 6, K, 効く, '効く（予告期間の6か月は27条1項の6月と同じ。特約がなくても同じ結論）', '27条1項', [R27, F, R28, F28]) :-
-    memberchk(K, [期間なし, 期間なし29]),
-    規定('27条1項', '貸主が解約の申入れをしたときは、建物の賃貸借は、解約の申入れの日から6月を経過することによって終了する', R27),
-    文('6か月は27条1項の6月と同じで、この節の規定に反しない', F),
-    規定('28条', '貸主の解約の申入れは、正当の事由があると認められる場合でなければ、することができない', R28),
-    t(ok, '特約があっても、28条の正当の事由は要る（28条に反して借主に不利な特約は30条で無効）', '30条', []) = F28.
-特約の判定(貸主, 6, K, 決まらない, '期間の途中に貸主が解約できるとした特約が効くかは、条文だけでは決まらない', '30条', [R618, R30, F]) :-
-    memberchk(K, [期間あり, 定期]),
     規定('民法618条', '期間を定めた場合でも、当事者の一方又は双方がその期間内に解約をする権利を留保したときは、民法617条を準用する', R618),
-    規定('30条', 'この節（26条〜30条）の規定に反する特約で借主に不利なものは、無効とする', R30),
-    文('貸主に期間内の解約の権利を残す特約が、30条でいう「この節の規定に反する特約」に当たるかは、条文に書かれていない', F).
+    約束('期間の定めがある賃貸借で、貸主に期間内の解約の権利を残す部分は、30条でいう「この節の規定に反する特約」に当たらないと読む。無効になるのは予告期間の部分だけで、申入れには27条1項の6月と28条がかかる', Y).
+特約の判定(貸主, 6, 効く, '27条1項', [R27, F, R28, F28, R618, Y]) :-
+    規定('27条1項', '貸主が解約の申入れをしたときは、建物の賃貸借は、解約の申入れの日から6月を経過することによって終了する', R27),
+    文('6か月は27条1項の6月と同じで、この節（26条〜30条）の規定に反しない', F),
+    規定('28条', '貸主の解約の申入れは、正当の事由があると認められる場合でなければ、することができない', R28),
+    F28 = t(ok, '特約があっても、28条の正当の事由は要る（28条に反して借主に不利な特約は30条で無効）', '30条', []),
+    規定('民法618条', '期間を定めた場合でも、当事者の一方又は双方がその期間内に解約をする権利を留保したときは、民法617条を準用する', R618),
+    約束('期間の定めがある賃貸借で、貸主に期間内の解約の権利を残す特約は、30条でいう「この節の規定に反する特約」に当たらないと読む（26条〜29条に、期間内の解約の申入れを禁じる語は無い）', Y).
 
 % ---- 借主の特約 ----
-特約の判定(借主, M, K, T, H, Art, Cs) :-
+特約の判定(借主, M, 効く, '民法617条1項2号', Cs) :-
     規定('30条', 'この節（26条〜30条）の規定に反する特約で借主に不利なものは、無効とする', R30),
-    文('借主からの解約の申入れの期間は、この節（26条〜30条）に定めがない（27条1項は貸主の申入れ）。だから30条ではこの特約は無効にならない', F30),
-    (   memberchk(K, [期間あり, 定期])
-    ->  規定('民法618条', '期間を定めた場合でも、当事者の一方又は双方がその期間内に解約をする権利を留保したときは、民法617条を準用する', R618),
-        文('この特約は、借主が期間内に解約する権利を留保したもの。期間の途中でも借主は解約の申入れができる', F618),
-        Ex = [R618, F618]
-    ;   Ex = [] ),
+    文('借主からの解約の申入れの期間は、この節（26条〜30条）に定めがない（27条1項は貸主の申入れ）。だから30条では借主の解約予告の特約は無効にならない', F30),
+    規定('民法618条', '期間を定めた場合でも、当事者の一方又は双方がその期間内に解約をする権利を留保したときは、民法617条を準用する', R618),
+    文('期間の定めがある賃貸借では、借主の解約予告の特約は、借主が期間内に解約する権利を留保したもの。期間の途中でも借主は解約の申入れができる', F618),
     規定('民法617条1項2号', '建物の賃貸借は、解約の申入れの日から3箇月を経過することによって終了する', R617),
-    T = 効く, Art = '民法617条1項2号',
     (   M =:= 3
-    ->  H = '効く（予告期間の3か月は民法617条1項2号の3箇月と同じ）', Last = []
-    ;   format(atom(H), '効く（予告期間の~dか月による）', [M]),
-        % 617条1項2号は任意規定と読む（a_shuryo.pl の 借主の期間 と同じ出典。2026-11-21 LLMレビュー 例5）
+    ->  文('予告期間の3か月は、民法617条1項2号の3箇月と同じ', L), Last = [L]
+    ;   % 民法617条1項2号は任意規定と読む（a_shuryo.pl の 借主の期間 と同じ出典。2026-11-21 LLMレビュー 例5）
         format(atom(X), '民法617条1項2号の3箇月は任意規定なので、特約で別の期間（~dか月）を定められる（解説の読み）', [M]),
         Last = [t(ok, X, '民法617条1項2号', [])] ),
-    append([R30, F30 | Ex], [R617 | Last], Cs).
+    append([R30, F30, R618, F618, R617], Last, Cs).
 </script>
 <script type="text/prolog" data-name="rules_c_kikan.pl">% rules/c_kikan.pl — 期間の計算（民法138条〜143条）
 %   「解約の申入れの日から六月を経過する」（27条）、「三箇月」（民法617条1項2号）、「一年前から六月前まで」（26条1項・38条6項）、
@@ -769,7 +843,10 @@ no_such(C, '期間の定めがない契約には期間の満了がないので�
 応当の行(K, N, E, ただし書, [R, F]) :-
     規定('民法143条2項ただし書', '最後の月に応当する日がないときは、その月の末日に満了する', R),
     K = date(Y, M, D), 月を足す(Y, M, N, Y2, M2), 日付の表示(K, SK), 日付の表示(E, SE),
-    format(atom(T), '~w の ~d か月後の月（~d年~d月）に ~d 日はない。その月の末日は ~w', [SK, N, Y2, M2, D, SE]),
+    % 2026-12-18 #170：画面（判定する時点/1 がある）では実の年月を書かない。test/ から呼んだときは前の文のまま
+    (   判定する時点(_)
+    ->  format(atom(T), '~w の ~d か月後の月に、起算日に応当する日はない。その月の末日は ~w', [SK, N, SE])
+    ;   format(atom(T), '~w の ~d か月後の月（~d年~d月）に ~d 日はない。その月の末日は ~w', [SK, N, Y2, M2, D, SE]) ),
     文(T, F).
 
 %% ---------- 契約期間の長さ（29条1項「一年未満」） ----------
@@ -802,90 +879,171 @@ no_such(C, '期間の定めがない契約には期間の満了がないので�
     append([Y0 | Ts], [FX], Cs1),
     ex_and('次のすべてが成り立つ', Cs1, Cs).
 </script>
+<script type="text/prolog" data-name="rules_d_hantei.pl">% rules/d_hantei.pl — 問いの答えをまとめ、結論の箱・根拠条文・論理の木を作る。入力で答えが変わらない条（about に出す）
+%
+%   judge(in(ページ, 値), r(見出し, 段のリスト, 根拠条文), 木のリスト)
+%     段 = 段(状態, 答えの文, 箱の条のリスト, 葉のリスト)。問いごとの段 = s(問いのid, 問いの文, 段)
+%   2026-12-10 問いごとのページに分けた（REVIEW_RULES A8。依頼書 ../task_beaver_a8_split_1209.md。形は jikou-prolog の d_hantei.pl を写した）。
+%   段は そのページの 問い/3 の並びで、問い1つにつき必ず1つ。どの問いも答えが立たなければ judge ごと失敗する（画面は「判定できませんでした」）。
+%   答えの文には、画面の上で指す先の無い指示語（その・この・同項・当該 など）を置かない（REVIEW_RULES A6）。
+%   前の版は web.pl の heads/2 が (1) 通知の結論 と (2) 特約の効力 を1ページの結論の箱に並べていた（箱の文/4・特約の箱/4）。
+
+%% ---- judge ----
+judge(C, r(Head, Steps, Arts), Trees) :-
+    act_ctx(C),
+    問いの段(C, Steps),
+    見出しの文(Steps, Ws), atomic_list_concat(Ws, '。', Head),
+    根拠条文(Steps, Arts),
+    findall(T, ( member(s(_, _, S), Steps), 段の木(S, T) ), Trees).
+
+問いの段(in(P, Vs), Steps) :-
+    findall(Q-T, 問い(P, Q, T), QTs),
+    QTs \== [],
+    maplist(問いの段1(in(P, Vs)), QTs, Steps).
+
+問いの段1(C, Q-T, s(Q, T, S)) :- 答え(Q, C, S), !.
+
+%% ---- 答え(問い, C, 段) ----
+% 期間の満了・解約の申入れの4ページ：a_shuryo.pl の 終わり/4
+答え(Q, C, 段(St, M, [A], Fs)) :-
+    memberchk(Q, [manki_kashi, manki_kari, kaiyaku_kashi, kaiyaku_kari]),
+    終わり(C, R, A, Fs), !,
+    通知の種類(C, N),
+    答えの文(R, N, St, M).
+% tokuyaku：特約は効くか（b_tokuyaku.pl の 特約の答え/4）
+答え(tokuyaku, C, 段(T, M, [A], Fs)) :-
+    特約の答え(C, T, A, Fs), !,
+    特約(C, P),
+    (   T == 効く -> format(atom(M), '特約「~w」は効きます。', [P])
+    ;   特約の中身(P, _, Mo), format(atom(M), '特約「~w」のうち、予告期間（~dか月）の部分は無効です。', [P, Mo]) ).
+
+% 答えの文(結論, 通知の種類, 状態, 文)。状態は木の印に使う（終わる・遅れて対抗＝◯、ほか＝・）
+答えの文(終わる(D), _, 終わる, M) :- d(D, SD), format(atom(M), '契約は~wの終了をもって終わります。', [SD]).
+答えの文(遅れて対抗(E, D), _, 遅れて対抗, M) :- d(E, SE), d(D, SD),
+    format(atom(M), '契約は~wの終了をもって終わりますが、終了を借主に対抗できるのは~wの終了後です。', [SE, SD]).
+答えの文(対抗できない(E), _, 対抗できない, M) :- d(E, SE),
+    format(atom(M), '契約は~wの終了をもって終わりますが、終了を借主に対抗できません。', [SE]).
+答えの文(更新とみなす(D), _, 更新とみなす, M) :- d(D, SD),
+    format(atom(M), '契約は~wの満了では終わらず、従前と同じ条件で更新したものとみなされます。', [SD]).
+答えの文(終わらない, 期間満了で終える通知, 終わらない, '契約は期間の満了では終わりません。').
+答えの文(終わらない, 解約の申入れ, 終わらない, '解約の申入れでは契約は終わりません。').
+
+%% ---- 結論の箱 ----
+% 結論の箱には答えだけを短く出す（REVIEW_RULES A1・A2・A8。入力の言い直し・条文の一般論・「判定しません」を付けない）。
+% 答えを問いの並びのまま1つずつのリストで返す（2つ以上なら画面で箇条書きにする。REVIEW_RULES A7。web.pl の heads/2 から呼ぶ）
+見出しの文(Steps, Ws) :-
+    findall(W, ( member(s(_, _, S), Steps), 答えの行(S, W) ), Ws).
+
+% 答えの文の末尾の「。」を外し、箱の条を（）で付ける
+答えの行(S, W) :-
+    S = 段(_, _, As, _),
+    答えの文(S, W0),
+    atomic_list_concat(As, '・', A), format(atom(W), '~w（~w）', [W0, A]).
+
+答えの文(段(_, M, _, _), W) :-
+    ( atom_concat(M0, '。', M) -> W = M0 ; W = M ).
+
+%% ---- 根拠条文 ----
+% 段の順に、箱の条のあとに論理の木の行の条（規定の行・期間の計算の行など）を並べ、重複は1つに。
+% 箱の条の '26条1項・28条' は2つの条に分ける（条文ボタンは1条ずつ原文を開く）
+根拠条文(Steps, Arts) :-
+    findall(A, ( member(s(_, _, 段(_, _, As, Fs)), Steps), ( member(A0, As), atomic_list_concat(Xs, '・', A0), member(A, Xs) ; 木の条(Fs, A) ) ), All),
+    list_to_set(All, Arts).
+
+木の条(Ts, A) :- member(t(_, _, A0, Cs), Ts), ( A = A0, A0 \== '', A0 \== '@約束事' ; 木の条(Cs, A) ).
+
+%% ---- 論理の木 ----
+% 問い1つにつき木1本（REVIEW_RULES B5）。一番上の行は結論の箱の文で、その下に葉を置く。
+% 印は一番上の行だけ（B1）：終わる・遅れて対抗・効く は「◯」、ほか（終わらない・更新とみなす・対抗できない・無効）は「・」
+段の木(S, t(K, W, '', Ks)) :-
+    S = 段(St, _, _, Fs),
+    答えの行(S, W),
+    ex_and('次のすべてが成り立つ', Fs, Ks),
+    ( memberchk(St, [終わる, 遅れて対抗, 効く]) -> K = ok ; K = info ).
+
+%% ---- 入力で答えが変わらない条（判定のページに置かず、about の「入力で答えが変わらない条」に出す。web.pl の fixed_all/1）----
+% 変わらない条(条, 文)。2026-12-10 ページを問いごとに分けたとき、前の画面の結論の下の注意書き（web.pl の note/2）をここと about の「判定について」へ移した
+変わらない条('26条2項', '期間の満了や解約の申入れで契約が終わった後も借主が建物の使用を続け、貸主が遅滞なく異議を述べなかったときは、契約は更新したものとみなされます（解約の申入れで終わるときも27条2項で同じ）。このアプリは、終わった後のことを入力に取っていません。').
+変わらない条('40条', '一時使用のために建物の賃貸借をしたことが明らかな場合には、借地借家法の第3章（借家）は適用されません。このアプリは、一時使用でない建物の賃貸借として判定します。').
+変わらない条('民法142条', '期間の末日が日曜日・休日などに当たるときは、その日に取引をしない慣習がある場合に限り、期間はその翌日に満了します。このアプリは休日を見ていません。').
+</script>
 <script type="text/prolog" data-name="web.pl">% web.pl — Webアプリから呼ぶための補助（表示しやすい形で返す）
-%   政治資金規正法Prolog（shikin-prolog/web.pl）と同じく、木を n(深さ, 種類, 文, 条) の行に平らにして返す。
-%   違うところ：木は rules/ の節が結論と一緒に作るので、ここでは平らにするだけ（clause を読んで木を組み立てない）。
+%   2026-12-10 入力を in(ページ, 値) にした（問いごとのページ。REVIEW_RULES A8。形は jikou-prolog の web.pl を写した）。
+%   前は ctx(10欄) を受け、段1（kekka_row・explain）と段2（tokuyaku_row・tokuyaku_explain）と注意書き（notes）を返していた。
 
-% 欄の選択肢：値-説明 のリスト（書いた順）
-choice_list(K, L) :- findall(X-D, 選択肢(K, X, D), L).
+%% ---- 判定本体 ----
+result(C, R) :- judge(C, R, _), !.
 
-% 判定の1行（段1：通知の結論）。Kind = end | renew | stay | open、Head = 結論の文、Art = 主な根拠条
-kekka_row(C, Kind, Head, Art) :- 結論(C, _, t(Kind, Head, Art, _)), !.
+%% ---- 入力の誤り（必ず入れる日付が空。画面に1文だけ出す。schema.pl の 入力の誤り/2）----
+input_error(C, W) :- ctx_valid(C), 入力の誤り(C, W), !.
 
-% 段2：特約の効力。Kind = fine | ng | open
-tokuyaku_row(C, Kind, Head) :- 特約の効力(C, _, t(Kind, Head, _, _)), !.
-
-% 結論の項そのもの（「Prologに直接聞く」とテスト用）
-judge(C, R) :- 結論(C, R, _).
-
-%% ---- 結論の箱の答え（1つずつのリスト。2つ以上なら画面で箇条書きにする）----
-% 判定だけを「〜ます（条）」で短く書く。入力の言い直し・断り書き・指示語（この・その）を入れない（REVIEW_RULES A1・A2・A6・A7。2026-11-21）。
-% 木の一番上の行（結論の文/3）は変えない。箱だけここで組み直す。特約が「なし」でなければ、特約の答えも1つ足す
+%% ---- 結論の箱の答え（問い1つにつき1行。REVIEW_RULES A7・A8）----
 heads(C, L) :-
-    結論(C, R, t(_, _, Art, _)), !,
-    欄(C, 通知の種類, N),
-    箱の文(R, N, Art, L1),
-    (   欄(C, 特約, P), P \== なし, 特約の効力(C, T, t(_, _, TA, _))
-    ->  特約の箱(T, P, TA, L2)
-    ;   L2 = [] ),
-    append(L1, L2, L).
+    judge(C, r(_, Steps, _), _), !,
+    見出しの文(Steps, L).
 
-箱の文(終わる(D), _, A, [S]) :- d(D, SD), format(atom(S), '契約は~wの終了をもって終わります（~w）', [SD, A]).
-箱の文(遅れて対抗(_, D), _, A, [S]) :- d(D, SD), format(atom(S), '終了を借主に対抗できるのは、~wの終了後です（~w）', [SD, A]).
-% 正当の事由が「ない」で貸主が満了の通知をした組（rules/a_shuryo.pl の場合(2)・主な条は28条）：更新とみなすのは26条1項なので「26条1項・28条」。
-%   木の Art は条文ボタン（1条ずつ原文を開く）に使うので28条のままにし、箱だけここで足す（2026-11-21 LLMレビュー 2回目）
-箱の文(更新とみなす(D), _, A, [S]) :- d(D, SD),
-    ( A == '28条' -> A1 = '26条1項・28条' ; A1 = A ),
-    format(atom(S), '契約は~wの満了時に、従前と同じ条件で更新したものとみなされます（~w）', [SD, A1]).
-箱の文(終わらない, N, A, [S]) :- format(atom(S), '~wでは契約は終わりません（~w）', [N, A]).
-箱の文(対抗できない, _, A, [S]) :- format(atom(S), '期間の満了による終了を、借主に対抗できません（~w）', [A]).
-% 正当の事由が「わからない」：あれば・なければの2つ。なければの方は28条（正当の事由がなければ通知・申入れができない）。
-% なければ更新とみなす組は、更新とみなすのが26条1項なので「26条1項・28条」（2026-11-21 LLMレビュー 例2）
-箱の文(正当の事由しだい(Y, No), N, A, [SY, SN]) :-
-    ( No = 更新とみなす(_) -> AN = '26条1項・28条' ; AN = '28条' ),
-    箱の文(Y, N, A, [Y1]), 箱の文(No, N, AN, [N1]),
-    format(atom(SY), '正当の事由があれば、~w', [Y1]),
-    format(atom(SN), '正当の事由がなければ、~w', [N1]).
-% 貸主に期間内の解約の権利を残した特約：効くなら27条1項、無効なら期間の途中の申入れでは終わらない（30条）。
-% 30条で無効になるかが条文に書かれていないことは、木の中と about に置く（REVIEW_RULES A1。2026-11-21 LLMレビュー）
-箱の文(特約しだい(Y, No), N, _, L) :-
-    箱の文(Y, N, '27条1項', L0),
-    findall(S, ( member(X, L0), format(atom(S), '特約が効くなら、~w', [X]) ), LY),
-    箱の文(No, N, '30条', [N1]), format(atom(SN), '特約が無効なら、~w', [N1]),
-    append(LY, [SN], L).
+%% ---- 番号つきの節に出す短い答え（問いのid-文）----
+answers(C, L) :-
+    judge(C, r(_, Steps, _), _), !,
+    findall(Id-W, ( member(s(Id, _, S), Steps), 答えの文(S, W) ), L).
 
-特約の箱(効く, P, A, [S]) :- format(atom(S), '特約「~w」は効きます（~w）', [P, A]).
-特約の箱(無効, P, A, [S]) :- 特約の中身(P, _, M), format(atom(S), '特約「~w」のうち、予告期間（~dか月）の部分は無効です（~w）', [P, M, A]).
-% 決まらない（貸主の期間内の解約の6か月特約）は、結論の箱の「特約が効くなら／無効なら」が受け持つので足さない（A1）
-特約の箱(決まらない, _, _, []).
+%% ---- 木（問い1つにつき1本。木ごとにフラット化したリストのリスト。REVIEW_RULES B5）----
+explain(C, Ls) :-
+    judge(C, _, Trees), !,
+    findall(Lines, ( member(T, Trees), ex_flat(T, 0, Lines) ), Ls).
 
-% 根拠の木（段1）
-explain(C, Lines) :-
-    (   impossible(C, W, Arts)
-    ->  ( Arts = [Ar|_] -> true ; Ar = '' ),
-        Tree = t(info, 'この組み合わせはありません', '@約束事', [t(ok, W, Ar, [])])
-    ;   結論(C, _, Tree) ), !,
-    ex_flat(Tree, 0, Lines).
+%% ---- ページの問いの数（画面の説明に挙げた問いの数と比べる。REVIEW_RULES A8 の機械チェック）----
+toi_count(P, N) :- findall(Q, 問い(P, Q, _), Qs), length(Qs, N).
 
-% 根拠の木（段2）
-tokuyaku_explain(C, Lines) :- 特約の効力(C, _, Tree), !, ex_flat(Tree, 0, Lines).
+%% ---- 入力で答えが変わらない条（about の表。条-文 のリスト）----
+fixed_all(L) :- findall(A-W, 変わらない条(A, W), L).
 
-% 木 t(種類, 文, 条, 子) を、深さつきの行に平らにする
+%% ---- ありえない組み合わせ（REVIEW_RULES C3）----
+% 結論の箱の文：「この組み合わせはありません（2と3の欄・38条1項）」。条の無い組は「この組み合わせはありません（1と2の欄）」。
+% 欄の番号は、そのページの欄の並び（schema.pl の 欄の番号/3）。最初に当たった1つを出す（impossible/3 と同じ並び。yakusoku/kihon.pl の 組み合わせなし/4）
+impossible_head(C, H) :-
+    ctx_valid(C), \+ 入力の誤り(C, _),
+    組み合わせなし(C, Ks, _, As), !,
+    findall(N, ( member(K, Ks), 欄の番号(C, K, N) ), Ns),
+    atomic_list_concat(Ns, 'と', N),
+    (   As == []
+    ->  format(atom(H), 'この組み合わせはありません（~wの欄）', [N])
+    ;   atomic_list_concat(As, '・', A),
+        format(atom(H), 'この組み合わせはありません（~wの欄・~w）', [N, A]) ).
+
+% ありえない組み合わせの木と、もとにした条
+impossible_explain(C, Lines, Arts) :-
+    ctx_valid(C), \+ 入力の誤り(C, _),
+    impossible(C, W, Arts), !,
+    ( Arts = [Ar|_] -> true ; Ar = '' ),
+    ex_flat(t(info, 'この組み合わせはありません', '@約束事', [t(ok, W, Ar, [])]), 0, Lines).
+
+%% ---- 木を平らにする：t(種類, 文, 条, 子) を、深さつきの行 n(深さ, 種類, 文, 条) にする ----
 ex_flat(t(K, X, Ar, Cs), D, [n(D, K, X, Ar) | Ls]) :-
     D1 is D + 1, ex_flat_list(Cs, D1, Ls).
 ex_flat_list([], _, []).
 ex_flat_list([C|Cs], D, Ls) :- ex_flat(C, D, L1), ex_flat_list(Cs, D, L2), append(L1, L2, Ls).
 
-% 画面の結論の下に出す注意書き（入力に取っていないこと）
-notes(C, L) :- findall(X, note(C, X), L).
+%% ---- テスト・about の直接クエリ用 ----
+judge(C, R) :- 終わり(C, R, _, _), !.
+judge(C, R) :- 特約の答え(C, R, _, _), !.
 
-note(C, '終わったあとも借主が使い続け、貸主が遅滞なく異議を述べなかったときは、更新したものとみなされる（26条2項。解約の申入れで終わる場合も27条2項で同じ）。このアプリは満了・終了の後のことを入力に取っていない。') :-
-    結論(C, R, _), 終わり方(R), 期間の扱い(C, K, _), K \== 定期.
-note(_, '期間の末日が日曜日・休日に当たるとき、その日に取引をしない慣習がある場合に限り翌日に満了する（民法142条）。このアプリは休日を見ていない。').
-note(_, '一時使用のための建物の賃貸借であることが明らかな場合は、借地借家法の第3章は適用されない（40条）。このアプリは一時使用でないものとして判定している。').
+%% ---- 「？」の欄に入る値を全部当てる（2026-12-16 #170。../_shared/hole.js から呼ぶ。全本の web.pl に同じ名前・同じ中身で置く）----
+% hole_rows(C, Ds, Rows)：C は入力で、「？」の欄だけ変数のまま。Ds は 変数-選択肢のリスト（選択肢は画面の select の値）。
+%   選択肢を member で全部当て（memberchk は使わない＝REVIEW_RULES「AI同士で決めた書き方」1）、組み合わせごとに
+%   当てた値のリスト-結論の箱の行（heads/2）を返す。答えが立たない組（数の欄が空 など）と、
+%   「この組み合わせはありません」の組（REVIEW_RULES C3）は外す。使うのは heads/2 だけなので、本ごとの judge の形によらない。
+hole_rows(C, Ds, Rows) :-
+    hole_vars(Ds, Xs),
+    findall(Xs-L, ( hole_fill(Ds), heads(C, L), \+ hole_nashi(L) ), Rows).
 
-終わり方(終わる(_)).
-終わり方(正当の事由しだい(_, _)).
+hole_vars([], []).
+hole_vars([X-_|Ds], [X|Xs]) :- hole_vars(Ds, Xs).
+
+hole_fill([]).
+hole_fill([X-Ws|Ds]) :- member(X, Ws), hole_fill(Ds).
+
+hole_nashi(L) :- member(H, L), sub_atom(H, 0, _, _, 'この組み合わせはありません'), !.
 </script>
 <script type="application/json" id="law">{"1":{"t":"第一条","c":"（趣旨）","p":[{"n":"1","s":"この法律は、建物の所有を目的とする地上権及び土地の賃借権の存続期間、効力等並びに建物の賃貸借の契約の更新、効力等に関し特別の定めをするとともに、借地条件の変更等の裁判手続に関し必要な事項を定めるものとする。","i":[]}]},"26":{"t":"第二十六条","c":"（建物賃貸借契約の更新等）","p":[{"n":"1","s":"建物の賃貸借について期間の定めがある場合において、当事者が期間の満了の一年前から六月前までの間に相手方に対して更新をしない旨の通知又は条件を変更しなければ更新をしない旨の通知をしなかったときは、従前の契約と同一の条件で契約を更新したものとみなす。ただし、その期間は、定めがないものとする。","i":[]},{"n":"2","s":"前項の通知をした場合であっても、建物の賃貸借の期間が満了した後建物の賃借人が使用を継続する場合において、建物の賃貸人が遅滞なく異議を述べなかったときも、同項と同様とする。","i":[]},{"n":"3","s":"建物の転貸借がされている場合においては、建物の転借人がする建物の使用の継続を建物の賃借人がする建物の使用の継続とみなして、建物の賃借人と賃貸人との間について前項の規定を適用する。","i":[]}]},"27":{"t":"第二十七条","c":"（解約による建物賃貸借の終了）","p":[{"n":"1","s":"建物の賃貸人が賃貸借の解約の申入れをした場合においては、建物の賃貸借は、解約の申入れの日から六月を経過することによって終了する。","i":[]},{"n":"2","s":"前条第二項及び第三項の規定は、建物の賃貸借が解約の申入れによって終了した場合に準用する。","i":[]}]},"28":{"t":"第二十八条","c":"（建物賃貸借契約の更新拒絶等の要件）","p":[{"n":"1","s":"建物の賃貸人による第二十六条第一項の通知又は建物の賃貸借の解約の申入れは、建物の賃貸人及び賃借人（転借人を含む。以下この条において同じ。）が建物の使用を必要とする事情のほか、建物の賃貸借に関する従前の経過、建物の利用状況及び建物の現況並びに建物の賃貸人が建物の明渡しの条件として又は建物の明渡しと引換えに建物の賃借人に対して財産上の給付をする旨の申出をした場合におけるその申出を考慮して、正当の事由があると認められる場合でなければ、することができない。","i":[]}]},"29":{"t":"第二十九条","c":"（建物賃貸借の期間）","p":[{"n":"1","s":"期間を一年未満とする建物の賃貸借は、期間の定めがない建物の賃貸借とみなす。","i":[]},{"n":"2","s":"民法（明治二十九年法律第八十九号）第六百四条の規定は、建物の賃貸借については、適用しない。","i":[]}]},"30":{"t":"第三十条","c":"（強行規定）","p":[{"n":"1","s":"この節の規定に反する特約で建物の賃借人に不利なものは、無効とする。","i":[]}]},"38":{"t":"第三十八条","c":"（定期建物賃貸借）","p":[{"n":"1","s":"期間の定めがある建物の賃貸借をする場合においては、公正証書による等書面によって契約をするときに限り、第三十条の規定にかかわらず、契約の更新がないこととする旨を定めることができる。この場合には、第二十九条第一項の規定を適用しない。","i":[]},{"n":"2","s":"前項の規定による建物の賃貸借の契約がその内容を記録した電磁的記録によってされたときは、その契約は、書面によってされたものとみなして、同項の規定を適用する。","i":[]},{"n":"3","s":"第一項の規定による建物の賃貸借をしようとするときは、建物の賃貸人は、あらかじめ、建物の賃借人に対し、同項の規定による建物の賃貸借は契約の更新がなく、期間の満了により当該建物の賃貸借は終了することについて、その旨を記載した書面を交付して説明しなければならない。","i":[]},{"n":"4","s":"建物の賃貸人は、前項の規定による書面の交付に代えて、政令で定めるところにより、建物の賃借人の承諾を得て、当該書面に記載すべき事項を電磁的方法（電子情報処理組織を使用する方法その他の情報通信の技術を利用する方法であって法務省令で定めるものをいう。）により提供することができる。この場合において、当該建物の賃貸人は、当該書面を交付したものとみなす。","i":[]},{"n":"5","s":"建物の賃貸人が第三項の規定による説明をしなかったときは、契約の更新がないこととする旨の定めは、無効とする。","i":[]},{"n":"6","s":"第一項の規定による建物の賃貸借において、期間が一年以上である場合には、建物の賃貸人は、期間の満了の一年前から六月前までの間（以下この項において「通知期間」という。）に建物の賃借人に対し期間の満了により建物の賃貸借が終了する旨の通知をしなければ、その終了を建物の賃借人に対抗することができない。ただし、建物の賃貸人が通知期間の経過後建物の賃借人に対しその旨の通知をした場合においては、その通知の日から六月を経過した後は、この限りでない。","i":[]},{"n":"7","s":"第一項の規定による居住の用に供する建物の賃貸借（床面積（建物の一部分を賃貸借の目的とする場合にあっては、当該一部分の床面積）が二百平方メートル未満の建物に係るものに限る。）において、転勤、療養、親族の介護その他のやむを得ない事情により、建物の賃借人が建物を自己の生活の本拠として使用することが困難となったときは、建物の賃借人は、建物の賃貸借の解約の申入れをすることができる。この場合においては、建物の賃貸借は、解約の申入れの日から一月を経過することによって終了する。","i":[]},{"n":"8","s":"前二項の規定に反する特約で建物の賃借人に不利なものは、無効とする。","i":[]},{"n":"9","s":"第三十二条の規定は、第一項の規定による建物の賃貸借において、借賃の改定に係る特約がある場合には、適用しない。","i":[]}]},"40":{"t":"第四十条","c":"（一時使用目的の建物の賃貸借）","p":[{"n":"1","s":"この章の規定は、一時使用のために建物の賃貸借をしたことが明らかな場合には、適用しない。","i":[]}]},"m140":{"t":"民法第百四十条","c":"","p":[{"n":"1","s":"日、週、月又は年によって期間を定めたときは、期間の初日は、算入しない。ただし、その期間が午前零時から始まるときは、この限りでない。","i":[]}]},"m141":{"t":"民法第百四十一条","c":"（期間の満了）","p":[{"n":"1","s":"前条の場合には、期間は、その末日の終了をもって満了する。","i":[]}]},"m142":{"t":"民法第百四十二条","c":"","p":[{"n":"1","s":"期間の末日が日曜日、国民の祝日に関する法律（昭和二十三年法律第百七十八号）に規定する休日その他の休日に当たるときは、その日に取引をしない慣習がある場合に限り、期間は、その翌日に満了する。","i":[]}]},"m143":{"t":"民法第百四十三条","c":"（暦による期間の計算）","p":[{"n":"1","s":"週、月又は年によって期間を定めたときは、その期間は、暦に従って計算する。","i":[]},{"n":"2","s":"週、月又は年の初めから期間を起算しないときは、その期間は、最後の週、月又は年においてその起算日に応当する日の前日に満了する。ただし、月又は年によって期間を定めた場合において、最後の月に応当する日がないときは、その月の末日に満了する。","i":[]}]},"m617":{"t":"民法第六百十七条","c":"（期間の定めのない賃貸借の解約の申入れ）","p":[{"n":"1","s":"当事者が賃貸借の期間を定めなかったときは、各当事者は、いつでも解約の申入れをすることができる。この場合においては、次の各号に掲げる賃貸借は、解約の申入れの日からそれぞれ当該各号に定める期間を経過することによって終了する。","i":[{"n":"1","t":"一","s":"土地の賃貸借　一年","sub":[]},{"n":"2","t":"二","s":"建物の賃貸借　三箇月","sub":[]},{"n":"3","t":"三","s":"動産及び貸席の賃貸借　一日","sub":[]}]},{"n":"2","s":"収穫の季節がある土地の賃貸借については、その季節の後次の耕作に着手する前に、解約の申入れをしなければならない。","i":[]}]},"m618":{"t":"民法第六百十八条","c":"（期間の定めのある賃貸借の解約をする権利の留保）","p":[{"n":"1","s":"当事者が賃貸借の期間を定めた場合であっても、その一方又は双方がその期間内に解約をする権利を留保したときは、前条の規定を準用する。","i":[]}]}}</script>
 <script type="application/json" id="cover-data">[{"t":"第一章　総則","a":[{"k":"1","t":"第一条","c":"（趣旨）","u":1},{"k":"2","t":"第二条","c":"（定義）","u":0}]},{"t":"第二章　借地","a":[{"k":"3","t":"第三条","c":"（借地権の存続期間）","u":0},{"k":"4","t":"第四条","c":"（借地権の更新後の期間）","u":0},{"k":"5","t":"第五条","c":"（借地契約の更新請求等）","u":0},{"k":"6","t":"第六条","c":"（借地契約の更新拒絶の要件）","u":0},{"k":"7","t":"第七条","c":"（建物の再築による借地権の期間の延長）","u":0},{"k":"8","t":"第八条","c":"（借地契約の更新後の建物の滅失による解約等）","u":0},{"k":"9","t":"第九条","c":"（強行規定）","u":0},{"k":"10","t":"第十条","c":"（借地権の対抗力）","u":0},{"k":"11","t":"第十一条","c":"（地代等増減請求権）","u":0},{"k":"12","t":"第十二条","c":"（借地権設定者の先取特権）","u":0},{"k":"13","t":"第十三条","c":"（建物買取請求権）","u":0},{"k":"14","t":"第十四条","c":"（第三者の建物買取請求権）","u":0},{"k":"15","t":"第十五条","c":"（自己借地権）","u":0},{"k":"16","t":"第十六条","c":"（強行規定）","u":0},{"k":"17","t":"第十七条","c":"（借地条件の変更及び増改築の許可）","u":0},{"k":"18","t":"第十八条","c":"（借地契約の更新後の建物の再築の許可）","u":0},{"k":"19","t":"第十九条","c":"（土地の賃借権の譲渡又は転貸の許可）","u":0},{"k":"20","t":"第二十条","c":"（建物競売等の場合における土地の賃借権の譲渡の許可）","u":0},{"k":"21","t":"第二十一条","c":"（強行規定）","u":0},{"k":"22","t":"第二十二条","c":"（定期借地権）","u":0},{"k":"23","t":"第二十三条","c":"（事業用定期借地権等）","u":0},{"k":"24","t":"第二十四条","c":"（建物譲渡特約付借地権）","u":0},{"k":"25","t":"第二十五条","c":"（一時使用目的の借地権）","u":0}]},{"t":"第三章　借家","a":[{"k":"26","t":"第二十六条","c":"（建物賃貸借契約の更新等）","u":1},{"k":"27","t":"第二十七条","c":"（解約による建物賃貸借の終了）","u":1},{"k":"28","t":"第二十八条","c":"（建物賃貸借契約の更新拒絶等の要件）","u":1},{"k":"29","t":"第二十九条","c":"（建物賃貸借の期間）","u":1},{"k":"30","t":"第三十条","c":"（強行規定）","u":1},{"k":"31","t":"第三十一条","c":"（建物賃貸借の対抗力）","u":0},{"k":"32","t":"第三十二条","c":"（借賃増減請求権）","u":0},{"k":"33","t":"第三十三条","c":"（造作買取請求権）","u":0},{"k":"34","t":"第三十四条","c":"（建物賃貸借終了の場合における転借人の保護）","u":0},{"k":"35","t":"第三十五条","c":"（借地上の建物の賃借人の保護）","u":0},{"k":"36","t":"第三十六条","c":"（居住用建物の賃貸借の承継）","u":0},{"k":"37","t":"第三十七条","c":"（強行規定）","u":0},{"k":"38","t":"第三十八条","c":"（定期建物賃貸借）","u":1},{"k":"39","t":"第三十九条","c":"（取壊し予定の建物の賃貸借）","u":0},{"k":"40","t":"第四十条","c":"（一時使用目的の建物の賃貸借）","u":1}]},{"t":"第四章　借地条件の変更等の裁判手続","a":[{"k":"41","t":"第四十一条","c":"（管轄裁判所）","u":0},{"k":"42","t":"第四十二条","c":"（非訟事件手続法の適用除外及び最高裁判所規則）","u":0},{"k":"43","t":"第四十三条","c":"（強制参加）","u":0},{"k":"44","t":"第四十四条","c":"（手続代理人の資格）","u":0},{"k":"45","t":"第四十五条","c":"（手続代理人の代理権の範囲）","u":0},{"k":"46","t":"第四十六条","c":"（事件の記録の閲覧等）","u":0},{"k":"47","t":"第四十七条","c":"（鑑定委員会）","u":0},{"k":"48","t":"第四十八条","c":"（手続の中止）","u":0},{"k":"49","t":"第四十九条","c":"（不適法な申立ての却下）","u":0},{"k":"50","t":"第五十条","c":"（申立書の送達）","u":0},{"k":"51","t":"第五十一条","c":"（審問期日）","u":0},{"k":"52","t":"第五十二条","c":"（呼出費用の予納がない場合の申立ての却下）","u":0},{"k":"53","t":"第五十三条","c":"（事実の調査の通知）","u":0},{"k":"54","t":"第五十四条","c":"（審理の終結）","u":0},{"k":"55","t":"第五十五条","c":"（裁判書の送達及び効力の発生）","u":0},{"k":"56","t":"第五十六条","c":"（理由の付記）","u":0},{"k":"57","t":"第五十七条","c":"（裁判の効力が及ぶ者の範囲）","u":0},{"k":"58","t":"第五十八条","c":"（給付を命ずる裁判の効力）","u":0},{"k":"59","t":"第五十九条","c":"（譲渡又は転貸の許可の裁判の失効）","u":0},{"k":"60","t":"第六十条","c":"（第一審の手続の規定の準用）","u":0},{"k":"61","t":"第六十一条","c":"（当事者に対する住所、氏名等の秘匿）","u":0}]}]</script>
@@ -893,6 +1051,99 @@ note(_, '一時使用のための建物の賃貸借であることが明らか�
 <script>
 const $ = id => document.getElementById(id);
 const esc = s => String(s).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+// ---- 日付の欄：「◯ヶ月前」で入れる（8本で同じ文字列）----
+// 実の暦日は画面に出さない（2026-12-18 #170 酒井さん「日付を現実の日付とリンクさせるのやめて」）。入れ方は、判定する時点（今日）から見た
+// 「◯ヶ月前・◯日前・◯ヶ月後・◯日後」だけ。前の「日付で入れる」「→ 日付」「別の日で判定する」「◯時点の判定」はやめた。
+// 計算した日付を今の date 入力（画面には出さない）へ入れて change を出すだけ。値の読み方と判定の処理は変えない。
+// 既定の値・page_test は .value へ日付を直接書くので、その日付を「◯ヶ月前」などに読み直して欄に出す（利用者の入力はこの setter を通らない）
+const RD_UNITS = ["ヶ月前", "日前", "ヶ月後", "日後"], RD_NATIVE = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, "value");
+const rdIso = t => `${t.getFullYear()}-${String(t.getMonth() + 1).padStart(2, "0")}-${String(t.getDate()).padStart(2, "0")}`;   // toISOString は UTC になり、朝9時前は前日にずれる
+function rdCalc(raw, unit){
+  const n = Number(raw);
+  if (raw === "" || !Number.isInteger(n) || n < 0) return "";
+  const t = new Date(), y = t.getFullYear(), m = t.getMonth(), day = t.getDate(), s = unit.endsWith("後") ? n : -n;
+  // 月は同じ日にそろえ、その日が無い月は月末にする
+  const r = unit.includes("ヶ月") ? new Date(y, m + s, Math.min(day, new Date(y, m + s + 1, 0).getDate())) : new Date(y, m, day + s);
+  return r.getFullYear() >= 1000 && r.getFullYear() <= 9999 ? rdIso(r) : "";
+}
+// rdCalc の逆：日付を、今日から見た数と単位にする。月でちょうど戻せるなら月、戻せなければ日（どちらも rdCalc で同じ日付に戻る）
+function rdFrom(iso){
+  const a = String(iso).match(/^(\d{4})-(\d{2})-(\d{2})$/);
+  if (!a) return null;
+  const t = new Date(), k = (+a[1] - t.getFullYear()) * 12 + (+a[2] - 1 - t.getMonth());
+  if (k !== 0){ const u = k < 0 ? "ヶ月前" : "ヶ月後"; if (rdCalc(String(Math.abs(k)), u) === iso) return { n: Math.abs(k), u }; }
+  const days = Math.round((new Date(+a[1], +a[2] - 1, +a[3]) - new Date(t.getFullYear(), t.getMonth(), t.getDate())) / 864e5);
+  return { n: Math.abs(days), u: days > 0 ? "日後" : "日前" };
+}
+// 答えの中に日付を書くときの形（「判定する時点の3ヶ月前」。今日なら「判定する時点」）。Prolog の 時点からの表示/2 と同じ言い方
+function rdRel(iso){
+  const r = rdFrom(iso);
+  return !r ? String(iso) : r.n === 0 ? "判定する時点" : `判定する時点の${r.n}${r.u}`;
+}
+// 問いの行（#qline）に出す文字：日付（'2026-04-30' と date(2026,4,30) の2つの形）を、今日なら 判定する時点、ほかは画面の入力どおりの '3ヶ月前' に言い換える。
+// 表示だけで、Prolog に渡す値は変えない（2026-12-18 #170 2回目。問いの行に今日の日付が出ていた）
+function rdQ(s){
+  const p2 = x => String(x).padStart(2, "0");
+  return String(s).replace(/'(\d{4})-(\d{2})-(\d{2})'|date\((\d{4}),(\d{1,2}),(\d{1,2})\)/g, (m, y1, m1, d1, y2, m2, d2) => {
+    const r = rdFrom(y1 ? `${y1}-${m1}-${d1}` : `${y2}-${p2(m2)}-${p2(d2)}`);
+    return !r ? m : r.n === 0 ? "判定する時点" : `'${r.n}${r.u}'`;
+  });
+}
+// 既定の値の「20ヶ月前」などを、今日から数えた日付にする（日付の形・ほかの値はそのまま）。
+// 既定を暦日で持つと、開いた日によって「607日前」のような半端な数になるため（2026-12-18 #170 2回目）
+function rdDef(v){
+  const a = String(v).match(/^(\d+)(ヶ月前|日前|ヶ月後|日後)$/);
+  return a ? rdCalc(a[1], a[2]) : v;
+}
+// 判定する時点（今日）を Prolog に渡す（schema.pl の 判定する時点/1。答えの文の日付を「判定する時点の◯日後」と書くため）。ask() の頭で呼ぶ
+function rdBase(){
+  if (!pl) return;
+  const t = new Date();
+  once(`retractall(判定する時点(_)), assertz(判定する時点(date(${t.getFullYear()},${t.getMonth() + 1},${t.getDate()})))`);
+}
+for (const d of document.querySelectorAll('input[type="date"]')){
+  const box = d.closest(".input") || d, m = box !== d ? " rd-m" : "";   // 欄の形は2種類（.input の中／.slot の直下）
+  const lab = document.querySelector(`label[for="${d.id}"]`);
+  if (d.hasAttribute("data-rd-today")){   // 判定の基準日：欄ごと画面に出さず、読むたびに今日を返す（page_test が .value に書いた日付はそのまま読む）
+    d.closest(".slot").classList.add("rd-hide");
+    Object.defineProperty(d, "value", { get: () => RD_NATIVE.get.call(d) || rdIso(new Date()), set: v => RD_NATIVE.set.call(d, v) });
+    continue;
+  }
+  // 最初に見える日付の欄の直前に1回だけ、何から見た前・後かを書く（2026-12-19 #170 初見読みで「判定する時点」「◯ヶ月前」が何から見てか通じなかった）
+  // ページの判定する時点が何の日かも1文で書く（2026-12-19 #170 4回目の初見読み：共通の文だけでは、このページでどの日を基準にするか分からなかった）。
+  // data-rd-today の欄（画面に出さず判定する時点と同じ日）か、data-rd-base の欄（起算にする日。build.py が付ける）の見出しから作る
+  if (!document.querySelector(".rd-note")){
+    const note = document.createElement("p"), bd = document.querySelector("input[data-rd-today], input[data-rd-base]");
+    const bl = bd && document.querySelector(`label[for="${bd.id}"]`), bt = bl ? bl.textContent.trim() : "";
+    const bs = !bt ? "" : bd.hasAttribute("data-rd-today") ? `このページの判定する時点は、${bt}です。` : `このページの判定する時点は、${bt}です（「${bt}」の欄は0日前と入れます）。`;
+    note.className = "rd-note full-slot";
+    note.textContent = `判定する時点は、知りたいことの基準にする日です（「この日の時点でどうなっているか」「この日から見ていつ終わるか」など）。${bs}日付の欄は、その日から見て何ヶ月前・何日前か（何ヶ月後・何日後か）で入れます。今日の日付とは比べません。`;
+    (d.closest(".slot") || box).before(note);
+  }
+  const base = d.dataset.rdUnit || "ヶ月前", row = document.createElement("span");
+  row.className = "rd" + m;
+  row.innerHTML = `<input class="rd-n" type="number" min="0" step="1" inputmode="numeric"><select class="rd-u" aria-label="単位">${RD_UNITS.map(u => `<option>${u}</option>`).join("")}</select>`;
+  box.before(row);
+  box.classList.add("rd-hide");
+  const n = row.querySelector(".rd-n"), u = row.querySelector(".rd-u");
+  const calc = () => {
+    RD_NATIVE.set.call(d, rdCalc(n.value, u.value));
+    d.dispatchEvent(new Event("change", { bubbles: true }));
+  };
+  n.addEventListener("input", calc);
+  u.addEventListener("change", calc);
+  Object.defineProperty(d, "value", { get: () => RD_NATIVE.get.call(d), set: v => { const r = rdFrom(v); RD_NATIVE.set.call(d, r ? v : ""); n.value = r ? r.n : ""; u.value = r ? r.u : base; } });
+  if (!lab.id) lab.id = "l-" + d.id;
+  n.setAttribute("aria-labelledby", lab.id);
+  lab.addEventListener("click", e => { e.preventDefault(); n.focus(); });
+  const sameDisabled = () => { n.disabled = u.disabled = d.disabled; };   // 今のコードは date 入力の disabled だけを切り替える
+  new MutationObserver(sameDisabled).observe(d, { attributes: true, attributeFilter: ["disabled"] });
+  sameDisabled();
+  u.value = base;
+  // data-rd-base の欄（判定する時点と同じ日にする欄）は、rd-note の「0日前と入れます」のとおり 0日前 を既定にする（2026-12-19 #170 6回目の初見読み：既定が空で食い違っていた）。
+  // 上の setter を通すので、欄には「0」「日前」と出る
+  if (d.hasAttribute("data-rd-base")) d.value = rdIso(new Date());
+}
 let pl = null;
 const errBuf = [];
 
@@ -909,12 +1160,12 @@ function once(q){ const r = pl.prolog.query(q).once(); if (r && r.error) throw n
 // ---------- 条文と根拠の木 ----------
 let LAW = {};
 try{ LAW = JSON.parse(document.getElementById("law").textContent); }catch(e){}
-// '民法617条1項2号' → {key:'m617', para:'1', item:'2'}、'38条6項ただし書' → {key:'38', para:'6'}
+// '26条1項' → {key:'26', para:'1'}、'民法617条1項2号' → {key:'m617', para:'1', item:'2'}（民法の条はキーに m をつける。build.py と同じ）
 function parseArt(a){
   a = String(a);
-  const m = a.match(/^(民法)?(\d+)条((?:の\d+)*)(?:第?(\d+)項)?(ただし書|後段|括弧書)?(?:(\d+)号(の\d+)?)?/);
+  const m = a.match(/^(民法)?(\d+)条((?:の\d+)*)(?:(\d+)項)?(本文|ただし書|前段|後段|括弧書)?(?:(\d+)号)?/);
   if (!m) return null;
-  return { key: (m[1] ? "m" : "") + m[2] + m[3].replace(/の/g, "_"), para: m[4] || null, item: m[6] ? m[6] + (m[7] ? m[7].replace("の", "_") : "") : null };
+  return { key: (m[1] ? "m" : "") + m[2] + m[3].replace(/の/g, "_"), para: m[4] || null, item: m[6] || null };
 }
 function lawHTML(a){
   const r = parseArt(a), art = r && LAW[r.key];
@@ -928,19 +1179,17 @@ function lawHTML(a){
   }).join("");
   return `<div class="lawtext"><h4>${esc(art.t)}${esc(art.c)}</h4>${body}</div>`;
 }
-const MARK = { end: "■", renew: "↻", stay: "—", open: "？", ng: "✗", fine: "◯", ok: "", info: "・", and: "", or: "" };
+const MARK = { ok: "◯", info: "・", and: "かつ", or: "または" };
 const LEGEND = `<p class="legend">読み方：下の行が上の行の理由です。<span class="sw and"></span><b class="c-and">青い線</b>＝下の行が全部そろって、<span class="sw or"></span><b class="c-or">オレンジの線</b>＝下の行のどれか1つで、上の行になります。<span class="yk">アプリの約束事</span>＝条文ではなくこのアプリの決め事。</p>`;
 function treeHTML(lines, legend = true){
-  if (!lines.length) return "";
   const root = [], st = [{ d: -1, c: root }];
   for (const l of lines){
     while (st[st.length - 1].d >= l[0]) st.pop();
     const n = { l, c: [] }; st[st.length - 1].c.push(n); st.push({ d: l[0], c: n.c });
   }
-  // 子が「かつ／または」の節1つだけなら、その節を親の行に入れて1段浅くする。子が1行だけなら「かつ」の1つ分として青い線でつなぐ
   const fold = ns => ns.map(n => {
-    if (n.c.length === 1 && ["and", "or"].includes(n.c[0].l[1]) && !["and", "or"].includes(n.l[1])){ n.conn = n.c[0].l; n.op = n.c[0].l[1]; n.c = n.c[0].c; }
-    else if (["and", "or"].includes(n.l[1])) n.op = n.l[1];
+    if (n.c.length === 1 && ["and","or"].includes(n.c[0].l[1]) && !["and","or"].includes(n.l[1])){ n.conn = n.c[0].l; n.op = n.c[0].l[1]; n.c = n.c[0].c; }
+    else if (["and","or"].includes(n.l[1])) n.op = n.l[1];
     else if (n.c.length === 1) n.op = "and";
     n.c = fold(n.c); return n;
   });
@@ -955,17 +1204,17 @@ function treeHTML(lines, legend = true){
     if (!c) return "";
     const k = n.c.length, tsu = k < 10 ? `${k}つ` : `${k}個`, title = String(c[2]);
     const msg = !title.startsWith("次の") ? title
-      : c[1] === "and" ? `下の${tsu}がすべて成り立つ` : `下の${tsu}のうちどれか1つが成り立てばよい`;
+      : c[1] === "and" ? `下の${tsu}がすべて成り立つ必要がある` : `下の${tsu}のうちどれか1つが成り立てばよい`;
     return `<span class="conn c-${c[1]}">${esc(msg)}</span>`;
   };
   return (legend ? LEGEND : "") + `<div class="tree-wrap"><div class="tree">` + rows.map(({ n, cells }) => {
-    const [d, k, t, a] = n.l;
+    const [d, k0, t, a] = n.l;
+    const k = k0;
     return `<div class="tr">${cells.map(c => `<span class="pc r${c.k} o-${c.op || "none"}"></span>`).join("")}${cells.length ? `<span class="m"></span>` : `<span class="m ${k}">${MARK[k] ?? ""}</span>`}<span class="t ${k}${cells.length ? "" : " top"}">${esc(t)}${a === "@約束事" ? ` <span class="yk">アプリの約束事</span>` : a ? ` <button type="button" class="law" data-art="${esc(a)}">${esc(a)}</button>` : ""}${conn(n.conn, n)}</span></div>`;
   }).join("") + `</div></div>`;
 }
 
 // ---------- ここから別ページ（about.html）だけの処理 ----------
-if (location.protocol === "file:") $("back").href = "shakuchi.html";
 function openHash(){ const d = location.hash && document.getElementById(location.hash.slice(1)); if (d && d.tagName === "DETAILS") d.open = true; }
 openHash(); window.addEventListener("hashchange", openHash);
 document.addEventListener("click", e => { const a = e.target.closest('a[href^="#"]'); if (a){ const d = document.getElementById(a.getAttribute("href").slice(1)); if (d && d.tagName === "DETAILS") d.open = true; } });
@@ -987,7 +1236,7 @@ function renderSrc(){
   $("src").addEventListener("toggle", e => { const d = e.target; if (d.open && d.dataset.src){ const pre = d.querySelector("pre"); if (!pre.textContent) pre.textContent = fs[+d.dataset.src].textContent; } }, true);
 }
 renderCover(); renderSrc();
-$("core").textContent = `結論(C, R, T) :-\n    act_ctx(C),\n    欄(C, 通知の種類, N), 欄(C, 誰が, W),\n    期間の扱い(C, K, KN),\n    …\n    場合(N, K, W, C, KN, WN, R, Cs0, Art),\n    種類(R, Kind), 結論の文(R, N, H),\n    導く(Kind, H, Art, Cs0, T).`;
+$("core").textContent = `終わり(C, R, Art, Fs) :-\n    act_ctx(C),\n    通知の種類(C, N), 誰が(C, W),      % ページで決まる\n    期間の扱い(C, K, KN),\n    場合(N, K, W, C, KN, R, Fs, Art), !.`;
 
 async function bootAbout(){
   try{
@@ -995,7 +1244,10 @@ async function bootAbout(){
     const files = [...document.querySelectorAll("script[type='text/prolog']")];
     for (const f of files) pl.FS.writeFile("/" + f.dataset.name, f.textContent);
     for (const f of files) once(`consult('/${f.dataset.name}')`);
-    const nRules = once("aggregate_all(count, clause(場合(_,_,_,_,_,_,_,_,_), _), N)").N;
+    const nRules = once("aggregate_all(count, clause(場合(_,_,_,_,_,_,_,_), _), N)").N;
+    // 入力で答えが変わらない条（Prolog の 変わらない条/2。web.pl の fixed_all）
+    const fx = once("fixed_all(L)");
+    $("fixed").innerHTML = (fx ? fx.L : []).map(T).map(t => t.args).map(([a, w]) => `<li>${esc(w)} <button type="button" class="law" data-art="${esc(a)}">${esc(a)}</button></li>`).join("");
     const v = once("current_prolog_flag(version, V)").V;
     $("status").classList.add("ready");
     $("status").querySelector("span").textContent = `SWI-Prolog ${Math.floor(v/10000)}.${Math.floor(v/100)%100}.${v%100} が動作中 ・ 場合分けの節 ${nRules} 件`;
@@ -1030,6 +1282,11 @@ function fmt(v){
 document.addEventListener("click", e => {
   const b = e.target.closest("button"); if (!b) return;
   if (b.id === "run"){ runQuery(); }
+  else if (b.dataset.art){
+    const host = b.closest("li") || b.parentElement, nx = host.nextElementSibling;
+    if (nx && nx.classList.contains("lawtext") && nx.dataset.for === b.dataset.art) nx.remove();
+    else { host.insertAdjacentHTML("afterend", lawHTML(b.dataset.art)); host.nextElementSibling.dataset.for = b.dataset.art; }
+  }
   else if (b.dataset.cover){
     const a = window.__COVER[b.dataset.cover], art = kanjiArt(a.k);
     $("cover-pick").innerHTML = a.u === 1 ? lawHTML(art) : `<div class="lawtext"><h4>${esc(a.t + a.c)}</h4><p class="hint">${a.u === 2 ? "この条は削除されています。" : "この条はルールにしていません。"}</p></div>`;

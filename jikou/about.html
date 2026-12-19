@@ -5,11 +5,12 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=BIZ+UDPMincho:wght@700&family=BIZ+UDPGothic:wght@400;700&family=IBM+Plex+Mono:wght@400;500&display=swap">
 <style>
-/* 見た目の方針：道路交通法版（自転車の青切符）・公選法版と同じ書式感に統一（saimu-prolog の template.html を写した）。
-   色は 墨・青・赤 の3つ（論理の木の かつ=青／または=橙 はそのまま）。角丸なし・影なし・罫線で区切る。
-   答えは ①判定日に完成しているか（論理の木） ②完成する日とその計算（論理の木） ③根拠条文。 */
+/* 2026-12-09 問いごとのページに分けたとき（REVIEW_RULES A8）、同じ日に分けた gyosos-prolog の template.html を写した（CSS の差は前の jikou の版と数行）。
+   前の版（14欄・例9個の1ページ）は agents/beaver/workspace/jikou_split_1209_bak/web/template.html に控えた。 */
+/* 見た目の方針：道路交通法版（自転車の青切符）・公選法版と同じ書式感に統一。
+   色は 墨・青・赤 の3つ（論理の木の かつ=青／または=橙 はそのまま）。角丸なし・影なし・罫線で区切る。 */
 :root{
-  --bg:#f3f1ea; --paper:#fbfaf6; --ink:#141414; --muted:#5b5a55; --line:#141414; --hair:#cfccc2; --soft:#e7e4da;
+  --bg:#ffffff; --paper:#ffffff; --ink:#141414; --muted:#5b5b5b; --line:#141414; --hair:#cccccc; --soft:#ececec;
   --blue:#1c3f94; --red:#c4161c; --q-soft:#dfe5f3;
   --and:#1f5fb4; --or:#d0650a; --yk:#6b5a1e; --field:#fff;
   --ok:#1e7344; --ng:#c4161c;
@@ -60,6 +61,7 @@ h1 .ao{color:var(--blue);display:inline-block}
 .status.err{color:var(--red)}
 
 /* ── 入力 ── */
+/* 欄の番号は小見出しをまたいで続けて振る（.slots を小見出しごとに分けたので、番号の振り直しは .ask で1回だけ） */
 .ask{display:grid;grid-template-columns:minmax(0,1fr);gap:18px;counter-reset:slot}
 .sec-h{font-size:.74rem;font-family:var(--f-mono);letter-spacing:.08em;color:var(--muted);border-bottom:1px solid var(--line);padding-bottom:4px}
 .slots{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));border-top:2px solid var(--line);border-left:2px solid var(--line);background:var(--paper)}
@@ -74,12 +76,13 @@ h1 .ao{color:var(--blue);display:inline-block}
 .field:hover{border-color:var(--blue)} .field:hover::after{background:var(--blue);color:#fff}
 .field:focus-within{outline:3px solid var(--blue);outline-offset:1px}
 .field select option,.field select optgroup{background:var(--paper);color:var(--ink)}
-/* 日付の欄（fufuku-prolog と同じ形） */
 .input{display:block;margin:4px 10px 6px;border:2px solid var(--line);background:var(--field);min-width:0}
 .input input{font:inherit;font-size:1rem;font-weight:700;line-height:1.4;color:var(--ink);background:transparent;border:0;border-radius:0;padding:7px 10px;min-width:0;width:100%}
 .input input:focus-visible{outline:none}
 .input:hover{border-color:var(--blue)}
 .input:focus-within{outline:3px solid var(--blue);outline-offset:1px}
+.slot .desc{font-size:.74rem;line-height:1.45;color:var(--muted);padding:0 10px 8px}
+.full-slot{grid-column:1 / -1}
 .presets{display:flex;flex-wrap:wrap}
 .presets button{font:inherit;font-size:.86rem;cursor:pointer;background:transparent;color:var(--ink);border:0;border-bottom:1px solid var(--hair);padding:7px 0;margin-right:22px;text-align:left}
 .presets button::before{content:"→ ";color:var(--blue);font-weight:700}
@@ -93,6 +96,7 @@ h1 .ao{color:var(--blue);display:inline-block}
 .densuke-bubble img{flex:0 0 auto;width:56px;height:56px;object-fit:contain;display:block}
 .densuke-bubble .bubble-label{font-weight:700;font-size:.78rem;color:var(--ink);padding:0 12px 0 4px;white-space:nowrap}
 .vhead .big{font-weight:700;padding:12px 16px;display:flex;flex-wrap:wrap;align-items:center;gap:6px 14px;font-size:clamp(1.1rem,3.5vw,1.6rem);line-height:1.3}
+.vhead .big ul{margin:0;padding-left:1.2em;display:grid;gap:6px}
 @media (max-width:640px){
   .vhead{grid-template-columns:minmax(0,1fr)}
   .densuke-bubble{border-right:0;border-bottom:2px solid var(--line)}
@@ -101,8 +105,9 @@ h1 .ao{color:var(--blue);display:inline-block}
 button.law{cursor:pointer;color:var(--blue);font:inherit;font-family:var(--f-mono);font-size:.78rem}
 button.law:hover{border-color:var(--blue)}
 .sec{margin-top:12px;font-size:.8rem;font-weight:700;letter-spacing:.06em;border-bottom:1px solid var(--line);padding-bottom:3px}
-.sub{margin-top:6px}
-.sub .mid{font-weight:700;margin-top:6px}
+.step.off{color:var(--muted)}
+.flow{margin:0;padding-left:1.2em}
+.arts{line-height:2}
 .tree{margin-top:6px;font-size:.88rem}
 .tree .tr{display:flex;align-items:stretch}
 .tree .pc{flex:0 0 1.15em;position:relative}
@@ -110,11 +115,9 @@ button.law:hover{border-color:var(--blue)}
 .tree .pc.rl::before{bottom:auto;height:.95em}
 .tree .pc.rt::after,.tree .pc.rl::after{content:"";position:absolute;left:1.35em;top:.95em;width:.5em;border-top:1.5px solid var(--muted);opacity:.6}
 .tree .m{flex:0 0 auto;font-weight:700;min-width:1.2em;text-align:right;padding-top:2px}
-.tree .m.ng,.tree .m.done{color:var(--ng)} .tree .m.fine,.tree .m.alive,.tree .m.ok{color:var(--ok)} .tree .m.wait,.tree .m.day{color:var(--blue)} .tree .m.info{color:var(--muted)}
+.tree .m.ok{color:var(--ok)} .tree .m.info{color:var(--muted)}
 .tree .t{flex:1 1 auto;min-width:10em;overflow-wrap:anywhere;padding:2px 0 3px 3px}
 .tree .t.top{font-weight:700}
-.tree .t.fine,.tree .t.ng{font-weight:700}
-.tree .t.ng{color:var(--ng)}
 .tree-wrap{overflow-x:auto;padding-bottom:4px}
 .conn{display:block;margin-top:2px;font-size:.8rem;color:var(--muted);font-weight:400}
 .tree .pc.o-and::before,.tree .pc.o-and::after{border-color:var(--and);border-width:2.5px;opacity:1}
@@ -122,6 +125,8 @@ button.law:hover{border-color:var(--blue)}
 .c-and{color:var(--and)} .c-or{color:var(--or)}
 .sw{display:inline-block;width:1.4em;height:0;vertical-align:middle;margin:0 3px 0 6px}
 .sw.and{border-top:2.5px solid var(--and)} .sw.or{border-top:2.5px solid var(--or)}
+.m.and,.m.or{display:inline-block;font-size:.72rem;font-weight:700;line-height:1.5;padding:0 6px;white-space:nowrap}
+.m.and{color:var(--and);border:2px solid var(--and)} .m.or{color:var(--or);border:2px solid var(--or)}
 .tree .t.and,.tree .t.or{color:var(--muted);font-size:.84rem}
 .legend{font-size:.8rem;color:var(--muted);margin:4px 0 2px}
 .lawtext{background:var(--bg);border-top:1px solid var(--line);border-bottom:1px solid var(--line);padding:10px 12px;font-family:var(--f-law);font-size:.88rem;line-height:1.85;margin:4px 0 6px}
@@ -131,6 +136,7 @@ button.law:hover{border-color:var(--blue)}
 .lawtext .hit{background:var(--q-soft)}
 .lawtext .it{padding-left:1.2em}
 .yk{display:inline-block;font-size:.72rem;font-weight:700;line-height:1.5;padding:0 7px;white-space:nowrap;vertical-align:middle;color:var(--yk);border:1.5px dashed var(--yk)}
+.disclaimer-inline{margin-top:10px;font-size:.78rem;color:var(--muted);border-top:1px solid var(--hair);padding-top:8px;line-height:1.65}
 
 /* ── 付録（about.html 共通スタイル）── */
 .appendix{display:grid;border-top:3px solid var(--line)}
@@ -154,6 +160,10 @@ summary{cursor:pointer;font-weight:700}
 #cover-pick{margin-top:8px}
 .srcfile{margin-top:6px}
 .srcfile summary{font-weight:400;font-family:var(--f-mono);font-size:.84rem}
+.tbl{overflow-x:auto;margin-top:10px}
+table{border-collapse:collapse;font-size:.85rem;width:100%;border-top:2px solid var(--line)}
+th,td{padding:5px 8px;border-bottom:1px solid var(--hair);text-align:left;white-space:nowrap;vertical-align:top}
+th{color:var(--muted);font-weight:400;font-size:.78rem}
 textarea{width:100%;min-height:4rem;font-family:var(--f-mono);font-size:.8rem;background:var(--paper);color:var(--ink);border:1px solid var(--line);padding:8px;margin-top:8px}
 pre{font-family:var(--f-mono);font-size:.76rem;background:var(--paper);border-left:2px solid var(--line);padding:10px;overflow:auto;max-height:24rem;margin:8px 0 0;white-space:pre-wrap;word-break:break-all}
 .btn{font:inherit;font-size:.85rem;cursor:pointer;border:2px solid var(--ink);background:var(--ink);color:var(--paper);padding:4px 16px;font-weight:700;margin-top:6px}
@@ -166,7 +176,6 @@ pre{font-family:var(--f-mono);font-size:.76rem;background:var(--paper);border-le
 .mast.sub .lead{margin-top:10px}
 .backlink{font-size:.88rem;font-weight:700}
 .backlink a{text-decoration:none;border-bottom:1px solid currentColor}
-
 /* 日付の欄を「◯ヶ月前」で入れる（rd-。8本で同じ文字列） */
 .rd{display:flex;flex-wrap:wrap;align-items:center;gap:4px 6px;min-width:0}
 .rd.rd-m{margin:4px 10px 6px}
@@ -175,20 +184,50 @@ pre{font-family:var(--f-mono);font-size:.76rem;background:var(--paper);border-le
 .rd select option{background:var(--paper);color:var(--ink)}
 .rd .rd-n{flex:0 0 4.6em;width:4.6em}
 .rd .rd-u{flex:0 1 auto;width:auto}
-.rd-to{font-size:.8rem;color:var(--muted);white-space:nowrap}
 .rd-hide{display:none!important}
-.rd-other{min-width:0}
-.rd-other summary{cursor:pointer;font-size:.84rem;font-weight:400;color:var(--muted)}
-.rd-other label{display:block}
-.rd-other.rd-m > summary{padding:6px 10px}
-.rd-note{font-size:.76rem;color:var(--muted)}
-.rd-other.rd-m .rd-note{padding:0 10px 6px}
 .rd-when{font-size:.84rem;font-weight:700;color:var(--muted);margin:0 0 6px}
+.rd-note{margin:0;padding:6px 10px;font-size:.84rem;line-height:1.5;color:var(--ink);background:var(--paper);border-right:2px solid var(--line);border-bottom:2px solid var(--line)}
+/* ── 問いごとのページ（2026-12-09 REVIEW_RULES A8。chokusetsu-prolog と同じ）── */
+.mast h1.page{font-size:clamp(1.4rem,5.2vw,2.1rem);line-height:1.35;letter-spacing:0;word-break:auto-phrase;text-wrap:pretty}
+.lead .toi{border-bottom:2px solid var(--blue)}
+ul.toi-list{grid-column:1;margin:6px 0 0;padding-left:1.4em;font-weight:700;display:grid;gap:2px}
+.wrap > .backlink{margin-bottom:-22px}
+
+/* ── 問いの一覧 index.html ── */
+.pages{display:grid;border-top:3px solid var(--line)}
+.pages .pg{border-bottom:1px solid var(--line);padding:12px 0}
+.pages .pg h2{margin:0;font-size:1.05rem}
+.pages .pg ul{margin:4px 0 0;padding-left:1.4em;font-size:.9rem}
+/* ── 「？」の欄（_shared/hole.css。各本の build.py が template.html の「/* __HOLE_CSS__ *\/」に差し込む。2026-12-16 #170）──
+   見た目は青切符版（青切符の本の template.html の .slot.q・.want・.rows・.more）にそろえる（REVIEW_RULES E3）。左だけの色線は使わない（E1） */
+.slot.q{background:var(--blue)}
+.slot.q label,.slot.q label::before,.slot.q .desc{color:#fff}
+.slot.q .field{border-color:#fff}
+.slot.q .field select{color:var(--blue)}
+.slot.q .field::after{background:#fff;color:var(--blue)}
+.want{display:flex;flex-wrap:wrap;gap:10px;align-items:center;font-size:.88rem}
+.want .seg{display:inline-flex;flex-wrap:wrap;border:2px solid var(--line)}
+.want button{font:inherit;font-size:.85rem;cursor:pointer;border:0;background:transparent;color:var(--ink);padding:4px 14px;text-align:left}
+.want button + button{border-left:2px solid var(--line)}
+.want button[aria-pressed="true"]{background:var(--ink);color:var(--paper);font-weight:700}
+.results{display:grid;gap:10px;border:2px solid var(--line);background:var(--paper);padding:0 18px 18px}
+.vhead .count{font-weight:700;padding:12px 16px;display:flex;flex-wrap:wrap;align-items:center;font-size:1rem;line-height:1.4}
+.rows{list-style:none;margin:0;padding:0;display:grid}
+.rows li{border-bottom:1px solid var(--hair)}
+.rows .hrow{font:inherit;width:100%;text-align:left;cursor:pointer;border:0;background:transparent;color:var(--ink);padding:9px 0;display:grid;gap:2px}
+.rows .hrow:hover .what{text-decoration:underline}
+.rows .what{font-weight:700;min-width:0;overflow-wrap:anywhere}
+.rows .what .v{color:var(--blue)}
+.rows .to{font-size:.84rem;color:var(--muted);min-width:0;overflow-wrap:anywhere}
+.more{font:inherit;font-size:.85rem;cursor:pointer;border:2px solid var(--line);background:transparent;color:var(--ink);padding:5px 16px;justify-self:start;font-weight:700}
+
 </style>
 
+<!-- 2026-12-09 問いごとのページに分けた（REVIEW_RULES A8。依頼書 ../task_beaver_a8_split_1209.md）。戻り先は問いの一覧（index.html）。
+     入力で答えが変わらない条は Prolog の 変わらない条/2 から作る（#fixed）。条文だけで決まらなかった点（#kimaranai）は NOTES.md の同じ節と同じ並び -->
 <div class="wrap about">
   <header class="mast sub">
-    <p class="backlink"><a href="./" id="back">← 判定ページに戻る</a></p>
+    <p class="backlink"><a href="index.html" id="back">← 消滅時効の問いの一覧</a></p>
     <h1>収録範囲・仕組み</h1>
     <p class="lead">「この請求、まだ間に合う？ 民法の消滅時効を条文から引く」で、どの条文をどこまでルールにしたか、アプリが決めたこと、プログラムの中身です。</p>
   </header>
@@ -197,13 +236,14 @@ pre{font-family:var(--f-mono);font-size:.76rem;background:var(--paper);border-le
   <details class="box" id="scope-box" open>
     <summary>収録範囲と、入っていないもの</summary>
     <div class="scope" id="scope">
-      <p><b>収録しているのは民法の一部です。</b>債権の消滅時効の期間（166条1項・167条・724条・724条の2）、裁判上の請求（147条）・催告（150条）・協議を行う旨の合意（151条）・承認（152条）による完成猶予と更新、判決で確定した権利の時効期間（169条1項）、援用（145条）、期間の計算（140条〜143条）を入れています（<a href="#cover-box">全条文の地図</a>）。</p>
-      <p>入力の欄は、起きた事実を聞く14個で、いつも全部を使えます。出来事の日を空けたときの「その行為は承認に当たるか」「裁判の結果」「合意の形」「合意で決めた協議の期間」は、答えに使いません。事実として成り立たない組（最初の催告日が無いのに再度の催告日がある、裁判上の請求をしていないのに裁判が終わった日がある、裁判が続いているのに終わった日がある など）は「この組み合わせはありません」と出します。</p>
+      <p><b>収録しているのは民法の一部です。</b>債権の消滅時効の期間（166条1項・167条・724条・724条の2）、裁判上の請求（147条）・催告（150条）・協議を行う旨の合意（151条）・承認（152条）による完成猶予と更新、判決で確定した権利の時効期間（169条1項）、期間の計算（140条〜143条）を判定に使っています（<a href="#cover-box">全条文の地図</a>）。援用（145条）は、どの事実を入れても同じなので、下の「入力で答えが変わらない条」に置いています。</p>
+      <p id="scope-ran">問いごとにページを分けています（2ページ。<a href="index.html">問いの一覧</a>）。「お金などを請求する権利の時効は、判定する時点で完成している？」のページは、判定する時点で時効が完成しているかを答えます。「お金などを請求する権利の時効は、いつ完成する？」のページは、判定する時点を使わず、時効がいつ完成するかを答えます。判定する時点は完成する日の答えを変えないので、別のページにしました。</p>
+      <p>どちらのページも、欄は起きた事実を聞くもので、いつも全部を使えます。出来事の日を空けたときの「その行為は承認に当たるか」「裁判の結果」「合意の形」「合意で決めた協議の期間」は、答えに使いません。事実として成り立たない組（最初の催告日が無いのに再度の催告日がある、裁判上の請求をしていないのに裁判が終わった日がある、裁判が続いているのに終わった日がある など）は「この組み合わせはありません」と出します。</p>
       <p>入っていないもの：強制執行・仮差押え（148条・149条）、天災など（158条〜161条）、定期金（168条）。判例・学説・実務の運用も入れていません。</p>
       <p><b>判定について：</b></p>
       <ul id="hantei-notes" style="margin:0;padding-left:1.2em">
         <li id="note-shonin">一部弁済などが「承認」に当たるかはプログラムでは判定しません。条文だけでは決まらないので、入力の「その行為は承認に当たるか」に従います。</li>
-        <li id="note-engyo">時効は、当事者が援用しなければ、裁判所がこれによって裁判をすることができません（145条）。完成していても、援用されるまでは請求そのものが消えるわけではありません。このアプリは援用したかを入力に取っていません。</li>
+        <li id="note-engyo">このアプリは、時効を援用したか（145条）を入力に取っていません。「時効は完成しています」は、援用されたかどうかとは別に、時効の完成だけを答えています。</li>
         <li id="note-kyozetsu">協議の続行を拒絶する旨の書面の通知があれば、その時から6箇月を経過した時に猶予が終わります（151条1項3号）。このアプリはその通知を入力に取っていません。</li>
         <li id="note-kyujitsu">期間の末日が日曜日・休日に当たるとき、その日に取引をしない慣習がある場合に限り翌日に満了します（142条）。このアプリは休日を見ていません。</li>
         <li id="note-hairanai">強制執行・仮差押え・未成年者の法定代理人がいない場合・天災などによる完成猶予や更新（148条・149条・158条〜161条）は入れていません。</li>
@@ -232,6 +272,43 @@ pre{font-family:var(--f-mono);font-size:.76rem;background:var(--paper);border-le
     </ul>
   </details>
 
+  <details class="box" id="fixed-box">
+    <summary>入力で答えが変わらない条（判定のページに置いていないもの）</summary>
+    <p class="hint" style="margin-top:6px">次の条は、どの事実を入れても答えが同じなので、判定文にしていません。条を押すと原文が出ます。</p>
+    <ul id="fixed" class="hint" style="margin:8px 0 0;padding-left:1.2em"></ul>
+  </details>
+
+  <details class="box" id="notes-box">
+    <summary>載せなかった条と、条文だけで決まらなかった点</summary>
+    <div class="scope">
+      <p><b>載せなかったもの（理由）：</b></p>
+      <ul style="font-size:.86rem;line-height:1.75;padding-left:1.2em">
+        <li>144条（時効の効力は起算日にさかのぼる）：いつ完成するかの判定に関わらない</li>
+        <li>146条（時効の利益はあらかじめ放棄できない）：放棄を入力に取っていない</li>
+        <li>148条（強制執行等）・149条（仮差押え等）：家賃などの請求の最初の判定では使う場面が少なく、入力の欄が増える</li>
+        <li>151条1項3号（続行を拒絶する通知）・151条2項（再度の合意と5年の上限）・151条5項：協議の合意は1回だけ・拒絶の通知なしで入力を取った</li>
+        <li>152条2項（承認に行為能力・権限は要らない）：承認したかどうかは入力で受けるので、判定に効かない</li>
+        <li>153条・154条（効力の及ぶ者の範囲）：当事者が1組の前提。保証人などを入れていない</li>
+        <li>158条〜161条（未成年者・夫婦間・相続財産・天災等）：その事情を入力に取っていない</li>
+        <li>166条2項・3項（債権以外の財産権・取得時効との関係）：債権だけを扱う</li>
+        <li>168条（定期金債権）：家賃の各月分は、それぞれ一般の債権として入れる前提</li>
+        <li>169条2項（確定の時に弁済期の到来していない債権）：判決で確定した権利の10年の例外で、入力に取っていない</li>
+        <li>142条（末日が休日）：「その日に取引をしない慣習がある場合に限り」は条文だけでは決まらず、祝日の表も持たない</li>
+      </ul>
+      <p><b>条文だけで決まらなかった点（8点）：</b></p>
+      <ul id="kimaranai" style="font-size:.86rem;line-height:1.75;padding-left:1.2em">
+        <li>（a）一部弁済・支払の猶予の申出などが「権利の承認」（152条1項）に当たるか → 条文に書いていない。欄「その行為は承認に当たるか」のあなたの考えに従う</li>
+        <li>（b）更新の後の期間の長さ → 152条1項・147条2項は「新たにその進行を始める」とだけ書く。最初の2つの期間を、どちらも更新の時から数え直すと読み、短いほうで満了とした（承認：一般の債権5年・不法行為3年・724条の2は5年、権利の確定：169条1項で10年）</li>
+        <li>（c）「日」で入れた起算点の初日を数えるか → 140条ただし書は「午前零時から始まるとき」は初日を算入する。どの日も日の途中のこととして初日を数えない（140条本文）とした。そう見ないなら1日早く満了する</li>
+        <li>（d）完成した後の承認など → 145条・146条は援用と事前の放棄だけを書く。完成猶予・更新は完成前の出来事にだけ働くとし、完成後の出来事は「効かない」と木に出す</li>
+        <li>（e）「催告によって時効の完成が猶予されている間」（150条2項・151条3項）の始まり → 最初の時効期間の満了より前でも、催告の日から6箇月を経過するまでを「猶予されている間」と読んだ</li>
+        <li>（f）合意で定めた協議を行う期間（151条1項2号）の起算点 → 書いていないので、合意の日から数える</li>
+        <li>（g）同じ日の出来事の順番 → 承認 → 裁判上の請求 → 催告 → 再度の催告 → 協議の合意 → 権利の確定 の順に当てはめる</li>
+        <li>（h）時効が完成しているかと、援用（145条）→ 145条は援用しなければ裁判所が時効によって裁判をすることができないとだけ書く。「お金などを請求する権利の時効は、判定する時点で完成している？」のページは完成だけを答え、援用したかは聞かない</li>
+      </ul>
+    </div>
+  </details>
+
   <details class="box" id="src-box">
     <summary>プログラムの中身（Prologのソース全部）</summary>
     <p class="hint" style="margin-top:6px">このページで動いているPrologのプログラムそのものです。ファイルを開くと全文が出ます。</p>
@@ -243,7 +320,7 @@ pre{font-family:var(--f-mono);font-size:.76rem;background:var(--paper);border-le
     <p class="hint" style="margin-top:6px">まず債権の種類から2つの時効期間を数え、早いほうを「いまの完成日」にします。次に出来事を日付の順に1つずつ当てはめます。完成猶予（147条1項・150条1項・151条1項）は「その日まで完成しない」窓を足し、更新（147条2項・152条1項）は完成日を数え直します。最後に完成日と判定日を比べます。</p>
     <pre id="core"></pre>
     <p class="hint" style="margin-top:10px">Prologに直接聞く（最初の30件まで）：</p>
-    <textarea id="q" spellcheck="false">judge(ctx(一般の債権, '2021-04-30', '2021-04-30', '2026-03-01', なし, なし, はい, なし, 確定した, なし, なし, 書面, 定めなし, '2026-09-02'), R).</textarea>
+    <textarea id="q" spellcheck="false">heads(in(kansei, [一般の債権, '2021-04-30', '2021-04-30', '2026-09-02', '2026-03-01', なし, なし, はい, なし, 確定した, なし, なし, 書面, 定めなし]), L).</textarea>
     <button type="button" class="btn" id="run">実行</button>
     <pre id="out"></pre>
   </details>
@@ -253,69 +330,98 @@ pre{font-family:var(--f-mono);font-size:.76rem;background:var(--paper);border-le
   <p class="foot">e-Gov法令検索の民法（明治二十九年法律第八十九号）の原文から、債権の消滅時効に当たる規定をルールにしたものです。法律の解釈・判例・行政の運用は含みません。</p>
 </div>
 
-<script type="text/prolog" data-name="schema.pl">% schema.pl — 民法の消滅時効Prolog（この請求、まだ間に合う？）の共通の型・日付・木の部品
+<script type="text/prolog" data-name="schema.pl">% schema.pl — 民法の消滅時効Prolog（この請求、まだ間に合う？）の共通の型・ページ・欄・問い・日付・木の部品
 %
-% 文脈 ctx(債権の種類, 行使できる日, 知った日, 催告日, 再度の催告日, 承認日, 承認に当たるか,
-%          請求日, 請求の結果, 請求の終了日, 合意日, 合意の形, 協議の期間, 判定日) のもとで
-%   ① 判定日に時効が完成しているか（結論/3）
-%   ② 時効が完成する日はいつか。完成猶予・更新を出来事の日付の順に当てはめる（完成日/3）
-% を判定する。どちらも、結論と一緒に「なぜそうなるか」の木を返す。
+% 2026-12-09 問いごとのページに分けた（REVIEW_RULES A8。依頼書 ../task_beaver_a8_split_1209.md。見本は chintai-prolog、日付の欄の形は gyosos-prolog と同じ）。
+%   1ページの欄は、そのページの全部の問いの答えに効くものだけにする。ある問いにしか効かない欄があれば、その問いは別のページにする。
+%   前の1ページ（ctx/14）は「判定日に完成しているか」と「完成する日」の2つを答えていたが、判定日の欄は「完成する日」に効かないので、
+%   kansei（判定する時点で完成しているか・14欄）と kanseibi（いつ完成するか・判定日を除く13欄）の2ページにした。
+%   問い×欄の表は NOTES.md の「問い×欄の表（2026-12-09）」。前の版は agents/beaver/workspace/jikou_split_1209_bak/ に控えた。
 %
-% 借地借家法Prolog（shakuchi-prolog）との違い：
-%   ・条文はすべて民法なので、条番号に「民法」をつけない（'166条1項1号'）。build.py は law/minpo.xml だけから引く。
-%   ・出来事（催告・承認・裁判上の請求・協議の合意）を日付の順に1つずつ当てはめ、「いまの完成日」を動かしていく。
-%     状態 s(満了日, その根拠条, 完成猶予の窓のリスト) を持ち回る（rules/a_kansei.pl）。
+% 入力：in(ページ, 値のリスト)。値の並びは ページの欄/2 の欄の並び（画面の欄の番号）と同じ。
+%   日付は '2026-04-30' の形の原子。必ず入れる日付の欄が空なら 未入力、空けられる日付の欄が空なら なし。
+%   例：in(kanseibi, [一般の債権, '2021-04-30', '2021-04-30', '2026-03-01', なし, なし, はい, なし, 確定した, なし, なし, 書面, 定めなし])
 %
 % rules/*.pl が書くもの（民法の条文から来たものだけ）：
-%   完成日(ctx(...), 日 | 裁判中, 木).   a_kansei.pl
-%   結論(ctx(...), 結論, 木).            b_kekka.pl
+%   完成日(C, 日 | 裁判中, 木).   a_kansei.pl（判定日は読まない）
+%   結論(C, 完成(日) | 未完成(日) | 裁判中, 箱の条, 葉).   b_kekka.pl（判定日と比べる）
 %   期間を経過する日(日, 月数, 表示, 末日, 木).  c_kikan.pl（140条・141条・143条）
+%   judge(C, r(見出し, 段のリスト, 根拠条文), 木のリスト).  d_hantei.pl（問いごとの答え）
 % yakusoku/*.pl が書くもの（法律にないアプリの約束事）：
-%   選択肢(欄, 値, 説明).  協議の月数(値, 月数).  no_such(ctx(...), 理由, 根拠条のリスト).
-%
-% 結論の形（日付は '2026-04-30' の形の原子）：
-%   完成(日)      判定日の時点で、時効は 日 の終了時に完成している
-%   未完成(日)    判定日の時点では完成していない。このままなら 日 の終了時に完成する
-%   裁判中        裁判上の請求が続いているので、終わるまで完成しない（147条1項）
+%   協議の月数(値, 月数).  組み合わせなし(C, 欄の名前のリスト, 理由, 根拠条のリスト).
 %
 % 書き方のきまり：
-%   ・条番号は '166条1項1号' '147条1項括弧書' '724条の2' のような原子。
-%   ・木は t(種類, 文, 条, 子のリスト)。種類 = done（完成）| alive（未完成）| wait（裁判中）| day（完成日）
-%     | fine（効いた出来事）| ng（効かなかった出来事）| ok（成り立つ文）| info（ありえない組み合わせ）| and | or。
+%   ・条番号は '166条1項1号' '147条1項括弧書' '724条の2' のような原子。条文はすべて民法なので「民法」をつけない。
+%   ・木は t(種類, 文, 条, 子のリスト)。種類 = ok（成り立つ文）| info（否定の答え・ありえない組み合わせ）| day（完成日）
+%     | fine（効いた出来事）| ng（効かなかった出来事）| and | or。印（◯／・）は一番上の行だけに出す（REVIEW_RULES B1）。
 %     規定を当てはめる行は (A, A→B) ⊢ B の形：「規定：…」の行（A→B）と、条件の行（A）を and で並べる。
 %   ・アプリの約束事の行は 条 を '@約束事' にする（画面で印がつく）。
 
 :- use_module(library(lists)).
 :- use_module(library(apply)).
-:- use_module(library(aggregate)).
-:- discontiguous 結論/3, 完成日/3, no_such/3, 選択肢/3, 協議の月数/2, 期間の定め/2.
-:- multifile 結論/3, 完成日/3, no_such/3, 選択肢/3, 協議の月数/2, 期間の定め/2.
-:- dynamic 結論/3, 完成日/3, no_such/3, 選択肢/3, 協議の月数/2, 期間の定め/2.
+:- discontiguous 結論/4, 完成日/3, no_such/3, 協議の月数/2, 期間の定め/2.
 
-%% ---------- 欄 ----------
-ctx_kinds([債権の種類, 行使できる日, 知った日, 催告日, 再度の催告日, 承認日, 承認に当たるか,
-           請求日, 請求の結果, 請求の終了日, 合意日, 合意の形, 協議の期間, 判定日]).
+%% ---------- ページ（並びは index.html の並び）----------
+% ページ(id, 名前)
+ページ(kansei,   'お金などを請求する権利の時効は、判定する時点で完成している？').
+ページ(kanseibi, 'お金などを請求する権利の時効は、いつ完成する？').
 
-% 欄(C, 欄の名前, 値)
-欄(C, K, V) :- ctx_kinds(Ks), nth1(I, Ks, K), arg(I, C, V).
+% ページの欄(ページ, 欄のリスト)。どの欄も、そのページの全部の問いの答えに効く（NOTES.md の問い×欄の表）
+ページの欄(kansei,   [債権の種類, 行使できる日, 知った日, 判定日, 催告日, 再度の催告日, 承認日, 承認に当たるか,
+                      請求日, 請求の結果, 請求の終了日, 合意日, 合意の形, 協議の期間]).
+ページの欄(kanseibi, [債権の種類, 行使できる日, 知った日, 催告日, 再度の催告日, 承認日, 承認に当たるか,
+                      請求日, 請求の結果, 請求の終了日, 合意日, 合意の形, 協議の期間]).
 
-% 必ず日付を入れる欄
-日付の欄(行使できる日).
-日付の欄(知った日).
-日付の欄(判定日).
-% 日付か「なし」の欄（その出来事がなければ なし）
-空けられる日付の欄(催告日).
-空けられる日付の欄(再度の催告日).
-空けられる日付の欄(承認日).
-空けられる日付の欄(請求日).
-空けられる日付の欄(請求の終了日).
-空けられる日付の欄(合意日).
+% 問い(ページ, 問いのid, 問いの文)。ページの上部の説明に、この文をそのまま並べる（build.py が読む）
+問い(kansei,   kansei,   '判定する時点で、時効は完成しているか').
+問い(kanseibi, kanseibi, '時効は、いつ完成するか').
 
-ctx(C) :-
-    ctx_kinds(Ks), length(Ks, N), functor(C, ctx, N),
-    forall(( nth1(I, Ks, K), \+ 日付の欄(K), \+ 空けられる日付の欄(K) ), ( arg(I, C, V), 選択肢(K, V, _) )),
-    forall(( nth1(I, Ks, K), 日付の欄(K) ), ( arg(I, C, V), 日付(V, _) )),
-    forall(( nth1(I, Ks, K), 空けられる日付の欄(K) ), ( arg(I, C, V), ( V == なし -> true ; 日付(V, _) ) )).
+%% ---------- 欄の値（並びは画面の option の並び。先頭が初期表示）----------
+欄の値(債権の種類, [一般の債権, '生命・身体の侵害の損害賠償', '不法行為の損害賠償', '生命・身体を害する不法行為の損害賠償']).  % 166条1項・167条・724条・724条の2
+欄の値(承認に当たるか, [はい, いいえ]).                              % 152条1項
+欄の値(請求の結果, [確定した, 確定せずに終わった, 続いている]).        % 147条
+欄の値(合意の形, [書面, 書面でない]).                                % 151条1項・4項
+欄の値(協議の期間, [定めなし, '3か月', '6か月']).                    % 151条1項2号
+
+% 日付の欄。欄の型(欄, 日付)＝必ず入れる（空なら 未入力）、欄の型(欄, 日付なし可)＝その出来事がなければ空（なし）
+欄の型(行使できる日, 日付).
+欄の型(知った日, 日付).
+欄の型(判定日, 日付).
+欄の型(催告日, 日付なし可).
+欄の型(再度の催告日, 日付なし可).
+欄の型(承認日, 日付なし可).
+欄の型(請求日, 日付なし可).
+欄の型(請求の終了日, 日付なし可).
+欄の型(合意日, 日付なし可).
+
+%% ---------- 入力の妥当性と欄の読み出し ----------
+ctx_valid(in(P, Vs)) :-
+    atom(P), ページの欄(P, Ks), is_list(Vs),
+    length(Ks, N), length(Vs, N),
+    forall(nth1(I, Ks, K), ( nth1(I, Vs, V), 値OK(K, V) )).
+
+値OK(K, V) :- 欄の値(K, Ws), !, memberchk(V, Ws).
+値OK(K, V) :- 欄の型(K, 日付), !, ( V == 未入力 -> true ; 日付(V, _) ).
+値OK(K, V) :- 欄の型(K, 日付なし可), ( V == なし -> true ; 日付(V, _) ).
+
+% 欄(C, 欄の名前, 値)。そのページに無い欄は失敗する（kanseibi の 判定日）
+欄(in(P, Vs), K, V) :- ページの欄(P, Ks), nth1(I, Ks, K), !, nth1(I, Vs, V).
+
+% 欄の番号(C, 欄の名前, 番号)：画面の欄の番号＝ページの欄/2 の並び（web.pl の impossible_head が使う）
+欄の番号(in(P, _), K, N) :- ページの欄(P, Ks), nth1(N, Ks, K), !.
+
+% 入力の誤り(C, 文)：必ず入れる日付が空のとき。答えを出さず、この1文だけを出す
+入力の誤り(C, W) :-
+    C = in(P, _), ページの欄(P, Ks),
+    findall(L, ( member(K, Ks), 欄の型(K, 日付), 欄(C, K, 未入力), 欄の見出し(C, K, L) ), Ls),
+    Ls \== [],
+    atomic_list_concat(Ls, '・', S),
+    format(atom(W), '日付を入れてください（~w）。', [S]).
+
+% 入力の誤りの文に出す欄の見出し（画面の欄の見出しと同じ語。不法行為なら読みかえる）
+欄の見出し(C, 行使できる日, L) :- ( 欄(C, 債権の種類, K), 不法行為(K) -> L = '不法行為の日' ; L = '権利を行使できる日' ).
+欄の見出し(C, 知った日, L) :- ( 欄(C, 債権の種類, K), 不法行為(K) -> L = '損害と加害者を知った日' ; L = '権利を行使できることを知った日' ).
+欄の見出し(_, 判定日, '判定したい日').
 
 %% ---------- 日付（暦の計算。期間の数え方そのものは rules/c_kikan.pl） ----------
 % '2026-08-31' ⇔ date(2026, 8, 31)
@@ -331,6 +437,26 @@ ctx(C) :-
 二桁(N, A) :- format(atom(A), '~d', [N]).
 
 % 画面に出す形：'2026-08-31' → '2026年8月31日'
+% ---- 判定する時点からの書き方（2026-12-18 #170 酒井さん「日付を現実の日付とリンクさせるのやめて」。8冊で同じ文字列）----
+% 判定する時点(date(Y, M, D))：画面が今日の日付を入れる（web/template.html の rdBase）。入っていれば、答えの文の日付を
+% 「判定する時点の3ヶ月前」「判定する時点の20日後」と書き、実の暦日を出さない（月でちょうど戻せるなら月、戻せなければ日。画面の rdFrom と同じ）。
+% 入っていないとき（test/ から直接呼んだとき）は 時点からの表示/2 が失敗し、前のとおり暦日で書く。期限の計算は変えない
+:- dynamic(判定する時点/1).
+時点からの表示(Dt, S) :-
+    判定する時点(T), Dt = date(_, _, _), !, 時点からの差(T, Dt, N, U),
+    ( N =:= 0 -> S = '判定する時点' ; format(atom(S), '判定する時点の~d~w', [N, U]) ).
+時点からの差(T, Dt, N, U) :-
+    T = date(Ty, Tm, _), Dt = date(Y, M, _), K is (Y - Ty) * 12 + M - Tm, K =\= 0,
+    時点の月ずらし(T, K, Dt), !, N is abs(K), ( K < 0 -> U = 'ヶ月前' ; U = 'ヶ月後' ).
+時点からの差(T, Dt, N, U) :-
+    時点の通し日(T, A), 時点の通し日(Dt, B), X is B - A, N is abs(X), ( X < 0 -> U = '日前' ; U = '日後' ).
+% K か月ずらした同じ日（その日が無い月は月末）
+時点の月ずらし(date(Y, M, D), K, date(Y2, M2, D2)) :-
+    I is Y * 12 + M - 1 + K, Y2 is I // 12, M2 is I mod 12 + 1,
+    J is I + 1, Y3 is J // 12, M3 is J mod 12 + 1,
+    時点の通し日(date(Y2, M2, 1), A), 時点の通し日(date(Y3, M3, 1), B), D2 is min(D, B - A).
+時点の通し日(date(Y, M, D), N) :- date_time_stamp(date(Y, M, D, 0, 0, 0, 0, -, -), St), N is round(St / 86400).
+日付の表示(A, S) :- ( 日付(A, Dt) -> true ; Dt = A ), 時点からの表示(Dt, S), !.
 日付の表示(A, S) :- 日付(A, date(Y, M, D)), !, format(atom(S), '~d年~d月~d日', [Y, M, D]).
 日付の表示(date(Y, M, D), S) :- !, format(atom(S), '~d年~d月~d日', [Y, M, D]).
 日付の表示(X, X).
@@ -362,12 +488,12 @@ ctx(C) :-
 窓の中(D, S, E) :- 日が同じか前(S, D), ( E == 無期限 -> true ; 日が同じか前(D, E) ).
 
 %% ---------- 推論の入口 ----------
-act_ctx(C) :- ctx(C), \+ no_such(C, _, _).
+act_ctx(C) :- ctx_valid(C), \+ 入力の誤り(C, _), \+ no_such(C, _, _).
 
 impossible(C, Why, Arts) :- no_such(C, Why, Arts), !.
 
 %% ---------- 木の部品 ----------
-% 子が2つ以上のときだけ「かつ」「または」の節をはさむ
+% 子が2つ以上のときだけ「かつ」「または」の節をはさむ（子が1つなら「かつ」の節を置かない。REVIEW_RULES B6）
 ex_and(_, [], []) :- !.
 ex_and(_, [X], [X]) :- !.
 ex_and(Title, Xs, [t(and, Title, '', Xs)]).
@@ -387,34 +513,17 @@ ex_or(Title, Xs, [t(or, Title, '', Xs)]).
 % 文の中に入れる日付の表示
 d(A, S) :- 日付の表示(A, S).
 </script>
-<script type="text/prolog" data-name="yakusoku_kihon.pl">% yakusoku/kihon.pl — アプリの約束事（法律にないもの）：欄の選択肢・ありえない組み合わせ
+<script type="text/prolog" data-name="yakusoku_kihon.pl">% yakusoku/kihon.pl — アプリの約束事（法律にないもの）：協議の期間の月数・ありえない組み合わせ
 %
 % ここに書くのは、このアプリが判定のために決めた約束事。民法の条文そのものではない。
-%   ・欄の選択肢（どう区切るか）。日付の欄は選択肢を持たない
 %   ・出来事は1種類につき1回だけ（催告だけは2回まで）。協議の合意は1回だけで、続行を拒絶する通知（151条1項3号）は扱わない
-%   ・ありえない組み合わせの除外（組み合わせなし/4。欄の番号と根拠条つき。no_such/3 はここから作る）
+%   ・ありえない組み合わせの除外（組み合わせなし/4。ぶつかった欄の名前と根拠条つき。no_such/3 はここから作る）
+% 2026-12-09 問いごとのページに分けたとき（REVIEW_RULES A8）：
+%   ・欄の選択肢は schema.pl の 欄の値/2 に移し、選択肢の説明の文は build.py の FIELDS に移した（前の 選択肢/3 はやめた）。
+%   ・組み合わせなしは、ぶつかった欄を番号でなく欄の名前で持つ。番号はページごとの欄の並びから出す（web.pl の impossible_head）。
+%     判定日の欄が無い kanseibi では、判定日の入る組み合わせなし（2つ目と4つ目）は立たない。
 
-%% ---------- 債権の種類 ----------
-選択肢(債権の種類, 一般の債権, '家賃・立替金・退去時の精算金・売買代金・貸したお金など（166条1項）').
-選択肢(債権の種類, '生命・身体の侵害の損害賠償', '人の生命・身体の侵害による損害賠償請求権（167条）。不法行為として請求するものは下の2つを選ぶ').
-選択肢(債権の種類, '不法行為の損害賠償', '不法行為による損害賠償請求権（724条）。上の「行使できる日」には不法行為の日、「知った日」には損害と加害者を知った日を入れる').
-選択肢(債権の種類, '生命・身体を害する不法行為の損害賠償', '人の生命・身体を害する不法行為による損害賠償請求権（724条・724条の2）').
-
-%% ---------- 承認（152条） ----------
-選択肢(承認に当たるか, はい, '債務者が権利を認めた（承認に当たるとする）').
-選択肢(承認に当たるか, いいえ, '債務者の行為はあったが、承認に当たらないとする。一部弁済などが承認に当たるかは条文だけでは決まらない').
-
-%% ---------- 裁判上の請求（147条） ----------
-選択肢(請求の結果, 確定した, '確定判決または確定判決と同一の効力を有するもの（和解など）で権利が確定して終わった').
-選択肢(請求の結果, 確定せずに終わった, '取下げなどで、権利が確定することなく終わった').
-選択肢(請求の結果, 続いている, '判定日の時点で、まだ終わっていない').
-
-%% ---------- 協議を行う旨の合意（151条） ----------
-選択肢(合意の形, 書面, '書面（電磁的記録を含む）で合意した').
-選択肢(合意の形, 書面でない, '口頭などで、書面にしていない').
-選択肢(協議の期間, 定めなし, '協議を行う期間を定めていない').
-選択肢(協議の期間, '3か月', '協議を行う期間を3か月と定めた').
-選択肢(協議の期間, '6か月', '協議を行う期間を6か月と定めた').
+%% ---------- 協議を行う旨の合意（151条1項2号）----------
 協議の月数('3か月', 3).
 協議の月数('6か月', 6).
 
@@ -426,50 +535,34 @@ d(A, S) :- 日付の表示(A, S).
 出来事の欄(請求の終了日).
 出来事の欄(合意日).
 
-% 欄の番号＝画面（web/template.html）の欄に振ってある番号。ctx の引数の順ではない（画面では判定日が4番目）
-欄の番号(債権の種類, 1).
-欄の番号(行使できる日, 2).
-欄の番号(知った日, 3).
-欄の番号(判定日, 4).
-欄の番号(催告日, 5).
-欄の番号(再度の催告日, 6).
-欄の番号(承認日, 7).
-欄の番号(承認に当たるか, 8).
-欄の番号(請求日, 9).
-欄の番号(請求の結果, 10).
-欄の番号(請求の終了日, 11).
-欄の番号(合意日, 12).
-欄の番号(合意の形, 13).
-欄の番号(協議の期間, 14).
-
-% 組み合わせなし(C, ぶつかった欄の番号のリスト, 理由の文, 根拠条のリスト)（REVIEW_RULES C3。saimu-prolog の schema.pl と同じ形）
+% 組み合わせなし(C, ぶつかった欄の名前のリスト, 理由の文, 根拠条のリスト)（REVIEW_RULES C3。saimu-prolog の schema.pl と同じ形）
 % 根拠条は、条文が除外の理由になるものだけ書く。日付の前後だけの除外は条を付けず、欄の番号だけを出す（2026-11-19）
 %   ・150条2項：「再度の催告」は、催告で完成が猶予されている間にされる催告。最初の催告が無ければ再度の催告はない
 %   ・147条1項：裁判の終了日は、裁判上の請求という事由が「終了する」時。請求が無い・続いている・終わったのに日が無い、は成り立たない
 % 並びは前の no_such の並びのまま（最初に当たった1つを画面に出す。schema.pl の impossible/3 も最初の1つ）
-組み合わせなし(C, [2, 3], '知った日は、権利を行使できる日（不法行為の日）より前にはならない', []) :-
+組み合わせなし(C, [行使できる日, 知った日], '知った日は、権利を行使できる日（不法行為の日）より前にはならない', []) :-
     欄(C, 行使できる日, A), 欄(C, 知った日, S), 日が前(S, A).
-組み合わせなし(C, [2, 4], '判定日は、権利を行使できる日（不法行為の日）以後の日にする', []) :-
+組み合わせなし(C, [行使できる日, 判定日], '判定する時点は、権利を行使できる日（不法行為の日）以後にする', []) :-
     欄(C, 行使できる日, A), 欄(C, 判定日, J), 日が前(J, A).
 % 出来事が行使できる日より前の除外は、アプリの扱う範囲の決め事なので条を付けない（2026-11-19。169条2項は確定判決で10年になる規定の除外で、この除外の理由にならない）
-組み合わせなし(C, [2, N], '出来事は、権利を行使できる日（不法行為の日）以後のものだけを扱う', []) :-
-    欄(C, 行使できる日, A), 出来事の欄(K), 欄(C, K, D), D \== なし, 日が前(D, A), 欄の番号(K, N).
-組み合わせなし(C, [4, N], '出来事は、判定日までのものを入れる', []) :-
-    欄(C, 判定日, J), 出来事の欄(K), 欄(C, K, D), D \== なし, 日が前(J, D), 欄の番号(K, N).
-組み合わせなし(C, [5, 6], '再度の催告日は、最初の催告日を入れてから入れる', ['150条2項']) :-
+組み合わせなし(C, [行使できる日, K], '出来事は、権利を行使できる日（不法行為の日）以後のものだけを扱う', []) :-
+    欄(C, 行使できる日, A), 出来事の欄(K), 欄(C, K, D), D \== なし, 日が前(D, A).
+組み合わせなし(C, [判定日, K], '出来事は、判定する時点までのものを入れる', []) :-
+    欄(C, 判定日, J), 出来事の欄(K), 欄(C, K, D), D \== なし, 日が前(J, D).
+組み合わせなし(C, [催告日, 再度の催告日], '再度の催告日は、最初の催告日を入れてから入れる', ['150条2項']) :-
     欄(C, 催告日, なし), 欄(C, 再度の催告日, D), D \== なし.
-組み合わせなし(C, [5, 6], '再度の催告日は、最初の催告日より後の日にする', []) :-
+組み合わせなし(C, [催告日, 再度の催告日], '再度の催告日は、最初の催告日より後の日にする', []) :-
     欄(C, 催告日, D1), D1 \== なし, 欄(C, 再度の催告日, D2), D2 \== なし, 日が同じか前(D2, D1).
-組み合わせなし(C, [9, 11], '裁判上の請求をしていなければ、裁判の終了日はない', ['147条1項']) :-
+組み合わせなし(C, [請求日, 請求の終了日], '裁判上の請求をしていなければ、裁判の終了日はない', ['147条1項']) :-
     欄(C, 請求日, なし), 欄(C, 請求の終了日, E), E \== なし.
-組み合わせなし(C, [10, 11], '裁判が続いているなら、終了日はない', ['147条1項']) :-
+組み合わせなし(C, [請求の結果, 請求の終了日], '裁判が続いているなら、終了日はない', ['147条1項']) :-
     欄(C, 請求日, D), D \== なし, 欄(C, 請求の結果, 続いている), 欄(C, 請求の終了日, E), E \== なし.
-組み合わせなし(C, [10, 11], '裁判が終わったなら、終了日を入れる', ['147条1項']) :-
+組み合わせなし(C, [請求の結果, 請求の終了日], '裁判が終わったなら、終了日を入れる', ['147条1項']) :-
     欄(C, 請求日, D), D \== なし, 欄(C, 請求の結果, R), R \== 続いている, 欄(C, 請求の終了日, なし).
-組み合わせなし(C, [9, 11], '裁判の終了日は、請求日以後の日にする', []) :-
+組み合わせなし(C, [請求日, 請求の終了日], '裁判の終了日は、請求日以後の日にする', []) :-
     欄(C, 請求日, D), D \== なし, 欄(C, 請求の終了日, E), E \== なし, 日が前(E, D).
 
-% schema.pl の no_such/3（判定の入口 act_ctx・impossible）へは、欄の番号を落として渡す
+% schema.pl の no_such/3（判定の入口 act_ctx・impossible）へは、欄の名前を落として渡す
 no_such(C, W, As) :- 組み合わせなし(C, _, W, As).
 </script>
 <script type="text/prolog" data-name="rules_a_kansei.pl">% rules/a_kansei.pl — 時効が完成する日（166条1項・167条・724条・724条の2、147条・150条〜152条・169条1項）
@@ -484,6 +577,8 @@ no_such(C, W, As) :- 組み合わせなし(C, _, W, As).
 %      ・猶予（147条1項・150条1項・151条1項）は窓を足す。150条2項・151条3項に当たれば足さない
 %      ・更新（147条2項・152条1項）は B を「更新の時から新たに数えた満了日」に置きかえる
 %   3. 最後の状態の「いまの完成日」が答え
+%   2026-12-09 問いごとのページに分けたとき（REVIEW_RULES A8）：完成日/3 は判定日を読まない（kanseibi のページには判定日の欄が無い）。
+%   木の一番上の行は、kanseibi では結論の箱の文に置きかえ、kansei では葉の1つ目に置く（rules/d_hantei.pl・b_kekka.pl）。
 
 %% ---------- 最初の時効期間 ----------
 % 期間の定め(債権の種類, [p(条, 起算の欄, 年数, 規定の文), ...])
@@ -646,7 +741,7 @@ no_such(C, W, As) :- 組み合わせなし(C, _, W, As).
     ;   Res == 続いている
     ->  W = w(D, 無期限, 請求, '147条1項'),
         format(atom(H), '裁判上の請求（~w）：裁判が続いている間は完成しない（完成猶予）', [SD]),
-        文('判定日の時点で、裁判はまだ終わっていない（入力）', F), Cs = [R1, F]
+        文('裁判はまだ終わっていない（入力）', F), Cs = [R1, F]
     ;   期間を経過する日(E, 6, '6箇月', L6, TL), W = w(D, L6, 請求, '147条1項括弧書'), d(E, SE), d(L6, S6),
         format(atom(H), '裁判上の請求（~w）：権利が確定せずに ~w に終わったので、~w の終了までは完成しない（完成猶予）', [SD, SE, S6]),
         format(atom(T), '裁判は ~w に、権利が確定することなく終わった（取下げなど。入力）', [SE]), 文(T, F), Cs = [R1, F, TL] ),
@@ -713,35 +808,29 @@ no_such(C, W, As) :- 組み合わせなし(C, _, W, As).
     append([Y, T0 | Ns], Last, Cs1),
     ex_and('次のすべてが成り立つ', Cs1, Cs).
 </script>
-<script type="text/prolog" data-name="rules_b_kekka.pl">% rules/b_kekka.pl — 判定日に時効が完成しているか（完成日と判定日を比べる。完成していれば145条の援用の行をつける）
+<script type="text/prolog" data-name="rules_b_kekka.pl">% rules/b_kekka.pl — 判定日に時効が完成しているか（kansei のページ。完成日と判定日を比べる）
 %
-%   結論(C, R, 木)：R = 完成(日) | 未完成(日) | 裁判中
+%   結論(C, R, 箱の条, 葉)：R = 完成(日) | 未完成(日) | 裁判中。葉は論理の木で答えの行の下に置く行（t/4 のリスト）。
 %   完成は「日 の終了時」なので、判定日が 日 より後なら完成している。日 の当日はまだ完成していない。
+%   2026-12-09 問いごとのページに分けたとき（REVIEW_RULES A8）：
+%     ・前は「〜の時点で、時効は完成している（〜の終了時に完成した）」と判定日・完成日を結論の文に入れていた。
+%       判定日は入力の言い直し（A2）、完成日は別のページ（kanseibi）の答えなので、答えの文は d_hantei.pl で「完成しています／完成していません」だけにした。
+%       完成日は、計算の木ごと葉の1つ目に置く（前は「② の計算」と書いた1行だけで、計算の木は別の段に出していた）。
+%     ・145条（援用）の規定の行と「援用したかどうかは、このアプリの入力にない」の行は木から外した。どの入力でも同じ文なので、
+%       about の「入力で答えが変わらない条」に置く（d_hantei.pl の 変わらない条/2）。
 
-結論(C, R, t(Kind, H, Art, Cs)) :-
-    完成日(C, X, t(_, XH, XA, _)),
+結論(C, R, Art, Fs) :-
+    完成日(C, X, XT), XT = t(_, _, XA, _),
     欄(C, 判定日, J), d(J, SJ),
-    format(atom(XT), '~w（② の計算）', [XH]), XN = t(ok, XT, XA, []),
     (   X == 裁判中
-    ->  R = 裁判中, Kind = wait, Art = '147条1項',
-        format(atom(H), '~w の時点では、時効は完成していない（裁判上の請求が続いている間は完成しない）', [SJ]),
-        Cs0 = [XN]
+    ->  R = 裁判中, Art = '147条1項',
+        format(atom(T), '判定日 ~w の時点で、裁判上の請求は続いている', [SJ]), 文(T, F)
     ;   日が前(X, J)
-    ->  R = 完成(X), Kind = done, Art = XA, d(X, SX),
-        format(atom(H), '~w の時点で、時効は完成している（~w の終了時に完成した）', [SJ, SX]),
-        format(atom(T), '判定日 ~w は、完成日 ~w より後', [SJ, SX]), 文(T, F),
-        規定('145条', '時効は、当事者（消滅時効では保証人・物上保証人・第三取得者など、権利の消滅について正当な利益を有する者を含む）が援用しなければ、裁判所がこれによって裁判をすることができない', R145),
-        文('完成していても、債務者などが援用しなければ、裁判所は時効によって裁判をしない。援用したかどうかは、このアプリの入力にない', F145),
-        Cs0 = [XN, F, R145, F145]
-    ;   R = 未完成(X), Kind = alive, Art = XA, d(X, SX),
-        format(atom(H), '~w の時点では、時効はまだ完成していない（このままなら ~w の終了時に完成する）', [SJ, SX]),
-        format(atom(T), '判定日 ~w は、完成日 ~w と同じか、それより前', [SJ, SX]), 文(T, F),
-        Cs0 = [XN, F] ),
-    ex_and('次のすべてが成り立つ', Cs0, Cs).
-
-結論の種類(完成(_), done).
-結論の種類(未完成(_), alive).
-結論の種類(裁判中, wait).
+    ->  R = 完成(X), Art = XA, d(X, SX),
+        format(atom(T), '判定日 ~w は、完成日 ~w より後', [SJ, SX]), 文(T, F)
+    ;   R = 未完成(X), Art = XA, d(X, SX),
+        format(atom(T), '判定日 ~w は、完成日 ~w と同じか、それより前', [SJ, SX]), 文(T, F) ),
+    ex_and('次のすべてが成り立つ', [XT, F], Fs).
 </script>
 <script type="text/prolog" data-name="rules_c_kikan.pl">% rules/c_kikan.pl — 期間の計算（民法138条〜143条）。shakuchi-prolog/rules/c_kikan.pl から写し、年でも数えられるようにした
 %   ・140条：初日は算入しない（ただし午前零時から始まるときは算入する）
@@ -782,70 +871,271 @@ no_such(C, W, As) :- 組み合わせなし(C, _, W, As).
 応当の行(K, N, L, E, ただし書, [R, F]) :-
     規定('143条2項ただし書', '月・年で期間を定めた場合に、最後の月に応当する日がないときは、その月の末日に満了する', R),
     K = date(Y, M, D), 月を足す(Y, M, N, Y2, M2), 日付の表示(K, SK), 日付の表示(E, SE),
-    format(atom(T), '~w の ~w 後の月（~d年~d月）に ~d 日はない。その月の末日は ~w', [SK, L, Y2, M2, D, SE]),
+    % 2026-12-18 #170：画面（判定する時点/1 がある）では実の年月を書かない。test/ から呼んだときは前の文のまま
+    (   判定する時点(_)
+    ->  format(atom(T), '~w の ~w 後の月に、起算日に応当する日はない。その月の末日は ~w', [SK, L, SE])
+    ;   format(atom(T), '~w の ~w 後の月（~d年~d月）に ~d 日はない。その月の末日は ~w', [SK, L, Y2, M2, D, SE]) ),
     文(T, F).
 </script>
+<script type="text/prolog" data-name="rules_d_hantei.pl">% rules/d_hantei.pl — 問いの答えをまとめ、結論の箱・根拠条文・論理の木を作る。入力で答えが変わらない条（about に出す）
+%
+%   judge(in(ページ, 値), r(見出し, 段のリスト, 根拠条文), 木のリスト)
+%     段 = 段(状態, 答えの文, 箱の条のリスト, 葉のリスト)。問いごとの段 = s(問いのid, 問いの文, 段)
+%   2026-12-09 問いごとのページに分けた（REVIEW_RULES A8。依頼書 ../task_beaver_a8_split_1209.md。形は gyosos-prolog の h_hantei.pl を写した）。
+%   段は そのページの 問い/3 の並びで、問い1つにつき必ず1つ。どの問いも答えが立たなければ judge ごと失敗する（画面は「判定できませんでした」）。
+%   答えの文には、画面の上で指す先の無い指示語（その・この・同項・当該 など）を置かない（REVIEW_RULES A6）。
+%   前の版は (1) 結論/3（判定日に完成しているか）と (2) 完成日/3（完成する日）の2段を1ページに出していた。
+
+%% ---- judge ----
+judge(C, r(Head, Steps, Arts), Trees) :-
+    act_ctx(C),
+    問いの段(C, Steps),
+    見出しの文(Steps, Ws), atomic_list_concat(Ws, '。', Head),
+    根拠条文(Steps, Arts),
+    findall(T, ( member(s(_, _, S), Steps), 段の木(S, T) ), Trees).
+
+問いの段(in(P, Vs), Steps) :-
+    findall(Q-T, 問い(P, Q, T), QTs),
+    QTs \== [],
+    maplist(問いの段1(in(P, Vs)), QTs, Steps).
+
+問いの段1(C, Q-T, s(Q, T, S)) :- 答え(Q, C, S), !.
+
+%% ---- 答え(問い, C, 段) ----
+% kansei：判定する時点で、時効は完成しているか（b_kekka.pl の 結論/4）
+答え(kansei, C, 段(St, M, [A], Fs)) :-
+    結論(C, R, A, Fs), !,
+    (   R = 完成(_) -> St = 完成, M = '時効は完成しています。'
+    ;   St = 未完成, M = '時効は完成していません。' ).
+% kanseibi：時効は、いつ完成するか（a_kansei.pl の 完成日/3。木の上の行と同じことを答えにするので、木の子をそのまま葉にする）
+答え(kanseibi, C, 段(St, M, [A], Fs)) :-
+    完成日(C, X, t(_, _, A, Fs)), !,
+    (   X == 裁判中
+    ->  St = 裁判中, M = '時効は、裁判上の請求が終わるまで完成しません。'
+    ;   St = 完成日, d(X, SX), format(atom(M), '時効は、~wの終了時に完成します。', [SX]) ).
+
+%% ---- 結論の箱 ----
+% 結論の箱には答えだけを短く出す（REVIEW_RULES A1・A2・A8。入力の言い直し・条文の一般論・「判定しません」を付けない）。
+% 答えを問いの並びのまま1つずつのリストで返す（2つ以上なら画面で箇条書きにする。REVIEW_RULES A7。web.pl の heads/2 から呼ぶ）
+見出しの文(Steps, Ws) :-
+    findall(W, ( member(s(_, _, S), Steps), 答えの行(S, W) ), Ws).
+
+% 答えの文の末尾の「。」を外し、箱の条を（）で付ける
+答えの行(S, W) :-
+    S = 段(_, _, As, _),
+    答えの文(S, W0),
+    atomic_list_concat(As, '・', A), format(atom(W), '~w（~w）', [W0, A]).
+
+答えの文(段(_, M, _, _), W) :-
+    ( atom_concat(M0, '。', M) -> W = M0 ; W = M ).
+
+%% ---- 根拠条文 ----
+% 段の順に、箱の条のあとに論理の木の行の条（規定の行・期間の計算の行など）を並べ、重複は1つに
+根拠条文(Steps, Arts) :-
+    findall(A, ( member(s(_, _, 段(_, _, As, Fs)), Steps), ( member(A, As) ; 木の条(Fs, A) ) ), All),
+    list_to_set(All, Arts).
+
+木の条(Ts, A) :- member(t(_, _, A0, Cs), Ts), ( A = A0, A0 \== '', A0 \== '@約束事' ; 木の条(Cs, A) ).
+
+%% ---- 論理の木 ----
+% 問い1つにつき木1本（REVIEW_RULES B5）。一番上の行は結論の箱の文で、その下に葉を置く。
+% 印は一番上の行だけ（B1）：否定の答え（完成していない・裁判が終わるまで完成しない）は「・」、ほかは「◯」
+段の木(S, t(K, W, '', Fs)) :-
+    S = 段(St, _, _, Fs),
+    答えの行(S, W),
+    ( memberchk(St, [未完成, 裁判中]) -> K = info ; K = ok ).
+
+%% ---- 入力で答えが変わらない条（判定のページに置かず、about の「入力で答えが変わらない条」に出す。web.pl の fixed_all/1）----
+% 変わらない条(条, 文)。2026-12-09 ページを問いごとに分けたとき、前の 結論/3 の木にあった145条の行をここへ移した（REVIEW_RULES A8「条文の一般論は判定文ではない」）
+変わらない条('145条', '時効は、当事者（消滅時効では、保証人・物上保証人・第三取得者その他権利の消滅について正当な利益を有する者を含む）が援用しなければ、裁判所がこれによって裁判をすることができません。時効が完成していても、援用されるまでは、請求そのものが消えるわけではありません。').
+</script>
 <script type="text/prolog" data-name="web.pl">% web.pl — Webアプリから呼ぶための補助（表示しやすい形で返す）
-%   借地借家法Prolog（shakuchi-prolog/web.pl）と同じく、木を n(深さ, 種類, 文, 条) の行に平らにして返す。
+%   2026-12-09 入力を in(ページ, 値) にした（問いごとのページ。REVIEW_RULES A8。形は gyosos-prolog の web.pl を写した）。
+%   前は ctx(14欄) を受け、段1（kekka_row・explain）と段2（kansei_row・kansei_explain）を返していた。
 
-% 欄の選択肢：値-説明 のリスト（書いた順）
-choice_list(K, L) :- findall(X-D, 選択肢(K, X, D), L).
+%% ---- 判定本体 ----
+result(C, R) :- judge(C, R, _), !.
 
-% 段1：判定日に完成しているか。Kind = done | alive | wait
-kekka_row(C, Kind, Head, Art) :- 結論(C, _, t(Kind, Head, Art, _)), !.
+%% ---- 入力の誤り（必ず入れる日付が空。画面に1文だけ出す。schema.pl の 入力の誤り/2）----
+input_error(C, W) :- ctx_valid(C), 入力の誤り(C, W), !.
 
-% 段2：完成する日。Head = 「〜の終了時に時効が完成する」
-kansei_row(C, Head, Art) :- 完成日(C, _, t(_, Head, Art, _)), !.
+%% ---- 結論の箱の答え（問い1つにつき1行。REVIEW_RULES A7・A8）----
+heads(C, L) :-
+    judge(C, r(_, Steps, _), _), !,
+    見出しの文(Steps, L).
 
-% 結論の項そのもの（「Prologに直接聞く」とテスト用）
-judge(C, R) :- 結論(C, R, _), !.
-kanseibi(C, X) :- 完成日(C, X, _), !.
+%% ---- 番号つきの節に出す短い答え（問いのid-文）----
+answers(C, L) :-
+    judge(C, r(_, Steps, _), _), !,
+    findall(Id-W, ( member(s(Id, _, S), Steps), 答えの文(S, W) ), L).
 
-% 成り立たない組の結論の箱の文：「この組み合わせはありません（9と11の欄・147条1項）」
-% 条の無い組は「この組み合わせはありません（2と3の欄）」。saimu-prolog の 組み合わせなしの条 と同じ形（REVIEW_RULES C3）
-% 最初に当たった1つを出す（impossible/3 と同じ並び。yakusoku/kihon.pl の 組み合わせなし/4）
+%% ---- 木（問い1つにつき1本。木ごとにフラット化したリストのリスト。REVIEW_RULES B5）----
+explain(C, Ls) :-
+    judge(C, _, Trees), !,
+    findall(Lines, ( member(T, Trees), ex_flat(T, 0, Lines) ), Ls).
+
+%% ---- ページの問いの数（画面の説明に挙げた問いの数と比べる。REVIEW_RULES A8 の機械チェック）----
+toi_count(P, N) :- findall(Q, 問い(P, Q, _), Qs), length(Qs, N).
+
+%% ---- 入力で答えが変わらない条（about の表。条-文 のリスト）----
+fixed_all(L) :- findall(A-W, 変わらない条(A, W), L).
+
+%% ---- ありえない組み合わせ（REVIEW_RULES C3）----
+% 結論の箱の文：「この組み合わせはありません（5と6の欄・150条2項）」。条の無い組は「この組み合わせはありません（2と3の欄）」。
+% 欄の番号は、そのページの欄の並び（schema.pl の 欄の番号/3）。最初に当たった1つを出す（impossible/3 と同じ並び。yakusoku/kihon.pl の 組み合わせなし/4）
 impossible_head(C, H) :-
-    組み合わせなし(C, Ns, _, As), !,
-    atomic_list_concat(Ns, 'と', N),
+    ctx_valid(C), \+ 入力の誤り(C, _),
+    組み合わせなし(C, Ks, _, As), !,
+    欄の番号の文(C, Ks, N),
     (   As == []
-    ->  format(atom(H), 'この組み合わせはありません（~wの欄）', [N])
+    ->  format(atom(H), 'この組み合わせはありません（~w）', [N])
     ;   atomic_list_concat(As, '・', A),
-        format(atom(H), 'この組み合わせはありません（~wの欄・~w）', [N, A]) ).
+        format(atom(H), 'この組み合わせはありません（~w・~w）', [N, A]) ).
 
-% 根拠の木（段1）
-explain(C, Lines) :-
-    (   impossible(C, W, Arts)
-    ->  ( Arts = [Ar|_] -> true ; Ar = '' ),
-        Tree = t(info, 'この組み合わせはありません', '@約束事', [t(ok, W, Ar, [])])
-    ;   結論(C, _, Tree) ), !,
-    ex_flat(Tree, 0, Lines).
+% 欄の番号の文(C, 欄の名前のリスト, 「2と3の欄」)。
+% 2026-12-18 #170：画面（判定する時点/1 がある）では判定日の欄を出さない。その欄は番号を数えず「判定する時点」と書き、
+% 後ろの欄の番号を1つ詰める（画面の欄の番号と同じ）。test/ から呼んだとき（判定する時点/1 が無い）は前のとおりページの欄の並び
+欄の番号の文(C, Ks, S) :-
+    判定する時点(_), C = in(P, _), ページの欄(P, All), !,
+    exclude(==(判定日), All, Vis),
+    findall(N, ( member(K, Ks), nth1(N, Vis, K) ), Ns),
+    ( Ns == [] -> S0 = '' ; atomic_list_concat(Ns, 'と', N0), format(atom(S0), '~wの欄', [N0]) ),
+    (   memberchk(判定日, Ks)
+    ->  ( S0 == '' -> S = '判定する時点' ; format(atom(S), '~wと判定する時点', [S0]) )
+    ;   S = S0 ).
+欄の番号の文(C, Ks, S) :-
+    findall(N, ( member(K, Ks), 欄の番号(C, K, N) ), Ns),
+    atomic_list_concat(Ns, 'と', N0), format(atom(S), '~wの欄', [N0]).
 
-% 根拠の木（段2）
-kansei_explain(C, Lines) :- 完成日(C, _, Tree), !, ex_flat(Tree, 0, Lines).
+% ありえない組み合わせの木と、もとにした条
+impossible_explain(C, Lines, Arts) :-
+    ctx_valid(C), \+ 入力の誤り(C, _),
+    impossible(C, W, Arts), !,
+    ( Arts = [Ar|_] -> true ; Ar = '' ),
+    ex_flat(t(info, 'この組み合わせはありません', '@約束事', [t(ok, W, Ar, [])]), 0, Lines).
 
-% 木 t(種類, 文, 条, 子) を、深さつきの行に平らにする
+%% ---- 木を平らにする：t(種類, 文, 条, 子) を、深さつきの行 n(深さ, 種類, 文, 条) にする ----
 ex_flat(t(K, X, Ar, Cs), D, [n(D, K, X, Ar) | Ls]) :-
     D1 is D + 1, ex_flat_list(Cs, D1, Ls).
 ex_flat_list([], _, []).
 ex_flat_list([C|Cs], D, Ls) :- ex_flat(C, D, L1), ex_flat_list(Cs, D, L2), append(L1, L2, Ls).
 
-% 画面の結論の下に出す注意書き（入力に取っていないこと）
-notes(C, L) :- findall(X, note(C, X), L).
+%% ---- テスト・about の直接クエリ用 ----
+judge(C, R) :- 結論(C, R, _, _), !.
+kanseibi(C, X) :- 完成日(C, X, _), !.
 
-note(_, '時効は、当事者が援用しなければ、裁判所がこれによって裁判をすることができない（145条）。完成していても、援用されるまでは請求そのものが消えるわけではない。').
-note(C, '債務者の行為（一部弁済・支払の猶予の申出など）が「権利の承認」に当たるかは条文だけでは決まらない。このアプリは入力の「承認に当たるか」に従っている。') :-
-    欄(C, 承認日, D), D \== なし.
-note(C, '協議の続行を拒絶する旨の書面の通知があれば、その時から6箇月を経過した時に猶予が終わる（151条1項3号）。このアプリはその通知を入力に取っていない。') :-
-    欄(C, 合意日, D), D \== なし.
-note(_, '期間の末日が日曜日・休日に当たるとき、その日に取引をしない慣習がある場合に限り翌日に満了する（142条）。このアプリは休日を見ていない。').
-note(_, '強制執行・仮差押え・未成年者の法定代理人がいない場合・天災などによる完成猶予や更新（148条・149条・158条〜161条）は入れていない。').
+%% ---- 「？」の欄に入る値を全部当てる（2026-12-16 #170。../_shared/hole.js から呼ぶ。全本の web.pl に同じ名前・同じ中身で置く）----
+% hole_rows(C, Ds, Rows)：C は入力で、「？」の欄だけ変数のまま。Ds は 変数-選択肢のリスト（選択肢は画面の select の値）。
+%   選択肢を member で全部当て（memberchk は使わない＝REVIEW_RULES「AI同士で決めた書き方」1）、組み合わせごとに
+%   当てた値のリスト-結論の箱の行（heads/2）を返す。答えが立たない組（数の欄が空 など）と、
+%   「この組み合わせはありません」の組（REVIEW_RULES C3）は外す。使うのは heads/2 だけなので、本ごとの judge の形によらない。
+hole_rows(C, Ds, Rows) :-
+    hole_vars(Ds, Xs),
+    findall(Xs-L, ( hole_fill(Ds), heads(C, L), \+ hole_nashi(L) ), Rows).
+
+hole_vars([], []).
+hole_vars([X-_|Ds], [X|Xs]) :- hole_vars(Ds, Xs).
+
+hole_fill([]).
+hole_fill([X-Ws|Ds]) :- member(X, Ws), hole_fill(Ds).
+
+hole_nashi(L) :- member(H, L), sub_atom(H, 0, _, _, 'この組み合わせはありません'), !.
 </script>
-<script type="application/json" id="law">{"140":{"t":"第百四十条","c":"","p":[{"n":"1","s":"日、週、月又は年によって期間を定めたときは、期間の初日は、算入しない。ただし、その期間が午前零時から始まるときは、この限りでない。","i":[]}]},"141":{"t":"第百四十一条","c":"（期間の満了）","p":[{"n":"1","s":"前条の場合には、期間は、その末日の終了をもって満了する。","i":[]}]},"142":{"t":"第百四十二条","c":"","p":[{"n":"1","s":"期間の末日が日曜日、国民の祝日に関する法律（昭和二十三年法律第百七十八号）に規定する休日その他の休日に当たるときは、その日に取引をしない慣習がある場合に限り、期間は、その翌日に満了する。","i":[]}]},"143":{"t":"第百四十三条","c":"（暦による期間の計算）","p":[{"n":"1","s":"週、月又は年によって期間を定めたときは、その期間は、暦に従って計算する。","i":[]},{"n":"2","s":"週、月又は年の初めから期間を起算しないときは、その期間は、最後の週、月又は年においてその起算日に応当する日の前日に満了する。ただし、月又は年によって期間を定めた場合において、最後の月に応当する日がないときは、その月の末日に満了する。","i":[]}]},"145":{"t":"第百四十五条","c":"（時効の援用）","p":[{"n":"1","s":"時効は、当事者（消滅時効にあっては、保証人、物上保証人、第三取得者その他権利の消滅について正当な利益を有する者を含む。）が援用しなければ、裁判所がこれによって裁判をすることができない。","i":[]}]},"147":{"t":"第百四十七条","c":"（裁判上の請求等による時効の完成猶予及び更新）","p":[{"n":"1","s":"次に掲げる事由がある場合には、その事由が終了する（確定判決又は確定判決と同一の効力を有するものによって権利が確定することなくその事由が終了した場合にあっては、その終了の時から六箇月を経過する）までの間は、時効は、完成しない。","i":[{"n":"1","t":"一","s":"裁判上の請求","sub":[]},{"n":"2","t":"二","s":"支払督促","sub":[]},{"n":"3","t":"三","s":"民事訴訟法第二百七十五条第一項の和解又は民事調停法（昭和二十六年法律第二百二十二号）若しくは家事事件手続法（平成二十三年法律第五十二号）による調停","sub":[]},{"n":"4","t":"四","s":"破産手続参加、再生手続参加又は更生手続参加","sub":[]}]},{"n":"2","s":"前項の場合において、確定判決又は確定判決と同一の効力を有するものによって権利が確定したときは、時効は、同項各号に掲げる事由が終了した時から新たにその進行を始める。","i":[]}]},"148":{"t":"第百四十八条","c":"（強制執行等による時効の完成猶予及び更新）","p":[{"n":"1","s":"次に掲げる事由がある場合には、その事由が終了する（申立ての取下げ又は法律の規定に従わないことによる取消しによってその事由が終了した場合にあっては、その終了の時から六箇月を経過する）までの間は、時効は、完成しない。","i":[{"n":"1","t":"一","s":"強制執行","sub":[]},{"n":"2","t":"二","s":"担保権の実行","sub":[]},{"n":"3","t":"三","s":"民事執行法（昭和五十四年法律第四号）第百九十五条に規定する担保権の実行としての競売の例による競売","sub":[]},{"n":"4","t":"四","s":"民事執行法第百九十六条に規定する財産開示手続又は同法第二百四条に規定する第三者からの情報取得手続","sub":[]}]},{"n":"2","s":"前項の場合には、時効は、同項各号に掲げる事由が終了した時から新たにその進行を始める。ただし、申立ての取下げ又は法律の規定に従わないことによる取消しによってその事由が終了した場合は、この限りでない。","i":[]}]},"149":{"t":"第百四十九条","c":"（仮差押え等による時効の完成猶予）","p":[{"n":"1","s":"次に掲げる事由がある場合には、その事由が終了した時から六箇月を経過するまでの間は、時効は、完成しない。","i":[{"n":"1","t":"一","s":"仮差押え","sub":[]},{"n":"2","t":"二","s":"仮処分","sub":[]}]}]},"150":{"t":"第百五十条","c":"（催告による時効の完成猶予）","p":[{"n":"1","s":"催告があったときは、その時から六箇月を経過するまでの間は、時効は、完成しない。","i":[]},{"n":"2","s":"催告によって時効の完成が猶予されている間にされた再度の催告は、前項の規定による時効の完成猶予の効力を有しない。","i":[]}]},"151":{"t":"第百五十一条","c":"（協議を行う旨の合意による時効の完成猶予）","p":[{"n":"1","s":"権利についての協議を行う旨の合意が書面でされたときは、次に掲げる時のいずれか早い時までの間は、時効は、完成しない。","i":[{"n":"1","t":"一","s":"その合意があった時から一年を経過した時","sub":[]},{"n":"2","t":"二","s":"その合意において当事者が協議を行う期間（一年に満たないものに限る。）を定めたときは、その期間を経過した時","sub":[]},{"n":"3","t":"三","s":"当事者の一方から相手方に対して協議の続行を拒絶する旨の通知が書面でされたときは、その通知の時から六箇月を経過した時","sub":[]}]},{"n":"2","s":"前項の規定により時効の完成が猶予されている間にされた再度の同項の合意は、同項の規定による時効の完成猶予の効力を有する。ただし、その効力は、時効の完成が猶予されなかったとすれば時効が完成すべき時から通じて五年を超えることができない。","i":[]},{"n":"3","s":"催告によって時効の完成が猶予されている間にされた第一項の合意は、同項の規定による時効の完成猶予の効力を有しない。同項の規定により時効の完成が猶予されている間にされた催告についても、同様とする。","i":[]},{"n":"4","s":"第一項の合意がその内容を記録した電磁的記録（電子的方式、磁気的方式その他人の知覚によっては認識することができない方式で作られる記録であって、電子計算機による情報処理の用に供されるものをいう。以下同じ。）によってされたときは、その合意は、書面によってされたものとみなして、前三項の規定を適用する。","i":[]},{"n":"5","s":"前項の規定は、第一項第三号の通知について準用する。","i":[]}]},"152":{"t":"第百五十二条","c":"（承認による時効の更新）","p":[{"n":"1","s":"時効は、権利の承認があったときは、その時から新たにその進行を始める。","i":[]},{"n":"2","s":"前項の承認をするには、相手方の権利についての処分につき行為能力の制限を受けていないこと又は権限があることを要しない。","i":[]}]},"158":{"t":"第百五十八条","c":"（未成年者又は成年被後見人と時効の完成猶予）","p":[{"n":"1","s":"時効の期間の満了前六箇月以内の間に未成年者又は成年被後見人に法定代理人がないときは、その未成年者若しくは成年被後見人が行為能力者となった時又は法定代理人が就職した時から六箇月を経過するまでの間は、その未成年者又は成年被後見人に対して、時効は、完成しない。","i":[]},{"n":"2","s":"未成年者又は成年被後見人がその財産を管理する父、母又は後見人に対して権利を有するときは、その未成年者若しくは成年被後見人が行為能力者となった時又は後任の法定代理人が就職した時から六箇月を経過するまでの間は、その権利について、時効は、完成しない。","i":[]}]},"161":{"t":"第百六十一条","c":"（天災等による時効の完成猶予）","p":[{"n":"1","s":"時効の期間の満了の時に当たり、天災その他避けることのできない事変のため第百四十七条第一項各号又は第百四十八条第一項各号に掲げる事由に係る手続を行うことができないときは、その障害が消滅した時から三箇月を経過するまでの間は、時効は、完成しない。","i":[]}]},"166":{"t":"第百六十六条","c":"（債権等の消滅時効）","p":[{"n":"1","s":"債権は、次に掲げる場合には、時効によって消滅する。","i":[{"n":"1","t":"一","s":"債権者が権利を行使することができることを知った時から五年間行使しないとき。","sub":[]},{"n":"2","t":"二","s":"権利を行使することができる時から十年間行使しないとき。","sub":[]}]},{"n":"2","s":"債権又は所有権以外の財産権は、権利を行使することができる時から二十年間行使しないときは、時効によって消滅する。","i":[]},{"n":"3","s":"前二項の規定は、始期付権利又は停止条件付権利の目的物を占有する第三者のために、その占有の開始の時から取得時効が進行することを妨げない。ただし、権利者は、その時効を更新するため、いつでも占有者の承認を求めることができる。","i":[]}]},"167":{"t":"第百六十七条","c":"（人の生命又は身体の侵害による損害賠償請求権の消滅時効）","p":[{"n":"1","s":"人の生命又は身体の侵害による損害賠償請求権の消滅時効についての前条第一項第二号の規定の適用については、同号中「十年間」とあるのは、「二十年間」とする。","i":[]}]},"169":{"t":"第百六十九条","c":"（判決で確定した権利の消滅時効）","p":[{"n":"1","s":"確定判決又は確定判決と同一の効力を有するものによって確定した権利については、十年より短い時効期間の定めがあるものであっても、その時効期間は、十年とする。","i":[]},{"n":"2","s":"前項の規定は、確定の時に弁済期の到来していない債権については、適用しない。","i":[]}]},"724":{"t":"第七百二十四条","c":"（不法行為による損害賠償請求権の消滅時効）","p":[{"n":"1","s":"不法行為による損害賠償の請求権は、次に掲げる場合には、時効によって消滅する。","i":[{"n":"1","t":"一","s":"被害者又はその法定代理人が損害及び加害者を知った時から三年間行使しないとき。","sub":[]},{"n":"2","t":"二","s":"不法行為の時から二十年間行使しないとき。","sub":[]}]}]},"724_2":{"t":"第七百二十四条の二","c":"（人の生命又は身体を害する不法行為による損害賠償請求権の消滅時効）","p":[{"n":"1","s":"人の生命又は身体を害する不法行為による損害賠償請求権の消滅時効についての前条第一号の規定の適用については、同号中「三年間」とあるのは、「五年間」とする。","i":[]}]}}</script>
+<script type="application/json" id="law">{"140":{"t":"第百四十条","c":"","p":[{"n":"1","s":"日、週、月又は年によって期間を定めたときは、期間の初日は、算入しない。ただし、その期間が午前零時から始まるときは、この限りでない。","i":[]}]},"141":{"t":"第百四十一条","c":"（期間の満了）","p":[{"n":"1","s":"前条の場合には、期間は、その末日の終了をもって満了する。","i":[]}]},"143":{"t":"第百四十三条","c":"（暦による期間の計算）","p":[{"n":"1","s":"週、月又は年によって期間を定めたときは、その期間は、暦に従って計算する。","i":[]},{"n":"2","s":"週、月又は年の初めから期間を起算しないときは、その期間は、最後の週、月又は年においてその起算日に応当する日の前日に満了する。ただし、月又は年によって期間を定めた場合において、最後の月に応当する日がないときは、その月の末日に満了する。","i":[]}]},"145":{"t":"第百四十五条","c":"（時効の援用）","p":[{"n":"1","s":"時効は、当事者（消滅時効にあっては、保証人、物上保証人、第三取得者その他権利の消滅について正当な利益を有する者を含む。）が援用しなければ、裁判所がこれによって裁判をすることができない。","i":[]}]},"147":{"t":"第百四十七条","c":"（裁判上の請求等による時効の完成猶予及び更新）","p":[{"n":"1","s":"次に掲げる事由がある場合には、その事由が終了する（確定判決又は確定判決と同一の効力を有するものによって権利が確定することなくその事由が終了した場合にあっては、その終了の時から六箇月を経過する）までの間は、時効は、完成しない。","i":[{"n":"1","t":"一","s":"裁判上の請求","sub":[]},{"n":"2","t":"二","s":"支払督促","sub":[]},{"n":"3","t":"三","s":"民事訴訟法第二百七十五条第一項の和解又は民事調停法（昭和二十六年法律第二百二十二号）若しくは家事事件手続法（平成二十三年法律第五十二号）による調停","sub":[]},{"n":"4","t":"四","s":"破産手続参加、再生手続参加又は更生手続参加","sub":[]}]},{"n":"2","s":"前項の場合において、確定判決又は確定判決と同一の効力を有するものによって権利が確定したときは、時効は、同項各号に掲げる事由が終了した時から新たにその進行を始める。","i":[]}]},"150":{"t":"第百五十条","c":"（催告による時効の完成猶予）","p":[{"n":"1","s":"催告があったときは、その時から六箇月を経過するまでの間は、時効は、完成しない。","i":[]},{"n":"2","s":"催告によって時効の完成が猶予されている間にされた再度の催告は、前項の規定による時効の完成猶予の効力を有しない。","i":[]}]},"151":{"t":"第百五十一条","c":"（協議を行う旨の合意による時効の完成猶予）","p":[{"n":"1","s":"権利についての協議を行う旨の合意が書面でされたときは、次に掲げる時のいずれか早い時までの間は、時効は、完成しない。","i":[{"n":"1","t":"一","s":"その合意があった時から一年を経過した時","sub":[]},{"n":"2","t":"二","s":"その合意において当事者が協議を行う期間（一年に満たないものに限る。）を定めたときは、その期間を経過した時","sub":[]},{"n":"3","t":"三","s":"当事者の一方から相手方に対して協議の続行を拒絶する旨の通知が書面でされたときは、その通知の時から六箇月を経過した時","sub":[]}]},{"n":"2","s":"前項の規定により時効の完成が猶予されている間にされた再度の同項の合意は、同項の規定による時効の完成猶予の効力を有する。ただし、その効力は、時効の完成が猶予されなかったとすれば時効が完成すべき時から通じて五年を超えることができない。","i":[]},{"n":"3","s":"催告によって時効の完成が猶予されている間にされた第一項の合意は、同項の規定による時効の完成猶予の効力を有しない。同項の規定により時効の完成が猶予されている間にされた催告についても、同様とする。","i":[]},{"n":"4","s":"第一項の合意がその内容を記録した電磁的記録（電子的方式、磁気的方式その他人の知覚によっては認識することができない方式で作られる記録であって、電子計算機による情報処理の用に供されるものをいう。以下同じ。）によってされたときは、その合意は、書面によってされたものとみなして、前三項の規定を適用する。","i":[]},{"n":"5","s":"前項の規定は、第一項第三号の通知について準用する。","i":[]}]},"152":{"t":"第百五十二条","c":"（承認による時効の更新）","p":[{"n":"1","s":"時効は、権利の承認があったときは、その時から新たにその進行を始める。","i":[]},{"n":"2","s":"前項の承認をするには、相手方の権利についての処分につき行為能力の制限を受けていないこと又は権限があることを要しない。","i":[]}]},"166":{"t":"第百六十六条","c":"（債権等の消滅時効）","p":[{"n":"1","s":"債権は、次に掲げる場合には、時効によって消滅する。","i":[{"n":"1","t":"一","s":"債権者が権利を行使することができることを知った時から五年間行使しないとき。","sub":[]},{"n":"2","t":"二","s":"権利を行使することができる時から十年間行使しないとき。","sub":[]}]},{"n":"2","s":"債権又は所有権以外の財産権は、権利を行使することができる時から二十年間行使しないときは、時効によって消滅する。","i":[]},{"n":"3","s":"前二項の規定は、始期付権利又は停止条件付権利の目的物を占有する第三者のために、その占有の開始の時から取得時効が進行することを妨げない。ただし、権利者は、その時効を更新するため、いつでも占有者の承認を求めることができる。","i":[]}]},"167":{"t":"第百六十七条","c":"（人の生命又は身体の侵害による損害賠償請求権の消滅時効）","p":[{"n":"1","s":"人の生命又は身体の侵害による損害賠償請求権の消滅時効についての前条第一項第二号の規定の適用については、同号中「十年間」とあるのは、「二十年間」とする。","i":[]}]},"169":{"t":"第百六十九条","c":"（判決で確定した権利の消滅時効）","p":[{"n":"1","s":"確定判決又は確定判決と同一の効力を有するものによって確定した権利については、十年より短い時効期間の定めがあるものであっても、その時効期間は、十年とする。","i":[]},{"n":"2","s":"前項の規定は、確定の時に弁済期の到来していない債権については、適用しない。","i":[]}]},"724":{"t":"第七百二十四条","c":"（不法行為による損害賠償請求権の消滅時効）","p":[{"n":"1","s":"不法行為による損害賠償の請求権は、次に掲げる場合には、時効によって消滅する。","i":[{"n":"1","t":"一","s":"被害者又はその法定代理人が損害及び加害者を知った時から三年間行使しないとき。","sub":[]},{"n":"2","t":"二","s":"不法行為の時から二十年間行使しないとき。","sub":[]}]}]},"724_2":{"t":"第七百二十四条の二","c":"（人の生命又は身体を害する不法行為による損害賠償請求権の消滅時効）","p":[{"n":"1","s":"人の生命又は身体を害する不法行為による損害賠償請求権の消滅時効についての前条第一号の規定の適用については、同号中「三年間」とあるのは、「五年間」とする。","i":[]}]}}</script>
 <script type="application/json" id="cover-data">[{"t":"第一編 第六章　期間の計算","a":[{"k":"138","t":"第百三十八条","c":"（期間の計算の通則）","u":0},{"k":"139","t":"第百三十九条","c":"（期間の起算）","u":0},{"k":"140","t":"第百四十条","c":"","u":1},{"k":"141","t":"第百四十一条","c":"（期間の満了）","u":1},{"k":"142","t":"第百四十二条","c":"","u":0},{"k":"143","t":"第百四十三条","c":"（暦による期間の計算）","u":1}]},{"t":"第一編 第七章　時効 第一節　総則","a":[{"k":"144","t":"第百四十四条","c":"（時効の効力）","u":0},{"k":"145","t":"第百四十五条","c":"（時効の援用）","u":1},{"k":"146","t":"第百四十六条","c":"（時効の利益の放棄）","u":0},{"k":"147","t":"第百四十七条","c":"（裁判上の請求等による時効の完成猶予及び更新）","u":1},{"k":"148","t":"第百四十八条","c":"（強制執行等による時効の完成猶予及び更新）","u":0},{"k":"149","t":"第百四十九条","c":"（仮差押え等による時効の完成猶予）","u":0},{"k":"150","t":"第百五十条","c":"（催告による時効の完成猶予）","u":1},{"k":"151","t":"第百五十一条","c":"（協議を行う旨の合意による時効の完成猶予）","u":1},{"k":"152","t":"第百五十二条","c":"（承認による時効の更新）","u":1},{"k":"153","t":"第百五十三条","c":"（時効の完成猶予又は更新の効力が及ぶ者の範囲）","u":0},{"k":"154","t":"第百五十四条","c":"","u":0},{"k":"155:157","t":"第百五十五条から第百五十七条まで","c":"","u":2},{"k":"158","t":"第百五十八条","c":"（未成年者又は成年被後見人と時効の完成猶予）","u":0},{"k":"159","t":"第百五十九条","c":"（夫婦間の権利の時効の完成猶予）","u":0},{"k":"160","t":"第百六十条","c":"（相続財産に関する時効の完成猶予）","u":0},{"k":"161","t":"第百六十一条","c":"（天災等による時効の完成猶予）","u":0}]},{"t":"第一編 第七章　時効 第二節　取得時効","a":[{"k":"162","t":"第百六十二条","c":"（所有権の取得時効）","u":0},{"k":"163","t":"第百六十三条","c":"（所有権以外の財産権の取得時効）","u":0},{"k":"164","t":"第百六十四条","c":"（占有の中止等による取得時効の中断）","u":0},{"k":"165","t":"第百六十五条","c":"","u":0}]},{"t":"第一編 第七章　時効 第三節　消滅時効","a":[{"k":"166","t":"第百六十六条","c":"（債権等の消滅時効）","u":1},{"k":"167","t":"第百六十七条","c":"（人の生命又は身体の侵害による損害賠償請求権の消滅時効）","u":1},{"k":"168","t":"第百六十八条","c":"（定期金債権の消滅時効）","u":0},{"k":"169","t":"第百六十九条","c":"（判決で確定した権利の消滅時効）","u":1},{"k":"170:174","t":"第百七十条から第百七十四条まで","c":"","u":2}]},{"t":"第三編 第五章　不法行為","a":[{"k":"709","t":"第七百九条","c":"（不法行為による損害賠償）","u":0},{"k":"710","t":"第七百十条","c":"（財産以外の損害の賠償）","u":0},{"k":"711","t":"第七百十一条","c":"（近親者に対する損害の賠償）","u":0},{"k":"712","t":"第七百十二条","c":"（責任能力）","u":0},{"k":"713","t":"第七百十三条","c":"","u":0},{"k":"714","t":"第七百十四条","c":"（責任無能力者の監督義務者等の責任）","u":0},{"k":"715","t":"第七百十五条","c":"（使用者等の責任）","u":0},{"k":"716","t":"第七百十六条","c":"（注文者の責任）","u":0},{"k":"717","t":"第七百十七条","c":"（土地の工作物等の占有者及び所有者の責任）","u":0},{"k":"718","t":"第七百十八条","c":"（動物の占有者等の責任）","u":0},{"k":"719","t":"第七百十九条","c":"（共同不法行為者の責任）","u":0},{"k":"720","t":"第七百二十条","c":"（正当防衛及び緊急避難）","u":0},{"k":"721","t":"第七百二十一条","c":"（損害賠償請求権に関する胎児の権利能力）","u":0},{"k":"722","t":"第七百二十二条","c":"（損害賠償の方法、中間利息の控除及び過失相殺）","u":0},{"k":"723","t":"第七百二十三条","c":"（名誉毀損における原状回復）","u":0},{"k":"724","t":"第七百二十四条","c":"（不法行為による損害賠償請求権の消滅時効）","u":1},{"k":"724_2","t":"第七百二十四条の二","c":"（人の生命又は身体を害する不法行為による損害賠償請求権の消滅時効）","u":1}]}]</script>
 <script src="https://cdn.jsdelivr.net/npm/swipl-wasm@8.2.1/dist/swipl/swipl-bundle.js"></script>
 <script>
 const $ = id => document.getElementById(id);
 const esc = s => String(s).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+// ---- 日付の欄：「◯ヶ月前」で入れる（8本で同じ文字列）----
+// 実の暦日は画面に出さない（2026-12-18 #170 酒井さん「日付を現実の日付とリンクさせるのやめて」）。入れ方は、判定する時点（今日）から見た
+// 「◯ヶ月前・◯日前・◯ヶ月後・◯日後」だけ。前の「日付で入れる」「→ 日付」「別の日で判定する」「◯時点の判定」はやめた。
+// 計算した日付を今の date 入力（画面には出さない）へ入れて change を出すだけ。値の読み方と判定の処理は変えない。
+// 既定の値・page_test は .value へ日付を直接書くので、その日付を「◯ヶ月前」などに読み直して欄に出す（利用者の入力はこの setter を通らない）
+const RD_UNITS = ["ヶ月前", "日前", "ヶ月後", "日後"], RD_NATIVE = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, "value");
+const rdIso = t => `${t.getFullYear()}-${String(t.getMonth() + 1).padStart(2, "0")}-${String(t.getDate()).padStart(2, "0")}`;   // toISOString は UTC になり、朝9時前は前日にずれる
+function rdCalc(raw, unit){
+  const n = Number(raw);
+  if (raw === "" || !Number.isInteger(n) || n < 0) return "";
+  const t = new Date(), y = t.getFullYear(), m = t.getMonth(), day = t.getDate(), s = unit.endsWith("後") ? n : -n;
+  // 月は同じ日にそろえ、その日が無い月は月末にする
+  const r = unit.includes("ヶ月") ? new Date(y, m + s, Math.min(day, new Date(y, m + s + 1, 0).getDate())) : new Date(y, m, day + s);
+  return r.getFullYear() >= 1000 && r.getFullYear() <= 9999 ? rdIso(r) : "";
+}
+// rdCalc の逆：日付を、今日から見た数と単位にする。月でちょうど戻せるなら月、戻せなければ日（どちらも rdCalc で同じ日付に戻る）
+function rdFrom(iso){
+  const a = String(iso).match(/^(\d{4})-(\d{2})-(\d{2})$/);
+  if (!a) return null;
+  const t = new Date(), k = (+a[1] - t.getFullYear()) * 12 + (+a[2] - 1 - t.getMonth());
+  if (k !== 0){ const u = k < 0 ? "ヶ月前" : "ヶ月後"; if (rdCalc(String(Math.abs(k)), u) === iso) return { n: Math.abs(k), u }; }
+  const days = Math.round((new Date(+a[1], +a[2] - 1, +a[3]) - new Date(t.getFullYear(), t.getMonth(), t.getDate())) / 864e5);
+  return { n: Math.abs(days), u: days > 0 ? "日後" : "日前" };
+}
+// 答えの中に日付を書くときの形（「判定する時点の3ヶ月前」。今日なら「判定する時点」）。Prolog の 時点からの表示/2 と同じ言い方
+function rdRel(iso){
+  const r = rdFrom(iso);
+  return !r ? String(iso) : r.n === 0 ? "判定する時点" : `判定する時点の${r.n}${r.u}`;
+}
+// 問いの行（#qline）に出す文字：日付（'2026-04-30' と date(2026,4,30) の2つの形）を、今日なら 判定する時点、ほかは画面の入力どおりの '3ヶ月前' に言い換える。
+// 表示だけで、Prolog に渡す値は変えない（2026-12-18 #170 2回目。問いの行に今日の日付が出ていた）
+function rdQ(s){
+  const p2 = x => String(x).padStart(2, "0");
+  return String(s).replace(/'(\d{4})-(\d{2})-(\d{2})'|date\((\d{4}),(\d{1,2}),(\d{1,2})\)/g, (m, y1, m1, d1, y2, m2, d2) => {
+    const r = rdFrom(y1 ? `${y1}-${m1}-${d1}` : `${y2}-${p2(m2)}-${p2(d2)}`);
+    return !r ? m : r.n === 0 ? "判定する時点" : `'${r.n}${r.u}'`;
+  });
+}
+// 既定の値の「20ヶ月前」などを、今日から数えた日付にする（日付の形・ほかの値はそのまま）。
+// 既定を暦日で持つと、開いた日によって「607日前」のような半端な数になるため（2026-12-18 #170 2回目）
+function rdDef(v){
+  const a = String(v).match(/^(\d+)(ヶ月前|日前|ヶ月後|日後)$/);
+  return a ? rdCalc(a[1], a[2]) : v;
+}
+// 判定する時点（今日）を Prolog に渡す（schema.pl の 判定する時点/1。答えの文の日付を「判定する時点の◯日後」と書くため）。ask() の頭で呼ぶ
+function rdBase(){
+  if (!pl) return;
+  const t = new Date();
+  once(`retractall(判定する時点(_)), assertz(判定する時点(date(${t.getFullYear()},${t.getMonth() + 1},${t.getDate()})))`);
+}
+for (const d of document.querySelectorAll('input[type="date"]')){
+  const box = d.closest(".input") || d, m = box !== d ? " rd-m" : "";   // 欄の形は2種類（.input の中／.slot の直下）
+  const lab = document.querySelector(`label[for="${d.id}"]`);
+  if (d.hasAttribute("data-rd-today")){   // 判定の基準日：欄ごと画面に出さず、読むたびに今日を返す（page_test が .value に書いた日付はそのまま読む）
+    d.closest(".slot").classList.add("rd-hide");
+    Object.defineProperty(d, "value", { get: () => RD_NATIVE.get.call(d) || rdIso(new Date()), set: v => RD_NATIVE.set.call(d, v) });
+    continue;
+  }
+  // 最初に見える日付の欄の直前に1回だけ、何から見た前・後かを書く（2026-12-19 #170 初見読みで「判定する時点」「◯ヶ月前」が何から見てか通じなかった）
+  // ページの判定する時点が何の日かも1文で書く（2026-12-19 #170 5回目の初見読み：共通の文だけでは、このページでどの日を基準にするか分からなかった）。
+  // 文は build.py の RD_DAY から、最初の日付の欄の data-rd-day に入る（判定日の欄の見出しは「判定する時点」なので chokusetsu のように見出しからは作れない）
+  if (!document.querySelector(".rd-note")){
+    const note = document.createElement("p"), bd = document.querySelector("input[data-rd-day]");
+    const bs = bd ? `このページの判定する時点は、${bd.dataset.rdDay}です。` : "";
+    note.className = "rd-note full-slot";
+    note.textContent = `判定する時点は、知りたいことの基準にする日です（「この日の時点でどうなっているか」「この日から見ていつ終わるか」など）。${bs}日付の欄は、その日から見て何ヶ月前・何日前か（何ヶ月後・何日後か）で入れます。今日の日付とは比べません。`;
+    (d.closest(".slot") || box).before(note);
+  }
+  const base = d.dataset.rdUnit || "ヶ月前", row = document.createElement("span");
+  row.className = "rd" + m;
+  row.innerHTML = `<input class="rd-n" type="number" min="0" step="1" inputmode="numeric"><select class="rd-u" aria-label="単位">${RD_UNITS.map(u => `<option>${u}</option>`).join("")}</select>`;
+  box.before(row);
+  box.classList.add("rd-hide");
+  const n = row.querySelector(".rd-n"), u = row.querySelector(".rd-u");
+  const calc = () => {
+    RD_NATIVE.set.call(d, rdCalc(n.value, u.value));
+    d.dispatchEvent(new Event("change", { bubbles: true }));
+  };
+  n.addEventListener("input", calc);
+  u.addEventListener("change", calc);
+  Object.defineProperty(d, "value", { get: () => RD_NATIVE.get.call(d), set: v => { const r = rdFrom(v); RD_NATIVE.set.call(d, r ? v : ""); n.value = r ? r.n : ""; u.value = r ? r.u : base; } });
+  if (!lab.id) lab.id = "l-" + d.id;
+  n.setAttribute("aria-labelledby", lab.id);
+  lab.addEventListener("click", e => { e.preventDefault(); n.focus(); });
+  const sameDisabled = () => { n.disabled = u.disabled = d.disabled; };   // 今のコードは date 入力の disabled だけを切り替える
+  new MutationObserver(sameDisabled).observe(d, { attributes: true, attributeFilter: ["disabled"] });
+  sameDisabled();
+  u.value = base;
+}
 let pl = null;
 const errBuf = [];
 
@@ -881,19 +1171,17 @@ function lawHTML(a){
   }).join("");
   return `<div class="lawtext"><h4>${esc(art.t)}${esc(art.c)}</h4>${body}</div>`;
 }
-const MARK = { done: "■", alive: "◯", wait: "…", day: "▶", ng: "✗", fine: "◯", ok: "", info: "・", and: "", or: "" };
-const LEGEND = `<p class="legend">読み方：下の行が、上の行の理由です。<span class="sw and"></span><b class="c-and">青い線</b>＝下の行が全部そろって、<span class="sw or"></span><b class="c-or">オレンジの線</b>＝下の行のどれか1つで、上の行になります。◯＝効いた出来事、✗＝効かなかった出来事。<span class="yk">アプリの約束事</span>＝条文ではなく、このアプリの決め事（一覧は「収録範囲・仕組み」のページ）。</p>`;
+const MARK = { ok: "◯", info: "・", and: "かつ", or: "または" };
+const LEGEND = `<p class="legend">読み方：下の行が上の行の理由です。<span class="sw and"></span><b class="c-and">青い線</b>＝下の行が全部そろって、<span class="sw or"></span><b class="c-or">オレンジの線</b>＝下の行のどれか1つで、上の行になります。<span class="yk">アプリの約束事</span>＝条文ではなくこのアプリの決め事。</p>`;
 function treeHTML(lines, legend = true){
-  if (!lines.length) return "";
   const root = [], st = [{ d: -1, c: root }];
   for (const l of lines){
     while (st[st.length - 1].d >= l[0]) st.pop();
     const n = { l, c: [] }; st[st.length - 1].c.push(n); st.push({ d: l[0], c: n.c });
   }
-  // 子が「かつ／または」の節1つだけなら、その節を親の行に入れて1段浅くする。子が1行だけなら「かつ」の1つ分として青い線でつなぐ
   const fold = ns => ns.map(n => {
-    if (n.c.length === 1 && ["and", "or"].includes(n.c[0].l[1]) && !["and", "or"].includes(n.l[1])){ n.conn = n.c[0].l; n.op = n.c[0].l[1]; n.c = n.c[0].c; }
-    else if (["and", "or"].includes(n.l[1])) n.op = n.l[1];
+    if (n.c.length === 1 && ["and","or"].includes(n.c[0].l[1]) && !["and","or"].includes(n.l[1])){ n.conn = n.c[0].l; n.op = n.c[0].l[1]; n.c = n.c[0].c; }
+    else if (["and","or"].includes(n.l[1])) n.op = n.l[1];
     else if (n.c.length === 1) n.op = "and";
     n.c = fold(n.c); return n;
   });
@@ -908,19 +1196,17 @@ function treeHTML(lines, legend = true){
     if (!c) return "";
     const k = n.c.length, tsu = k < 10 ? `${k}つ` : `${k}個`, title = String(c[2]);
     const msg = !title.startsWith("次の") ? title
-      : c[1] === "and" ? `下の${tsu}がすべて成り立つ` : `下の${tsu}のうちどれか1つが成り立てばよい`;
+      : c[1] === "and" ? `下の${tsu}がすべて成り立つ必要がある` : `下の${tsu}のうちどれか1つが成り立てばよい`;
     return `<span class="conn c-${c[1]}">${esc(msg)}</span>`;
   };
   return (legend ? LEGEND : "") + `<div class="tree-wrap"><div class="tree">` + rows.map(({ n, cells }) => {
-    const [d, k, t, a] = n.l;
-    const mk = ["fine", "ng"].includes(k) || !cells.length;
-    return `<div class="tr">${cells.map(c => `<span class="pc r${c.k} o-${c.op || "none"}"></span>`).join("")}${mk ? `<span class="m ${k}">${MARK[k] ?? ""}</span>` : `<span class="m"></span>`}<span class="t ${k}${cells.length ? "" : " top"}">${esc(t)}${a === "@約束事" ? ` <span class="yk">アプリの約束事</span>` : a ? ` <button type="button" class="law" data-art="${esc(a)}">${esc(a)}</button>` : ""}${conn(n.conn, n)}</span></div>`;
+    const [d, k0, t, a] = n.l;
+    const k = k0;
+    return `<div class="tr">${cells.map(c => `<span class="pc r${c.k} o-${c.op || "none"}"></span>`).join("")}${cells.length ? `<span class="m"></span>` : `<span class="m ${k}">${MARK[k] ?? ""}</span>`}<span class="t ${k}${cells.length ? "" : " top"}">${esc(t)}${a === "@約束事" ? ` <span class="yk">アプリの約束事</span>` : a ? ` <button type="button" class="law" data-art="${esc(a)}">${esc(a)}</button>` : ""}${conn(n.conn, n)}</span></div>`;
   }).join("") + `</div></div>`;
 }
-const linesOf = (pred, ctx) => { const r = once(`${pred}(${ctx}, L)`); return r ? r.L.map(T).map(t => t.args) : []; };
 
 // ---------- ここから別ページ（about.html）だけの処理 ----------
-if (location.protocol === "file:") $("back").href = "jikou.html";
 function openHash(){ const d = location.hash && document.getElementById(location.hash.slice(1)); if (d && d.tagName === "DETAILS") d.open = true; }
 openHash(); window.addEventListener("hashchange", openHash);
 
@@ -951,6 +1237,9 @@ async function bootAbout(){
     $("status").classList.add("ready");
     $("status").querySelector("span").textContent = `SWI-Prolog ${Math.floor(v/10000)}.${Math.floor(v/100)%100}.${v%100} が動作中`;
     renderCover(); renderSrc();
+    // 入力で答えが変わらない条（Prolog の 変わらない条/2。web.pl の fixed_all）
+    const fx = once("fixed_all(L)");
+    $("fixed").innerHTML = (fx ? fx.L : []).map(T).map(t => t.args).map(([a, w]) => `<li>${esc(w)} <button type="button" class="law" data-art="${esc(a)}">${esc(a)}</button></li>`).join("");
     $("core").textContent = `完成日(C, X, T) :-\n    act_ctx(C),\n    最初の完成日(C, B0, A0, T0),        % 166条1項・167条・724条\n    出来事(C, Es),                     % 日付の順\n    経過(C, Es, s(B0, A0, []), S, Ns),  % 一歩ずつ：猶予の窓を足す／更新で数え直す\n    いまの完成日(S, X0, XA),\n    …\n結論(C, R, T) :- 完成日(C, X, _), 欄(C, 判定日, J), （J が X より後なら 完成(X)、そうでなければ 未完成(X)）…`;
   } catch(e){
     $("status").classList.add("err"); $("status").querySelector("span").textContent = "エラー：" + e.message;
@@ -983,6 +1272,11 @@ function fmt(v){
 document.addEventListener("click", e => {
   const b = e.target.closest("button"); if (!b) return;
   if (b.id === "run"){ if (!pl){ $("out").textContent = "まだ読み込み中です。"; return; } runQuery(); }
+  else if (b.dataset.art){   // 入力で答えが変わらない条のボタン：原文を開く・閉じる
+    const host = b.closest("li") || b.parentElement, nx = host.nextElementSibling;
+    if (nx && nx.classList.contains("lawtext") && nx.dataset.for === b.dataset.art) nx.remove();
+    else { host.insertAdjacentHTML("afterend", lawHTML(b.dataset.art)); host.nextElementSibling.dataset.for = b.dataset.art; }
+  }
   else if (b.dataset.cover){
     const a = window.__COVER[b.dataset.cover], art = kanjiArt(a.k);
     $("cover-pick").innerHTML = a.u === 1 ? lawHTML(art) : `<div class="lawtext"><h4>${esc(a.t + a.c)}</h4><p class="hint">${a.u === 2 ? "この条は削除されています。" : "この条はルールにしていません。"}</p></div>`;

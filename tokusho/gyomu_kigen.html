@@ -1,0 +1,1416 @@
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="description" content="買った商品やサービスを使ってする仕事で収入が得られると誘われ、商品の購入などのお金を払ったとき、契約の書面を受け取った日などを入れると、特定商取引法と民法の条文から、いつまでに通知を出せば、業務提供誘引販売契約の解除ができるかを条文番号つきでPrologが判定します。">
+<title>仕事で収入が得られると誘われてお金を払った契約は、いつまでに通知を出せばやめられる？｜この契約、まだやめられる？</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=BIZ+UDPMincho:wght@700&family=BIZ+UDPGothic:wght@400;700&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+/* 2026-12-10 問いごとのページに分けたとき（REVIEW_RULES A8）、同じ日に分けた shakuchi-prolog の template.html を写した（日付の欄・民法の条・2つの法令の形が同じため）。
+   前の版（11欄・例つきの1ページ。2026-11-23 案A）は agents/beaver/workspace/tokusho_split_1210_bak/web/template.html に控えた。
+   parseArt だけは前の版のもの（'15条の3第1項' の「第」を読む）。 */
+/* 見た目の方針：道路交通法版（自転車の青切符）・公選法版と同じ書式感に統一。
+   色は 墨・青・赤 の3つ（論理の木の かつ=青／または=橙 はそのまま）。角丸なし・影なし・罫線で区切る。 */
+:root{
+  --bg:#ffffff; --paper:#ffffff; --ink:#141414; --muted:#5b5b5b; --line:#141414; --hair:#cccccc; --soft:#ececec;
+  --blue:#1c3f94; --red:#c4161c; --q-soft:#dfe5f3;
+  --and:#1f5fb4; --or:#d0650a; --yk:#6b5a1e; --field:#fff;
+  --ok:#1e7344; --ng:#c4161c;
+  --f-body:"BIZ UDPGothic","Hiragino Sans","Yu Gothic",sans-serif;
+  --f-law:"BIZ UDPMincho","Hiragino Mincho ProN","Yu Mincho",serif;
+  --f-mono:"IBM Plex Mono",ui-monospace,Menlo,monospace;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#101112; --paper:#17191b; --ink:#ecebe6; --muted:#a3a29c; --line:#ecebe6; --hair:#34373a; --soft:#222528;
+  --blue:#7d9cf0; --red:#ff6b62; --q-soft:#1d2840;
+  --and:#7fb0f0; --or:#f2a65a; --yk:#d8c27a; --field:#0b0c0d;
+  --ok:#6fcf98; --ng:#f0867c; color-scheme:dark}}
+*{box-sizing:border-box}
+[hidden]{display:none !important}
+body{background:var(--bg);color:var(--ink);font-family:var(--f-body);font-size:15px;line-height:1.7;margin:0}
+body::before{content:"";display:block;height:8px;background:linear-gradient(90deg,var(--blue) 0 33.4%,var(--ink) 33.4% 66.7%,var(--red) 66.7%)}
+.wrap{max-width:1040px;margin:0 auto;padding-inline:20px;padding-block:22px 80px;display:grid;grid-template-columns:minmax(0,1fr);gap:34px}
+h1{font-family:var(--f-body);margin:0}
+p{margin:0}
+.hint{color:var(--muted);font-size:.84rem}
+a{color:var(--blue)}
+:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+
+/* ── 頭 ── */
+.mast{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:0 28px;border-bottom:3px solid var(--line);padding-bottom:18px}
+h1{grid-column:1;grid-row:1;font-size:clamp(2.4rem,9vw,4.8rem);line-height:1.02;letter-spacing:-.03em;font-weight:700}
+h1 .ao{color:var(--blue);display:inline-block}
+.lead{grid-column:1;margin-top:14px;font-size:1rem;font-weight:700}
+.judge-plate{grid-column:2;grid-row:1 / span 2;align-self:end;display:grid;grid-template-columns:auto auto;align-items:center;border:2px solid var(--line);background:var(--paper)}
+.judge-plate .jp-k{grid-column:1 / -1;font-size:.7rem;letter-spacing:.3em;padding:2px 8px;background:var(--ink);color:var(--paper)}
+.judge-plate img{width:64px;height:64px;object-fit:contain;border-right:1px solid var(--line);display:block}
+.judge-plate .jp-v{padding:0 14px;font-weight:700;font-size:1.15rem;line-height:1.3}
+.judge-plate .jp-v small{display:block;font-weight:400;font-size:.72rem;color:var(--muted)}
+.caution{grid-column:1 / -1;margin-top:16px;display:flex;border:1.5px solid var(--red);background:var(--paper);font-size:.88rem;line-height:1.6}
+.caution b{flex:0 0 auto;background:var(--red);color:#fff;padding:8px 12px;letter-spacing:.2em;display:flex;align-items:center}
+.caution span{padding:8px 12px}
+.caution .aboutlink{margin-left:.6em;font-weight:700;white-space:nowrap}
+@media (max-width:640px){
+  .mast{grid-template-columns:minmax(0,1fr)}
+  .judge-plate{grid-column:1;grid-row:auto;justify-self:start;margin-top:14px}
+}
+.techline{display:flex;flex-wrap:wrap;gap:4px 16px;font-family:var(--f-mono);font-size:.74rem;letter-spacing:.04em;border-top:1px solid var(--line);padding-top:8px}
+.loading{color:var(--muted);font-size:.9rem;border:2px dashed var(--hair);padding:18px}
+.loading.err{color:var(--red);border-color:var(--red)}
+.status{display:inline-flex;align-items:center;gap:6px}
+.status i{width:8px;height:8px;background:var(--muted)}
+.status.ready i{background:var(--blue)} .status.err i{background:var(--red)}
+.status.err{color:var(--red)}
+
+/* ── 入力 ── */
+/* 欄の番号は小見出しをまたいで続けて振る（.slots を小見出しごとに分けたので、番号の振り直しは .ask で1回だけ） */
+.ask{display:grid;grid-template-columns:minmax(0,1fr);gap:18px;counter-reset:slot}
+.sec-h{font-size:.74rem;font-family:var(--f-mono);letter-spacing:.08em;color:var(--muted);border-bottom:1px solid var(--line);padding-bottom:4px}
+.slots{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));border-top:2px solid var(--line);border-left:2px solid var(--line);background:var(--paper)}
+@media (max-width:600px){.slots{grid-template-columns:minmax(0,1fr)}}
+.slot{display:grid;grid-template-columns:minmax(0,1fr);align-content:start;min-width:0;background:var(--soft);border-right:2px solid var(--line);border-bottom:2px solid var(--line);counter-increment:slot}
+.slot label{font-size:.78rem;font-weight:700;color:var(--ink);padding:6px 10px 0;letter-spacing:.04em}
+.slot label::before{content:counter(slot) "　";font-family:var(--f-mono);font-weight:500;color:var(--muted)}
+.field{position:relative;display:block;margin:4px 10px 6px;border:2px solid var(--line);background:var(--field);min-width:0}
+.field::after{content:"▼";position:absolute;top:0;right:0;bottom:0;width:2.3rem;display:flex;align-items:center;justify-content:center;font-size:.72rem;background:var(--ink);color:var(--paper);pointer-events:none}
+.field select{appearance:none;-webkit-appearance:none;font:inherit;font-size:1rem;font-weight:700;line-height:1.4;color:var(--ink);background:transparent;border:0;border-radius:0;padding:7px 2.9rem 7px 10px;min-width:0;width:100%;cursor:pointer;text-overflow:ellipsis}
+.field select:focus-visible{outline:none}
+.field:hover{border-color:var(--blue)} .field:hover::after{background:var(--blue);color:#fff}
+.field:focus-within{outline:3px solid var(--blue);outline-offset:1px}
+.field select option,.field select optgroup{background:var(--paper);color:var(--ink)}
+.input{display:block;margin:4px 10px 6px;border:2px solid var(--line);background:var(--field);min-width:0}
+.input input{font:inherit;font-size:1rem;font-weight:700;line-height:1.4;color:var(--ink);background:transparent;border:0;border-radius:0;padding:7px 10px;min-width:0;width:100%}
+.input input:focus-visible{outline:none}
+.input:hover{border-color:var(--blue)}
+.input:focus-within{outline:3px solid var(--blue);outline-offset:1px}
+.slot .desc{font-size:.74rem;line-height:1.45;color:var(--muted);padding:0 10px 8px}
+.full-slot{grid-column:1 / -1}
+.presets{display:flex;flex-wrap:wrap}
+.presets button{font:inherit;font-size:.86rem;cursor:pointer;background:transparent;color:var(--ink);border:0;border-bottom:1px solid var(--hair);padding:7px 0;margin-right:22px;text-align:left}
+.presets button::before{content:"→ ";color:var(--blue);font-weight:700}
+.presets button:hover{color:var(--blue)}
+.qline{font-family:var(--f-mono);font-size:.78rem;color:var(--muted);padding:6px 0;border-top:1px dashed var(--hair);overflow-x:auto;white-space:nowrap}
+
+/* ── 判定 ── */
+.verdict{display:grid;gap:10px;border:2px solid var(--line);background:var(--paper);padding:0 18px 18px}
+.vhead{margin:0 -18px 6px;display:grid;grid-template-columns:auto minmax(0,1fr);align-items:stretch;border-bottom:2px solid var(--line);background:var(--ink);color:var(--paper)}
+.densuke-bubble{display:flex;align-items:center;border-right:2px solid var(--line);background:var(--paper)}
+.densuke-bubble img{flex:0 0 auto;width:56px;height:56px;object-fit:contain;display:block}
+.densuke-bubble .bubble-label{font-weight:700;font-size:.78rem;color:var(--ink);padding:0 12px 0 4px;white-space:nowrap}
+.vhead .big{font-weight:700;padding:12px 16px;display:flex;flex-wrap:wrap;align-items:center;gap:6px 14px;font-size:clamp(1.1rem,3.5vw,1.6rem);line-height:1.3}
+.vhead .big ul{margin:0;padding-left:1.2em;display:grid;gap:6px}
+@media (max-width:640px){
+  .vhead{grid-template-columns:minmax(0,1fr)}
+  .densuke-bubble{border-right:0;border-bottom:2px solid var(--line)}
+}
+.law{font-family:var(--f-mono);font-size:.8rem;background:transparent;border:1px solid var(--hair);padding:0 6px;white-space:nowrap}
+button.law{cursor:pointer;color:var(--blue);font:inherit;font-family:var(--f-mono);font-size:.78rem}
+button.law:hover{border-color:var(--blue)}
+.sec{margin-top:12px;font-size:.8rem;font-weight:700;letter-spacing:.06em;border-bottom:1px solid var(--line);padding-bottom:3px}
+.step.off{color:var(--muted)}
+.flow{margin:0;padding-left:1.2em}
+.arts{line-height:2}
+.tree{margin-top:6px;font-size:.88rem}
+.tree .tr{display:flex;align-items:stretch}
+.tree .pc{flex:0 0 1.15em;position:relative}
+.tree .pc.rv::before,.tree .pc.rt::before,.tree .pc.rl::before{content:"";position:absolute;left:1.35em;top:0;bottom:0;border-left:1.5px solid var(--muted);opacity:.6}
+.tree .pc.rl::before{bottom:auto;height:.95em}
+.tree .pc.rt::after,.tree .pc.rl::after{content:"";position:absolute;left:1.35em;top:.95em;width:.5em;border-top:1.5px solid var(--muted);opacity:.6}
+.tree .m{flex:0 0 auto;font-weight:700;min-width:1.2em;text-align:right;padding-top:2px}
+.tree .m.ok{color:var(--ok)} .tree .m.info{color:var(--muted)}
+.tree .t{flex:1 1 auto;min-width:10em;overflow-wrap:anywhere;padding:2px 0 3px 3px}
+.tree .t.top{font-weight:700}
+.tree-wrap{overflow-x:auto;padding-bottom:4px}
+.conn{display:block;margin-top:2px;font-size:.8rem;color:var(--muted);font-weight:400}
+.tree .pc.o-and::before,.tree .pc.o-and::after{border-color:var(--and);border-width:2.5px;opacity:1}
+.tree .pc.o-or::before,.tree .pc.o-or::after{border-color:var(--or);border-width:2.5px;opacity:1}
+.c-and{color:var(--and)} .c-or{color:var(--or)}
+.sw{display:inline-block;width:1.4em;height:0;vertical-align:middle;margin:0 3px 0 6px}
+.sw.and{border-top:2.5px solid var(--and)} .sw.or{border-top:2.5px solid var(--or)}
+.m.and,.m.or{display:inline-block;font-size:.72rem;font-weight:700;line-height:1.5;padding:0 6px;white-space:nowrap}
+.m.and{color:var(--and);border:2px solid var(--and)} .m.or{color:var(--or);border:2px solid var(--or)}
+.tree .t.and,.tree .t.or{color:var(--muted);font-size:.84rem}
+.legend{font-size:.8rem;color:var(--muted);margin:4px 0 2px}
+.lawtext{background:var(--bg);border-top:1px solid var(--line);border-bottom:1px solid var(--line);padding:10px 12px;font-family:var(--f-law);font-size:.88rem;line-height:1.85;margin:4px 0 6px}
+.lawtext h4{margin:0 0 4px;font-size:.9rem}
+.lawtext p{margin:0 0 4px}
+.lawtext .hint{font-family:var(--f-body)}
+.lawtext .hit{background:var(--q-soft)}
+.lawtext .it{padding-left:1.2em}
+.yk{display:inline-block;font-size:.72rem;font-weight:700;line-height:1.5;padding:0 7px;white-space:nowrap;vertical-align:middle;color:var(--yk);border:1.5px dashed var(--yk)}
+.disclaimer-inline{margin-top:10px;font-size:.78rem;color:var(--muted);border-top:1px solid var(--hair);padding-top:8px;line-height:1.65}
+
+/* ── 付録（about.html 共通スタイル）── */
+.appendix{display:grid;border-top:3px solid var(--line)}
+details.box{border-bottom:1px solid var(--line)}
+details.box[open]{padding-bottom:16px}
+details.box > summary{cursor:pointer;font-weight:700;list-style:none;padding:12px 0;display:flex;gap:12px;align-items:baseline}
+details.box > summary::-webkit-details-marker{display:none}
+details.box > summary::before{content:"＋";font-family:var(--f-mono);color:var(--blue);flex:0 0 auto}
+details.box[open] > summary::before{content:"－"}
+summary{cursor:pointer;font-weight:700}
+.scope{font-size:.86rem;line-height:1.75;display:grid;gap:8px;max-width:76ch}
+.scope a{color:var(--blue);overflow-wrap:anywhere}
+.cover-ch{margin-top:10px}
+.cover-ch h4{margin:0 0 4px;font-size:.84rem;font-weight:700;display:flex;gap:8px;flex-wrap:wrap;align-items:baseline}
+.cover-ch h4 span{font-weight:400;color:var(--muted);font-size:.78rem}
+.cells{display:flex;flex-wrap:wrap;gap:2px}
+.cell{display:inline-block;width:13px;height:13px;border:1px solid var(--hair);background:var(--paper);vertical-align:middle;cursor:pointer;padding:0}
+.cell.u1{background:var(--blue);border-color:var(--blue)}
+.cell.u2{background:repeating-linear-gradient(45deg,var(--soft),var(--soft) 2px,var(--paper) 2px,var(--paper) 4px)}
+.cover-total{font-weight:700;margin-top:6px}
+#cover-pick{margin-top:8px}
+.srcfile{margin-top:6px}
+.srcfile summary{font-weight:400;font-family:var(--f-mono);font-size:.84rem}
+.tbl{overflow-x:auto;margin-top:10px}
+table{border-collapse:collapse;font-size:.85rem;width:100%;border-top:2px solid var(--line)}
+th,td{padding:5px 8px;border-bottom:1px solid var(--hair);text-align:left;white-space:nowrap;vertical-align:top}
+th{color:var(--muted);font-weight:400;font-size:.78rem}
+textarea{width:100%;min-height:4rem;font-family:var(--f-mono);font-size:.8rem;background:var(--paper);color:var(--ink);border:1px solid var(--line);padding:8px;margin-top:8px}
+pre{font-family:var(--f-mono);font-size:.76rem;background:var(--paper);border-left:2px solid var(--line);padding:10px;overflow:auto;max-height:24rem;margin:8px 0 0;white-space:pre-wrap;word-break:break-all}
+.btn{font:inherit;font-size:.85rem;cursor:pointer;border:2px solid var(--ink);background:var(--ink);color:var(--paper);padding:4px 16px;font-weight:700;margin-top:6px}
+.foot{font-size:.78rem;color:var(--muted);max-width:76ch}
+
+/* ── 別ページ about.html ── */
+.wrap.about{max-width:1040px;grid-template-columns:minmax(0,1fr)}
+.mast.sub{display:block}
+.mast.sub h1{font-size:clamp(1.9rem,7vw,2.8rem);line-height:1.15;margin-top:6px}
+.mast.sub .lead{margin-top:10px}
+.backlink{font-size:.88rem;font-weight:700}
+.backlink a{text-decoration:none;border-bottom:1px solid currentColor}
+/* 日付の欄を「◯ヶ月前」で入れる（rd-。8本で同じ文字列） */
+.rd{display:flex;flex-wrap:wrap;align-items:center;gap:4px 6px;min-width:0}
+.rd.rd-m{margin:4px 10px 6px}
+.rd input,.rd select{font:inherit;font-size:1rem;color:var(--ink);background:var(--field,var(--bg));border:1px solid var(--line);border-radius:0;padding:6px 8px;min-width:0}
+.rd input:disabled,.rd select:disabled{opacity:.45}
+.rd select option{background:var(--paper);color:var(--ink)}
+.rd .rd-n{flex:0 0 4.6em;width:4.6em}
+.rd .rd-u{flex:0 1 auto;width:auto}
+.rd-hide{display:none!important}
+.rd-when{font-size:.84rem;font-weight:700;color:var(--muted);margin:0 0 6px}
+.rd-note{margin:0;padding:6px 10px;font-size:.84rem;line-height:1.5;color:var(--ink);background:var(--paper);border-right:2px solid var(--line);border-bottom:2px solid var(--line)}
+/* ── 問いごとのページ（2026-12-09 REVIEW_RULES A8。chokusetsu-prolog と同じ）── */
+.mast h1.page{font-size:clamp(1.4rem,5.2vw,2.1rem);line-height:1.35;letter-spacing:0;word-break:auto-phrase;text-wrap:pretty}
+.lead .toi{border-bottom:2px solid var(--blue)}
+ul.toi-list{grid-column:1;margin:6px 0 0;padding-left:1.4em;font-weight:700;display:grid;gap:2px}
+.wrap > .backlink{margin-bottom:-22px}
+
+/* ── 問いの一覧 index.html ── */
+.pages{display:grid;border-top:3px solid var(--line)}
+.pages .pg{border-bottom:1px solid var(--line);padding:12px 0}
+.pages .pg h2{margin:0;font-size:1.05rem}
+.pages .pg ul{margin:4px 0 0;padding-left:1.4em;font-size:.9rem}
+/* ── 「？」の欄（_shared/hole.css。各本の build.py が template.html の「/* __HOLE_CSS__ *\/」に差し込む。2026-12-16 #170）──
+   見た目は青切符版（青切符の本の template.html の .slot.q・.want・.rows・.more）にそろえる（REVIEW_RULES E3）。左だけの色線は使わない（E1） */
+.slot.q{background:var(--blue)}
+.slot.q label,.slot.q label::before,.slot.q .desc{color:#fff}
+.slot.q .field{border-color:#fff}
+.slot.q .field select{color:var(--blue)}
+.slot.q .field::after{background:#fff;color:var(--blue)}
+.want{display:flex;flex-wrap:wrap;gap:10px;align-items:center;font-size:.88rem}
+.want .seg{display:inline-flex;flex-wrap:wrap;border:2px solid var(--line)}
+.want button{font:inherit;font-size:.85rem;cursor:pointer;border:0;background:transparent;color:var(--ink);padding:4px 14px;text-align:left}
+.want button + button{border-left:2px solid var(--line)}
+.want button[aria-pressed="true"]{background:var(--ink);color:var(--paper);font-weight:700}
+.results{display:grid;gap:10px;border:2px solid var(--line);background:var(--paper);padding:0 18px 18px}
+.vhead .count{font-weight:700;padding:12px 16px;display:flex;flex-wrap:wrap;align-items:center;font-size:1rem;line-height:1.4}
+.rows{list-style:none;margin:0;padding:0;display:grid}
+.rows li{border-bottom:1px solid var(--hair)}
+.rows .hrow{font:inherit;width:100%;text-align:left;cursor:pointer;border:0;background:transparent;color:var(--ink);padding:9px 0;display:grid;gap:2px}
+.rows .hrow:hover .what{text-decoration:underline}
+.rows .what{font-weight:700;min-width:0;overflow-wrap:anywhere}
+.rows .what .v{color:var(--blue)}
+.rows .to{font-size:.84rem;color:var(--muted);min-width:0;overflow-wrap:anywhere}
+.more{font:inherit;font-size:.85rem;cursor:pointer;border:2px solid var(--line);background:transparent;color:var(--ink);padding:5px 16px;justify-self:start;font-weight:700}
+
+</style>
+
+<div class="wrap">
+  <p class="backlink"><a href="index.html" id="tolist">← 特定商取引法のクーリング・オフの問いの一覧</a></p>
+  <header class="mast">
+    <h1 class="page">仕事で収入が得られると誘われてお金を払った契約は、いつまでに通知を出せばやめられる？</h1>
+    <div class="judge-plate"><span class="jp-k">判定</span><img src="densuke_icon.svg" width="64" height="64" alt="でんすけのアイコン"><span class="jp-v">でんすけ<small>秘書AI</small></span></div>
+    <p class="lead">買った商品やサービスを使ってする仕事で収入が得られると誘われ、商品の購入などのお金を払ったとき、契約の書面を受け取った日などを入れると、でんすけが特定商取引法と民法の条文から、<span class="toi">いつまでに通知を出せば、業務提供誘引販売契約の解除ができるか</span>を判定します。</p>
+    <p class="caution" role="note"><b>注意</b><span>条文をルールにして、論理的にそのまま演算した結果です。裁判所の判断とは異なる場合があります。<a class="aboutlink" href="about.html">収録範囲・仕組み →</a></span></p>
+  </header>
+
+  <section class="ask">
+    <!-- 欄は、このページの全部の問いの答えに効くものだけ（REVIEW_RULES A8）。いつも全部を出し、出し消ししない（C5）。
+         欄と選択肢は build.py が schema.pl の ページの欄/2・欄の値/2・欄の型/2 と build.py の FIELDS から作る。並びは ページの欄/2 の並び。
+         欄の番号（CSS の counter）は、yakusoku/kihon.pl の組み合わせなしで出す欄の番号（schema.pl の 欄の番号/3）と同じ -->
+    <div class="slots" id="slots">
+      <div class="slot full-slot" id="s-shomen"><label for="shomen">契約の内容を書いた書面（契約書など）を受け取った日</label><span class="input"><input id="shomen" type="date" data-rd-unit="日前"></span><p class="desc">空なら、まだ受け取っていない</p></div>
+      <div class="slot full-slot" id="s-bogai"><label for="bogai">クーリング・オフについて、事業者から事実と違うことを言われた、又は脅された</label><span class="field"><select id="bogai">
+        <option value="いいえ">なかった</option>
+        <option value="はい">あって、そのせいで期間内に通知しなかった</option>
+      </select></span></div>
+      <div class="slot full-slot" id="s-ukenaoshi"><label for="ukenaoshi">事実と違うことを言われた、又は脅されたあとで、「クーリング・オフできる」と書いた書面を改めて受け取った日</label><span class="input"><input id="ukenaoshi" type="date" data-rd-unit="日前"></span><p class="desc">空なら、まだ受け取っていない</p></div>
+      <div class="slot full-slot" id="s-shigoto"><label for="shigoto">取引で始める仕事（人に売る・紹介する・内職など）をする形</label><span class="field"><select id="shigoto">
+        <option value="個人">始める仕事は無い、又は個人で店舗・事業所を持たずにする</option>
+        <option value="店舗等">店舗・事業所を持ってする、又は会社などの団体として契約した</option>
+      </select></span></div>
+    </div>
+    <div class="qline" id="qline"></div>
+  </section>
+
+  <section id="answer" aria-live="polite"><p class="loading">でんすけが条文のルール（Prolog）を読み込んでいます…</p></section>
+
+  <p class="foot techline"><span>特定商取引法 第9条・第15条の3・第24条・第26条・第40条・第48条・第58条／民法 第138条／ Prolog</span><span class="status" id="status"><i></i><span>Prologを読み込み中…</span></span></p>
+  <p class="foot" id="foot">e-Gov法令検索の特定商取引に関する法律（昭和五十一年法律第五十七号）と民法（明治二十九年法律第八十九号）の原文から、クーリング・オフの期間に当たる規定をルールにしたものです。法律の解釈・判例・行政の運用は含みません。特定商取引に関する法律と民法の条文は2026年10月9日までに取得した版で、それ以後の改正と、公布済みで施行前の改正は読んでいません。実際の契約や紛争では消費生活センターや弁護士などに相談してください。</p>
+</div>
+
+<script type="text/prolog" data-name="schema.pl">% schema.pl — 特定商取引法のクーリング・オフProlog（この契約、まだやめられる？）の共通の型・ページ・欄・問い・日付・木の部品
+%
+% 2026-12-10 問いごとのページに分けた（REVIEW_RULES A8。依頼書 ../task_beaver_a8_split_1209.md。見本は chintai-prolog、
+%   日付の欄と in(ページ, 値) の形は shakuchi-prolog・jikou-prolog の 12/09〜12/10 版と同じ）。
+%   1ページの欄は、そのページの問いの答えに効くものだけにする。ある問いにしか効かない欄があれば、その問いは別のページにする。
+%   前の版（ctx/11 を1ページに並べ、①やめられるか ②期限 ③通知の方式と効力 を答えた版。2026-11-23 案A）は
+%   agents/beaver/workspace/tokusho_split_1210_bak/ に控えた。問い×欄の表は NOTES.md の「問い×欄の表（2026-12-10）」。
+%   前の欄から変えたもの：
+%     1 契約するまでの流れ → やめた。ページの前提にした（6つの取引 × やめられるか／期限 の12ページ）。
+%       申込みの書面は訪問・電話にしか、特約・お金を払った対象は通信販売にしか、仕事をする形は連鎖・業務提供にしか効かないため。
+%     11 通知の日 → 「やめられるか」のページにだけ置く。期限（いつまでに通知を出せばよいか）は通知の日で変わらないため
+%       （jikou-prolog の kansei／kanseibi と同じ分け方）。
+%     4 商品を受け取った日・5 お金を払った対象 → 通信販売では2つの欄のまま（対象から 再販売の商品 を外した）。連鎖販売取引では
+%       「人に売るための商品を最初に受け取った日」1つの欄にした（その商品が無いときも、まだ受け取っていないときも、書面の日から数えるので答えが同じ）。
+%     前の答えの③「通知は書面又は電磁的記録で出し、出した時に効力を生じます」は、どの入力でも同じ文なので判定文にしない
+%       （やめられるかの木の理由と、about の「入力で答えが変わらない条」に置いた）。
+%
+% 入力：in(ページ, 値のリスト)。値の並びは ページの欄/2 の欄の並び（画面の欄の番号）と同じ。
+%   日付は '2026-10-01' の形の原子。必ず入れる日付の欄（通知の日）が空なら 未入力、空けられる日付の欄が空なら なし。
+%   画面は通知の日の欄が空なら今日を入れて渡す（web/template.html の data-rd-today）。
+%   例：in(homon, [なし, '2026-10-01', いいえ, なし, いいえ, '2026-10-08'])
+%
+% rules/*.pl が書くもの（特定商取引法・民法の条文から来たものだけ）：
+%   最終日(C, 日 | 始まっていない | 適用除外 | 相手方でない | 撤回等の定めなし | 特約による, 木).   a_saishubi.pl
+%   judge(C, r(見出し, 段のリスト, 根拠条文), 木のリスト).   b_kekka.pl（問いごとの答え）
+%   起算して経過する日(起算の日, 日数, 表示, 最終日, 木).  曜日/2.   c_kikan.pl
+% yakusoku/*.pl が書くもの（法律にないアプリの約束事）：
+%   組み合わせなし(C, 欄の名前のリスト, 理由, 根拠条のリスト).  取引の組（早いほうの取引/1 など）
+%
+% 書き方のきまり：
+%   ・条番号は '9条1項ただし書' '15条の3第1項' '民法138条' のような原子。民法の条には「民法」をつける（shakuchi-prolog と同じ）。
+%   ・条文の文の中で別の条を指すところ（書面の条など）は、原文どおり漢数字で書く（'第五条第一項'）。
+%     build.py は算用数字の条番号だけを拾うので、判定に使っていない条を「使っている条」に数えないため。
+%   ・木は t(種類, 文, 条, 子のリスト)。種類 = ok（成り立つ文）| info（否定の答え・ありえない組み合わせ）| and | or。
+%     印（◯／・）は一番上の行だけに出す（REVIEW_RULES B1）。
+%     規定を当てはめる行は (A, A→B) ⊢ B の形：「規定：…」の行（A→B）と、条件の行（A）を and で並べる。
+%   ・アプリの約束事の行は 条 を '@約束事' にする（画面で印がつく）。
+
+:- use_module(library(lists)).
+:- use_module(library(apply)).
+:- discontiguous 最終日/3, 組み合わせなし/4, 条の表/2.
+
+%% ---------- ページ（並びは index.html の並び）----------
+% ページ(id, 名前)。id を tokusho にすると前の1ページ版（web/tokusho.html）を上書きするので使わない（build.py で止める）
+ページ(homon,         '家や職場などに来た販売員との契約は、通知を出す日にやめられる？').
+ページ(homon_kigen,   '家や職場などに来た販売員との契約は、いつまでに通知を出せばやめられる？').
+ページ(denwa,         '電話で勧誘された契約は、通知を出す日にやめられる？').
+ページ(denwa_kigen,   '電話で勧誘された契約は、いつまでに通知を出せばやめられる？').
+ページ(tsuhan,        '広告を見て自分から申し込んだ契約は、通知を出す日にやめられる？').
+ページ(tsuhan_kigen,  '広告を見て自分から申し込んだ契約は、いつまでに通知を出せばやめられる？').
+ページ(rensa,         '人に売る・紹介すると利益が入ると誘われた契約は、通知を出す日にやめられる？').
+ページ(rensa_kigen,   '人に売る・紹介すると利益が入ると誘われた契約は、いつまでに通知を出せばやめられる？').
+ページ(keizoku,       '続けて受けるサービスの契約は、通知を出す日にやめられる？').
+ページ(keizoku_kigen, '続けて受けるサービスの契約は、いつまでに通知を出せばやめられる？').
+ページ(gyomu,         '仕事で収入が得られると誘われてお金を払った契約は、通知を出す日にやめられる？').
+ページ(gyomu_kigen,   '仕事で収入が得られると誘われてお金を払った契約は、いつまでに通知を出せばやめられる？').
+
+% ページの欄(ページ, 欄のリスト)。どの欄も、そのページの全部の問いの答えに効く（NOTES.md の問い×欄の表）
+ページの欄(homon,         [申込みの書面, 契約の書面, 妨害, 受け直し, 営業, 通知の日]).
+ページの欄(homon_kigen,   [申込みの書面, 契約の書面, 妨害, 受け直し, 営業]).
+ページの欄(denwa,         [申込みの書面, 契約の書面, 妨害, 受け直し, 営業, 通知の日]).
+ページの欄(denwa_kigen,   [申込みの書面, 契約の書面, 妨害, 受け直し, 営業]).
+ページの欄(tsuhan,        [対象, 引渡し, 特約, 営業, 通知の日]).
+ページの欄(tsuhan_kigen,  [対象, 引渡し, 特約, 営業]).
+ページの欄(rensa,         [契約の書面, 再販売の引渡し, 妨害, 受け直し, 仕事, 通知の日]).
+ページの欄(rensa_kigen,   [契約の書面, 再販売の引渡し, 妨害, 受け直し, 仕事]).
+ページの欄(keizoku,       [契約の書面, 妨害, 受け直し, 通知の日]).
+ページの欄(keizoku_kigen, [契約の書面, 妨害, 受け直し]).
+ページの欄(gyomu,         [契約の書面, 妨害, 受け直し, 仕事, 通知の日]).
+ページの欄(gyomu_kigen,   [契約の書面, 妨害, 受け直し, 仕事]).
+
+% 問い(ページ, 問いのid, 問いの文)。ページの上部の説明に、この文をそのまま並べる（build.py が読む）
+問い(homon,         homon,         '通知を出す日に、申込みの撤回又は契約の解除ができるか').
+問い(homon_kigen,   homon_kigen,   'いつまでに通知を出せば、申込みの撤回又は契約の解除ができるか').
+問い(denwa,         denwa,         '通知を出す日に、申込みの撤回又は契約の解除ができるか').
+問い(denwa_kigen,   denwa_kigen,   'いつまでに通知を出せば、申込みの撤回又は契約の解除ができるか').
+問い(tsuhan,        tsuhan,        '通知を出す日に、申込みの撤回又は契約の解除ができるか').
+問い(tsuhan_kigen,  tsuhan_kigen,  'いつまでに通知を出せば、申込みの撤回又は契約の解除ができるか').
+問い(rensa,         rensa,         '通知を出す日に、連鎖販売契約の解除ができるか').
+問い(rensa_kigen,   rensa_kigen,   'いつまでに通知を出せば、連鎖販売契約の解除ができるか').
+問い(keizoku,       keizoku,       '通知を出す日に、特定継続的役務提供等契約の解除ができるか').
+問い(keizoku_kigen, keizoku_kigen, 'いつまでに通知を出せば、特定継続的役務提供等契約の解除ができるか').
+問い(gyomu,         gyomu,         '通知を出す日に、業務提供誘引販売契約の解除ができるか').
+問い(gyomu_kigen,   gyomu_kigen,   'いつまでに通知を出せば、業務提供誘引販売契約の解除ができるか').
+
+% ページの前提(ページ, 取引, 問いの種類)：欄に置かず、ページで決まる値。問いの種類 = できるか（通知の日あり）| 期限（通知の日なし）
+ページの前提(homon,         訪問販売, できるか).
+ページの前提(homon_kigen,   訪問販売, 期限).
+ページの前提(denwa,         電話勧誘販売, できるか).
+ページの前提(denwa_kigen,   電話勧誘販売, 期限).
+ページの前提(tsuhan,        通信販売, できるか).
+ページの前提(tsuhan_kigen,  通信販売, 期限).
+ページの前提(rensa,         連鎖販売取引, できるか).
+ページの前提(rensa_kigen,   連鎖販売取引, 期限).
+ページの前提(keizoku,       特定継続的役務提供, できるか).
+ページの前提(keizoku_kigen, 特定継続的役務提供, 期限).
+ページの前提(gyomu,         業務提供誘引販売取引, できるか).
+ページの前提(gyomu_kigen,   業務提供誘引販売取引, 期限).
+
+%% ---------- 欄の値（並びは画面の option の並び。先頭が初期表示）----------
+欄の値(対象, [商品, 権利, 役務]).
+欄の値(妨害, [いいえ, はい]).
+欄の値(特約, [表示なし, 表示あり]).
+欄の値(営業, [いいえ, はい]).
+欄の値(仕事, [個人, 店舗等]).
+
+% 日付の欄。欄の型(欄, 日付)＝必ず入れる（空なら 未入力）、欄の型(欄, 日付なし可)＝まだ受け取っていなければ空（なし）
+欄の型(申込みの書面, 日付なし可).
+欄の型(契約の書面, 日付なし可).
+欄の型(引渡し, 日付なし可).
+欄の型(再販売の引渡し, 日付なし可).
+欄の型(受け直し, 日付なし可).
+欄の型(通知の日, 日付).
+
+%% ---------- 入力の妥当性と欄の読み出し ----------
+ctx_valid(in(P, Vs)) :-
+    atom(P), ページの欄(P, Ks), is_list(Vs),
+    length(Ks, N), length(Vs, N),
+    forall(nth1(I, Ks, K), ( nth1(I, Vs, V), 値OK(K, V) )).
+
+値OK(K, V) :- 欄の値(K, Ws), !, memberchk(V, Ws).
+値OK(K, V) :- 欄の型(K, 日付), !, ( V == 未入力 -> true ; 日付(V, _) ).
+値OK(K, V) :- 欄の型(K, 日付なし可), ( V == なし -> true ; 日付(V, _) ).
+
+% 欄(C, 欄の名前, 値)。そのページに無い欄は失敗する
+欄(in(P, Vs), K, V) :- ページの欄(P, Ks), nth1(I, Ks, K), !, nth1(I, Vs, V).
+
+% 欄の番号(C, 欄の名前, 番号)：画面の欄の番号＝ページの欄/2 の並び（web.pl の impossible_head が使う）
+欄の番号(in(P, _), K, N) :- ページの欄(P, Ks), nth1(N, Ks, K), !.
+
+取引(in(P, _), K) :- ページの前提(P, K, _).
+問いの種類(in(P, _), S) :- ページの前提(P, _, S).
+
+% 受け取った日の欄を読む。やめられるかのページ（通知の日がある）では、通知の日より後の日は まだ受け取っていない として なし にする
+%   （前の版の決まったこと3。期限のページには通知の日が無いので、入れた日をそのまま読む）
+受領日(C, Name, X) :-
+    欄(C, Name, V),
+    (   V == なし -> X = なし
+    ;   欄(C, 通知の日, J), 日が前(J, V) -> X = なし
+    ;   X = V ).
+
+% 通知の日より後の日を入れた欄の、木の葉（入れた日を、通知の日にはまだ受け取っていないと読んだことを示す）
+後の日の葉(C, Name, Ls) :-
+    (   欄(C, Name, V), V \== なし, 欄(C, 通知の日, J), 日が前(J, V)
+    ->  欄の呼び名(Name, N), d(V, SV), d(J, SJ),
+        format(atom(T), '~wは ~w で、通知を出す日 ~w より後なので、通知を出す日にはまだ受け取っていない', [N, SV, SJ]),
+        文(T, F), Ls = [F]
+    ;   Ls = [] ).
+
+欄の呼び名(申込みの書面, '申込みの内容を書いた書面を受け取った日').
+欄の呼び名(契約の書面, '契約の内容を書いた書面を受け取った日').
+欄の呼び名(引渡し, '商品を受け取った日').
+欄の呼び名(再販売の引渡し, '人に売るための商品を最初に受け取った日').
+欄の呼び名(受け直し, '「クーリング・オフできる」と書いた書面を改めて受け取った日').
+
+% 入力の誤り(C, 文)：必ず入れる日付が空のとき。答えを出さず、この1文だけを出す
+入力の誤り(C, W) :-
+    C = in(P, _), ページの欄(P, Ks),
+    findall(L, ( member(K, Ks), 欄の型(K, 日付), 欄(C, K, 未入力), 欄の見出し(K, L) ), Ls),
+    Ls \== [],
+    atomic_list_concat(Ls, '・', S),
+    format(atom(W), '日付を入れてください（~w）。', [S]).
+
+% 入力の誤りの文に出す欄の見出し（画面の欄の見出しの頭の語。build.py の FIELDS）。
+% 画面は通知の日の欄が空なら今日を渡すので、この文が出るのは Prolog に直接 未入力 を渡したときだけ
+欄の見出し(通知の日, '通知を出す日').
+
+%% ---------- 日付（暦の計算。期間の数え方そのものは rules/c_kikan.pl） ----------
+% '2026-08-31' ⇔ date(2026, 8, 31)
+日付(A, date(Y, M, D)) :-
+    atom(A), atomic_list_concat([Ys, Ms, Ds], '-', A),
+    atom_number(Ys, Y), atom_number(Ms, M), atom_number(Ds, D),
+    integer(Y), integer(M), integer(D), M >= 1, M =< 12, D >= 1,
+    月の日数(Y, M, L), D =< L.
+
+日付の原子(date(Y, M, D), A) :-
+    二桁(M, MA), 二桁(D, DA), format(atom(A), '~d-~w-~w', [Y, MA, DA]).
+二桁(N, A) :- N < 10, !, format(atom(A), '0~d', [N]).
+二桁(N, A) :- format(atom(A), '~d', [N]).
+
+% 画面に出す形：'2026-08-31' → '2026年8月31日'
+% ---- 判定する時点からの書き方（2026-12-18 #170 酒井さん「日付を現実の日付とリンクさせるのやめて」。8冊で同じ文字列）----
+% 判定する時点(date(Y, M, D))：画面が今日の日付を入れる（web/template.html の rdBase）。入っていれば、答えの文の日付を
+% 「判定する時点の3ヶ月前」「判定する時点の20日後」と書き、実の暦日を出さない（月でちょうど戻せるなら月、戻せなければ日。画面の rdFrom と同じ）。
+% 入っていないとき（test/ から直接呼んだとき）は 時点からの表示/2 が失敗し、前のとおり暦日で書く。期限の計算は変えない
+:- dynamic(判定する時点/1).
+時点からの表示(Dt, S) :-
+    判定する時点(T), Dt = date(_, _, _), !, 時点からの差(T, Dt, N, U),
+    ( N =:= 0 -> S = '判定する時点' ; format(atom(S), '判定する時点の~d~w', [N, U]) ).
+時点からの差(T, Dt, N, U) :-
+    T = date(Ty, Tm, _), Dt = date(Y, M, _), K is (Y - Ty) * 12 + M - Tm, K =\= 0,
+    時点の月ずらし(T, K, Dt), !, N is abs(K), ( K < 0 -> U = 'ヶ月前' ; U = 'ヶ月後' ).
+時点からの差(T, Dt, N, U) :-
+    時点の通し日(T, A), 時点の通し日(Dt, B), X is B - A, N is abs(X), ( X < 0 -> U = '日前' ; U = '日後' ).
+% K か月ずらした同じ日（その日が無い月は月末）
+時点の月ずらし(date(Y, M, D), K, date(Y2, M2, D2)) :-
+    I is Y * 12 + M - 1 + K, Y2 is I // 12, M2 is I mod 12 + 1,
+    J is I + 1, Y3 is J // 12, M3 is J mod 12 + 1,
+    時点の通し日(date(Y2, M2, 1), A), 時点の通し日(date(Y3, M3, 1), B), D2 is min(D, B - A).
+時点の通し日(date(Y, M, D), N) :- date_time_stamp(date(Y, M, D, 0, 0, 0, 0, -, -), St), N is round(St / 86400).
+日付の表示(A, S) :- ( 日付(A, Dt) -> true ; Dt = A ), 時点からの表示(Dt, S), !.
+日付の表示(A, S) :- 日付(A, date(Y, M, D)), !, format(atom(S), '~d年~d月~d日', [Y, M, D]).
+日付の表示(date(Y, M, D), S) :- !, format(atom(S), '~d年~d月~d日', [Y, M, D]).
+日付の表示(X, X).
+
+うるう年(Y) :- ( Y mod 400 =:= 0 -> true ; Y mod 100 =:= 0 -> fail ; Y mod 4 =:= 0 ).
+
+月の日数(Y, 2, 29) :- うるう年(Y), !.
+月の日数(_, 2, 28) :- !.
+月の日数(_, M, 30) :- memberchk(M, [4, 6, 9, 11]), !.
+月の日数(_, _, 31).
+
+翌日(date(Y, M, D), date(Y, M, D1)) :- 月の日数(Y, M, L), D < L, !, D1 is D + 1.
+翌日(date(Y, 12, 31), date(Y1, 1, 1)) :- !, Y1 is Y + 1.
+翌日(date(Y, M, _), date(Y, M1, 1)) :- M1 is M + 1.
+
+% N 日後（N >= 0）
+日後(X, 0, X) :- !.
+日後(X, N, Z) :- N > 0, 翌日(X, Y), N1 is N - 1, 日後(Y, N1, Z).
+
+% 通し日数（大小を比べるためだけに使う）
+通日(date(Y, M, D), N) :-
+    ( M =< 2 -> Y1 is Y - 1, M1 is M + 12 ; Y1 = Y, M1 = M ),
+    N is 365 * Y1 + Y1 // 4 - Y1 // 100 + Y1 // 400 + (153 * (M1 - 3) + 2) // 5 + D.
+日数(A, N) :- 日付(A, X), 通日(X, N).
+
+% 原子の日付どうしを比べる
+日が前(A, B)       :- 日数(A, NA), 日数(B, NB), NA < NB.
+日が同じか前(A, B) :- 日数(A, NA), 日数(B, NB), NA =< NB.
+遅いほう(A, B, X)  :- ( 日が前(A, B) -> X = B ; X = A ).
+早いほう(A, B, X)  :- ( 日が前(B, A) -> X = B ; X = A ).
+
+%% ---------- 推論の入口 ----------
+act_ctx(C) :- ctx_valid(C), \+ 入力の誤り(C, _), \+ 組み合わせなし(C, _, _, _).
+
+impossible(C, Why, Arts) :- 組み合わせなし(C, _, Why, Arts), !.
+
+%% ---------- 理由の語をつなぐ ----------
+条の表記(As, S) :- list_to_set(As, As1), atomic_list_concat(As1, '・', S).
+
+%% ---------- 木の部品 ----------
+% 子が2つ以上のときだけ「かつ」「または」の節をはさむ（子が1つなら「かつ」の節を置かない。REVIEW_RULES B6）
+ex_and(_, [], []) :- !.
+ex_and(_, [X], [X]) :- !.
+ex_and(Title, Xs, [t(and, Title, '', Xs)]).
+
+% 規定の行（A→B にあたる前提）
+規定(Art, W, t(ok, T, Art, [])) :- format(atom(T), '規定：~w', [W]).
+% 成り立つ文（起きた事実など）
+文(X, t(ok, X, '', [])).
+% アプリの約束事の行
+約束(X, t(ok, X, '@約束事', [])).
+% 上の行 H（条 Ar）を、子 Cs のすべてから導く
+導く(H, Ar, Cs, t(ok, H, Ar, Cs1)) :- ex_and('次のすべてが成り立つ', Cs, Cs1).
+
+% 文の中に入れる日付の表示
+d(A, S) :- 日付の表示(A, S).
+</script>
+<script type="text/prolog" data-name="yakusoku_kihon.pl">% yakusoku/kihon.pl — アプリの約束事（法律にないもの）：取引の組・ありえない組み合わせ
+%
+% ここに書くのは、このアプリが判定のために決めた約束事。特定商取引法の条文そのものではない。
+%   ・取引の組（どの取引でどの条の形を使うか）
+%   ・ありえない組み合わせの除外（組み合わせなし/4。ぶつかった欄の名前と根拠条つき。C3）
+%   取引の種類が訪問販売などに当たるか（2条・33条・41条・51条の定義）は判定しない。about の「判定について」に書いた。
+% 2026-12-10 問いごとのページに分けたとき（REVIEW_RULES A8）：
+%   ・取引はページの前提になった（schema.pl の ページの前提/3）。欄の選択肢は schema.pl の 欄の値/2、選択肢の文は build.py の FIELDS。
+%   ・前の no_such/3 の3つを、shakuchi-prolog と同じ 組み合わせなし/4 の形（ぶつかった欄の名前のリストつき）に書き直した。中身は同じ。
+
+%% ---------- 取引の組 ----------
+% 申込みの書面と契約の書面の早いほうから数える取引（9条1項・24条1項の括弧）
+早いほうの取引(K) :- memberchk(K, [訪問販売, 電話勧誘販売]).
+% 26条の適用除外を見る取引（第二章の訪問販売・通信販売・電話勧誘販売）
+第二章の取引(K) :- memberchk(K, [訪問販売, 電話勧誘販売, 通信販売]).
+% 相手方を「…によらないで行う個人に限る」とする取引（40条1項・58条1項）
+個人に限る取引(K) :- memberchk(K, [連鎖販売取引, 業務提供誘引販売取引]).
+
+%% ---------- ありえない組み合わせ（根拠条は、その取引の括弧書） ----------
+% 組み合わせなし(C, ぶつかった欄の名前のリスト, 理由の文, 根拠条のリスト)。並びは前の no_such の並びのまま（最初に当たった1つを画面に出す）。
+% 通信販売は括弧書が無いので、どれにも当たらない（妨害・受け直しの欄も無い）。
+% 括弧書の「当該期間を経過するまでに…行わなかつた場合」は、書面を受け取って期間が始まった後でないと言えない
+組み合わせなし(C, Ks, '事実と違うことを言われ、又は脅されて期間内に通知しなかったと言えるのは、期間を数え始める書面を受け取った後だけ', [Art]) :-
+    取引(C, K), K \== 通信販売,
+    欄(C, 妨害, はい), 起算の書面の日(C, K, なし),
+    書面の欄のリスト(K, Ws), append(Ws, [妨害], Ks),
+    条の表(K, k(_, _, _, _, _, Art, _, _, _, _, _)).
+% 改めて交付する書面は、括弧書の不実告知・威迫があったときのもの
+組み合わせなし(C, [妨害, 受け直し], '「クーリング・オフできる」と書いた書面を改めて受け取るのは、事実と違うことを言われ、又は脅された後だけ', [Art]) :-
+    取引(C, K), K \== 通信販売,
+    欄(C, 妨害, いいえ), 欄(C, 受け直し, R), R \== なし,
+    条の表(K, k(_, _, _, _, _, Art, _, _, _, _, _)).
+% 改めて交付する書面は、最初の期間が始まった後のもの
+組み合わせなし(C, Ks, '「クーリング・オフできる」と書いた書面を改めて受け取るのは、期間を数え始めた書面を受け取った日より後', [Art]) :-
+    取引(C, K), K \== 通信販売,
+    欄(C, 妨害, はい), 起算の書面の日(C, K, B), B \== なし,
+    受領日(C, 受け直し, R), R \== なし, 日が同じか前(R, B),
+    書面の欄のリスト(K, Ws), append(Ws, [受け直し], Ks),
+    条の表(K, k(_, _, _, _, _, Art, _, _, _, _, _)).
+
+% その取引で期間を数え始める書面の欄
+書面の欄のリスト(K, [申込みの書面, 契約の書面]) :- 早いほうの取引(K), !.
+書面の欄のリスト(_, [契約の書面]).
+</script>
+<script type="text/prolog" data-name="rules_a_saishubi.pl">% rules/a_saishubi.pl — クーリング・オフの最終日（9条1項・15条の3第1項・24条1項・26条1項1号・40条1項・48条1項・58条1項）
+%
+%   最終日(C, X, 木)：X は 日（その日の終わりまでに通知を発すれば間に合う）| 始まっていない | 適用除外 | 相手方でない
+%                     | 撤回等の定めなし | 特約による。X の名前は rules/b_kekka.pl の 最終日の状態/3 が全部名前で受け、知らない値は止める
+%   1. 訪問販売・通信販売・電話勧誘販売で、営業のため・営業として結んだ契約 → 適用除外（26条1項1号）
+%   2. 通信販売：お金を払った対象がサービスなど（商品・権利以外） →撤回等の定めなし（15条の3第1項は商品・特定権利だけ）。
+%      広告に特約の表示 → 特約による（15条の3第1項ただし書）。
+%      どちらでもなければ、商品を受け取った日から起算して八日（15条の3第1項本文）
+%   3. 連鎖販売取引・業務提供誘引販売取引で、始める仕事を店舗・事業所を持ってする又は団体として契約した → 相手方でない（40条1項・58条1項の「個人に限る」）
+%   4. ほかは、起算の書面を受領した日から起算して N 日（条の表/2）。
+%      訪問販売・電話勧誘販売は、申込みの書面と契約の書面の早いほう（9条1項・24条1項の括弧）。
+%      連鎖販売取引は、人に売るための商品を最初に受け取った日が書面より後ならその日（40条1項の括弧）。
+%      不実告知・威迫で期間内にしなかったとき（各条の括弧書）は、改めて交付された書面を受領した日から起算して N 日。
+%      その書面をまだ受け取っていなければ、期間は始まっていない。
+%      最初の期間の中なら本文で、過ぎていても括弧書の期間の中ならできるので、最終日は2つのうち遅いほう。
+%   受け取った日は、通知の日より後なら まだ受け取っていない として読む（schema.pl の 受領日/3。決まったこと3）。
+%   2026-11-23 案A。木の葉の「入力：」をやめて起きた事実の文にし（A2）、「この節の規定」を名詞にした（A6）。
+%   2026-12-10 問いごとのページに分けた（REVIEW_RULES A8）。取引はページの前提（schema.pl の 取引/2）、欄は 欄(C, 名前, 値) で読む。
+%   連鎖販売取引は、前の 対象（再販売の商品）＋引渡し の2欄を「人に売るための商品を最初に受け取った日」1欄（再販売の引渡し）にした。
+%   条の表と、最終日の数え方は前の版のまま。
+
+%% ---------- 取引の種類ごとの条文 ----------
+% 条の表(取引の種類, k(本文の条, 日数, 日数の表示, 起算の書面, 本文の規定,
+%                      括弧書の条, 括弧書の規定, 方式の条, 方式の規定, 効力の条, 効力の規定))
+%   条文の中で別の条を指すところは原文どおり漢数字（schema.pl の書き方のきまり）。
+条の表(訪問販売, k('9条1項ただし書', 8, '八日',
+    '第五条第一項又は第二項の書面（その日前に第四条第一項の書面を受領した場合にあつては、その書面）',
+    '申込者等が第五条第一項又は第二項の書面を受領した日（その日前に第四条第一項の書面を受領した場合にあつては、その書面を受領した日）から起算して八日を経過した場合においては、申込みの撤回等を行うことができない（この限りでない）',
+    '9条1項ただし書括弧書',
+    '販売業者若しくは役務提供事業者が第六条第一項の規定に違反して申込みの撤回等に関する事項につき不実のことを告げる行為をしたことにより誤認をし、又は同条第三項の規定に違反して威迫したことにより困惑し、これらによつて当該期間を経過するまでに申込みの撤回等を行わなかつた場合には、ただし書の「八日を経過した場合」は、申込みの撤回等を行うことができる旨を記載して交付した書面を受領した日から起算して八日を経過した場合とする',
+    '9条1項', '申込者等は、書面又は電磁的記録によりその売買契約若しくは役務提供契約の申込みの撤回又はその売買契約若しくは役務提供契約の解除（申込みの撤回等）を行うことができる',
+    '9条2項', '申込みの撤回等は、当該申込みの撤回等に係る書面又は電磁的記録による通知を発した時に、その効力を生ずる')).
+条の表(電話勧誘販売, k('24条1項ただし書', 8, '八日',
+    '第十九条第一項又は第二項の書面（その日前に第十八条第一項の書面を受領した場合にあつては、その書面）',
+    '申込者等が第十九条第一項又は第二項の書面を受領した日（その日前に第十八条第一項の書面を受領した場合にあつては、その書面を受領した日）から起算して八日を経過した場合においては、申込みの撤回等を行うことができない（この限りでない）',
+    '24条1項ただし書括弧書',
+    '販売業者若しくは役務提供事業者が第二十一条第一項の規定に違反して申込みの撤回等に関する事項につき不実のことを告げる行為をしたことにより誤認をし、又は同条第三項の規定に違反して威迫したことにより困惑し、これらによつて当該期間を経過するまでに申込みの撤回等を行わなかつた場合には、ただし書の「八日を経過した場合」は、申込みの撤回等を行うことができる旨を記載して交付した書面を受領した日から起算して八日を経過した場合とする',
+    '24条1項', '申込者等は、書面又は電磁的記録によりその売買契約若しくは役務提供契約の申込みの撤回又はその売買契約若しくは役務提供契約の解除（申込みの撤回等）を行うことができる',
+    '24条2項', '申込みの撤回等は、当該申込みの撤回等に係る書面又は電磁的記録による通知を発した時に、その効力を生ずる')).
+条の表(連鎖販売取引, k('40条1項', 20, '二十日',
+    '第三十七条第二項の書面',
+    '連鎖販売加入者は、第三十七条第二項の書面を受領した日（特定負担が再販売をする商品の購入についてのものである場合において、その商品につき最初の引渡しを受けた日がその受領した日後であるときは、その引渡しを受けた日）から起算して二十日を経過したときを除き、書面又は電磁的記録によりその連鎖販売契約の解除を行うことができる',
+    '40条1項括弧書',
+    '統括者若しくは勧誘者が第三十四条第一項の規定に違反し若しくは一般連鎖販売業者が同条第二項の規定に違反して解除に関する事項につき不実のことを告げる行為をしたことにより誤認をし、又は統括者、勧誘者若しくは一般連鎖販売業者が同条第三項の規定に違反して威迫したことにより困惑し、これらによつて当該期間を経過するまでに解除を行わなかつた場合には、除かれる時は、解除を行うことができる旨を記載して交付した書面を受領した日から起算して二十日を経過したときとする',
+    '40条1項', '書面又は電磁的記録によりその連鎖販売契約の解除を行うことができる',
+    '40条2項', '前項の連鎖販売契約の解除は、その連鎖販売契約の解除を行う旨の書面又は電磁的記録による通知を発した時に、その効力を生ずる')).
+条の表(特定継続的役務提供, k('48条1項', 8, '八日',
+    '第四十二条第二項又は第三項の書面',
+    '特定継続的役務提供受領者等は、第四十二条第二項又は第三項の書面を受領した日から起算して八日を経過したときを除き、書面又は電磁的記録によりその特定継続的役務提供等契約の解除を行うことができる',
+    '48条1項括弧書',
+    '役務提供事業者若しくは販売業者が第四十四条第一項の規定に違反して解除に関する事項につき不実のことを告げる行為をしたことにより誤認をし、又は同条第三項の規定に違反して威迫したことにより困惑し、これらによつて当該期間を経過するまでに解除を行わなかつた場合には、除かれる時は、解除を行うことができる旨を記載して交付した書面を受領した日から起算して八日を経過したときとする',
+    '48条1項', '書面又は電磁的記録によりその特定継続的役務提供等契約の解除を行うことができる',
+    '48条3項', '特定継続的役務提供等契約の解除及び関連商品販売契約の解除は、それぞれ当該解除を行う旨の書面又は電磁的記録による通知を発した時に、その効力を生ずる')).
+条の表(業務提供誘引販売取引, k('58条1項', 20, '二十日',
+    '第五十五条第二項の書面',
+    '相手方は、第五十五条第二項の書面を受領した日から起算して二十日を経過したときを除き、書面又は電磁的記録によりその業務提供誘引販売契約の解除を行うことができる',
+    '58条1項括弧書',
+    '業務提供誘引販売業を行う者が第五十二条第一項の規定に違反して解除に関する事項につき不実のことを告げる行為をしたことにより誤認をし、又は同条第二項の規定に違反して威迫したことにより困惑し、これらによつて当該期間を経過するまでに解除を行わなかつた場合には、除かれる時は、解除を行うことができる旨を記載して交付した書面を受領した日から起算して二十日を経過したときとする',
+    '58条1項', '書面又は電磁的記録によりその業務提供誘引販売契約の解除を行うことができる',
+    '58条2項', '前項の業務提供誘引販売契約の解除は、その業務提供誘引販売契約の解除を行う旨の書面又は電磁的記録による通知を発した時に、その効力を生ずる')).
+
+通販の本文('通信販売をする場合の商品又は特定権利の販売条件について広告をした販売業者が売買契約の申込みを受けた場合のその申込みをした者又は購入者は、その売買契約に係る商品の引渡し又は特定権利の移転を受けた日から起算して八日を経過するまでの間は、その売買契約の申込みの撤回又はその売買契約の解除（申込みの撤回等）を行うことができる').
+通販のただし書('当該販売業者が申込みの撤回等についての特約を当該広告に表示していた場合（電子消費者契約に該当する場合その他主務省令で定める場合にあつては、当該広告に表示し、かつ、広告に表示する方法以外の方法であつて主務省令で定める方法により表示していた場合）には、この限りでない').
+除外の規定('前三節の規定（訪問販売・通信販売・電話勧誘販売）は、売買契約又は役務提供契約で、申込みをした者が営業のために若しくは営業として締結するもの又は購入者若しくは役務の提供を受ける者が営業のために若しくは営業として締結するものに係る販売又は役務の提供については、適用しない').
+
+相手方の規定(連鎖販売取引, '40条1項', '連鎖販売業を行う者がその連鎖販売業に係る連鎖販売契約を締結した場合におけるその連鎖販売契約の相手方（その連鎖販売業に係る商品の販売若しくはそのあつせん又は役務の提供若しくはそのあつせんを店舗等によらないで行う個人に限る）は、…書面又は電磁的記録によりその連鎖販売契約の解除を行うことができる').
+相手方の規定(業務提供誘引販売取引, '58条1項', '業務提供誘引販売業を行う者がその業務提供誘引販売業に係る業務提供誘引販売契約を締結した場合におけるその業務提供誘引販売契約の相手方（その業務提供誘引販売業に関して提供され、又はあつせんされる業務を事業所等によらないで行う個人に限る）は、…書面又は電磁的記録によりその業務提供誘引販売契約の解除を行うことができる').
+
+%% ---------- 入口 ----------
+最終日(C, X, T) :-
+    取引(C, K),
+    (   第二章の取引(K), 欄(C, 営業, はい)
+    ->  除外の最終日(K, X, T)
+    ;   K == 通信販売
+    ->  通販の最終日(C, X, T)
+    ;   個人に限る取引(K), 欄(C, 仕事, 店舗等)
+    ->  相手方でない最終日(K, X, T)
+    ;   書面の最終日(C, K, X, T) ).
+
+%% ---------- 26条1項1号 ----------
+除外の最終日(K, 適用除外, t(day, H, '26条1項1号', Cs)) :-
+    format(atom(H), '~wの申込みの撤回等の規定は適用されないので、期間はない', [K]),
+    除外の規定(W), 規定('26条1項1号', W, R),
+    format(atom(T1), '契約するまでの流れは~w（第二章の訪問販売・通信販売・電話勧誘販売のどれか）に当たる', [K]), 文(T1, F1),
+    文('営業のため又は営業として結んだ契約', F2),
+    ex_and('次のすべてが成り立つ', [R, F1, F2], Cs).
+
+%% ---------- 40条1項・58条1項の「個人に限る」 ----------
+相手方でない最終日(K, 相手方でない, t(day, H, A, Cs)) :-
+    相手方の規定(K, A, W), 規定(A, W, R),
+    H = '解除ができる相手方に当たらないので、期間はない',
+    文('取引で始める仕事は、店舗・事業所を持ってする、又は会社などの団体として契約した', F),
+    ex_and('次のすべてが成り立つ', [R, F], Cs).
+
+%% ---------- 通信販売（15条の3） ----------
+通販の最終日(C, 撤回等の定めなし, t(day, H, '15条の3第1項', Cs)) :-
+    欄(C, 対象, 役務), !,
+    H = '15条の3第1項の申込みの撤回等は、商品と特定権利の売買契約だけの定めなので、期間はない',
+    通販の本文(W), 規定('15条の3第1項', W, R),
+    文('お金を払った対象は、商品でも権利でもなく、サービス', F),
+    ex_and('次のすべてが成り立つ', [R, F], Cs).
+通販の最終日(C, 特約による, t(day, H, '15条の3第1項ただし書', Cs)) :-
+    欄(C, 特約, 表示あり), !,
+    H = '15条の3第1項本文の期間はない（広告に特約を表示していた）',
+    通販のただし書(W), 規定('15条の3第1項ただし書', W, R),
+    文('広告に、返品（申込みの撤回・解除）についての特約が書いてあった', F),
+    ex_and('次のすべてが成り立つ', [R, F], Cs).
+通販の最終日(C, 始まっていない, t(day, H, '15条の3第1項', Cs)) :-
+    受領日(C, 引渡し, なし), !,
+    H = '期間はまだ始まっていない（商品の引渡し・特定権利の移転をまだ受けていない）',
+    通販の本文(W), 規定('15条の3第1項', W, R),
+    文('広告に、返品についての特約は書いてなかった', F0),
+    後の日の葉(C, 引渡し, Ls),
+    ( Ls == [] -> 文('商品（権利のときは移転）をまだ受け取っていない', F1), Fs = [F1] ; Fs = Ls ),
+    約束('起算の日（引渡し・移転を受けた日）がまだなければ、「起算して八日を経過するまでの間」の中にあると読む', Y),
+    append([[R, F0], Fs, [Y]], Cs0),
+    ex_and('次のすべてが成り立つ', Cs0, Cs).
+通販の最終日(C, E, t(day, H, '15条の3第1項', Cs)) :-
+    受領日(C, 引渡し, A),
+    起算して経過する日(A, 8, '八日', E, KT),
+    d(E, SE), format(atom(H), '~w の終わりまで（引渡し・移転を受けた日から起算して八日を経過するまで）', [SE]),
+    通販の本文(W), 規定('15条の3第1項', W, R),
+    文('広告に、返品についての特約は書いてなかった', F0),
+    d(A, SA), format(atom(T1), '商品（権利のときは移転）を受け取った日は ~w', [SA]), 文(T1, F1),
+    ex_and('次のすべてが成り立つ', [R, F0, F1, KT], Cs).
+
+%% ---------- 書面から数える5つ ----------
+書面の最終日(C, K, 始まっていない, t(day, H, A0, Cs)) :-
+    起算の書面の日(C, K, なし), !,
+    条の表(K, k(A0, _, L, _, RW, _, _, _, _, _, _)),
+    H = '期間はまだ始まっていない（期間を数え始める書面をまだ受け取っていない）',
+    規定(A0, RW, R),
+    書面の欄のリスト(K, Ns),
+    findall(F, ( member(N, Ns), 後の日の葉(C, N, Ls), member(F, Ls) ), Fs0),
+    ( Fs0 == [] -> 文('期間を数え始める書面を、まだ受け取っていない', F1), Fs = [F1] ; Fs = Fs0 ),
+    format(atom(T2), '起算の日（書面を受領した日）がまだなければ、「起算して~wを経過した」には当たらないと読む', [L]), 約束(T2, Y),
+    append([[R], Fs, [Y]], Cs0),
+    ex_and('次のすべてが成り立つ', Cs0, Cs).
+書面の最終日(C, K, X, t(day, H, Art, Cs)) :-
+    条の表(K, k(A0, N, L, _, RW, BA, BW, _, _, _, _)),
+    起算の日(C, K, B, BLs),
+    起算して経過する日(B, N, L, L0, KT0),
+    規定(A0, RW, R0),
+    append([R0 | BLs], [KT0], Cs0),
+    d(L0, S0),
+    (   欄(C, 妨害, いいえ)
+    ->  X = L0, Art = A0,
+        format(atom(H), '~w の終わりまで（書面を受領した日から起算して~wを経過するまで）', [S0, L]),
+        ex_and('次のすべてが成り立つ', Cs0, Cs)
+    ;   受領日(C, 受け直し, なし)
+    ->  X = 始まっていない, Art = BA,
+        H = '期間はまだ始まっていない（事実と違うことを言われた・脅されたあと、改めて交付された書面をまだ受け取っていない）',
+        規定(BA, BW, R1),
+        文('クーリング・オフについて事実と違うことを言われ、又は脅されて、最初の期間を経過するまでに通知しなかった', F1),
+        後の日の葉(C, 受け直し, Ls),
+        ( Ls == [] -> 文('「クーリング・オフできる」と書いた書面を、まだ改めて受け取っていない', F2), Fs = [F2] ; Fs = Ls ),
+        format(atom(T3), '改めて交付された書面を受け取っていなければ、括弧書の「起算して~wを経過した」には当たらないと読む', [L]), 約束(T3, Y),
+        append([[R1, F1], Fs, [Y]], Cs1),
+        ex_and('次のすべてが成り立つ', Cs1, Cs)
+    ;   受領日(C, 受け直し, RD),
+        起算して経過する日(RD, N, L, L1, KT1),
+        遅いほう(L0, L1, X), Art = BA, d(L1, S1), d(X, SX),
+        format(atom(H), '~w の終わりまで（最初の期間と、改めて受け取った書面からの期間の遅いほう）', [SX]),
+        規定(BA, BW, R1),
+        文('クーリング・オフについて事実と違うことを言われ、又は脅されて、最初の期間を経過するまでに通知しなかった', F1),
+        d(RD, SR), format(atom(T2), '「クーリング・オフできる」と書いた書面を改めて受け取った日は ~w', [SR]), 文(T2, F2),
+        導く('最初の期間（本文）', A0, Cs0, P0),
+        導く('改めて受け取った書面からの期間（括弧書）', BA, [R1, F1, F2, KT1], P1),
+        format(atom(T4), '最初の期間の最終日 ~w の中なら本文で、過ぎていても ~w までなら括弧書でできる。遅いほうは ~w', [S0, S1, SX]), 文(T4, F4),
+        ex_and('次のすべてが成り立つ', [P0, P1, F4], Cs) ).
+
+% 期間を数え始める書面を受け取った日（やめられるかのページでは通知の日の時点。なければ なし）
+起算の書面の日(C, K, B) :-
+    早いほうの取引(K), !,
+    受領日(C, 申込みの書面, W2), 受領日(C, 契約の書面, W3),
+    ( W2 == なし -> B = W3 ; W3 == なし -> B = W2 ; 早いほう(W2, W3, B) ).
+起算の書面の日(C, _, B) :- 受領日(C, 契約の書面, B).
+
+% 起算の日 B と、その説明の行（期間を数え始める書面を受け取っているとき）
+起算の日(C, K, B, Ls) :-
+    早いほうの取引(K), !,
+    起算の書面の日(C, K, B),
+    受領日(C, 申込みの書面, W2), 受領日(C, 契約の書面, W3),
+    findall(F, ( member(N-W, [申込みの書面-W2, 契約の書面-W3]), W \== なし, 欄の呼び名(N, NN), d(W, SW),
+                 format(atom(T), '~wは ~w', [NN, SW]), 文(T, F) ), Fs),
+    findall(F, ( member(N, [申込みの書面, 契約の書面]), 後の日の葉(C, N, L0), member(F, L0) ), Gs),
+    d(B, SB),
+    (   W2 \== なし, W3 \== なし
+    ->  format(atom(T9), '早いほうの ~w から数える（契約の書面を受け取る日より前に申込みの書面を受け取っていれば、申込みの書面を受領した日）', [SB]), 文(T9, F9), Hs = [F9]
+    ;   W3 == なし
+    ->  format(atom(T9), '契約の内容を書いた書面はまだ受け取っていないので、先に受け取った申込みの書面の ~w から数える', [SB]), 文(T9, F9), Hs = [F9]
+    ;   Hs = [] ),
+    append([Fs, Gs, Hs], Ls).
+% 連鎖販売取引：人に売るための商品を最初に受け取った日が、書面を受領した日より後ならその日（40条1項の括弧）
+起算の日(C, 連鎖販売取引, B, Ls) :- !,
+    受領日(C, 契約の書面, W), d(W, SW),
+    format(atom(T1), '契約の内容を書いた書面（第三十七条第二項の書面）を受け取った日は ~w', [SW]), 文(T1, F1),
+    後の日の葉(C, 契約の書面, G1),
+    後の日の葉(C, 再販売の引渡し, G2), 受領日(C, 再販売の引渡し, H),
+    (   H == なし
+    ->  B = W, Ms = []
+    ;   日が前(W, H)
+    ->  B = H, d(H, SH),
+        format(atom(T2), '人に売るための商品を最初に受け取った日は ~w。書面を受領した日より後なので、商品を受け取った日から数える', [SH]), 文(T2, F2), Ms = [F2]
+    ;   B = W, d(H, SH),
+        format(atom(T2), '人に売るための商品を最初に受け取った日は ~w。書面を受領した日より後ではないので、書面を受領した日から数える', [SH]), 文(T2, F2), Ms = [F2] ),
+    append([[F1], G1, G2, Ms], Ls).
+起算の日(C, K, W, [F1 | G1]) :-
+    受領日(C, 契約の書面, W),
+    条の表(K, k(_, _, _, KW, _, _, _, _, _, _, _)),
+    d(W, SW), format(atom(T1), '契約の内容を書いた書面（~w）を受け取った日は ~w', [KW, SW]), 文(T1, F1),
+    後の日の葉(C, 契約の書面, G1).
+</script>
+<script type="text/prolog" data-name="rules_b_kekka.pl">% rules/b_kekka.pl — 問いの答えをまとめ、結論の箱・根拠条文・論理の木を作る。入力で答えが変わらない条（about に出す）
+%
+%   judge(in(ページ, 値), r(見出し, 段のリスト, 根拠条文), 木のリスト)
+%     段 = 段(状態, 答えの文, 箱の条のリスト, 葉のリスト)。問いごとの段 = s(問いのid, 問いの文, 段)
+%   2026-12-10 問いごとのページに分けた（REVIEW_RULES A8。依頼書 ../task_beaver_a8_split_1209.md。形は shakuchi-prolog の rules/d_hantei.pl を写した）。
+%   段は そのページの 問い/3 の並びで、問い1つにつき必ず1つ。どの問いも答えが立たなければ judge ごと失敗する（画面は「判定できませんでした」）。
+%   前の版（2026-11-23 案A）は1ページで ①やめられるか ②期限 ③通知の方式と効力 の3つを箇条書きにしていた。
+%   ②の期限は通知の日で変わらないので別のページ（_kigen）にし、③はどの入力でも同じ文なので判定文にしない（変わらない条/2。about）。
+%   最終日/3 の返す値と状態は全部名前で受け、知らない値・状態は throw で止める（agents/dog/rules.md:96。前の版と同じ）。
+%   要件に当たらないときも入力を言い直さず、「◯条によっては、…はできません」の否定の形で答える（依頼書の「やること」3）。
+%   答えの文には、画面の上で指す先の無い指示語（その・この・同項・当該 など）を置かない（REVIEW_RULES A6）。
+%   期限の日付には曜日を付け、休日でも延ばさない（前の版の決まったこと2の甲。民法142条は about）。
+
+%% ---- judge ----
+judge(C, r(Head, Steps, Arts), Trees) :-
+    act_ctx(C),
+    問いの段(C, Steps),
+    見出しの文(Steps, Ws), atomic_list_concat(Ws, '。', Head),
+    根拠条文(Steps, Arts),
+    findall(T, ( member(s(_, _, S), Steps), 段の木(S, T) ), Trees).
+
+問いの段(in(P, Vs), Steps) :-
+    findall(Q-T, 問い(P, Q, T), QTs),
+    QTs \== [],
+    maplist(問いの段1(in(P, Vs)), QTs, Steps).
+
+問いの段1(C, Q-T, s(Q, T, S)) :- 答え(C, S), !.
+
+%% ---- 答え(C, 段) ----
+答え(C, S) :-
+    最終日(C, X, DT),
+    取引(C, K), 問いの種類(C, Q),
+    状態(Q, C, X, St),
+    答えの段(Q, St, C, K, X, DT, S).
+
+% 状態(問いの種類, C, 最終日の値, 状態)。知らない値は止める（前は「もうできない」に化けた）
+状態(_, _, X, X) :- memberchk(X, [適用除外, 相手方でない, 撤回等の定めなし, 特約による, 始まっていない]), !.
+状態(できるか, C, X, St) :- atom(X), 日付(X, _), !, 欄(C, 通知の日, J), ( 日が同じか前(J, X) -> St = できる ; St = できない ).
+状態(期限, _, X, 期限あり) :- atom(X), 日付(X, _), !.
+状態(_, _, X, _) :- throw(知らない状態(X)).
+
+% 答えの段(問いの種類, 状態, C, 取引, 最終日, 最終日の木, 段)
+% 止まった答え（どちらのページでも1行。木は最終日の木の葉をそのまま下げる）
+答えの段(Q, St, _, K, _, t(_, _, XA, Cs), 段(St, W, [XA], Cs)) :-
+    memberchk(St, [適用除外, 相手方でない, 撤回等の定めなし, 特約による]), !,
+    本文の条(K, HoA, _), 呼び名(K, Nm),
+    ( Q == 期限 -> Itsu = 'いつ通知を出しても' ; Itsu = '' ),
+    format(atom(W), '~wによっては、~w~wはできません。', [HoA, Itsu, Nm]).
+% やめられるか：できる・始まっていない
+答えの段(できるか, St, C, K, X, t(_, H, XA, Cs), 段(St, W, [HoA], Fs)) :-
+    memberchk(St, [できる, 始まっていない]), !,
+    呼び名(K, Nm), format(atom(W), '~wができます。', [Nm]),
+    本文の条(K, HoA, HoW),
+    ( K == 通信販売 -> Rs = [] ; 規定(HoA, HoW, R), Rs = [R] ),      % 通信販売は期限の木の中に同じ15条の3第1項の規定がある
+    期限の節(St, X, H, XA, Cs, P),
+    ( St == できる -> 比べた葉(できる, C, X, F), Gs = [F] ; Gs = [] ),
+    発信の行(K, Ys),
+    append([Rs, [P], Gs, Ys], Fs).
+% やめられるか：できない
+答えの段(できるか, できない, C, K, X, t(_, H, XA, Cs), 段(できない, W, [XA], [P, F])) :- !,
+    呼び名(K, Nm), format(atom(W), '~wは、もうできません。', [Nm]),
+    期限の節(できない, X, H, XA, Cs, P),
+    比べた葉(できない, C, X, F).
+% 期限：期限の日がある
+答えの段(期限, 期限あり, _, K, X, t(_, _, XA, Cs), 段(期限あり, W, [XA], Cs)) :- !,
+    呼び名(K, Nm), 曜日つき(X, SX),
+    format(atom(W), '~w の終わりまでに通知を出せば、~wができます。', [SX, Nm]).
+% 期限：期間がまだ始まっていない
+答えの段(期限, 始まっていない, _, _, _, t(_, _, XA, Cs), 段(始まっていない, '期間はまだ始まっておらず、期限の日はまだありません。', [XA], Cs)) :- !.
+答えの段(Q, St, _, _, _, _, _) :- throw(知らない状態(Q-St)).
+
+% やめられるかの木の中に置く、期限の節（期限の日と、その数え方）
+期限の節(St, X, H, XA, Cs, P) :-
+    (   St == 始まっていない
+    ->  T = H
+    ;   曜日つき(X, SX), format(atom(T), '期限は ~w の終わり', [SX]) ),
+    導く(T, XA, Cs, P).
+
+% 通知を出す日と期限を比べた葉（やめられるかの木にだけ置く。結論の箱では言い直さない。A2）
+比べた葉(できる, C, X, F) :- !,
+    欄(C, 通知の日, J), d(J, SJ), 曜日つき(X, SX),
+    format(atom(T), '通知を出す日 ~w は、期限の日 ~w と同じか、それより前', [SJ, SX]), 文(T, F).
+比べた葉(できない, C, X, F) :- !,
+    欄(C, 通知の日, J), d(J, SJ), 曜日つき(X, SX),
+    format(atom(T), '通知を出す日 ~w は、期限の日 ~w より後', [SJ, SX]), 文(T, F).
+比べた葉(St, _, _, _) :- throw(知らない状態(St)).
+
+% 条文での呼び名
+呼び名(K, 申込みの撤回又は契約の解除) :- memberchk(K, [訪問販売, 電話勧誘販売, 通信販売]), !.
+呼び名(連鎖販売取引, 連鎖販売契約の解除) :- !.
+呼び名(特定継続的役務提供, 特定継続的役務提供等契約の解除) :- !.
+呼び名(業務提供誘引販売取引, 業務提供誘引販売契約の解除) :- !.
+呼び名(K, _) :- throw(知らない取引(K)).
+
+% やめられることを定める本文の条（通信販売は15条の3第1項。ほかは方式の条）
+本文の条(通信販売, '15条の3第1項', W) :- !, 通販の本文(W).
+本文の条(K, HoA, HoW) :- 条の表(K, k(_, _, _, _, _, _, _, HoA, HoW, _, _)).
+
+% 通知を出せば足りる、の行（やめられるかの木の理由。前の版の結論の箱の③はここと about に移した）
+発信の行(通信販売, [Y]) :- !,
+    約束('15条の3には、申込みの撤回等の方式や、効力が生ずる時（発した時か届いた時か）の定めがない。このアプリは、通知を出す日に申込みの撤回等を行うものとして判定する', Y).
+発信の行(K, [R, F]) :-
+    条の表(K, k(_, _, _, _, _, _, _, _, _, KoA, KoW)),
+    規定(KoA, KoW, R),
+    文('書面又は電磁的記録で通知を出せば、出した時に効力を生ずる（相手に届く日は問わない）', F).
+
+%% ---- 結論の箱 ----
+% 結論の箱には答えだけを短く出す（REVIEW_RULES A1・A2・A8。入力の言い直し・条文の一般論・「判定しません」を付けない）。
+% 答えを問いの並びのまま1つずつのリストで返す（2つ以上なら画面で箇条書きにする。REVIEW_RULES A7。web.pl の heads/2 から呼ぶ）
+見出しの文(Steps, Ws) :-
+    findall(W, ( member(s(_, _, S), Steps), 答えの行(S, W) ), Ws).
+
+% 答えの文の末尾の「。」を外し、箱の条を（）で付ける
+答えの行(S, W) :-
+    S = 段(_, _, As, _),
+    答えの文(S, W0),
+    条の表記(As, A), format(atom(W), '~w（~w）', [W0, A]).
+
+答えの文(段(_, M, _, _), W) :-
+    ( atom_concat(M0, '。', M) -> W = M0 ; W = M ).
+
+%% ---- 根拠条文 ----
+% 段の順に、箱の条のあとに論理の木の行の条（規定の行・期間の計算の行など）を並べ、重複は1つに
+根拠条文(Steps, Arts) :-
+    findall(A, ( member(s(_, _, 段(_, _, As, Fs)), Steps), ( member(A, As) ; 木の条(Fs, A) ) ), All),
+    list_to_set(All, Arts).
+
+木の条(Ts, A) :- member(t(_, _, A0, Cs), Ts), ( A = A0, A0 \== '', A0 \== '@約束事' ; 木の条(Cs, A) ).
+
+%% ---- 論理の木 ----
+% 問い1つにつき木1本（REVIEW_RULES B5）。一番上の行は結論の箱の文で、その下に葉を置く。
+% 印は一番上の行だけ（B1）：できる・始まっていない（やめられるか）・期限あり は「◯」、ほか（もうできない・止まった答え・期限のページの始まっていない）は「・」
+段の木(S, t(K, W, '', Ks)) :-
+    S = 段(St, M, _, Fs),
+    答えの行(S, W),
+    ex_and('次のすべてが成り立つ', Fs, Ks),
+    ( 印が丸(St, M) -> K = ok ; K = info ).
+
+印が丸(できる, _).
+印が丸(期限あり, _).
+印が丸(始まっていない, M) :- sub_atom(M, _, _, 0, 'ができます。').
+
+%% ---- 入力で答えが変わらない条（判定のページに置かず、about の「入力で答えが変わらない条」に出す。web.pl の fixed_all/1）----
+% 変わらない条(条, 文)。2026-12-10 ページを問いごとに分けたとき、前の結論の箱の③（通知の方式と効力）をここへ移した
+変わらない条('9条2項', '家・職場などに来た販売員との契約の申込みの撤回又は契約の解除は、書面又は電磁的記録による通知を出した時に効力を生じます。相手に届く日は問いません。').
+変わらない条('24条2項', '電話で勧誘された契約の申込みの撤回又は契約の解除は、書面又は電磁的記録による通知を出した時に効力を生じます。相手に届く日は問いません。').
+変わらない条('40条2項', '連鎖販売契約の解除は、書面又は電磁的記録による通知を出した時に効力を生じます。相手に届く日は問いません。').
+変わらない条('48条3項', '特定継続的役務提供等契約の解除は、書面又は電磁的記録による通知を出した時に効力を生じます。相手に届く日は問いません。').
+変わらない条('58条2項', '業務提供誘引販売契約の解除は、書面又は電磁的記録による通知を出した時に効力を生じます。相手に届く日は問いません。').
+変わらない条('民法142条', '期間の末日が日曜日・休日などに当たるときは、その日に取引をしない慣習がある場合に限り、期間はその翌日に満了します。このアプリは休日で期限を延ばしていません。').
+</script>
+<script type="text/prolog" data-name="rules_c_kikan.pl">% rules/c_kikan.pl — 「〜の日から起算して八日（二十日）を経過」の数え方
+%   特商法の 9条1項・15条の3第1項・24条1項・40条1項・48条1項・58条1項 は、どれも
+%   「（書面を受領した日／引渡しを受けた日）から起算して N 日を経過」と、起算の日を条文が名指ししている。
+%   → 起算の日を1日目に数え、N 日目の終わりで N 日を経過する（最終日＝起算の日の N−1 日後）。
+%   民法140条（初日は算入しない）とは数え方が違う。民法138条は「法令に特別の定めがある場合」はこの章によらないとするが、
+%   「起算して」がその特別の定めに当たるかは138条の文言だけでは決まらないので、木では約束事の印をつける。
+%   月・年の期間はないので、民法143条は使わない。末日が休日の場合（民法142条）は延ばさない（about の「判定について」）。
+%   2026-11-23 案A。期限の日付に曜日を付ける（決まったこと2の甲）。曜日/2・土日/1 は fufuku-prolog/rules/e_kikan.pl:41–49 の写し。
+%   休日の文（fufuku の 期限の表示/3）は写さない。民法142条は「その日に取引をしない慣習がある場合に限り」で条文だけでは決まらず、
+%   行政機関の休日に関する法律2条は国の行政庁に対する期限だけなので、延ばすとも書けないため。土日/1 は今は使っていない。
+
+% 起算の日 A（原子）から起算して N 日（表示 L：'八日' など）を経過する日＝最終日 E と、その木
+起算して経過する日(A, N, L, EA, t(ok, H, '', Cs)) :-
+    日付(A, Dt), N1 is N - 1, 日後(Dt, N1, E), 日付の原子(E, EA),
+    d(A, SA), d(EA, SE),
+    format(atom(H), '~w から起算して~wを経過するのは、~w の終わり', [SA, L, SE]),
+    約束('「〜の日から起算して」は、その日を1日目に数えると読む（民法140条の「期間の初日は、算入しない」は使わない。民法138条の「法令に特別の定めがある場合」に当たると読む）', Y1),
+    規定('民法138条', '期間の計算方法は、法令若しくは裁判上の命令に特別の定めがある場合又は法律行為に別段の定めがある場合を除き、この章の規定に従う', R138),
+    format(atom(T), '~w を1日目として数えると、~d日目は ~w。その日が終わると~wを経過する', [SA, N, SE, L]), 文(T, F),
+    休日の葉(Hs),
+    append([Y1, R138, F], Hs, Ks),
+    ex_and('次のすべてが成り立つ', Ks, Cs).
+
+% 2026-12-19 #170：画面（判定する時点/1 がある）では、最終日が休日かを判定せず、当たっても延ばさないことを約束事として条件の形で置く
+% （依頼書 _task_hantei_jiten6_1219.md の決めたこと1。結論の箱は判定だけにする＝REVIEW_RULES A1 なので、期間の数え方の木の側に置く）。
+% 判定する時点/1 が無いとき（test/）は前のまま置かない。期限の計算は変えない
+休日の葉([Y]) :-
+    判定する時点(_), !,
+    約束('最終日が土曜・日曜・祝日に当たるかは判定せず、当たるときも期限を延ばさない（民法142条は「その日に取引をしない慣習がある場合に限り」翌日に満了するとしていて、条文だけでは決まらない）', Y).
+休日の葉([]).
+
+%% ---- 曜日と休日の文（申立てをする側の期限だけに使う）----
+% 曜日(日付, 曜日の字)。坂本の式（1月・2月は前の年の年数で数える）。0 が日曜
+曜日(date(Y, M, D), W) :-
+    nth1(M, [0, 3, 2, 5, 0, 3, 5, 1, 4, 6, 2, 4], T),
+    ( M < 3 -> Y1 is Y - 1 ; Y1 = Y ),
+    N is (Y1 + Y1 // 4 - Y1 // 100 + Y1 // 400 + T + D) mod 7,
+    nth0(N, ['日', '月', '火', '水', '木', '金', '土'], W).
+
+土日(E) :- 曜日(E, W), memberchk(W, ['土', '日']).
+
+% 結論の箱に出す期限の日付：'2026-10-08' → '2026年10月8日（木）'
+% 2026-12-18 #170：判定する時点/1 があれば（画面から）曜日を付けない（曜日は実の暦とつながるため。gyosos・fufuku と同じ）。無いとき（test/）は前のまま
+曜日つき(A, S) :- 判定する時点(_), !, d(A, S).
+曜日つき(A, S) :- 日付(A, Dt), 曜日(Dt, W), d(A, SA), format(atom(S), '~w（~w）', [SA, W]).
+</script>
+<script type="text/prolog" data-name="web.pl">% web.pl — Webアプリから呼ぶための補助（表示しやすい形で返す）
+%   2026-12-10 入力を in(ページ, 値) にした（問いごとのページ。REVIEW_RULES A8。形は shakuchi-prolog の web.pl を写した）。
+%   前は ctx(11欄) を受け、result・heads・answers・explain を1ページ分返していた（2026-11-23 案A）。
+
+%% ---- 判定本体 ----
+result(C, R) :- judge(C, R, _), !.
+
+%% ---- 入力の誤り（必ず入れる日付が空。画面に1文だけ出す。schema.pl の 入力の誤り/2）----
+input_error(C, W) :- ctx_valid(C), 入力の誤り(C, W), !.
+
+%% ---- 結論の箱の答え（問い1つにつき1行。REVIEW_RULES A7・A8）----
+heads(C, L) :-
+    judge(C, r(_, Steps, _), _), !,
+    見出しの文(Steps, L).
+
+%% ---- 番号つきの節に出す短い答え（問いのid-文）----
+answers(C, L) :-
+    judge(C, r(_, Steps, _), _), !,
+    findall(Id-W, ( member(s(Id, _, S), Steps), 答えの文(S, W) ), L).
+
+%% ---- 木（問い1つにつき1本。木ごとにフラット化したリストのリスト。REVIEW_RULES B5）----
+explain(C, Ls) :-
+    judge(C, _, Trees), !,
+    findall(Lines, ( member(T, Trees), ex_flat(T, 0, Lines) ), Ls).
+
+%% ---- ページの問いの数（画面の説明に挙げた問いの数と比べる。REVIEW_RULES A8 の機械チェック）----
+toi_count(P, N) :- findall(Q, 問い(P, Q, _), Qs), length(Qs, N).
+
+%% ---- 入力で答えが変わらない条（about の表。条-文 のリスト）----
+fixed_all(L) :- findall(A-W, 変わらない条(A, W), L).
+
+%% ---- ありえない組み合わせ（REVIEW_RULES C3）----
+% 結論の箱の文：「この組み合わせはありません（2と3の欄・38条1項）」。条の無い組は「この組み合わせはありません（1と2の欄）」。
+% 欄の番号は、そのページの欄の並び（schema.pl の 欄の番号/3）。最初に当たった1つを出す（impossible/3 と同じ並び。yakusoku/kihon.pl の 組み合わせなし/4）
+impossible_head(C, H) :-
+    ctx_valid(C), \+ 入力の誤り(C, _),
+    組み合わせなし(C, Ks, _, As), !,
+    findall(N, ( member(K, Ks), 欄の番号(C, K, N) ), Ns),
+    atomic_list_concat(Ns, 'と', N),
+    (   As == []
+    ->  format(atom(H), 'この組み合わせはありません（~wの欄）', [N])
+    ;   atomic_list_concat(As, '・', A),
+        format(atom(H), 'この組み合わせはありません（~wの欄・~w）', [N, A]) ).
+
+% ありえない組み合わせの木と、もとにした条
+impossible_explain(C, Lines, Arts) :-
+    ctx_valid(C), \+ 入力の誤り(C, _),
+    impossible(C, W, Arts), !,
+    ( Arts = [Ar|_] -> true ; Ar = '' ),
+    ex_flat(t(info, 'この組み合わせはありません', '@約束事', [t(ok, W, Ar, [])]), 0, Lines).
+
+%% ---- 木を平らにする：t(種類, 文, 条, 子) を、深さつきの行 n(深さ, 種類, 文, 条) にする ----
+ex_flat(t(K, X, Ar, Cs), D, [n(D, K, X, Ar) | Ls]) :-
+    D1 is D + 1, ex_flat_list(Cs, D1, Ls).
+ex_flat_list([], _, []).
+ex_flat_list([C|Cs], D, Ls) :- ex_flat(C, D, L1), ex_flat_list(Cs, D, L2), append(L1, L2, Ls).
+
+%% ---- テスト・about の直接クエリ用（最終日の値：日付・始まっていない・適用除外 など）----
+judge(C, R) :- act_ctx(C), 最終日(C, R, _), !.
+
+%% ---- 「？」の欄に入る値を全部当てる（2026-12-16 #170。../_shared/hole.js から呼ぶ。全本の web.pl に同じ名前・同じ中身で置く）----
+% hole_rows(C, Ds, Rows)：C は入力で、「？」の欄だけ変数のまま。Ds は 変数-選択肢のリスト（選択肢は画面の select の値）。
+%   選択肢を member で全部当て（memberchk は使わない＝REVIEW_RULES「AI同士で決めた書き方」1）、組み合わせごとに
+%   当てた値のリスト-結論の箱の行（heads/2）を返す。答えが立たない組（数の欄が空 など）と、
+%   「この組み合わせはありません」の組（REVIEW_RULES C3）は外す。使うのは heads/2 だけなので、本ごとの judge の形によらない。
+hole_rows(C, Ds, Rows) :-
+    hole_vars(Ds, Xs),
+    findall(Xs-L, ( hole_fill(Ds), heads(C, L), \+ hole_nashi(L) ), Rows).
+
+hole_vars([], []).
+hole_vars([X-_|Ds], [X|Xs]) :- hole_vars(Ds, Xs).
+
+hole_fill([]).
+hole_fill([X-Ws|Ds]) :- member(X, Ws), hole_fill(Ds).
+
+hole_nashi(L) :- member(H, L), sub_atom(H, 0, _, _, 'この組み合わせはありません'), !.
+</script>
+<script type="application/json" id="law">{"9":{"t":"第九条","c":"（訪問販売における契約の申込みの撤回等）","p":[{"n":"1","s":"販売業者若しくは役務提供事業者が営業所等以外の場所において商品若しくは特定権利若しくは役務につき売買契約若しくは役務提供契約の申込みを受けた場合若しくは販売業者若しくは役務提供事業者が営業所等において特定顧客から商品若しくは特定権利若しくは役務につき売買契約若しくは役務提供契約の申込みを受けた場合におけるその申込みをした者又は販売業者若しくは役務提供事業者が営業所等以外の場所において商品若しくは特定権利若しくは役務につき売買契約若しくは役務提供契約を締結した場合（営業所等において申込みを受け、営業所等以外の場所において売買契約又は役務提供契約を締結した場合を除く。）若しくは販売業者若しくは役務提供事業者が営業所等において特定顧客と商品若しくは特定権利若しくは役務につき売買契約若しくは役務提供契約を締結した場合におけるその購入者若しくは役務の提供を受ける者（以下この条から第九条の三までにおいて「申込者等」という。）は、書面又は電磁的記録（電子的方式、磁気的方式その他人の知覚によつては認識することができない方式で作られる記録であつて、電子計算機による情報処理の用に供されるものをいう。以下同じ。）によりその売買契約若しくは役務提供契約の申込みの撤回又はその売買契約若しくは役務提供契約の解除（以下この条において「申込みの撤回等」という。）を行うことができる。ただし、申込者等が第五条第一項又は第二項の書面を受領した日（その日前に第四条第一項の書面を受領した場合にあつては、その書面を受領した日）から起算して八日を経過した場合（申込者等が、販売業者若しくは役務提供事業者が第六条第一項の規定に違反して申込みの撤回等に関する事項につき不実のことを告げる行為をしたことにより当該告げられた内容が事実であるとの誤認をし、又は販売業者若しくは役務提供事業者が同条第三項の規定に違反して威迫したことにより困惑し、これらによつて当該期間を経過するまでに申込みの撤回等を行わなかつた場合には、当該申込者等が、当該販売業者又は当該役務提供事業者が主務省令で定めるところにより当該売買契約又は当該役務提供契約の申込みの撤回等を行うことができる旨を記載して交付した書面を受領した日から起算して八日を経過した場合）においては、この限りでない。","i":[]},{"n":"2","s":"申込みの撤回等は、当該申込みの撤回等に係る書面又は電磁的記録による通知を発した時に、その効力を生ずる。","i":[]},{"n":"3","s":"申込みの撤回等があつた場合においては、販売業者又は役務提供事業者は、その申込みの撤回等に伴う損害賠償又は違約金の支払を請求することができない。","i":[]},{"n":"4","s":"申込みの撤回等があつた場合において、その売買契約に係る商品の引渡し又は権利の移転が既にされているときは、その引取り又は返還に要する費用は、販売業者の負担とする。","i":[]},{"n":"5","s":"販売業者又は役務提供事業者は、商品若しくは特定権利の売買契約又は役務提供契約につき申込みの撤回等があつた場合には、既に当該売買契約に基づき引き渡された商品が使用され若しくは当該権利が行使され又は当該役務提供契約に基づき役務が提供されたときにおいても、申込者等に対し、当該商品の使用により得られた利益若しくは当該権利の行使により得られた利益に相当する金銭又は当該役務提供契約に係る役務の対価その他の金銭の支払を請求することができない。","i":[]},{"n":"6","s":"役務提供事業者は、役務提供契約につき申込みの撤回等があつた場合において、当該役務提供契約に関連して金銭を受領しているときは、申込者等に対し、速やかに、これを返還しなければならない。","i":[]},{"n":"7","s":"役務提供契約又は特定権利の売買契約の申込者等は、その役務提供契約又は売買契約につき申込みの撤回等を行つた場合において、当該役務提供契約又は当該特定権利に係る役務の提供に伴い申込者等の土地又は建物その他の工作物の現状が変更されたときは、当該役務提供事業者又は当該特定権利の販売業者に対し、その原状回復に必要な措置を無償で講ずることを請求することができる。","i":[]},{"n":"8","s":"前各項の規定に反する特約で申込者等に不利なものは、無効とする。","i":[]}]},"15_3":{"t":"第十五条の三","c":"（通信販売における契約の解除等）","p":[{"n":"1","s":"通信販売をする場合の商品又は特定権利の販売条件について広告をした販売業者が当該商品若しくは当該特定権利の売買契約の申込みを受けた場合におけるその申込みをした者又は売買契約を締結した場合におけるその購入者（次項において単に「購入者」という。）は、その売買契約に係る商品の引渡し又は特定権利の移転を受けた日から起算して八日を経過するまでの間は、その売買契約の申込みの撤回又はその売買契約の解除（以下この条において「申込みの撤回等」という。）を行うことができる。ただし、当該販売業者が申込みの撤回等についての特約を当該広告に表示していた場合（当該売買契約が電子消費者契約に関する民法の特例に関する法律（平成十三年法律第九十五号）第二条第一項に規定する電子消費者契約に該当する場合その他主務省令で定める場合にあつては、当該広告に表示し、かつ、広告に表示する方法以外の方法であつて主務省令で定める方法により表示していた場合）には、この限りでない。","i":[]},{"n":"2","s":"申込みの撤回等があつた場合において、その売買契約に係る商品の引渡し又は特定権利の移転が既にされているときは、その引取り又は返還に要する費用は、購入者の負担とする。","i":[]}]},"24":{"t":"第二十四条","c":"（電話勧誘販売における契約の申込みの撤回等）","p":[{"n":"1","s":"販売業者若しくは役務提供事業者が電話勧誘行為により電話勧誘顧客から商品若しくは特定権利若しくは役務につき当該売買契約若しくは当該役務提供契約の申込みを郵便等により受けた場合におけるその申込みをした者又は販売業者若しくは役務提供事業者が電話勧誘行為により電話勧誘顧客と商品若しくは特定権利若しくは役務につき当該売買契約若しくは当該役務提供契約を郵便等により締結した場合におけるその購入者若しくは役務の提供を受ける者（以下この条から第二十四条の三までにおいて「申込者等」という。）は、書面又は電磁的記録によりその売買契約若しくは役務提供契約の申込みの撤回又はその売買契約若しくは役務提供契約の解除（以下この条において「申込みの撤回等」という。）を行うことができる。ただし、申込者等が第十九条第一項又は第二項の書面を受領した日（その日前に第十八条第一項の書面を受領した場合にあつては、その書面を受領した日）から起算して八日を経過した場合（申込者等が、販売業者若しくは役務提供事業者が第二十一条第一項の規定に違反して申込みの撤回等に関する事項につき不実のことを告げる行為をしたことにより当該告げられた内容が事実であるとの誤認をし、又は販売業者若しくは役務提供事業者が同条第三項の規定に違反して威迫したことにより困惑し、これらによつて当該期間を経過するまでに申込みの撤回等を行わなかつた場合には、当該申込者等が、当該販売業者又は当該役務提供事業者が主務省令で定めるところにより当該売買契約又は当該役務提供契約の申込みの撤回等を行うことができる旨を記載して交付した書面を受領した日から起算して八日を経過した場合）においては、この限りでない。","i":[]},{"n":"2","s":"申込みの撤回等は、当該申込みの撤回等に係る書面又は電磁的記録による通知を発した時に、その効力を生ずる。","i":[]},{"n":"3","s":"申込みの撤回等があつた場合においては、販売業者又は役務提供事業者は、その申込みの撤回等に伴う損害賠償又は違約金の支払を請求することができない。","i":[]},{"n":"4","s":"申込みの撤回等があつた場合において、その売買契約に係る商品の引渡し又は権利の移転が既にされているときは、その引取り又は返還に要する費用は、販売業者の負担とする。","i":[]},{"n":"5","s":"販売業者又は役務提供事業者は、商品若しくは特定権利の売買契約又は役務提供契約につき申込みの撤回等があつた場合には、既に当該売買契約に基づき引き渡された商品が使用され若しくは当該権利が行使され又は当該役務提供契約に基づき役務が提供されたときにおいても、申込者等に対し、当該商品の使用により得られた利益若しくは当該権利の行使により得られた利益に相当する金銭又は当該役務提供契約に係る役務の対価その他の金銭の支払を請求することができない。","i":[]},{"n":"6","s":"役務提供事業者は、役務提供契約につき申込みの撤回等があつた場合において、当該役務提供契約に関連して金銭を受領しているときは、申込者等に対し、速やかに、これを返還しなければならない。","i":[]},{"n":"7","s":"役務提供契約又は特定権利の売買契約の申込者等は、その役務提供契約又は売買契約につき申込みの撤回等を行つた場合において、当該役務提供契約又は当該特定権利に係る役務の提供に伴い申込者等の土地又は建物その他の工作物の現状が変更されたときは、当該役務提供事業者又は当該特定権利の販売業者に対し、その原状回復に必要な措置を無償で講ずることを請求することができる。","i":[]},{"n":"8","s":"前各項の規定に反する特約で申込者等に不利なものは、無効とする。","i":[]}]},"26":{"t":"第二十六条","c":"（適用除外）","p":[{"n":"1","s":"前三節の規定は、次の販売又は役務の提供で訪問販売、通信販売又は電話勧誘販売に該当するものについては、適用しない。","i":[{"n":"1","t":"一","s":"売買契約又は役務提供契約で、第二条第一項から第三項までに規定する売買契約若しくは役務提供契約の申込みをした者が営業のために若しくは営業として締結するもの又は購入者若しくは役務の提供を受ける者が営業のために若しくは営業として締結するものに係る販売又は役務の提供","sub":[]},{"n":"2","t":"二","s":"本邦外に在る者に対する商品若しくは権利の販売又は役務の提供","sub":[]},{"n":"3","t":"三","s":"国又は地方公共団体が行う販売又は役務の提供","sub":[]},{"n":"4","t":"四","s":"次の団体がその直接又は間接の構成員に対して行う販売又は役務の提供（その団体が構成員以外の者にその事業又は施設を利用させることができる場合には、これらの者に対して行う販売又は役務の提供を含む。）","sub":["イ 特別の法律に基づいて設立された組合並びにその連合会及び中央会","ロ 国家公務員法（昭和二十二年法律第百二十号）第百八条の二又は地方公務員法（昭和二十五年法律第二百六十一号）第五十二条の団体","ハ 労働組合"]},{"n":"5","t":"五","s":"事業者がその従業者に対して行う販売又は役務の提供","sub":[]},{"n":"6","t":"六","s":"株式会社以外の者が発行する新聞紙の販売","sub":[]},{"n":"7","t":"七","s":"弁護士が行う弁護士法（昭和二十四年法律第二百五号）第三条第一項に規定する役務の提供及び同法第三十条の二に規定する弁護士法人が行う同法第三条第一項又は第三十条の五に規定する役務の提供並びに外国弁護士による法律事務の取扱い等に関する法律（昭和六十一年法律第六十六号）第二条第四号に規定する外国法事務弁護士が行う同法第三条第一項、第五条第一項、第六条第一項又は第七条に規定する役務の提供、同法第二条第五号に規定する外国法事務弁護士法人が行う同法第五十九条に規定する役務の提供及び同法第二条第六号に規定する弁護士・外国法事務弁護士共同法人が行う弁護士法第三条第一項又は外国弁護士による法律事務の取扱い等に関する法律第七十一条に規定する役務の提供","sub":[]},{"n":"8","t":"八","s":"次に掲げる販売又は役務の提供","sub":["イ 金融商品取引法（昭和二十三年法律第二十五号）第二条第九項に規定する金融商品取引業者が行う同条第八項に規定する金融商品取引業に係る販売又は役務の提供、同条第十二項に規定する金融商品仲介業者が行う同条第十一項に規定する金融商品仲介業に係る役務の提供、同項に規定する登録金融機関が行う同法第三十三条の三第一項第六号イに規定する登録金融機関業務に係る販売又は役務の提供、同法第七十九条の十に規定する認定投資者保護団体が行う同法第七十九条の七第一項各号に掲げる業務に係る役務の提供及び同法第二条第三十項に規定する証券金融会社が行う同法第百五十六条の二十四第一項に規定する業務又は同法第百五十六条の二十七第一項各号に掲げる業務に係る役務の提供","ロ 宅地建物取引業法（昭和二十七年法律第百七十六号）第二条第三号に規定する宅地建物取引業者（信託会社又は金融機関の信託業務の兼営等に関する法律（昭和十八年法律第四十三号）第一条第一項の認可を受けた金融機関であつて、宅地建物取引業法第二条第二号に規定する宅地建物取引業を営むものを含む。）が行う同条第二号に規定する商品の販売又は役務の提供","ハ 旅行業法（昭和二十七年法律第二百三十九号）第六条の四第一項に規定する旅行業者及び同条第三項に規定する旅行業者代理業者が行う同法第二条第三項に規定する役務の提供","ニ イからハまでに掲げるもののほか、他の法律の規定によつて訪問販売、通信販売又は電話勧誘販売における商品若しくは特定権利の売買契約又は役務提供契約について、その勧誘若しくは広告の相手方、その申込みをした者又は購入者若しくは役務の提供を受ける者の利益を保護することができると認められる販売又は役務の提供として政令で定めるもの"]}]},{"n":"2","s":"第九条から第九条の三まで、第十五条の三、第十五条の四及び第二十四条から第二十四条の三までの規定は、会社法（平成十七年法律第八十六号）その他の法律により詐欺又は強迫を理由として取消しをすることができないものとされている株式若しくは出資の引受け又は基金の拠出としてされた特定権利の販売で訪問販売、通信販売又は電話勧誘販売に該当するものについては、適用しない。","i":[]},{"n":"3","s":"第四条、第五条、第九条、第十八条、第十九条及び第二十四条の規定は、その全部の履行が契約の締結後直ちに行われることが通例である役務の提供として政令で定めるものであつて、訪問販売又は電話勧誘販売に該当するものの全部又は一部が、契約の締結後直ちに履行された場合（主務省令で定める場合に限る。）については、適用しない。","i":[]},{"n":"4","s":"第九条及び第二十四条の規定は、次の販売又は役務の提供で訪問販売又は電話勧誘販売に該当するものについては、適用しない。","i":[{"n":"1","t":"一","s":"その販売条件又は役務の提供条件についての交渉が、販売業者又は役務提供事業者と購入者又は役務の提供を受ける者との間で相当の期間にわたり行われることが通常の取引の態様である商品又は役務として政令で定めるものの販売又は提供","sub":[]},{"n":"2","t":"二","s":"契約の締結後速やかに提供されない場合には、その提供を受ける者の利益を著しく害するおそれがある役務として政令で定める役務の提供","sub":[]}]},{"n":"5","s":"第九条及び第二十四条の規定は、訪問販売又は電話勧誘販売に該当する販売又は役務の提供が次に掲げる場合に該当する場合における当該販売又は役務の提供については、適用しない。","i":[{"n":"1","t":"一","s":"第九条第一項に規定する申込者等又は第二十四条第一項に規定する申込者等が第四条第一項若しくは第五条第一項若しくは第二項又は第十八条第一項若しくは第十九条第一項若しくは第二項の書面を受領した場合において、その使用若しくは一部の消費により価額が著しく減少するおそれがある商品として政令で定めるものを使用し又はその全部若しくは一部を消費したとき（当該販売業者が当該申込者等に当該商品を使用させ、又はその全部若しくは一部を消費させた場合を除く。）。","sub":[]},{"n":"2","t":"二","s":"第九条第一項に規定する申込者等又は第二十四条第一項に規定する申込者等が第四条第一項若しくは第五条第一項若しくは第二項又は第十八条第一項若しくは第十九条第一項若しくは第二項の書面を受領した場合において、相当の期間品質を保持することが難しく、品質の低下により価額が著しく減少するおそれがある商品として政令で定めるものを引き渡されたとき。","sub":[]},{"n":"3","t":"三","s":"第五条第二項又は第十九条第二項に規定する場合において、当該売買契約に係る商品若しくは特定権利の代金又は当該役務提供契約に係る役務の対価の総額が政令で定める金額に満たないとき。","sub":[]}]},{"n":"6","s":"第四条から第十条までの規定は、次の訪問販売については、適用しない。","i":[{"n":"1","t":"一","s":"その住居において売買契約若しくは役務提供契約の申込みをし又は売買契約若しくは役務提供契約を締結することを請求した者に対して行う訪問販売","sub":[]},{"n":"2","t":"二","s":"販売業者又は役務提供事業者がその営業所等以外の場所において商品若しくは特定権利若しくは役務につき売買契約若しくは役務提供契約の申込みを受け又は売買契約若しくは役務提供契約を締結することが通例であり、かつ、通常購入者又は役務の提供を受ける者の利益を損なうおそれがないと認められる取引の態様で政令で定めるものに該当する訪問販売","sub":[]}]},{"n":"7","s":"第十八条、第十九条及び第二十一条から前条までの規定は、次の電話勧誘販売については、適用しない。","i":[{"n":"1","t":"一","s":"売買契約若しくは役務提供契約の申込みをし又は売買契約若しくは役務提供契約を締結するために電話をかけることを請求した者（電話勧誘行為又は政令で定める行為によりこれを請求した者を除く。）に対して行う電話勧誘販売","sub":[]},{"n":"2","t":"二","s":"販売業者又は役務提供事業者が電話勧誘行為により商品若しくは特定権利若しくは役務につき当該売買契約若しくは当該役務提供契約の申込みを郵便等により受け又は当該売買契約若しくは当該役務提供契約を郵便等により締結することが通例であり、かつ、通常購入者又は役務の提供を受ける者の利益を損なうおそれがないと認められる取引の態様で政令で定めるものに該当する電話勧誘販売","sub":[]}]},{"n":"8","s":"第十条及び前条の規定は、割賦販売（割賦販売法（昭和三十六年法律第百五十九号）第二条第一項に規定する割賦販売をいう。以下同じ。）で訪問販売又は電話勧誘販売に該当するものについては、適用しない。","i":[]},{"n":"9","s":"第十一条及び第十三条の規定は、割賦販売等（割賦販売、割賦販売法第二条第二項に規定するローン提携販売、同条第三項に規定する包括信用購入あつせん又は同条第四項に規定する個別信用購入あつせんに係る販売をいう。次項において同じ。）で通信販売に該当するものについては、適用しない。","i":[]},{"n":"10","s":"第二十条の規定は、割賦販売等で電話勧誘販売に該当するものについては、適用しない。","i":[]}]},"40":{"t":"第四十条","c":"（連鎖販売契約の解除等）","p":[{"n":"1","s":"連鎖販売業を行う者がその連鎖販売業に係る連鎖販売契約を締結した場合におけるその連鎖販売契約の相手方（その連鎖販売業に係る商品の販売若しくはそのあつせん又は役務の提供若しくはそのあつせんを店舗等によらないで行う個人に限る。以下この章において「連鎖販売加入者」という。）は、第三十七条第二項の書面を受領した日（その連鎖販売契約に係る特定負担が再販売をする商品（施設を利用し及び役務の提供を受ける権利を除く。以下この項において同じ。）の購入についてのものである場合において、その連鎖販売契約に基づき購入したその商品につき最初の引渡しを受けた日がその受領した日後であるときは、その引渡しを受けた日。次条第一項において同じ。）から起算して二十日を経過したとき（連鎖販売加入者が、統括者若しくは勧誘者が第三十四条第一項の規定に違反し若しくは一般連鎖販売業者が同条第二項の規定に違反してこの項の規定による連鎖販売契約の解除に関する事項につき不実のことを告げる行為をしたことにより当該告げられた内容が事実であるとの誤認をし、又は統括者、勧誘者若しくは一般連鎖販売業者が同条第三項の規定に違反して威迫したことにより困惑し、これらによつて当該期間を経過するまでにこの項の規定による連鎖販売契約の解除を行わなかつた場合には、当該連鎖販売加入者が、その連鎖販売業に係る統括者、勧誘者又は一般連鎖販売業者が主務省令で定めるところによりこの項の規定による当該連鎖販売契約の解除を行うことができる旨を記載して交付した書面を受領した日から起算して二十日を経過したとき）を除き、書面又は電磁的記録によりその連鎖販売契約の解除を行うことができる。この場合において、その連鎖販売業を行う者は、その連鎖販売契約の解除に伴う損害賠償又は違約金の支払を請求することができない。","i":[]},{"n":"2","s":"前項の連鎖販売契約の解除は、その連鎖販売契約の解除を行う旨の書面又は電磁的記録による通知を発した時に、その効力を生ずる。","i":[]},{"n":"3","s":"第一項の連鎖販売契約の解除があつた場合において、その連鎖販売契約に係る商品の引渡しが既にされているときは、その引取りに要する費用は、その連鎖販売業を行う者の負担とする。","i":[]},{"n":"4","s":"前三項の規定に反する特約でその連鎖販売加入者に不利なものは、無効とする。","i":[]}]},"48":{"t":"第四十八条","c":"（特定継続的役務提供等契約の解除等）","p":[{"n":"1","s":"役務提供事業者又は販売業者が特定継続的役務提供等契約を締結した場合におけるその特定継続的役務提供受領者等は、第四十二条第二項又は第三項の書面を受領した日から起算して八日を経過したとき（特定継続的役務提供受領者等が、役務提供事業者若しくは販売業者が第四十四条第一項の規定に違反してこの項の規定による特定継続的役務提供等契約の解除に関する事項につき不実のことを告げる行為をしたことにより当該告げられた内容が事実であるとの誤認をし、又は役務提供事業者若しくは販売業者が同条第三項の規定に違反して威迫したことにより困惑し、これらによつて当該期間を経過するまでにこの項の規定による特定継続的役務提供等契約の解除を行わなかつた場合には、当該特定継続的役務提供受領者等が、当該役務提供事業者又は当該販売業者が主務省令で定めるところによりこの項の規定による当該特定継続的役務提供等契約の解除を行うことができる旨を記載して交付した書面を受領した日から起算して八日を経過したとき）を除き、書面又は電磁的記録によりその特定継続的役務提供等契約の解除を行うことができる。","i":[]},{"n":"2","s":"前項の規定による特定継続的役務提供等契約の解除があつた場合において、役務提供事業者又は販売業者が特定継続的役務の提供に際し特定継続的役務提供受領者等が購入する必要のある商品として政令で定める商品（以下この章並びに第五十八条の二十二第二項、第五十八条の二十六第一項及び第六十六条第二項において「関連商品」という。）の販売又はその代理若しくは媒介を行つている場合には、当該商品の販売に係る契約（以下この条、次条及び第五十八条の二十二第二項において「関連商品販売契約」という。）についても、前項と同様とする。ただし、特定継続的役務提供受領者等が第四十二条第二項又は第三項の書面を受領した場合において、関連商品であつてその使用若しくは一部の消費により価額が著しく減少するおそれがある商品として政令で定めるものを使用し又はその全部若しくは一部を消費したとき（当該役務提供事業者又は当該販売業者が当該特定継続的役務提供受領者等に当該商品を使用させ、又はその全部若しくは一部を消費させた場合を除く。）は、この限りでない。","i":[]},{"n":"3","s":"前二項の規定による特定継続的役務提供等契約の解除及び関連商品販売契約の解除は、それぞれ当該解除を行う旨の書面又は電磁的記録による通知を発した時に、その効力を生ずる。","i":[]},{"n":"4","s":"第一項の規定による特定継続的役務提供等契約の解除又は第二項の規定による関連商品販売契約の解除があつた場合においては、役務提供事業者若しくは販売業者又は関連商品の販売を行つた者は、当該解除に伴う損害賠償若しくは違約金の支払を請求することができない。","i":[]},{"n":"5","s":"第一項の規定による特定権利販売契約の解除又は第二項の規定による関連商品販売契約の解除があつた場合において、その特定権利販売契約又は関連商品販売契約に係る権利の移転又は関連商品の引渡しが既にされているときは、その返還又は引取りに要する費用は、販売業者又は関連商品の販売を行つた者の負担とする。","i":[]},{"n":"6","s":"役務提供事業者又は販売業者は、第一項の規定による特定継続的役務提供等契約の解除があつた場合には、既に当該特定継続的役務提供等契約に基づき特定継続的役務提供が行われたときにおいても、特定継続的役務提供受領者等に対し、当該特定継続的役務提供等契約に係る特定継続的役務の対価その他の金銭の支払を請求することができない。","i":[]},{"n":"7","s":"役務提供事業者は、第一項の規定による特定継続的役務提供契約の解除があつた場合において、当該特定継続的役務提供契約に関連して金銭を受領しているときは、特定継続的役務の提供を受ける者に対し、速やかに、これを返還しなければならない。","i":[]},{"n":"8","s":"前各項の規定に反する特約で特定継続的役務提供受領者等に不利なものは、無効とする。","i":[]}]},"58":{"t":"第五十八条","c":"（業務提供誘引販売契約の解除）","p":[{"n":"1","s":"業務提供誘引販売業を行う者がその業務提供誘引販売業に係る業務提供誘引販売契約を締結した場合におけるその業務提供誘引販売契約の相手方（その業務提供誘引販売業に関して提供され、又はあつせんされる業務を事業所等によらないで行う個人に限る。以下この条から第五十八条の三までにおいて「相手方」という。）は、第五十五条第二項の書面を受領した日から起算して二十日を経過したとき（相手方が、業務提供誘引販売業を行う者が第五十二条第一項の規定に違反してこの項の規定による業務提供誘引販売契約の解除に関する事項につき不実のことを告げる行為をしたことにより当該告げられた内容が事実であるとの誤認をし、又は業務提供誘引販売業を行う者が同条第二項の規定に違反して威迫したことにより困惑し、これらによつて当該期間を経過するまでにこの項の規定による業務提供誘引販売契約の解除を行わなかつた場合には、相手方が、当該業務提供誘引販売業を行う者が主務省令で定めるところによりこの項の規定による当該業務提供誘引販売契約の解除を行うことができる旨を記載して交付した書面を受領した日から起算して二十日を経過したとき）を除き、書面又は電磁的記録によりその業務提供誘引販売契約の解除を行うことができる。この場合において、その業務提供誘引販売業を行う者は、その業務提供誘引販売契約の解除に伴う損害賠償又は違約金の支払を請求することができない。","i":[]},{"n":"2","s":"前項の業務提供誘引販売契約の解除は、その業務提供誘引販売契約の解除を行う旨の書面又は電磁的記録による通知を発した時に、その効力を生ずる。","i":[]},{"n":"3","s":"第一項の業務提供誘引販売契約の解除があつた場合において、その業務提供誘引販売契約に係る商品の引渡しが既にされているときは、その引取りに要する費用は、その業務提供誘引販売業を行う者の負担とする。","i":[]},{"n":"4","s":"前三項の規定に反する特約でその相手方に不利なものは、無効とする。","i":[]}]},"m138":{"t":"民法第百三十八条","c":"（期間の計算の通則）","p":[{"n":"1","s":"期間の計算方法は、法令若しくは裁判上の命令に特別の定めがある場合又は法律行為に別段の定めがある場合を除き、この章の規定に従う。","i":[]}]},"m140":{"t":"民法第百四十条","c":"","p":[{"n":"1","s":"日、週、月又は年によって期間を定めたときは、期間の初日は、算入しない。ただし、その期間が午前零時から始まるときは、この限りでない。","i":[]}]},"m142":{"t":"民法第百四十二条","c":"","p":[{"n":"1","s":"期間の末日が日曜日、国民の祝日に関する法律（昭和二十三年法律第百七十八号）に規定する休日その他の休日に当たるときは、その日に取引をしない慣習がある場合に限り、期間は、その翌日に満了する。","i":[]}]}}</script>
+<script type="application/json" id="cover-data">[{"t":"第一章　総則","a":[{"k":"1","t":"第一条","c":"（目的）","u":0}]},{"t":"第二章　訪問販売、通信販売及び電話勧誘販売 第一節　定義","a":[{"k":"2","t":"第二条","c":"","u":0}]},{"t":"第二章　訪問販売、通信販売及び電話勧誘販売 第二節　訪問販売","a":[{"k":"3","t":"第三条","c":"（訪問販売における氏名等の明示）","u":0},{"k":"3_2","t":"第三条の二","c":"（契約を締結しない旨の意思を表示した者に対する勧誘の禁止等）","u":0},{"k":"4","t":"第四条","c":"（訪問販売における書面の交付）","u":0},{"k":"5","t":"第五条","c":"","u":0},{"k":"6","t":"第六条","c":"（禁止行為）","u":0},{"k":"6_2","t":"第六条の二","c":"（合理的な根拠を示す資料の提出）","u":0},{"k":"7","t":"第七条","c":"（指示等）","u":0},{"k":"8","t":"第八条","c":"（販売業者等に対する業務の停止等）","u":0},{"k":"8_2","t":"第八条の二","c":"（役員等に対する業務の禁止等）","u":0},{"k":"9","t":"第九条","c":"（訪問販売における契約の申込みの撤回等）","u":1},{"k":"9_2","t":"第九条の二","c":"（通常必要とされる分量を著しく超える商品の売買契約等の申込みの撤回等）","u":0},{"k":"9_3","t":"第九条の三","c":"（訪問販売における契約の申込み又はその承諾の意思表示の取消し）","u":0},{"k":"10","t":"第十条","c":"（訪問販売における契約の解除等に伴う損害賠償等の額の制限）","u":0}]},{"t":"第二章　訪問販売、通信販売及び電話勧誘販売 第三節　通信販売","a":[{"k":"11","t":"第十一条","c":"（通信販売についての広告）","u":0},{"k":"12","t":"第十二条","c":"（誇大広告等の禁止）","u":0},{"k":"12_2","t":"第十二条の二","c":"（合理的な根拠を示す資料の提出）","u":0},{"k":"12_3","t":"第十二条の三","c":"（承諾をしていない者に対する電子メール広告の提供の禁止等）","u":0},{"k":"12_4","t":"第十二条の四","c":"","u":0},{"k":"12_5","t":"第十二条の五","c":"（承諾をしていない者に対するファクシミリ広告の提供の禁止等）","u":0},{"k":"12_6","t":"第十二条の六","c":"（特定申込みを受ける際の表示）","u":0},{"k":"13","t":"第十三条","c":"（通信販売における承諾等の通知）","u":0},{"k":"13_2","t":"第十三条の二","c":"（不実の告知の禁止）","u":0},{"k":"14","t":"第十四条","c":"（指示等）","u":0},{"k":"15","t":"第十五条","c":"（販売業者等に対する業務の停止等）","u":0},{"k":"15_2","t":"第十五条の二","c":"（役員等に対する業務の禁止等）","u":0},{"k":"15_3","t":"第十五条の三","c":"（通信販売における契約の解除等）","u":1},{"k":"15_4","t":"第十五条の四","c":"（通信販売における契約の申込みの意思表示の取消し）","u":0}]},{"t":"第二章　訪問販売、通信販売及び電話勧誘販売 第四節　電話勧誘販売","a":[{"k":"16","t":"第十六条","c":"（電話勧誘販売における氏名等の明示）","u":0},{"k":"17","t":"第十七条","c":"（契約を締結しない旨の意思を表示した者に対する勧誘の禁止）","u":0},{"k":"18","t":"第十八条","c":"（電話勧誘販売における書面の交付）","u":0},{"k":"19","t":"第十九条","c":"","u":0},{"k":"20","t":"第二十条","c":"（電話勧誘販売における承諾等の通知）","u":0},{"k":"21","t":"第二十一条","c":"（禁止行為）","u":0},{"k":"21_2","t":"第二十一条の二","c":"（合理的な根拠を示す資料の提出）","u":0},{"k":"22","t":"第二十二条","c":"（指示等）","u":0},{"k":"23","t":"第二十三条","c":"（販売業者等に対する業務の停止等）","u":0},{"k":"23_2","t":"第二十三条の二","c":"（役員等に対する業務の禁止等）","u":0},{"k":"24","t":"第二十四条","c":"（電話勧誘販売における契約の申込みの撤回等）","u":1},{"k":"24_2","t":"第二十四条の二","c":"（通常必要とされる分量を著しく超える商品の売買契約等の申込みの撤回等）","u":0},{"k":"24_3","t":"第二十四条の三","c":"（電話勧誘販売における契約の申込み又はその承諾の意思表示の取消し）","u":0},{"k":"25","t":"第二十五条","c":"（電話勧誘販売における契約の解除等に伴う損害賠償等の額の制限）","u":0}]},{"t":"第二章　訪問販売、通信販売及び電話勧誘販売 第五節　雑則","a":[{"k":"26","t":"第二十六条","c":"（適用除外）","u":1},{"k":"27","t":"第二十七条","c":"（訪問販売協会）","u":0},{"k":"27_2","t":"第二十七条の二","c":"（協会への加入の制限等）","u":0},{"k":"27_3","t":"第二十七条の三","c":"（成立の届出）","u":0},{"k":"27_4","t":"第二十七条の四","c":"（変更の届出）","u":0},{"k":"28","t":"第二十八条","c":"（名称の使用制限）","u":0},{"k":"29","t":"第二十九条","c":"（購入者等の利益の保護に関する措置）","u":0},{"k":"29_2","t":"第二十九条の二","c":"","u":0},{"k":"29_3","t":"第二十九条の三","c":"（社員に対する処分）","u":0},{"k":"29_4","t":"第二十九条の四","c":"（情報の提供等）","u":0},{"k":"29_5","t":"第二十九条の五","c":"（訪問販売協会の業務の監督）","u":0},{"k":"30","t":"第三十条","c":"（通信販売協会）","u":0},{"k":"30_2","t":"第三十条の二","c":"（成立の届出）","u":0},{"k":"30_3","t":"第三十条の三","c":"（変更の届出）","u":0},{"k":"31","t":"第三十一条","c":"（名称の使用制限）","u":0},{"k":"32","t":"第三十二条","c":"（苦情の解決）","u":0},{"k":"32_2","t":"第三十二条の二","c":"（通信販売協会の業務の監督）","u":0}]},{"t":"第三章　連鎖販売取引","a":[{"k":"33","t":"第三十三条","c":"（定義）","u":0},{"k":"33_2","t":"第三十三条の二","c":"（連鎖販売取引における氏名等の明示）","u":0},{"k":"34","t":"第三十四条","c":"（禁止行為）","u":0},{"k":"34_2","t":"第三十四条の二","c":"（合理的な根拠を示す資料の提出）","u":0},{"k":"35","t":"第三十五条","c":"（連鎖販売取引についての広告）","u":0},{"k":"36","t":"第三十六条","c":"（誇大広告等の禁止）","u":0},{"k":"36_2","t":"第三十六条の二","c":"（合理的な根拠を示す資料の提出）","u":0},{"k":"36_3","t":"第三十六条の三","c":"（承諾をしていない者に対する電子メール広告の提供の禁止等）","u":0},{"k":"36_4","t":"第三十六条の四","c":"","u":0},{"k":"37","t":"第三十七条","c":"（連鎖販売取引における書面の交付）","u":0},{"k":"38","t":"第三十八条","c":"（指示等）","u":0},{"k":"39","t":"第三十九条","c":"（統括者等に対する連鎖販売取引の停止等）","u":0},{"k":"39_2","t":"第三十九条の二","c":"（役員等に対する業務の禁止等）","u":0},{"k":"40","t":"第四十条","c":"（連鎖販売契約の解除等）","u":1},{"k":"40_2","t":"第四十条の二","c":"","u":0},{"k":"40_3","t":"第四十条の三","c":"（連鎖販売契約の申込み又はその承諾の意思表示の取消し）","u":0}]},{"t":"第四章　特定継続的役務提供","a":[{"k":"41","t":"第四十一条","c":"（定義）","u":0},{"k":"42","t":"第四十二条","c":"（特定継続的役務提供における書面の交付）","u":0},{"k":"43","t":"第四十三条","c":"（誇大広告等の禁止）","u":0},{"k":"43_2","t":"第四十三条の二","c":"（合理的な根拠を示す資料の提出）","u":0},{"k":"44","t":"第四十四条","c":"（禁止行為）","u":0},{"k":"44_2","t":"第四十四条の二","c":"（合理的な根拠を示す資料の提出）","u":0},{"k":"45","t":"第四十五条","c":"（書類の備付け及び閲覧等）","u":0},{"k":"46","t":"第四十六条","c":"（指示等）","u":0},{"k":"47","t":"第四十七条","c":"（役務提供事業者等に対する業務の停止等）","u":0},{"k":"47_2","t":"第四十七条の二","c":"（役員等に対する業務の禁止等）","u":0},{"k":"48","t":"第四十八条","c":"（特定継続的役務提供等契約の解除等）","u":1},{"k":"49","t":"第四十九条","c":"","u":0},{"k":"49_2","t":"第四十九条の二","c":"（特定継続的役務提供等契約の申込み又はその承諾の意思表示の取消し）","u":0},{"k":"50","t":"第五十条","c":"（適用除外）","u":0}]},{"t":"第五章　業務提供誘引販売取引","a":[{"k":"51","t":"第五十一条","c":"（定義）","u":0},{"k":"51_2","t":"第五十一条の二","c":"（業務提供誘引販売取引における氏名等の明示）","u":0},{"k":"52","t":"第五十二条","c":"（禁止行為）","u":0},{"k":"52_2","t":"第五十二条の二","c":"（合理的な根拠を示す資料の提出）","u":0},{"k":"53","t":"第五十三条","c":"（業務提供誘引販売取引についての広告）","u":0},{"k":"54","t":"第五十四条","c":"（誇大広告等の禁止）","u":0},{"k":"54_2","t":"第五十四条の二","c":"（合理的な根拠を示す資料の提出）","u":0},{"k":"54_3","t":"第五十四条の三","c":"（承諾をしていない者に対する電子メール広告の提供の禁止等）","u":0},{"k":"54_4","t":"第五十四条の四","c":"","u":0},{"k":"55","t":"第五十五条","c":"（業務提供誘引販売取引における書面の交付）","u":0},{"k":"56","t":"第五十六条","c":"（指示等）","u":0},{"k":"57","t":"第五十七条","c":"（業務提供誘引販売業を行う者に対する業務提供誘引販売取引の停止等）","u":0},{"k":"57_2","t":"第五十七条の二","c":"（役員等に対する業務の禁止等）","u":0},{"k":"58","t":"第五十八条","c":"（業務提供誘引販売契約の解除）","u":1},{"k":"58_2","t":"第五十八条の二","c":"（業務提供誘引販売契約の申込み又はその承諾の意思表示の取消し）","u":0},{"k":"58_3","t":"第五十八条の三","c":"（業務提供誘引販売契約の解除等に伴う損害賠償等の額の制限）","u":0}]},{"t":"第五章の二　訪問購入","a":[{"k":"58_4","t":"第五十八条の四","c":"（定義）","u":0},{"k":"58_5","t":"第五十八条の五","c":"（訪問購入における氏名等の明示）","u":0},{"k":"58_6","t":"第五十八条の六","c":"（勧誘の要請をしていない者に対する勧誘の禁止等）","u":0},{"k":"58_7","t":"第五十八条の七","c":"（訪問購入における書面の交付）","u":0},{"k":"58_8","t":"第五十八条の八","c":"","u":0},{"k":"58_9","t":"第五十八条の九","c":"（物品の引渡しの拒絶に関する告知）","u":0},{"k":"58_10","t":"第五十八条の十","c":"（禁止行為）","u":0},{"k":"58_11","t":"第五十八条の十一","c":"（第三者への物品の引渡しについての相手方に対する通知）","u":0},{"k":"58_11_2","t":"第五十八条の十一の二","c":"（物品の引渡しを受ける第三者に対する通知）","u":0},{"k":"58_12","t":"第五十八条の十二","c":"（指示等）","u":0},{"k":"58_13","t":"第五十八条の十三","c":"（購入業者に対する業務の停止等）","u":0},{"k":"58_13_2","t":"第五十八条の十三の二","c":"（役員等に対する業務の禁止等）","u":0},{"k":"58_14","t":"第五十八条の十四","c":"（訪問購入における契約の申込みの撤回等）","u":0},{"k":"58_15","t":"第五十八条の十五","c":"（物品の引渡しの拒絶）","u":0},{"k":"58_16","t":"第五十八条の十六","c":"（訪問購入における契約の解除等に伴う損害賠償等の額の制限）","u":0},{"k":"58_17","t":"第五十八条の十七","c":"（適用除外）","u":0}]},{"t":"第五章の三　差止請求権","a":[{"k":"58_18","t":"第五十八条の十八","c":"（訪問販売に係る差止請求権）","u":0},{"k":"58_19","t":"第五十八条の十九","c":"（通信販売に係る差止請求権）","u":0},{"k":"58_20","t":"第五十八条の二十","c":"（電話勧誘販売に係る差止請求権）","u":0},{"k":"58_21","t":"第五十八条の二十一","c":"（連鎖販売取引に係る差止請求権）","u":0},{"k":"58_22","t":"第五十八条の二十二","c":"（特定継続的役務提供に係る差止請求権）","u":0},{"k":"58_23","t":"第五十八条の二十三","c":"（業務提供誘引販売取引に係る差止請求権）","u":0},{"k":"58_24","t":"第五十八条の二十四","c":"（訪問購入に係る差止請求権）","u":0},{"k":"58_25","t":"第五十八条の二十五","c":"（適用除外）","u":0},{"k":"58_26","t":"第五十八条の二十六","c":"（適格消費者団体への情報提供）","u":0}]},{"t":"第六章　雑則","a":[{"k":"59","t":"第五十九条","c":"（売買契約に基づかないで送付された商品）","u":0},{"k":"59_2","t":"第五十九条の二","c":"","u":0},{"k":"60","t":"第六十条","c":"（主務大臣に対する申出）","u":0},{"k":"61","t":"第六十一条","c":"（指定法人）","u":0},{"k":"62","t":"第六十二条","c":"（改善命令）","u":0},{"k":"63","t":"第六十三条","c":"（指定の取消し）","u":0},{"k":"64","t":"第六十四条","c":"（消費者委員会及び消費経済審議会への諮問）","u":0},{"k":"65","t":"第六十五条","c":"（経過措置）","u":0},{"k":"66","t":"第六十六条","c":"（報告及び立入検査）","u":0},{"k":"66_2","t":"第六十六条の二","c":"（協力依頼）","u":0},{"k":"66_3","t":"第六十六条の三","c":"（指示等の方式）","u":0},{"k":"66_4","t":"第六十六条の四","c":"（送達に関する民事訴訟法の準用）","u":0},{"k":"66_5","t":"第六十六条の五","c":"（公示送達）","u":0},{"k":"66_6","t":"第六十六条の六","c":"（電子情報処理組織の使用）","u":0},{"k":"67","t":"第六十七条","c":"（主務大臣等）","u":0},{"k":"68","t":"第六十八条","c":"（都道府県が処理する事務）","u":0},{"k":"69","t":"第六十九条","c":"（権限の委任）","u":0},{"k":"69_2","t":"第六十九条の二","c":"（関係者相互の連携）","u":0},{"k":"69_3","t":"第六十九条の三","c":"（外国執行当局への情報提供）","u":0}]},{"t":"第七章　罰則","a":[{"k":"70","t":"第七十条","c":"","u":0},{"k":"71","t":"第七十一条","c":"","u":0},{"k":"72","t":"第七十二条","c":"","u":0},{"k":"73","t":"第七十三条","c":"","u":0},{"k":"74","t":"第七十四条","c":"","u":0},{"k":"75","t":"第七十五条","c":"","u":0},{"k":"76","t":"第七十六条","c":"","u":0}]}]</script>
+<script src="https://cdn.jsdelivr.net/npm/swipl-wasm@8.2.1/dist/swipl/swipl-bundle.js"></script>
+<script>
+// ==== 共有ここから（別ページでも同じ部品を使う） ====
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+// ---- 日付の欄：「◯ヶ月前」で入れる（8本で同じ文字列）----
+// 実の暦日は画面に出さない（2026-12-18 #170 酒井さん「日付を現実の日付とリンクさせるのやめて」）。入れ方は、判定する時点（今日）から見た
+// 「◯ヶ月前・◯日前・◯ヶ月後・◯日後」だけ。前の「日付で入れる」「→ 日付」「別の日で判定する」「◯時点の判定」はやめた。
+// 計算した日付を今の date 入力（画面には出さない）へ入れて change を出すだけ。値の読み方と判定の処理は変えない。
+// 既定の値・page_test は .value へ日付を直接書くので、その日付を「◯ヶ月前」などに読み直して欄に出す（利用者の入力はこの setter を通らない）
+const RD_UNITS = ["ヶ月前", "日前", "ヶ月後", "日後"], RD_NATIVE = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, "value");
+const rdIso = t => `${t.getFullYear()}-${String(t.getMonth() + 1).padStart(2, "0")}-${String(t.getDate()).padStart(2, "0")}`;   // toISOString は UTC になり、朝9時前は前日にずれる
+function rdCalc(raw, unit){
+  const n = Number(raw);
+  if (raw === "" || !Number.isInteger(n) || n < 0) return "";
+  const t = new Date(), y = t.getFullYear(), m = t.getMonth(), day = t.getDate(), s = unit.endsWith("後") ? n : -n;
+  // 月は同じ日にそろえ、その日が無い月は月末にする
+  const r = unit.includes("ヶ月") ? new Date(y, m + s, Math.min(day, new Date(y, m + s + 1, 0).getDate())) : new Date(y, m, day + s);
+  return r.getFullYear() >= 1000 && r.getFullYear() <= 9999 ? rdIso(r) : "";
+}
+// rdCalc の逆：日付を、今日から見た数と単位にする。月でちょうど戻せるなら月、戻せなければ日（どちらも rdCalc で同じ日付に戻る）
+function rdFrom(iso){
+  const a = String(iso).match(/^(\d{4})-(\d{2})-(\d{2})$/);
+  if (!a) return null;
+  const t = new Date(), k = (+a[1] - t.getFullYear()) * 12 + (+a[2] - 1 - t.getMonth());
+  if (k !== 0){ const u = k < 0 ? "ヶ月前" : "ヶ月後"; if (rdCalc(String(Math.abs(k)), u) === iso) return { n: Math.abs(k), u }; }
+  const days = Math.round((new Date(+a[1], +a[2] - 1, +a[3]) - new Date(t.getFullYear(), t.getMonth(), t.getDate())) / 864e5);
+  return { n: Math.abs(days), u: days > 0 ? "日後" : "日前" };
+}
+// 答えの中に日付を書くときの形（「判定する時点の3ヶ月前」。今日なら「判定する時点」）。Prolog の 時点からの表示/2 と同じ言い方
+function rdRel(iso){
+  const r = rdFrom(iso);
+  return !r ? String(iso) : r.n === 0 ? "判定する時点" : `判定する時点の${r.n}${r.u}`;
+}
+// 問いの行（#qline）に出す文字：日付（'2026-04-30' と date(2026,4,30) の2つの形）を、今日なら 判定する時点、ほかは画面の入力どおりの '3ヶ月前' に言い換える。
+// 表示だけで、Prolog に渡す値は変えない（2026-12-18 #170 2回目。問いの行に今日の日付が出ていた）
+function rdQ(s){
+  const p2 = x => String(x).padStart(2, "0");
+  return String(s).replace(/'(\d{4})-(\d{2})-(\d{2})'|date\((\d{4}),(\d{1,2}),(\d{1,2})\)/g, (m, y1, m1, d1, y2, m2, d2) => {
+    const r = rdFrom(y1 ? `${y1}-${m1}-${d1}` : `${y2}-${p2(m2)}-${p2(d2)}`);
+    return !r ? m : r.n === 0 ? "判定する時点" : `'${r.n}${r.u}'`;
+  });
+}
+// 既定の値の「20ヶ月前」などを、今日から数えた日付にする（日付の形・ほかの値はそのまま）。
+// 既定を暦日で持つと、開いた日によって「607日前」のような半端な数になるため（2026-12-18 #170 2回目）
+function rdDef(v){
+  const a = String(v).match(/^(\d+)(ヶ月前|日前|ヶ月後|日後)$/);
+  return a ? rdCalc(a[1], a[2]) : v;
+}
+// 判定する時点（今日）を Prolog に渡す（schema.pl の 判定する時点/1。答えの文の日付を「判定する時点の◯日後」と書くため）。ask() の頭で呼ぶ
+function rdBase(){
+  if (!pl) return;
+  const t = new Date();
+  once(`retractall(判定する時点(_)), assertz(判定する時点(date(${t.getFullYear()},${t.getMonth() + 1},${t.getDate()})))`);
+}
+for (const d of document.querySelectorAll('input[type="date"]')){
+  const box = d.closest(".input") || d, m = box !== d ? " rd-m" : "";   // 欄の形は2種類（.input の中／.slot の直下）
+  const lab = document.querySelector(`label[for="${d.id}"]`);
+  if (d.hasAttribute("data-rd-today")){   // 判定の基準日：欄ごと画面に出さず、読むたびに今日を返す（page_test が .value に書いた日付はそのまま読む）
+    d.closest(".slot").classList.add("rd-hide");
+    Object.defineProperty(d, "value", { get: () => RD_NATIVE.get.call(d) || rdIso(new Date()), set: v => RD_NATIVE.set.call(d, v) });
+    continue;
+  }
+  // 最初に見える日付の欄の直前に1回だけ、何から見た前・後かを書く（2026-12-19 #170 初見読みで「判定する時点」「◯ヶ月前」が何から見てか通じなかった）
+  if (!document.querySelector(".rd-note")){
+    const note = document.createElement("p");
+    note.className = "rd-note full-slot";
+    note.textContent = "判定する時点は、知りたいことの基準にする日です（「この日の時点でどうなっているか」「この日から見ていつ終わるか」など）。日付の欄は、その日から見て何ヶ月前・何日前か（何ヶ月後・何日後か）で入れます。今日の日付とは比べません。";
+    (d.closest(".slot") || box).before(note);
+  }
+  const base = d.dataset.rdUnit || "ヶ月前", row = document.createElement("span");
+  row.className = "rd" + m;
+  row.innerHTML = `<input class="rd-n" type="number" min="0" step="1" inputmode="numeric"><select class="rd-u" aria-label="単位">${RD_UNITS.map(u => `<option>${u}</option>`).join("")}</select>`;
+  box.before(row);
+  box.classList.add("rd-hide");
+  const n = row.querySelector(".rd-n"), u = row.querySelector(".rd-u");
+  const calc = () => {
+    RD_NATIVE.set.call(d, rdCalc(n.value, u.value));
+    d.dispatchEvent(new Event("change", { bubbles: true }));
+  };
+  n.addEventListener("input", calc);
+  u.addEventListener("change", calc);
+  Object.defineProperty(d, "value", { get: () => RD_NATIVE.get.call(d), set: v => { const r = rdFrom(v); RD_NATIVE.set.call(d, r ? v : ""); n.value = r ? r.n : ""; u.value = r ? r.u : base; } });
+  if (!lab.id) lab.id = "l-" + d.id;
+  n.setAttribute("aria-labelledby", lab.id);
+  lab.addEventListener("click", e => { e.preventDefault(); n.focus(); });
+  const sameDisabled = () => { n.disabled = u.disabled = d.disabled; };   // 今のコードは date 入力の disabled だけを切り替える
+  new MutationObserver(sameDisabled).observe(d, { attributes: true, attributeFilter: ["disabled"] });
+  sameDisabled();
+  u.value = base;
+}
+let pl = null;
+const errBuf = [];
+
+function T(x){
+  if (x && typeof x === "object" && x.$t === "t"){
+    const k = typeof x.functor === "string" ? x.functor : Object.keys(x).find(k => k !== "$t" && k !== "functor");
+    return { f: k, args: x[k][0] };
+  }
+  return x;
+}
+const atom = a => "'" + String(a).replace(/\\/g,"\\\\").replace(/'/g,"\\'") + "'";
+function once(q){ const r = pl.prolog.query(q).once(); if (r && r.error) throw new Error(r.message); return r && r.$tag === "bindings" ? r : null; }
+
+// ---------- 条文と根拠の木 ----------
+let LAW = {};
+try{ LAW = JSON.parse(document.getElementById("law").textContent); }catch(e){}
+// '9条1項ただし書括弧書' → {key:'9', para:'1'}、'15条の3第1項' → {key:'15_3', para:'1'}、'民法138条' → {key:'m138'}（民法の条はキーに m をつける。build.py と同じ）
+function parseArt(a){
+  a = String(a);
+  const m = a.match(/^(民法)?(\d+)条((?:の\d+)*)(?:第?(\d+)項)?(本文|ただし書|前段|後段|括弧書)?(?:(\d+)号)?/);
+  if (!m) return null;
+  return { key: (m[1] ? "m" : "") + m[2] + m[3].replace(/の/g, "_"), para: m[4] || null, item: m[6] || null };
+}
+function lawHTML(a){
+  const r = parseArt(a), art = r && LAW[r.key];
+  if (!art) return `<div class="lawtext"><p class="hint">この条文の原文は収録していません（${esc(a)}）。</p></div>`;
+  let ps = art.p;
+  if (r.para) ps = ps.filter(p => p.n === r.para); else if (ps.length > 1 && r.item) ps = ps.slice(0, 1);
+  const body = ps.map(p => {
+    const head = art.p.length > 1 ? `第${p.n}項　` : "";
+    const its = p.i.map(it => `<p class="it${r.item && it.n === r.item ? " hit" : ""}">${it.t ? esc(it.t) + "　" : ""}${esc(it.s)}${it.sub.map(x => `<br>　${esc(x)}`).join("")}</p>`).join("");
+    return `<p${!r.item && r.para ? ' class="hit"' : ""}>${esc(head + p.s)}</p>${its}`;
+  }).join("");
+  return `<div class="lawtext"><h4>${esc(art.t)}${esc(art.c)}</h4>${body}</div>`;
+}
+const MARK = { ok: "◯", info: "・", and: "かつ", or: "または" };
+const LEGEND = `<p class="legend">読み方：下の行が上の行の理由です。<span class="sw and"></span><b class="c-and">青い線</b>＝下の行が全部そろって、<span class="sw or"></span><b class="c-or">オレンジの線</b>＝下の行のどれか1つで、上の行になります。<span class="yk">アプリの約束事</span>＝条文ではなくこのアプリの決め事。</p>`;
+function treeHTML(lines, legend = true){
+  const root = [], st = [{ d: -1, c: root }];
+  for (const l of lines){
+    while (st[st.length - 1].d >= l[0]) st.pop();
+    const n = { l, c: [] }; st[st.length - 1].c.push(n); st.push({ d: l[0], c: n.c });
+  }
+  const fold = ns => ns.map(n => {
+    if (n.c.length === 1 && ["and","or"].includes(n.c[0].l[1]) && !["and","or"].includes(n.l[1])){ n.conn = n.c[0].l; n.op = n.c[0].l[1]; n.c = n.c[0].c; }
+    else if (["and","or"].includes(n.l[1])) n.op = n.l[1];
+    else if (n.c.length === 1) n.op = "and";
+    n.c = fold(n.c); return n;
+  });
+  const rows = [];
+  const walk = (ns, rails, op) => ns.forEach((n, i) => {
+    const last = i === ns.length - 1;
+    rows.push({ n, cells: rails.length ? [...rails.slice(1), { k: last ? "l" : "t", op }] : [] });
+    walk(n.c, [...rails, { k: last ? "e" : "v", op }], n.op);
+  });
+  walk(fold(root), [], null);
+  const conn = (c, n) => {
+    if (!c) return "";
+    const k = n.c.length, tsu = k < 10 ? `${k}つ` : `${k}個`, title = String(c[2]);
+    const msg = !title.startsWith("次の") ? title
+      : c[1] === "and" ? `下の${tsu}がすべて成り立つ必要がある` : `下の${tsu}のうちどれか1つが成り立てばよい`;
+    return `<span class="conn c-${c[1]}">${esc(msg)}</span>`;
+  };
+  return (legend ? LEGEND : "") + `<div class="tree-wrap"><div class="tree">` + rows.map(({ n, cells }) => {
+    const [d, k0, t, a] = n.l;
+    const k = k0;
+    return `<div class="tr">${cells.map(c => `<span class="pc r${c.k} o-${c.op || "none"}"></span>`).join("")}${cells.length ? `<span class="m"></span>` : `<span class="m ${k}">${MARK[k] ?? ""}</span>`}<span class="t ${k}${cells.length ? "" : " top"}">${esc(t)}${a === "@約束事" ? ` <span class="yk">アプリの約束事</span>` : a ? ` <button type="button" class="law" data-art="${esc(a)}">${esc(a)}</button>` : ""}${conn(n.conn, n)}</span></div>`;
+  }).join("") + `</div></div>`;
+}
+// ==== 共有ここまで ====
+
+async function boot(){
+  try{
+    pl = await SWIPL({ arguments: ["-q"], print: () => {}, printErr: s => errBuf.push(s) });
+    const files = [...document.querySelectorAll("script[type='text/prolog']")];
+    for (const f of files) pl.FS.writeFile("/" + f.dataset.name, f.textContent);
+    for (const f of files) once(`consult('/${f.dataset.name}')`);
+    const need = ["result/2", "explain/2", "heads/2", "answers/2", "input_error/2", "impossible_head/2", "impossible_explain/3"].filter(p => !once(`current_predicate(${p})`));
+    if (need.length) throw new Error(`Prologの読み込みが不完全です（${need.join("・")} がありません）。${errBuf.slice(-3).join(" ")}`);
+    const v = once("current_prolog_flag(version, V)").V;
+    $("status").classList.add("ready");
+    $("status").querySelector("span").textContent = `SWI-Prolog ${Math.floor(v/10000)}.${Math.floor(v/100)%100}.${v%100} が動作中`;
+    ask();
+  } catch(e){
+    $("status").classList.add("err"); $("status").querySelector("span").textContent = "エラー：" + e.message;
+    $("answer").innerHTML = `<p class="loading err">エラー：${esc(e.message)}</p>`;
+  }
+}
+
+// ---- 入力 → in(ページ, 値) の文字 ----
+// 欄はいつも全部出し、出し消ししない（REVIEW_RULES C5）。並びは schema.pl の ページの欄/2 の並び（build.py が埋める）。
+// 1ページの欄は、そのページの全部の問いの答えに効くものだけ（A8。2026-12-10 問いごとのページに分けた）。
+// 日付は '2026-04-30' の形の原子で渡す。必ず入れる日付が空なら 未入力（Prolog が「日付を入れてください」の1文を返す。web.pl の input_error）、
+// 空けられる日付（書面・商品を受け取った日）が空なら なし（まだ受け取っていない）。通知の日の欄は空なら今日（data-rd-today）。
+// 入れた日付は消さずにそのまま渡す（成り立たない組は Prolog が「この組み合わせはありません」と返す。C3）
+const PAGE = "gyomu_kigen";
+const SPEC = [{"id": "shomen", "t": "odate"}, {"id": "bogai", "t": "sel"}, {"id": "ukenaoshi", "t": "odate"}, {"id": "shigoto", "t": "sel"}];
+function valueOf(f){
+  const x = $(f.id).value;
+  if (f.t === "sel") return atom(x);
+  if (/^\d{4}-\d{2}-\d{2}$/.test(x)) return atom(x);
+  return f.t === "date" ? "未入力" : "なし";
+}
+const ctxOf = () => `in(${PAGE},[${SPEC.map(valueOf).join(",")}])`;
+
+// hole.js が読む buildCtx()（ctxOf と同じ文字）
+function buildCtx(){ return ctxOf(); }
+
+// 「？」の欄（../_shared/hole.js を build.py が差し込む。2026-12-16 #170）
+// ==== 「？」の欄（_shared/hole.js。各本の build.py が template.html の「// __HOLE_JS__」に差し込む。2026-12-16 #170） ====
+// 選ぶ欄（#slots の select）すべての先頭に「？（何なら）」を足す。数を入れる欄（input）には付けない（値が無限にあるため）。欄は出し消ししない（REVIEW_RULES C5）。
+// 「？」の欄が1つでもあれば、ask() の先頭の `if (HOLE.ask()) return;` でここが引き受け、web.pl の hole_rows/3 で
+// 「？」の欄の選択肢を全部当てた組み合わせを、結論の文ごとに一覧にする（見本は青切符の本の template.html の 259〜260・480〜490・526行）。
+// 使う側（template.html）が先に持っているもの：$・esc・atom・once・T・buildCtx()・HEAD・ask()。
+// buildCtx() は select の値を atom() で '…' に包んで入れる前提。「？」の欄は '？' として出てくるので、それを変数に置き換える。
+// どの '？' がどの欄かは、欄を1つずつ本当の値にして buildCtx() を作り直し、消えた '？' の位置で決める（本ごとに buildCtx の並びが違ってよい）。
+// 「？」にできる欄の数に上限を置きたい本は、template.html で HOLE_MAX = 2 のように先に決めておく（置かなければ上限なし）。
+// buildCtx() が select の値を atom() 以外で包む本（数字だけの値は整数で渡す など）は、template.html に同じ包み方の HOLE_TERM（値 → 項の文字）を置く（置かなければ atom）。
+const HOLE = (() => {
+  const Q = "？", QA = "'？'", STEP = 60, MORE = 120;
+  const max = typeof HOLE_MAX === "number" ? HOLE_MAX : Infinity;
+  let want = null, limit = STEP, last = null;
+  // id のある select だけ（日付の欄の「ヶ月前・日前」の単位の select（.rd-u）は id が無く、欄ではないので「？」を付けない。2026-12-16）
+  const sels = () => [...document.querySelectorAll("#slots select[id]")];
+  for (const s of sels()){
+    const v = s.value;
+    s.insertAdjacentHTML("afterbegin", `<option value="${Q}">？（何なら）</option>`);
+    s.value = v;   // 先頭に足すと選択が「？」に移るので、元の値に戻す（初期表示は今のまま）
+  }
+  const wantBox = document.createElement("div");
+  wantBox.className = "want"; wantBox.id = "want"; wantBox.hidden = true;
+  $("slots").insertAdjacentElement("afterend", wantBox);
+
+  const label = s => { const l = document.querySelector(`label[for="${s.id}"]`); return l ? l.textContent.trim() : s.id; };
+  const text = (s, v) => { const o = [...s.options].find(o => o.value === v); return o ? o.textContent : v; };
+  const at = (str, sub) => { const r = []; for (let i = str.indexOf(sub); i >= 0; i = str.indexOf(sub, i + 1)) r.push(i); return r; };
+
+  // 「？」の欄ごとに、buildCtx() の何番目の '？' かを決める
+  function order(holes, c){
+    const base = at(c, QA);
+    if (base.length !== holes.length) return null;
+    return holes.map(s => {
+      const keep = s.value; s.value = s.options[1].value;
+      const now = at(buildCtx(), QA); s.value = keep;
+      const j = base.findIndex((p, k) => now[k] !== p);
+      return j < 0 ? base.length - 1 : j;
+    });
+  }
+
+  function holeAsk(){
+    const holes = sels().filter(s => s.value === Q);
+    for (const s of sels()) s.closest(".slot")?.classList.toggle("q", s.value === Q);
+    wantBox.hidden = holes.length === 0;
+    if (!holes.length){ last = null; return false; }
+    if (holes.length > max){
+      wantBox.innerHTML = "";
+      $("answer").innerHTML = `<div class="results"><div class="vhead">${HEAD}<p class="count">「？」は${max}つまでです</p></div></div>`;
+      return true;
+    }
+    const c = buildCtx(), idx = order(holes, c);
+    if (!idx || new Set(idx).size !== idx.length){ $("answer").innerHTML = `<p class="hint">エラー：「？」の欄を Prolog への問いに置き換えられませんでした。</p>`; return true; }
+    const vars = holes.map((_, i) => "H" + (i + 1));
+    let k = 0;
+    const cq = c.replace(/'？'/g, () => vars[idx.indexOf(k++)]);
+    const term = typeof HOLE_TERM === "function" ? HOLE_TERM : atom;   // 選択肢の値を Prolog の項にする（buildCtx と同じ包み方）
+    const ds = `[${holes.map((s, i) => `${vars[i]}-[${[...s.options].slice(1).map(o => term(o.value)).join(",")}]`).join(",")}]`;
+    $("qline").textContent = `?- hole_rows(${cq}, ${ds}, Rows).`;
+    if (!pl) return true;
+    try{
+      const r = once(`hole_rows(${cq}, ${ds}, Rows)`);
+      const rows = (r && Array.isArray(r.Rows) ? r.Rows : []).map(T).map(t => t.args).map(([vs, hs]) => ({ vs: vs.map(String), key: hs.map(String).join(" ／ ") }));
+      const keys = [...new Set(rows.map(x => x.key))];
+      if (!keys.includes(want)) want = keys[0] ?? null;
+      wantBox.innerHTML = keys.length ? `<span class="hint">「？」に出すもの</span><span class="seg">${keys.map(x => `<button type="button" data-hwant="${esc(x)}" aria-pressed="${x === want}">${esc(x)}</button>`).join("")}</span>` : "";
+      const hit = rows.filter(x => x.key === want), shown = hit.slice(0, limit);
+      last = { holes, shown };
+      const what = x => holes.map((s, i) => `${esc(label(s))}：<span class="v">${esc(text(s, x.vs[i]))}</span>`).join(" ・ ");
+      $("answer").innerHTML = hit.length
+        ? `<div class="results"><div class="vhead">${HEAD}<p class="count">「${esc(want)}」になる組み合わせ：${hit.length}件（全部）</p></div>
+          <ul class="rows">${shown.map((x, i) => `<li><button type="button" class="hrow" data-hrow="${i}"><span class="what">${what(x)}</span><span class="to">→ ${esc(x.key)}</span></button></li>`).join("")}</ul>
+          ${hit.length > shown.length ? `<button type="button" class="more" id="hole-more">もっと見る</button>` : ""}</div>`
+        : `<div class="results"><div class="vhead">${HEAD}<p class="count">当てはまる組み合わせはありません</p></div></div>`;
+    } catch(e){ $("answer").innerHTML = `<p class="hint">エラー：${esc(e.message)}</p>`; }
+    return true;
+  }
+
+  // 欄を変えたら最初の60件から（template.html の change より先に登録される）
+  document.addEventListener("change", e => { if (e.target.closest("#slots")) limit = STEP; });
+  document.addEventListener("click", e => {
+    const b = e.target.closest("button"); if (!b) return;
+    if (b.dataset.hwant !== undefined){ want = b.dataset.hwant; limit = STEP; holeAsk(); }
+    else if (b.id === "hole-more"){ limit += MORE; holeAsk(); }
+    else if (b.dataset.hrow !== undefined && last){   // 行を押すと、その値を欄に入れて通常の判定を出す
+      const x = last.shown[+b.dataset.hrow];
+      last.holes.forEach((s, i) => { s.value = x.vs[i]; });
+      limit = STEP; ask();   // template.html の ask()（「？」が無くなったので通常の判定になる）
+    }
+  });
+  return { ask: holeAsk };
+})();
+// ==== 「？」の欄ここまで ====
+
+
+// ---- 判定と表示 ----
+const HEAD = `<div class="densuke-bubble"><img src="densuke_icon.svg" width="56" height="56" alt="でんすけ"><span class="bubble-label">でんすけの判定</span></div>`;
+const lawBtn = a => a === "@約束事" ? `<span class="yk">アプリの約束事</span>` : (a ? `<button type="button" class="law" data-art="${esc(a)}">${esc(a)}</button>` : "");
+const artsHTML = as => as.map(String).map(lawBtn).join(" ");
+// 断り書き（取引の定義の当てはめ・特約の中身・主務省令の表示・142条の休日・通知を出す日より後の日）は about.html の「判定について」に置く（REVIEW_RULES A1・A5）。
+// 頭の注意は見本の1文だけ（A3）。前の版の結論の箱の③（通知の方式と効力）は about の「入力で答えが変わらない条」に移した（2026-12-10。A8）。
+
+// 段(状態, 文, 箱の条, 葉) を1段ぶんの行にする。文は答え（answers/2。段の文から末尾の「。」を外したもの）
+function stepHTML(id, title, s, ans){
+  const [st, , as] = T(s).args;
+  return `<p class="sec">${esc(title)}</p><p class="step" id="${id}" data-st="${esc(st)}">${esc(ans)}。 ${artsHTML(as)}</p>`;
+}
+
+function ask(){
+  rdBase();   // 判定する時点（今日）を Prolog に渡す（答えの文の日付を相対で書くため。2026-12-18 #170）
+  if (HOLE.ask()){ $("qline").textContent = rdQ($("qline").textContent); return; }   // 「？」の欄があれば、組み合わせの一覧を出す（_shared/hole.js）。問いの行の日付は rdQ で言い換える
+  const c = ctxOf();
+  $("qline").textContent = rdQ(`?- result(${c}, R).`);   // 日付は言い換えて出す（rdQ）
+  if (!pl) return;
+  try{
+    const ie = once(`input_error(${c}, W)`);
+    if (ie){ $("answer").innerHTML = `<p class="loading err">${esc(ie.W)}</p>`; return; }
+    // ありえない組み合わせ：結論の箱は「この組み合わせはありません（ぶつかった欄の番号の欄・根拠条）」（REVIEW_RULES C3。web.pl の impossible_head/2）
+    const ih = once(`impossible_head(${c}, H)`);
+    if (ih){
+      const ix = once(`impossible_explain(${c}, Lines, Arts)`);
+      const lines = ix ? ix.Lines.map(T).map(t => t.args) : [], arts = ix ? ix.Arts.map(String) : [];
+      $("answer").innerHTML = `<div class="verdict info"><div class="vhead">${HEAD}<div class="big">${esc(ih.H)}</div></div>
+        <p class="sec">なぜそうなるか（論理の木）</p>${treeHTML(lines)}
+        ${arts.length ? `<p class="sec">もとにした条文</p>` + arts.map(lawHTML).join("") : ""}</div>`;
+      return;
+    }
+    // 木は問い1つにつき1本（結論の箱と同じ並び）。凡例は最初の木の上に1回だけ（REVIEW_RULES B5）
+    const lr = once(`explain(${c}, Lines)`);
+    const trees = lr ? lr.Lines.map(ls => ls.map(T).map(t => t.args)) : [];
+    const r = once(`result(${c}, r(Head,Steps,Arts))`);
+    if (!r){
+      $("answer").innerHTML = `<div class="verdict"><div class="vhead">${HEAD}<div class="big">判定できませんでした</div></div><p class="hint">入力を確かめてください。</p></div>`;
+      return;
+    }
+    const ar = once(`answers(${c}, L)`);
+    const ans = Object.fromEntries((ar ? ar.L : []).map(T).map(t => t.args));
+    const steps = r.Steps.map(T).map(t => t.args).filter(([id]) => ans[id] !== undefined);
+    // 答えが2つ以上なら箇条書き、1つなら1文のまま（REVIEW_RULES A7）
+    const hr = once(`heads(${c}, L)`);
+    const hs = hr ? hr.L.map(String) : [];
+    const big = hs.length > 1 ? `<ul>${hs.map(h => `<li>${esc(h)}</li>`).join("")}</ul>` : esc(r.Head);
+    $("answer").innerHTML = `<div class="verdict"><div class="vhead">${HEAD}<div class="big">${big}</div></div>
+      ${steps.map(([id, title, s], i) => stepHTML("st-" + id, `${i + 1}　${title}`, s, ans[id])).join("")}
+      <p class="sec">根拠条文</p><p class="arts" id="arts">${r.Arts.length ? artsHTML(r.Arts) : "当てはまる条文はありません。"}</p>
+      ${trees.length ? `<p class="sec">なぜそうなるか（論理の木）</p>${trees.map((ls, i) => treeHTML(ls, i === 0)).join("")}` : ""}</div>`;
+  } catch(e){ $("answer").innerHTML = `<p class="hint">エラー：${esc(e.message)}</p>`; }
+}
+
+// 例のボタンは置かない（2026-12-10 ページを問いごとに分けたため。前の例はやめた）。
+// 初期表示は、選ぶ欄は1つ目の選択肢、日付の欄は空。必ず入れる日付が空のあいだは「日付を入れてください」の1文を出す
+
+document.addEventListener("change", e => { if (e.target.closest("#slots")) ask(); });
+document.addEventListener("input", e => { if (e.target.matches("#slots input")) ask(); });
+document.addEventListener("click", e => {
+  const b = e.target.closest("button"); if (!b) return;
+  if (b.dataset.art && pl){
+    const host = b.closest(".tr") || b.closest("li") || b.closest("p") || b.parentElement, nx = host.nextElementSibling;
+    if (nx && nx.classList.contains("lawtext") && nx.dataset.for === b.dataset.art) nx.remove();
+    else { host.insertAdjacentHTML("afterend", lawHTML(b.dataset.art)); host.nextElementSibling.dataset.for = b.dataset.art; }
+  }
+});
+
+if (typeof SWIPL === "function") boot();
+else { $("status").classList.add("err"); $("status").querySelector("span").textContent = "Prolog（swipl-wasm）を読み込めませんでした。"; $("answer").innerHTML = `<p class="loading err">Prolog（swipl-wasm）を読み込めませんでした。ページを再読み込みしてください。</p>`; }
+</script>

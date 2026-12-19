@@ -1,0 +1,1273 @@
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="description" content="住宅宿泊事業者が、区や市（都道府県知事）から業務の報告か立入検査を求められたとき、報告か立入検査への応じ方で、罰金の対象になるかを、住宅宿泊事業法（民泊新法）の第76条第5号から条文番号つきでPrologが判定します。">
+<title>民泊の事業者は、報告や立入検査に応じないと罰金の対象になる？｜民泊：届出・管理の委託・名簿や標識・営業の停止を判定</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=BIZ+UDPMincho:wght@700&family=BIZ+UDPGothic:wght@400;700&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+/* 見た目の方針：道路交通法版（自転車の青切符）・公選法版と同じ書式感に統一。
+   色は 墨・青・赤 の3つ（論理の木の かつ=青／または=橙 はそのまま）。角丸なし・影なし・罫線で区切る。 */
+:root{
+  --bg:#ffffff; --paper:#ffffff; --ink:#141414; --muted:#5b5b5b; --line:#141414; --hair:#cccccc; --soft:#ececec;
+  --blue:#1c3f94; --red:#c4161c; --q-soft:#dfe5f3;
+  --and:#1f5fb4; --or:#d0650a; --yk:#6b5a1e; --field:#fff;
+  --ok:#1e7344; --ng:#c4161c;
+  --f-body:"BIZ UDPGothic","Hiragino Sans","Yu Gothic",sans-serif;
+  --f-law:"BIZ UDPMincho","Hiragino Mincho ProN","Yu Mincho",serif;
+  --f-mono:"IBM Plex Mono",ui-monospace,Menlo,monospace;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#101112; --paper:#17191b; --ink:#ecebe6; --muted:#a3a29c; --line:#ecebe6; --hair:#34373a; --soft:#222528;
+  --blue:#7d9cf0; --red:#ff6b62; --q-soft:#1d2840;
+  --and:#7fb0f0; --or:#f2a65a; --yk:#d8c27a; --field:#0b0c0d;
+  --ok:#6fcf98; --ng:#f0867c; color-scheme:dark}}
+*{box-sizing:border-box}
+[hidden]{display:none !important}
+body{background:var(--bg);color:var(--ink);font-family:var(--f-body);font-size:15px;line-height:1.7;margin:0}
+body::before{content:"";display:block;height:8px;background:linear-gradient(90deg,var(--blue) 0 33.4%,var(--ink) 33.4% 66.7%,var(--red) 66.7%)}
+.wrap{max-width:1040px;margin:0 auto;padding-inline:20px;padding-block:22px 80px;display:grid;grid-template-columns:minmax(0,1fr);gap:34px}
+h1{font-family:var(--f-body);margin:0}
+p{margin:0}
+.hint{color:var(--muted);font-size:.84rem}
+a{color:var(--blue)}
+:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+
+/* ── 頭 ── */
+.mast{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:0 28px;border-bottom:3px solid var(--line);padding-bottom:18px}
+h1{grid-column:1;grid-row:1;font-size:clamp(2.4rem,9vw,4.8rem);line-height:1.02;letter-spacing:-.03em;font-weight:700}
+h1 .ao{color:var(--blue);display:inline-block}
+.lead{grid-column:1;margin-top:14px;font-size:1rem;font-weight:700}
+.judge-plate{grid-column:2;grid-row:1 / span 2;align-self:end;display:grid;grid-template-columns:auto auto;align-items:center;border:2px solid var(--line);background:var(--paper)}
+.judge-plate .jp-k{grid-column:1 / -1;font-size:.7rem;letter-spacing:.3em;padding:2px 8px;background:var(--ink);color:var(--paper)}
+.judge-plate img{width:64px;height:64px;object-fit:contain;border-right:1px solid var(--line);display:block}
+.judge-plate .jp-v{padding:0 14px;font-weight:700;font-size:1.15rem;line-height:1.3}
+.judge-plate .jp-v small{display:block;font-weight:400;font-size:.72rem;color:var(--muted)}
+.caution{grid-column:1 / -1;margin-top:16px;display:flex;border:1.5px solid var(--red);background:var(--paper);font-size:.88rem;line-height:1.6}
+.caution b{flex:0 0 auto;background:var(--red);color:#fff;padding:8px 12px;letter-spacing:.2em;display:flex;align-items:center}
+.caution span{padding:8px 12px}
+.caution .aboutlink{margin-left:.6em;font-weight:700;white-space:nowrap}
+@media (max-width:640px){
+  .mast{grid-template-columns:minmax(0,1fr)}
+  .judge-plate{grid-column:1;grid-row:auto;justify-self:start;margin-top:14px}
+}
+.techline{display:flex;flex-wrap:wrap;gap:4px 16px;font-family:var(--f-mono);font-size:.74rem;letter-spacing:.04em;border-top:1px solid var(--line);padding-top:8px}
+.loading{color:var(--muted);font-size:.9rem;border:2px dashed var(--hair);padding:18px}
+.loading.err{color:var(--red);border-color:var(--red)}
+.status{display:inline-flex;align-items:center;gap:6px}
+.status i{width:8px;height:8px;background:var(--muted)}
+.status.ready i{background:var(--blue)} .status.err i{background:var(--red)}
+.status.err{color:var(--red)}
+
+/* ── 入力 ── */
+.ask{display:grid;grid-template-columns:minmax(0,1fr);gap:18px}
+.sec-h{font-size:.74rem;font-family:var(--f-mono);letter-spacing:.08em;color:var(--muted);border-bottom:1px solid var(--line);padding-bottom:4px}
+.slots{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));border-top:2px solid var(--line);border-left:2px solid var(--line);background:var(--paper);counter-reset:slot}
+@media (max-width:600px){.slots{grid-template-columns:minmax(0,1fr)}}
+.slot{display:grid;grid-template-columns:minmax(0,1fr);align-content:start;min-width:0;background:var(--soft);border-right:2px solid var(--line);border-bottom:2px solid var(--line);counter-increment:slot}
+.slot label{font-size:.78rem;font-weight:700;color:var(--ink);padding:6px 10px 0;letter-spacing:.04em}
+.slot label::before{content:counter(slot) "　";font-family:var(--f-mono);font-weight:500;color:var(--muted)}
+.field{position:relative;display:block;margin:4px 10px 6px;border:2px solid var(--line);background:var(--field);min-width:0}
+.field::after{content:"▼";position:absolute;top:0;right:0;bottom:0;width:2.3rem;display:flex;align-items:center;justify-content:center;font-size:.72rem;background:var(--ink);color:var(--paper);pointer-events:none}
+.field select{appearance:none;-webkit-appearance:none;font:inherit;font-size:1rem;font-weight:700;line-height:1.4;color:var(--ink);background:transparent;border:0;border-radius:0;padding:7px 2.9rem 7px 10px;min-width:0;width:100%;cursor:pointer;text-overflow:ellipsis}
+.field select:focus-visible{outline:none}
+.field:hover{border-color:var(--blue)} .field:hover::after{background:var(--blue);color:#fff}
+.field:focus-within{outline:3px solid var(--blue);outline-offset:1px}
+.field select option,.field select optgroup{background:var(--paper);color:var(--ink)}
+.slot .desc{font-size:.74rem;line-height:1.45;color:var(--muted);padding:0 10px 8px}
+.full-slot{grid-column:1 / -1}
+.qline{font-family:var(--f-mono);font-size:.78rem;color:var(--muted);padding:6px 0;border-top:1px dashed var(--hair);overflow-x:auto;white-space:nowrap}
+
+/* ── 判定 ── */
+.verdict{display:grid;gap:10px;border:2px solid var(--line);background:var(--paper);padding:0 18px 18px}
+.vhead{margin:0 -18px 6px;display:grid;grid-template-columns:auto minmax(0,1fr);align-items:stretch;border-bottom:2px solid var(--line);background:var(--ink);color:var(--paper)}
+.densuke-bubble{display:flex;align-items:center;border-right:2px solid var(--line);background:var(--paper)}
+.densuke-bubble img{flex:0 0 auto;width:56px;height:56px;object-fit:contain;display:block}
+.densuke-bubble .bubble-label{font-weight:700;font-size:.78rem;color:var(--ink);padding:0 12px 0 4px;white-space:nowrap}
+.vhead .big{font-weight:700;padding:12px 16px;display:flex;flex-wrap:wrap;align-items:center;gap:6px 14px;font-size:clamp(1.1rem,3.5vw,1.6rem);line-height:1.3}
+.vhead .big ul{margin:0;padding-left:1.2em;display:grid;gap:6px}
+@media (max-width:640px){
+  .vhead{grid-template-columns:minmax(0,1fr)}
+  .densuke-bubble{border-right:0;border-bottom:2px solid var(--line)}
+}
+.law{font-family:var(--f-mono);font-size:.8rem;background:transparent;border:1px solid var(--hair);padding:0 6px;white-space:nowrap}
+button.law{cursor:pointer;color:var(--blue);font:inherit;font-family:var(--f-mono);font-size:.78rem}
+button.law:hover{border-color:var(--blue)}
+.sec{margin-top:12px;font-size:.8rem;font-weight:700;letter-spacing:.06em;border-bottom:1px solid var(--line);padding-bottom:3px}
+.arts{line-height:2}
+/* 施行規則の条（ボタンにしない。原文は木の行と about に置く。決め2）*/
+span.law.kisoku{color:var(--muted)}
+.tree{margin-top:6px;font-size:.88rem}
+.tree .tr{display:flex;align-items:stretch}
+.tree .pc{flex:0 0 1.15em;position:relative}
+.tree .pc.rv::before,.tree .pc.rt::before,.tree .pc.rl::before{content:"";position:absolute;left:1.35em;top:0;bottom:0;border-left:1.5px solid var(--muted);opacity:.6}
+.tree .pc.rl::before{bottom:auto;height:.95em}
+.tree .pc.rt::after,.tree .pc.rl::after{content:"";position:absolute;left:1.35em;top:.95em;width:.5em;border-top:1.5px solid var(--muted);opacity:.6}
+.tree .m{flex:0 0 auto;font-weight:700;min-width:1.2em;text-align:right;padding-top:2px}
+.tree .m.ok{color:var(--ok)} .tree .m.info{color:var(--muted)}
+.tree .t{flex:1 1 auto;min-width:10em;overflow-wrap:anywhere;padding:2px 0 3px 3px}
+.tree .t.top{font-weight:700}
+.tree-wrap{overflow-x:auto;padding-bottom:4px}
+.conn{display:block;margin-top:2px;font-size:.8rem;color:var(--muted);font-weight:400}
+.tree .pc.o-and::before,.tree .pc.o-and::after{border-color:var(--and);border-width:2.5px;opacity:1}
+.tree .pc.o-or::before,.tree .pc.o-or::after{border-color:var(--or);border-width:2.5px;opacity:1}
+.c-and{color:var(--and)} .c-or{color:var(--or)}
+.sw{display:inline-block;width:1.4em;height:0;vertical-align:middle;margin:0 3px 0 6px}
+.sw.and{border-top:2.5px solid var(--and)} .sw.or{border-top:2.5px solid var(--or)}
+.m.and,.m.or{display:inline-block;font-size:.72rem;font-weight:700;line-height:1.5;padding:0 6px;white-space:nowrap}
+.m.and{color:var(--and);border:2px solid var(--and)} .m.or{color:var(--or);border:2px solid var(--or)}
+.tree .t.and,.tree .t.or{color:var(--muted);font-size:.84rem}
+.legend{font-size:.8rem;color:var(--muted);margin:4px 0 2px}
+.lawtext{background:var(--bg);border-top:1px solid var(--line);border-bottom:1px solid var(--line);padding:10px 12px;font-family:var(--f-law);font-size:.88rem;line-height:1.85;margin:4px 0 6px}
+.lawtext h4{margin:0 0 4px;font-size:.9rem}
+.lawtext p{margin:0 0 4px}
+.lawtext .hint{font-family:var(--f-body)}
+.lawtext .hit{background:var(--q-soft)}
+.lawtext .it{padding-left:1.2em}
+.yk{display:inline-block;font-size:.72rem;font-weight:700;line-height:1.5;padding:0 7px;white-space:nowrap;vertical-align:middle;color:var(--yk);border:1.5px dashed var(--yk)}
+
+/* ── 付録（about.html 共通スタイル）── */
+.appendix{display:grid;border-top:3px solid var(--line)}
+details.box{border-bottom:1px solid var(--line)}
+details.box[open]{padding-bottom:16px}
+details.box > summary{cursor:pointer;font-weight:700;list-style:none;padding:12px 0;display:flex;gap:12px;align-items:baseline}
+details.box > summary::-webkit-details-marker{display:none}
+details.box > summary::before{content:"＋";font-family:var(--f-mono);color:var(--blue);flex:0 0 auto}
+details.box[open] > summary::before{content:"－"}
+summary{cursor:pointer;font-weight:700}
+.scope{font-size:.86rem;line-height:1.75;display:grid;gap:8px;max-width:76ch}
+.scope a{color:var(--blue);overflow-wrap:anywhere}
+.cover-ch{margin-top:10px}
+.cover-ch h4{margin:0 0 4px;font-size:.84rem;font-weight:700;display:flex;gap:8px;flex-wrap:wrap;align-items:baseline}
+.cover-ch h4 span{font-weight:400;color:var(--muted);font-size:.78rem}
+.cells{display:flex;flex-wrap:wrap;gap:2px}
+.cell{display:inline-block;width:13px;height:13px;border:1px solid var(--hair);background:var(--paper);vertical-align:middle;cursor:pointer;padding:0}
+.cell.u1{background:var(--blue);border-color:var(--blue)}
+.cell.u2{background:repeating-linear-gradient(45deg,var(--soft),var(--soft) 2px,var(--paper) 2px,var(--paper) 4px)}
+.cover-total{font-weight:700;margin-top:6px}
+#cover-pick{margin-top:8px}
+.srcfile{margin-top:6px}
+.srcfile summary{font-weight:400;font-family:var(--f-mono);font-size:.84rem}
+.tbl{overflow-x:auto;margin-top:10px}
+table{border-collapse:collapse;font-size:.85rem;width:100%;border-top:2px solid var(--line)}
+th,td{padding:5px 8px;border-bottom:1px solid var(--hair);text-align:left;white-space:nowrap;vertical-align:top}
+th{color:var(--muted);font-weight:400;font-size:.78rem}
+textarea{width:100%;min-height:4rem;font-family:var(--f-mono);font-size:.8rem;background:var(--paper);color:var(--ink);border:1px solid var(--line);padding:8px;margin-top:8px}
+pre{font-family:var(--f-mono);font-size:.76rem;background:var(--paper);border:1px solid var(--line);padding:10px;overflow:auto;max-height:24rem;margin:8px 0 0;white-space:pre-wrap;word-break:break-all}
+.btn{font:inherit;font-size:.85rem;cursor:pointer;border:2px solid var(--ink);background:var(--ink);color:var(--paper);padding:4px 16px;font-weight:700;margin-top:6px}
+.foot{font-size:.78rem;color:var(--muted);max-width:76ch}
+
+/* ── 別ページ about.html ── */
+.wrap.about{max-width:1040px;grid-template-columns:minmax(0,1fr)}
+.mast.sub{display:block}
+.mast.sub h1{font-size:clamp(1.9rem,7vw,2.8rem);line-height:1.15;margin-top:6px}
+.mast.sub .lead{margin-top:10px}
+.backlink{font-size:.88rem;font-weight:700}
+.backlink a{text-decoration:none;border-bottom:1px solid currentColor}
+/* 数の欄（数字を打つので ▼ を出さない）*/
+.field.num::after{display:none}
+.field input{appearance:textfield;font:inherit;font-size:1rem;font-weight:700;line-height:1.4;color:var(--ink);background:transparent;border:0;border-radius:0;padding:7px 10px;min-width:0;width:100%}
+.field input:focus-visible{outline:none}
+.wrap > .backlink{margin-bottom:-22px}
+
+/* ── 問いごとのページ（2026-12-09 REVIEW_RULES A8）── */
+.mast h1.page{font-size:clamp(1.4rem,5.2vw,2.1rem);line-height:1.35;letter-spacing:0;word-break:auto-phrase;text-wrap:pretty}
+.lead .toi{border-bottom:2px solid var(--blue)}
+ul.toi-list{grid-column:1;margin:6px 0 0;padding-left:1.4em;font-weight:700;display:grid;gap:2px}
+
+/* ── 問いの一覧 index.html ── */
+.pages{display:grid;border-top:3px solid var(--line)}
+.pages .pg{border-bottom:1px solid var(--line);padding:12px 0}
+.pages .pg h2{margin:0;font-size:1.05rem}
+.pages .pg ul{margin:4px 0 0;padding-left:1.4em;font-size:.9rem}
+/* ── 「？」の欄（_shared/hole.css。各本の build.py が template.html の「/* __HOLE_CSS__ *\/」に差し込む。2026-12-16 #170）──
+   見た目は青切符版（青切符の本の template.html の .slot.q・.want・.rows・.more）にそろえる（REVIEW_RULES E3）。左だけの色線は使わない（E1） */
+.slot.q{background:var(--blue)}
+.slot.q label,.slot.q label::before,.slot.q .desc{color:#fff}
+.slot.q .field{border-color:#fff}
+.slot.q .field select{color:var(--blue)}
+.slot.q .field::after{background:#fff;color:var(--blue)}
+.want{display:flex;flex-wrap:wrap;gap:10px;align-items:center;font-size:.88rem}
+.want .seg{display:inline-flex;flex-wrap:wrap;border:2px solid var(--line)}
+.want button{font:inherit;font-size:.85rem;cursor:pointer;border:0;background:transparent;color:var(--ink);padding:4px 14px;text-align:left}
+.want button + button{border-left:2px solid var(--line)}
+.want button[aria-pressed="true"]{background:var(--ink);color:var(--paper);font-weight:700}
+.results{display:grid;gap:10px;border:2px solid var(--line);background:var(--paper);padding:0 18px 18px}
+.vhead .count{font-weight:700;padding:12px 16px;display:flex;flex-wrap:wrap;align-items:center;font-size:1rem;line-height:1.4}
+.rows{list-style:none;margin:0;padding:0;display:grid}
+.rows li{border-bottom:1px solid var(--hair)}
+.rows .hrow{font:inherit;width:100%;text-align:left;cursor:pointer;border:0;background:transparent;color:var(--ink);padding:9px 0;display:grid;gap:2px}
+.rows .hrow:hover .what{text-decoration:underline}
+.rows .what{font-weight:700;min-width:0;overflow-wrap:anywhere}
+.rows .what .v{color:var(--blue)}
+.rows .to{font-size:.84rem;color:var(--muted);min-width:0;overflow-wrap:anywhere}
+.more{font:inherit;font-size:.85rem;cursor:pointer;border:2px solid var(--line);background:transparent;color:var(--ink);padding:5px 16px;justify-self:start;font-weight:700}
+
+</style>
+
+<div class="wrap">
+  <p class="backlink"><a href="index.html" id="tolist">← 民泊新法の問いの一覧</a></p>
+  <header class="mast">
+    <h1 class="page">民泊の事業者は、報告や立入検査に応じないと罰金の対象になる？</h1>
+    <div class="judge-plate"><span class="jp-k">判定</span><img src="densuke_icon.svg" width="64" height="64" alt="でんすけのアイコン"><span class="jp-v">でんすけ<small>秘書AI</small></span></div>
+    <p class="lead">住宅宿泊事業者が、区や市（都道府県知事）から業務の報告か立入検査を求められたとき、起きた事実を入れると、でんすけが住宅宿泊事業法の第76条第5号から、<span class="toi">報告か立入検査への応じ方で、罰金の対象になるか</span>を判定します。</p>
+    <p class="caution" role="note"><b>注意</b><span>条文をルールにして、論理的にそのまま演算した結果です。役所や裁判所の判断とは異なる場合があります。<a class="aboutlink" href="about.html">収録範囲・仕組み →</a></span></p>
+  </header>
+
+  <section class="ask">
+    <!-- 欄は、このページの全部の問いの答えに効くものだけ（REVIEW_RULES A8。2026-12-10 問いごとのページに分けた）。いつも全部を出し、出し消ししない（C5）。
+         欄と選択肢は build.py が schema.pl の ページの欄/2・欄の名前/2・欄の説明/2・欄の値/2・葉の語/3・数の欄/2・空か数の欄/2 から作る。並びは ページの欄/2 の並び。
+         前の版（11/26 案A）の19欄・小見出し6つ・例37個は、ページを分けて欄が1〜3個になったのでやめた -->
+    <div class="slots" id="slots">
+      <div class="slot full-slot" id="s-ojikata"><label for="ojikata">求められた報告か立入検査に</label><span class="field"><select id="ojikata">
+        <option value="応じた">応じた</option>
+        <option value="報告しない">報告をしなかった</option>
+        <option value="うその報告">うその報告をした</option>
+        <option value="拒んだ">立入検査を拒んだ・妨げた・避けた</option>
+        <option value="答えない">質問に答えなかった</option>
+        <option value="うその答弁">質問にうその答えをした</option>
+      </select></span></div>
+    </div>
+    <div class="qline" id="qline"></div>
+  </section>
+
+  <section id="answer" aria-live="polite"><p class="loading">でんすけが条文のルール（Prolog）を読み込んでいます…</p></section>
+
+  <p class="foot techline"><span>民泊新法／ Prolog</span><span class="status" id="status"><i></i><span>Prologを読み込み中…</span></span></p>
+  <p class="foot" id="foot">e-Gov法令検索の住宅宿泊事業法（平成二十九年法律第六十五号）の本則の原文から、第2条・第3条・第5条〜第17条・第73条・第75条〜第79条をルールにしたものです。設備・家・日数の数え方・居室の数・不在の値は、住宅宿泊事業法施行規則の条文から取りました。条文は2026年11月9日に取得した版で、それ以後の改正と、公布済みで施行前の改正は読んでいません。</p>
+</div>
+
+<script type="text/prolog" data-name="schema.pl">% schema.pl — 住宅宿泊事業法（民泊新法）のProlog 共通の型・ページ・欄・問い・木の部品
+%
+% 2026-12-10 問いごとのページに分けた（REVIEW_RULES A8。依頼書 ../task_beaver_a8_split_1209.md。見本は chintai-prolog、
+%   形は mimoto-prolog・kumiai-prolog の 12/10 版と同じ）。
+%   1ページの欄は、そのページの問いの答えに効くものだけにする。ある問いにしか効かない欄があれば、その問いは別のページにする。
+%   どのページも、上部の説明に挙げた問いの答えが、どの入力でも1行ずつ必ず出る（答えの無い問いを説明に書かない）。
+%   前の版（19欄の ctx/19 を1ページに並べ、2条〜17条・73条〜79条を同じ入力で全部当てた版。2026-11-26 案A）は
+%   agents/beaver/workspace/minpaku_split_1210_bak/ に控えた。
+%   前の欄から変えたもの（問い×欄の表は NOTES.md の「問い×欄の表」）：
+%     5 届出 → todoke の「届出」（まだ・した・しない）と kyogi の「中身」（本当・うそ）に分けた（うそは73条1号にだけ効く）。
+%     8 管理 → kanri の「管理」（前の3値のまま）と gimu の「委託」（している・していない）に分けた（11条2項は委託しているかだけを見る）。
+%     9 予約 → yoyaku の「相手」（頼まない をやめた。12条は他人に頼むときの条で、頼まなければどの問いにも答えが無い）。
+%     10 未実施・13 変化 の「ない」はやめた（していないこと・変わったことが無ければ、ページの問いに答えが無い）。
+%     15 命令・16 従う → teishi の「違反」（16条1項・2項の「法令…に違反したとき」を欄で聞く。前は ほかの欄の違反から導いていた）と、
+%       meirei の「命令」（改善・停止・廃止）・「従う」に分けた。「ない」はやめた。
+%     17 調べ・18 応じ方 → chosa の「応じ方」1つにまとめた（76条5号の6つの行い）。19 証明書 はやめた（17条2項はどの入力でも
+%       「見せなければならない」で同じため、about の「載せたが判定に使わない条」へ）。
+%     11 行為者 → ryobatsu の「行為者」（罰金の対象になる違反をしたことを前提にした）。
+%   前の組み合わせなし イ（亡くなった×法人）は、変化と行為者が別のページになったので無くなった。
+%
+% 入力：in(ページ, 値のリスト)。値の並びは ページの欄/2 の欄の並び（画面の欄の番号）と同じ。
+%   例：in(jutaku, [ある, 本拠])　in(kanri, [以下, 離れる, 自分])
+%
+% 書き方のきまり：
+%   ・条番号は '11条1項' '11条1項2号' '76条2号' '13条' のような原子。号まで書くときは項も書く（項が1つの条は項を書かない）。
+%   ・施行規則の条は '施行規則9条2項' のように「施行規則」を頭に付ける。build.py はこの形を使う条に数えない（'(\d+)条 で始まらない）。
+%   ・ルールの中で範囲の外の条を、原子の先頭に条番号を置く形で書かない。書くと build.py が使う条に数え、画面に中身が埋まる。
+%   ・答えは 段(状態, 答えの文, 箱の条, 葉のリスト)。問いごとの段は s(問いのid, 問いの文, 段)。どの入力でも1つだけ立つ（rules の各ファイルで ! を置く）。
+%     答えの文は本題だけを書き、入力の言い直しは葉に置く（REVIEW_RULES A2。葉は論理の木にだけ出る）。
+%     葉は文（原子）か、木の行 t(...) そのもの（規定・約束の行）。
+%   ・木は t(種類, 文, 条, 子のリスト)。種類 = ok | and | or | info
+%   ・アプリの約束事の行は 条 を '@約束事' にする。
+
+:- use_module(library(lists)).
+:- use_module(library(apply)).
+
+%% ---- ページ（並びは index.html の並び。時間の順＝家と泊め方 → 届出 → 管理と予約 → 毎日の義務 → 変化 → 命令・調べ → 78条）----
+% ページ(id, 名前)。id を minpaku にすると前の1ページ版（web の minpaku）を上書きするので使わない（build.py で止める）
+ページ(jutaku, '人を泊めるのに使う家は、民泊の法律の「住宅」に当たる？').
+ページ(jigyo, '家に人を泊める事業は、法律上の民泊（住宅宿泊事業）に当たる？').
+ページ(todoke, '旅館業の許可がなくても民泊を営める？ 法律上の民泊の事業者に当たる？').
+ページ(kyogi, '民泊の届出をした人は、うその届出で罰の対象になる？').
+ページ(kanri, '民泊の管理を管理業者に任せる義務がある？ 管理のしかたで罰金の対象になる？').
+ページ(yoyaku, '民泊の予約の代理や仲介を、選んだ相手に頼める？ 頼む相手で罰金の対象になる？').
+ページ(gimu, '民泊の事業者がまだしていないことは、する義務がある？ 罰金の対象になる？').
+ページ(shukuhaku, '名簿に書く事項を聞かれた民泊の宿泊者は、答え方で罰の対象になる？').
+ページ(henka, '民泊の届出の内容が変わったら、いつまでに誰が届け出る義務がある？').
+ページ(henkabatsu, '民泊の届出の内容が変わったのに届け出ないなどすると、罰の対象になる？').
+ページ(teishi, '都道府県知事などは、民泊の事業者に業務の停止や事業の廃止を命令できる？').
+ページ(meirei, '命令を受けた民泊の事業者は、従わないと罰の対象になる？').
+ページ(chosa, '民泊の事業者は、報告や立入検査に応じないと罰金の対象になる？').
+ページ(ryobatsu, '民泊の違反で、違反した人のほかに事業者も罰金刑の対象になる？').
+
+% ページの欄(ページ, 欄のリスト)。どの欄も、そのページの全部の問いの答えに効く（NOTES.md の問い×欄の表）
+ページの欄(jutaku, [設備, 使われ方]).
+ページの欄(jigyo, [料金, 日数]).
+ページの欄(todoke, [日数, 届出]).
+ページの欄(kyogi, [中身]).
+ページの欄(kanri, [居室, 居場所, 管理]).
+ページの欄(yoyaku, [相手]).
+ページの欄(gimu, [未実施, 委託]).
+ページの欄(shukuhaku, [宿泊者]).
+ページの欄(henka, [変化]).
+ページの欄(henkabatsu, [変化, 変化届]).
+ページの欄(teishi, [違反]).
+ページの欄(meirei, [命令, 従う]).
+ページの欄(chosa, [応じ方]).
+ページの欄(ryobatsu, [行為者]).
+
+% 問い(ページ, 問いのid, 問いの文)。ページの上部の説明に、この文をそのまま並べる（build.py が読む）
+問い(jutaku, jutaku, '家が、住宅宿泊事業法の「住宅」に当たるか').
+問い(jigyo, jigyo, '人を泊める事業が、住宅宿泊事業に当たるか').
+問い(todoke, todoke, '旅館業法第3条第1項の規定にかかわらず、住宅宿泊事業を営めるか').
+問い(todoke, jigyosha, '住宅宿泊事業者に当たるか').
+問い(kyogi, kyogi, '届出をした人が、罰の対象になるか').
+問い(kanri, itaku, '管理業務を、住宅宿泊管理業者に委託しなければならないか').
+問い(kanri, bassoku_itaku, '管理業務のしかたで、罰金の対象になるか').
+問い(yoyaku, chukai, '予約の代理か媒介を、選んだ相手に委託できるか').
+問い(yoyaku, bassoku_chukai, '予約の代理か媒介の委託先で、罰金の対象になるか').
+問い(gimu, gimu, 'まだしていないことを、事業者がしなければならないか').
+問い(gimu, bassoku_gimu, 'まだしていないことで、罰金の対象になるか').
+問い(shukuhaku, shukuhakusha, '宿泊者が、罰の対象になるか').
+問い(henka, henka, 'いつまでに、だれが届け出なければならないか').
+問い(henkabatsu, henkabatsu, '変わったことの届出のしかたで、罰の対象になるか').
+問い(teishi, teishi, '都道府県知事が、業務停止命令をすることができるか').
+問い(teishi, haishi, '都道府県知事が、廃止命令をすることができるか').
+問い(meirei, meireiihan, '命令を受けた事業者が、罰の対象になるか').
+問い(chosa, bassoku_chosa, '報告か立入検査への応じ方で、罰金の対象になるか').
+問い(ryobatsu, ryobatsu, '違反した人のほかに、事業者も罰金刑の対象になるか').
+
+%% ---- 欄の名前（画面の欄の見出し）----
+欄の名前(設備,     '家の設備（台所・浴室・便所・洗面設備）').
+欄の名前(使われ方, '家の使われ方').
+欄の名前(料金,     '宿泊料を').
+欄の名前(日数,     '1年に泊める日数').
+欄の名前(届出,     '区や市（都道府県知事）への届出').
+欄の名前(中身,     '届出書に').
+欄の名前(居室,     '宿泊者が使う部屋（居室）の数').
+欄の名前(居場所,   '泊めている間、事業者（届出をした人）は').
+欄の名前(管理,     '管理業務をするのは').
+欄の名前(相手,     '予約の代理か媒介を頼む相手').
+欄の名前(未実施,   'まだしていないこと').
+欄の名前(委託,     '管理業務を、住宅宿泊管理業者に').
+欄の名前(宿泊者,   '宿泊者は、名簿に書く事項を').
+欄の名前(変化,     '届け出たことの変化').
+欄の名前(変化届,   '変わったことの届出を').
+欄の名前(違反,     '事業者は').
+欄の名前(命令,     '区や知事から受けた命令').
+欄の名前(従う,     '命令に').
+欄の名前(応じ方,   '求められた報告か立入検査に').
+欄の名前(行為者,   '違反をしたのは').
+
+% 欄の説明(欄, 欄の下の小さい字)。build.py が読む。無い欄は出さない。条番号は書かない（C2）
+欄の説明(日数, '4月1日の正午から1年。正午から翌日の正午までを1日と数える').
+欄の説明(届出, '区や市＝住宅宿泊事業法の「都道府県知事」には、保健所を設置する市や特別区（東京23区）の長が入る場合がある').
+欄の説明(居室, '自分で管理しているほかの届出住宅の居室も足した数').
+欄の説明(管理, '住宅宿泊管理業者＝登録を受けて、事業者から委託された管理業務を行う業者').
+欄の説明(相手, '住宅宿泊仲介業者＝登録を受けて、宿泊の予約の代理や仲介をする業者').
+欄の説明(委託, '住宅宿泊管理業者＝登録を受けて、事業者から委託された管理業務を行う業者').
+
+%% ---- 欄の値（並びは画面の option の並び。先頭が初期表示）----
+欄の値(設備, [ある, ない]).
+欄の値(使われ方, [本拠, 募集, 随時, 空き]).
+欄の値(料金, [受ける, 受けない]).
+欄の値(日数, [以下, 超える]).
+欄の値(届出, [まだ, した, しない]).
+欄の値(中身, [本当, うそ]).
+欄の値(居室, [以下, 超える]).
+欄の値(居場所, [いる, 短く, 隣, 離れる]).
+欄の値(管理, [自分, 自分登録, 委託]).
+欄の値(相手, [登録業者, それ以外]).
+欄の値(未実施, [衛生, 安全, 外国人, 名簿, 説明, 苦情, 標識, 定期報告]).
+欄の値(委託, [していない, している]).
+欄の値(宿泊者, [告げた, 告げなかった, 偽った]).
+欄の値(変化, [住所, 管理業者, やめた, 亡くなった]).
+欄の値(変化届, [した, していない, うそ]).
+欄の値(違反, [した, していない]).
+欄の値(命令, [改善, 停止, 廃止]).
+欄の値(従う, [従った, 従わなかった]).
+欄の値(応じ方, [応じた, 報告しない, うその報告, 拒んだ, 答えない, うその答弁]).
+欄の値(行為者, [自分, 個人従業者, 法人]).
+
+%% ---- 選択肢の語（画面の option の文字。木の葉にも同じ語を出す。前の版の template.html の選択肢の文）----
+葉の語(設備, ある, '全部ある').
+葉の語(設備, ない, 'どれかが無い').
+葉の語(使われ方, 本拠, '人が生活の本拠として住んでいる').
+葉の語(使われ方, 募集, '前の入居者が出て、新しい入居者を募集している').
+葉の語(使われ方, 随時, '別荘などとして、持ち主か借りている人がときどき住んでいる').
+葉の語(使われ方, 空き, '人が住まず、入居者の募集もしていない').
+葉の語(料金, 受ける, '受ける').
+葉の語(料金, 受けない, '受けない').
+葉の語(日数, 以下, '180日以下').
+葉の語(日数, 超える, '181日以上').
+葉の語(届出, まだ, 'まだ出していない').
+葉の語(届出, した, '出した').
+葉の語(届出, しない, '出さずに泊めている').
+葉の語(中身, 本当, '本当のことを書いた').
+葉の語(中身, うそ, 'うそを書いた').
+葉の語(居室, 以下, '5以下').
+葉の語(居室, 超える, '6以上').
+葉の語(居場所, いる, '届出住宅にいる').
+葉の語(居場所, 短く, '買い物など、普段の暮らしの用事で短くあけるだけ').
+葉の語(居場所, 隣, '届出住宅をあけるが、自分の住まいが同じ建物・同じ敷地か隣にある').
+葉の語(居場所, 離れる, '届出住宅をあけ、自分の住まいも離れた所にある').
+葉の語(管理, 自分, '事業者が自分で（住宅宿泊管理業者の登録なし）').
+葉の語(管理, 自分登録, '事業者が自分で（事業者が住宅宿泊管理業者）').
+葉の語(管理, 委託, '住宅宿泊管理業者に委託している').
+葉の語(相手, 登録業者, '住宅宿泊仲介業者か旅行業者').
+葉の語(相手, それ以外, 'それ以外の人や会社').
+葉の語(未実施, 衛生, '衛生の措置（人数の制限・清掃など）').
+葉の語(未実施, 安全, '安全の措置（非常用の照明・避難経路の表示など）').
+葉の語(未実施, 外国人, '外国人の宿泊者への外国語の案内').
+葉の語(未実施, 名簿, '宿泊者名簿').
+葉の語(未実施, 説明, '宿泊者への説明（騒音を出さないことなど）').
+葉の語(未実施, 苦情, '近所からの苦情への対応').
+葉の語(未実施, 標識, '標識').
+葉の語(未実施, 定期報告, '定期報告').
+葉の語(委託, していない, '委託していない').
+葉の語(委託, している, '委託している').
+葉の語(宿泊者, 告げた, '告げた').
+葉の語(宿泊者, 告げなかった, '告げなかった').
+葉の語(宿泊者, 偽った, '偽って告げた').
+葉の語(変化, 住所, '住所・氏名などが変わった').
+葉の語(変化, 管理業者, '委託する管理業者を決める・変える').
+葉の語(変化, やめた, '事業をやめた').
+葉の語(変化, 亡くなった, '事業者（個人）が亡くなった').
+葉の語(変化届, した, '期限までにした').
+葉の語(変化届, していない, '期限を過ぎてもしていない').
+葉の語(変化届, うそ, 'うその届出をした').
+葉の語(違反, した, '住宅宿泊事業法などの法令か、業務改善命令に違反した').
+葉の語(違反, していない, 'どれにも違反していない').
+葉の語(命令, 改善, '業務改善命令').
+葉の語(命令, 停止, '業務停止命令').
+葉の語(命令, 廃止, '廃止命令').
+葉の語(従う, 従った, '従った').
+葉の語(従う, 従わなかった, '従わなかった').
+葉の語(応じ方, 応じた, '応じた').
+葉の語(応じ方, 報告しない, '報告をしなかった').
+葉の語(応じ方, うその報告, 'うその報告をした').
+葉の語(応じ方, 拒んだ, '立入検査を拒んだ・妨げた・避けた').
+葉の語(応じ方, 答えない, '質問に答えなかった').
+葉の語(応じ方, うその答弁, '質問にうその答えをした').
+葉の語(行為者, 自分, '個人の事業者が自分で').
+葉の語(行為者, 個人従業者, '個人の事業者の従業者・代理人').
+葉の語(行為者, 法人, '法人（会社など）の代表者・従業者').
+
+%% ---- 入力の妥当性と欄の読み出し ----
+ctx_valid(in(P, Vs)) :-
+    atom(P), ページの欄(P, Ns), is_list(Vs),
+    length(Ns, N), length(Vs, N),
+    forall(nth1(I, Ns, K), ( nth1(I, Vs, V), 欄の値(K, Ws), memberchk(V, Ws) )).
+
+欄(Name, in(P, Vs), V) :- ページの欄(P, Ns), nth1(I, Ns, Name), !, nth1(I, Vs, V).
+
+%% ---- 木の葉 ----
+% 入力の葉：「「欄の名前」で、◯◯を選んだ」
+選んだ(Name, C, W) :-
+    欄の名前(Name, L), 欄(Name, C, V), 葉の語(Name, V, VW),
+    format(atom(W), '「~w」で、~wを選んだ', [L, VW]).
+
+%% ---- 理由の語をつなぐ ----
+条の表記(As, S) :- list_to_set(As, As1), atomic_list_concat(As1, '・', S).
+
+%% ---- 木の部品 ----
+規定(Art, W, t(ok, T, Art, [])) :- format(atom(T), '規定：~w', [W]).
+原文規定(Art, X) :- 原文(Art, W), 規定(Art, W, X).
+% 施行規則の行（ボタンを付けない。条文の原文の表 原文/2 には入れない。rules/a_kisoku.pl）
+規則規定(Art, t(ok, T, '', [])) :- 規則の原文(Art, W), format(atom(T), '規定（住宅宿泊事業法~w）：~w', [Art, W]).
+% 成り立つ文（起きた事実・条文の読み）
+文(X, t(ok, X, '', [])).
+約束(X, t(ok, X, '@約束事', [])).
+% 葉の行：木の行 t(...) はそのまま、文はそのまま1行（「書き方のきまり」）
+葉の行(t(K, X, A, Cs), t(K, X, A, Cs)) :- !.
+葉の行(W, X) :- 文(W, X).
+% 子が無ければ文だけの行、子が1つなら「かつ」の節を置かず、その子を直に下げる（「下の1つがすべて成り立つ必要がある」を出さない。REVIEW_RULES B6）
+すべて(Title, Art, [], t(ok, Title, Art, [])) :- !.
+すべて(Title, Art, [X], t(ok, Title, Art, [X])) :- !.
+すべて(Title, Art, Kids, t(ok, Title, Art, [t(and, '次のすべてが成り立つ', '', Kids)])).
+
+%% ---- 木を平らにする ----
+ex_flat(t(K, X, Ar, Cs), D, [n(D, K, X, Ar) | Ls]) :-
+    D1 is D + 1, ex_flat_list(Cs, D1, Ls).
+ex_flat_list([], _, []).
+ex_flat_list([C|Cs], D, Ls) :-
+    ex_flat(C, D, L1), ex_flat_list(Cs, D, L2), append(L1, L2, Ls).
+</script>
+<script type="text/prolog" data-name="yakusoku_kihon.pl">% yakusoku/kihon.pl — アプリの約束事（住宅宿泊事業法の条文にないもの）
+%
+%   ① 次のものは条文に中身が書いていないか、知事の判断なので、欄では事実として聞くか、答えの文に条件として書く。当てはめはしない。
+%      ・2条1項・2条3項・11条1項の「国土交通省令・厚生労働省令で定める」設備・家・日数の数え方・居室の数・一時的な不在・
+%        住まいが近い場合は、施行規則（1条・2条・3条・9条2項〜4項）の値で聞く（決め2）。答えの根拠に規則の条も並べる。
+%      ・施行規則9条4項1号のかっこ書き（騒音などによる悪化を認識できないことが明らかなとき）は欄にせず、答えの文に条件として書く（決め6）。
+%        9条4項2号の「自ら行うものの数の合計」は、事業者が自ら管理する全部の届出住宅の居室の合計で、kanri の居室の欄の数で受ける。
+%      ・16条2項「他の方法により監督の目的を達成することができないとき」は、命令をするかを決める知事の判断で、欄にせず、
+%        答えの文に「…できないときは」と条件で書く（案A）。
+%      ・10条「適切かつ迅速」は、gimu の欄で苦情への対応をしているか・していないかの事実として聞く。
+%      ・16条1項・2項の「法令…に違反したとき」は、teishi の欄で違反したか・していないかの事実として聞く。
+%        2026-12-10 ページを分けたとき、前の版の「ほかの欄で選んだ違反から導く」をやめた（ページが分かれ、ほかの欄が同じページに無いため）。
+%      ①は about の約束事①にだけ置き、木には出さない（2026-11-26 案A と同じ扱い）。
+%   ② 条の要件に当たらないときは、条の結論が成り立たないと読み、否定の形で答える。
+%      2026-12-10 ページを問いごとに分けたとき、前の ②（「当たりません」は、その条に当たらないと言うだけで、反対の結論を言うものではない）と
+%      入れ替えた（説明に挙げた問いの答えが、どの入力でも1行ずつ出るようにするため。REVIEW_RULES A8。見本の chintai-prolog・mimoto-prolog と同じ読み）。
+%      否定の答え（当たりません・できません・要りません・対象になりません）の木にだけ出す。
+%      旅館業法・刑法などこの法律の外で決まるかは書かない。その断りは about の「載せなかったもの」に置いた（A5）。
+%   前の版の ①② の文は agents/beaver/workspace/minpaku_split_1210_bak/yakusoku/kihon.pl。
+
+否定の約束(X) :-
+    約束('規則：条の要件に当たらないときは、条の結論が成り立たないと読む', X).
+</script>
+<script type="text/prolog" data-name="rules_a_genbun.pl">% rules/a_genbun.pl — 判定に使う条文の原文（law/minpaku.xml の本則のまま）
+%
+%   原文(条, 文)。test/page_test.mjs が XML を別に読み、全行が一字一句一致するかを確かめる。
+%   号の行（'2条1項1号' '11条1項2号' '73条1号' '76条2号'）は、項の柱書き（号の前の文）に号の文を続けて書いた。
+%   第11条第1項は Sentence が2つ（本文とただし書き）で、続けて書いた（XML を読んで確かめた）。
+%   第3条第6項は柱書きだけを置く。号は表の形（Column）で、原文の表には入れていない（ボタンを押すと build.py が号ごと出す）。
+%   第2条は第1項・第3項・第4項だけを置く。第5項〜第10項の語は、答えの文の中で平易に開いた（原文の表には入れていない）。
+%   第4条（欠格事由）・第19条以降（第73条・第75条〜第79条を除く）は入れていない。
+
+原文('2条1項', 'この法律において「住宅」とは、次の各号に掲げる要件のいずれにも該当する家屋をいう。').
+原文('2条1項1号', 'この法律において「住宅」とは、次の各号に掲げる要件のいずれにも該当する家屋をいう。当該家屋内に台所、浴室、便所、洗面設備その他の当該家屋を生活の本拠として使用するために必要なものとして国土交通省令・厚生労働省令で定める設備が設けられていること。').
+原文('2条1項2号', 'この法律において「住宅」とは、次の各号に掲げる要件のいずれにも該当する家屋をいう。現に人の生活の本拠として使用されている家屋、従前の入居者の賃貸借の期間の満了後新たな入居者の募集が行われている家屋その他の家屋であって、人の居住の用に供されていると認められるものとして国土交通省令・厚生労働省令で定めるものに該当すること。').
+原文('2条3項', 'この法律において「住宅宿泊事業」とは、旅館業法（昭和二十三年法律第百三十八号）第三条の二第一項に規定する営業者以外の者が宿泊料を受けて住宅に人を宿泊させる事業であって、人を宿泊させる日数として国土交通省令・厚生労働省令で定めるところにより算定した日数が一年間で百八十日を超えないものをいう。').
+原文('2条4項', 'この法律において「住宅宿泊事業者」とは、次条第一項の届出をして住宅宿泊事業を営む者をいう。').
+原文('3条1項', '都道府県知事（保健所を設置する市又は特別区（以下「保健所設置市等」という。）であって、その長が第六十八条第一項の規定により同項に規定する住宅宿泊事業等関係行政事務を処理するものの区域にあっては、当該保健所設置市等の長。第七項並びに同条第一項及び第二項を除き、以下同じ。）に住宅宿泊事業を営む旨の届出をした者は、旅館業法第三条第一項の規定にかかわらず、住宅宿泊事業を営むことができる。').
+原文('3条2項', '前項の届出をしようとする者は、国土交通省令・厚生労働省令で定めるところにより、住宅宿泊事業を営もうとする住宅ごとに、次に掲げる事項を記載した届出書を都道府県知事に提出しなければならない。').
+原文('3条4項', '住宅宿泊事業者は、第二項第一号から第三号まで、第五号又は第七号に掲げる事項に変更があったときはその日から三十日以内に、同項第六号に掲げる事項を変更しようとするときはあらかじめ、その旨を都道府県知事に届け出なければならない。').
+原文('3条6項', '住宅宿泊事業者が次の各号のいずれかに該当することとなったときは、当該各号に定める者は、国土交通省令・厚生労働省令で定めるところにより、その日（第一号の場合にあっては、その事実を知った日）から三十日以内に、その旨を都道府県知事に届け出なければならない。').
+原文('5条', '住宅宿泊事業者は、届出住宅について、各居室（住宅宿泊事業の用に供するものに限る。第十一条第一項第一号において同じ。）の床面積に応じた宿泊者数の制限、定期的な清掃その他の宿泊者の衛生の確保を図るために必要な措置であって厚生労働省令で定めるものを講じなければならない。').
+原文('6条', '住宅宿泊事業者は、届出住宅について、非常用照明器具の設置、避難経路の表示その他の火災その他の災害が発生した場合における宿泊者の安全の確保を図るために必要な措置であって国土交通省令で定めるものを講じなければならない。').
+原文('7条', '住宅宿泊事業者は、外国人観光旅客である宿泊者に対し、届出住宅の設備の使用方法に関する外国語を用いた案内、移動のための交通手段に関する外国語を用いた情報提供その他の外国人観光旅客である宿泊者の快適性及び利便性の確保を図るために必要な措置であって国土交通省令で定めるものを講じなければならない。').
+原文('8条1項', '住宅宿泊事業者は、国土交通省令・厚生労働省令で定めるところにより届出住宅その他の国土交通省令・厚生労働省令で定める場所に宿泊者名簿を備え、これに宿泊者の氏名、住所、職業その他の国土交通省令・厚生労働省令で定める事項を記載し、都道府県知事の要求があったときは、これを提出しなければならない。').
+原文('8条2項', '宿泊者は、住宅宿泊事業者から請求があったときは、前項の国土交通省令・厚生労働省令で定める事項を告げなければならない。').
+原文('9条1項', '住宅宿泊事業者は、国土交通省令・厚生労働省令で定めるところにより、宿泊者に対し、騒音の防止のために配慮すべき事項その他の届出住宅の周辺地域の生活環境への悪影響の防止に関し必要な事項であって国土交通省令・厚生労働省令で定めるものについて説明しなければならない。').
+原文('9条2項', '住宅宿泊事業者は、外国人観光旅客である宿泊者に対しては、外国語を用いて前項の規定による説明をしなければならない。').
+原文('10条', '住宅宿泊事業者は、届出住宅の周辺地域の住民からの苦情及び問合せについては、適切かつ迅速にこれに対応しなければならない。').
+原文('11条1項', '住宅宿泊事業者は、次の各号のいずれかに該当するときは、国土交通省令・厚生労働省令で定めるところにより、当該届出住宅に係る住宅宿泊管理業務を一の住宅宿泊管理業者に委託しなければならない。ただし、住宅宿泊事業者が住宅宿泊管理業者である場合において、当該住宅宿泊事業者が自ら当該届出住宅に係る住宅宿泊管理業務を行うときは、この限りでない。').
+原文('11条1項1号', '住宅宿泊事業者は、次の各号のいずれかに該当するときは、国土交通省令・厚生労働省令で定めるところにより、当該届出住宅に係る住宅宿泊管理業務を一の住宅宿泊管理業者に委託しなければならない。ただし、住宅宿泊事業者が住宅宿泊管理業者である場合において、当該住宅宿泊事業者が自ら当該届出住宅に係る住宅宿泊管理業務を行うときは、この限りでない。届出住宅の居室の数が、一の住宅宿泊事業者が各居室に係る住宅宿泊管理業務の全部を行ったとしてもその適切な実施に支障を生ずるおそれがないものとして国土交通省令・厚生労働省令で定める居室の数を超えるとき。').
+原文('11条1項2号', '住宅宿泊事業者は、次の各号のいずれかに該当するときは、国土交通省令・厚生労働省令で定めるところにより、当該届出住宅に係る住宅宿泊管理業務を一の住宅宿泊管理業者に委託しなければならない。ただし、住宅宿泊事業者が住宅宿泊管理業者である場合において、当該住宅宿泊事業者が自ら当該届出住宅に係る住宅宿泊管理業務を行うときは、この限りでない。届出住宅に人を宿泊させる間、不在（一時的なものとして国土交通省令・厚生労働省令で定めるものを除く。）となるとき（住宅宿泊事業者が自己の生活の本拠として使用する住宅と届出住宅との距離その他の事情を勘案し、住宅宿泊管理業務を住宅宿泊管理業者に委託しなくてもその適切な実施に支障を生ずるおそれがないと認められる場合として国土交通省令・厚生労働省令で定めるときを除く。）。').
+原文('11条2項', '第五条から前条までの規定は、住宅宿泊管理業務の委託がされた届出住宅において住宅宿泊事業を営む住宅宿泊事業者については、適用しない。').
+原文('12条', '住宅宿泊事業者は、宿泊サービス提供契約（宿泊者に対する届出住宅における宿泊のサービスの提供に係る契約をいう。）の締結の代理又は媒介を他人に委託するときは、住宅宿泊仲介業者又は旅行業者に委託しなければならない。').
+原文('13条', '住宅宿泊事業者は、届出住宅ごとに、公衆の見やすい場所に、国土交通省令・厚生労働省令で定める様式の標識を掲げなければならない。').
+原文('14条', '住宅宿泊事業者は、届出住宅に人を宿泊させた日数その他の国土交通省令・厚生労働省令で定める事項について、国土交通省令・厚生労働省令で定めるところにより、定期的に、都道府県知事に報告しなければならない。').
+原文('15条', '都道府県知事は、住宅宿泊事業の適正な運営を確保するため必要があると認めるときは、その必要の限度において、住宅宿泊事業者に対し、業務の方法の変更その他業務の運営の改善に必要な措置をとるべきことを命ずることができる。').
+原文('16条1項', '都道府県知事は、住宅宿泊事業者がその営む住宅宿泊事業に関し法令又は前条の規定による命令に違反したときは、一年以内の期間を定めて、その業務の全部又は一部の停止を命ずることができる。').
+原文('16条2項', '都道府県知事は、住宅宿泊事業者がその営む住宅宿泊事業に関し法令又は前条若しくは前項の規定による命令に違反した場合であって、他の方法により監督の目的を達成することができないときは、住宅宿泊事業の廃止を命ずることができる。').
+原文('16条3項', '都道府県知事は、前二項の規定による命令をしたときは、遅滞なく、その理由を示して、その旨を住宅宿泊事業者に通知しなければならない。').
+原文('17条1項', '都道府県知事は、住宅宿泊事業の適正な運営を確保するため必要があると認めるときは、住宅宿泊事業者に対し、その業務に関し報告を求め、又はその職員に、届出住宅その他の施設に立ち入り、その業務の状況若しくは設備、帳簿書類その他の物件を検査させ、若しくは関係者に質問させることができる。').
+原文('17条2項', '前項の規定により立入検査をする職員は、その身分を示す証明書を携帯し、関係者に提示しなければならない。').
+原文('17条3項', '第一項の規定による立入検査の権限は、犯罪捜査のために認められたものと解してはならない。').
+原文('18条', '都道府県（第六十八条第一項の規定により同項に規定する住宅宿泊事業等関係行政事務を処理する保健所設置市等の区域にあっては、当該保健所設置市等）は、住宅宿泊事業に起因する騒音の発生その他の事象による生活環境の悪化を防止するため必要があるときは、合理的に必要と認められる限度において、政令で定める基準に従い条例で定めるところにより、区域を定めて、住宅宿泊事業を実施する期間を制限することができる。').
+原文('73条1号', '次の各号のいずれかに該当する者は、六月以下の拘禁刑若しくは百万円以下の罰金に処し、又はこれを併科する。第三条第一項の届出をする場合において虚偽の届出をした者').
+原文('73条2号', '次の各号のいずれかに該当する者は、六月以下の拘禁刑若しくは百万円以下の罰金に処し、又はこれを併科する。第十六条第一項又は第二項の規定による命令に違反した者').
+原文('75条', '第十一条第一項又は第十二条の規定に違反した者は、五十万円以下の罰金に処する。').
+原文('76条1号', '次の各号のいずれかに該当する者は、三十万円以下の罰金に処する。第三条第四項、第二十六条第一項、第五十条第一項又は第五十五条第一項の規定による届出をせず、又は虚偽の届出をした者').
+原文('76条2号', '次の各号のいずれかに該当する者は、三十万円以下の罰金に処する。第八条第一項（第三十六条において準用する場合を含む。）、第十三条、第三十七条第一項若しくは第二項、第三十九条又は第六十条第一項の規定に違反した者').
+原文('76条3号', '次の各号のいずれかに該当する者は、三十万円以下の罰金に処する。第十四条の規定による報告をせず、又は虚偽の報告をした者').
+原文('76条4号', '次の各号のいずれかに該当する者は、三十万円以下の罰金に処する。第十五条、第四十一条第一項若しくは第二項、第五十五条第二項又は第六十一条第一項の規定による命令に違反した者').
+原文('76条5号', '次の各号のいずれかに該当する者は、三十万円以下の罰金に処する。第十七条第一項、第四十五条第一項若しくは第二項若しくは第六十六条第一項の規定による報告をせず、若しくは虚偽の報告をし、又はこれらの規定による検査を拒み、妨げ、若しくは忌避し、若しくはこれらの規定による質問に対して答弁せず、若しくは虚偽の答弁をした者').
+原文('77条', '第八条第二項（第三十六条において準用する場合を含む。）の規定に違反して、第八条第一項の国土交通省令・厚生労働省令で定める事項を偽って告げた者は、これを拘留又は科料に処する。').
+原文('78条', '法人の代表者又は法人若しくは人の代理人、使用人その他の従業者が、その法人又は人の業務に関し、第七十二条から第七十六条までの違反行為をしたときは、行為者を罰するほか、その法人又は人に対して各本条の罰金刑を科する。').
+原文('79条', '第三条第六項、第二十八条第一項又は第五十二条第一項の規定による届出をせず、又は虚偽の届出をした者は、二十万円以下の過料に処する。').
+</script>
+<script type="text/prolog" data-name="rules_a_kisoku.pl">% rules/a_kisoku.pl — 答えに使う施行規則の原文（住宅宿泊事業法施行規則。平成29年厚生労働省・国土交通省令第2号）
+%
+%   規則の原文(条, 文)。2026-11-26 案A（決め2）で足した。法律が数を委ねた省令の値（5室・180日の数え方など）を欄・選択肢に使い、
+%   値が規則から来る答えは根拠に規則の条も並べる。条文の原文の表（a_genbun.pl の 原文/2）とは分け、page_test の XML 照合には入れない。
+%   出典は e-Gov 法令API v2 law_data/429M60000900002（施行日 2025-04-01 の版。2026-11-26 取得。
+%   写しは agents/beaver/workspace/giin_fetch_1125/mp_kisoku.txt）。号のある条は、柱書きの後に「一　」のように号の番号を付けて、号の文を全部続けた
+%   （a_genbun.pl は号ごとに1行にしているが、ここはボタンで開かず木の行にだけ出すので、条ごとに1行にした）。
+%   条番号は '施行規則9条2項' の形（build.py が使う条に数えない。schema の「書き方のきまり」）。
+
+規則の原文('施行規則1条', '住宅宿泊事業法（以下「法」という。）第二条第一項第一号の国土交通省令・厚生労働省令で定める設備は、次に掲げるものとする。一　台所　二　浴室　三　便所　四　洗面設備').
+規則の原文('施行規則2条', '法第二条第一項第二号の人の居住の用に供されていると認められる家屋として国土交通省令・厚生労働省令で定めるものは、次の各号のいずれかに該当するものであって、事業（人を宿泊させるもの又は人を入居させるものを除く。）の用に供されていないものとする。一　現に人の生活の本拠として使用されている家屋　二　入居者の募集が行われている家屋　三　随時その所有者、賃借人又は転借人の居住の用に供されている家屋').
+規則の原文('施行規則3条', '法第二条第三項の国土交通省令・厚生労働省令で定めるところにより算定した日数は、毎年四月一日正午から翌年四月一日正午までの期間において人を宿泊させた日数とする。この場合において、正午から翌日の正午までの期間を一日とする。').
+規則の原文('施行規則9条2項', '法第十一条第一項第一号の国土交通省令・厚生労働省令で定める居室の数は、五とする。').
+規則の原文('施行規則9条3項', '法第十一条第一項第二号の国土交通省令・厚生労働省令で定めるものは、日常生活を営む上で通常行われる行為に要する時間の範囲内の不在とする。').
+規則の原文('施行規則9条4項', '法第十一条第一項第二号の国土交通省令・厚生労働省令で定めるときは、次の各号のいずれにも該当するときとする。一　住宅宿泊事業者が自己の生活の本拠として使用する住宅と届出住宅が、同一の建築物内若しくは敷地内にあるとき又は隣接しているとき（住宅宿泊事業者が当該届出住宅から発生する騒音その他の事象による生活環境の悪化を認識することができないことが明らかであるときを除く。）。二　届出住宅の居室であって、それに係る住宅宿泊管理業務を住宅宿泊事業者が自ら行うものの数の合計が五以下であるとき。').
+</script>
+<script type="text/prolog" data-name="rules_b_hajimeru.pl">% rules/b_hajimeru.pl — 住宅か・住宅宿泊事業か・届出・うその届出・管理業務の委託・予約の代理と媒介
+%   （2条1項・3項・4項・3条1項・11条・12条・73条1号・75条）
+%
+%   始めるの答え(問い, in(ページ, 値), 段)。問いは jutaku・jigyo・todoke・jigyosha・kyogi・itaku・bassoku_itaku・chukai・bassoku_chukai。
+%   2026-12-10 問いごとのページに分けた（REVIEW_RULES A8。依頼書 ../task_beaver_a8_split_1209.md）。どの問いも、どの入力でも答えが1つだけ立つ（節ごとに !）。
+%   前の版（11/26 案A）は 1ページ19欄で、住宅 → 事業 → 届出 の順に当て、欠けたら先の段を出さなかった。今はページの前提にした
+%   （jigyo は「住宅」に当たる家、todoke は宿泊料を受けて泊める、kanri・yoyaku は届出をした住宅宿泊事業者。build.py の PREMISE）。
+%   前の 3条2項（届出書を出さなければならない）は、どの入力でも同じ文なので about の「載せたが判定に使わない条」へ移した（A8）。
+%   要件に当たらないときは、入力を言い直さず、結論を否定の形で答え、木に否定の約束を置く（約束事②）。
+%   施行規則の値（1条の設備・2条の家・3条の日数の数え方・9条2項〜4項）で聞き、答えの根拠に規則の条も並べる（決め2）。
+%   届出をしないで泊める・181日以上は「旅館業法第3条第1項の規定にかかわらず営むことは、できません」とだけ答え、罰する文が無いとは書かない（決め3）。
+%   第11条第1項第2号のかっこ書きは施行規則9条4項を字面どおりに当て、1号のかっこ書きを答えの文に条件として書く（決め6）。
+%   答えの文には、画面の上で指す先の無い指示語（その・これを・当該・同項・前項 など）を置かず、指すものを名詞で書く（REVIEW_RULES A6）。
+
+:- discontiguous 始めるの答え/3.
+
+%% ---- 2条1項 「住宅」に当たるか（jutaku）----
+% 欠けた要件(欄, 値, 号の条, 規則の条)：その値なら2条1項の号の要件を欠く
+欠けた要件(設備, ない, '2条1項1号', '施行規則1条').
+欠けた要件(使われ方, 空き, '2条1項2号', '施行規則2条').
+
+住宅が成り立つ(C) :- \+ ( 欠けた要件(K, V, _, _), 欄(K, C, V) ).
+
+始めるの答え(jutaku, C, 段(当たる, '「住宅」に当たります。', ['2条1項', '施行規則1条', '施行規則2条'], [R1, K1, W1, R2, K2, W2])) :-
+    住宅が成り立つ(C), !,
+    原文規定('2条1項1号', R1), 原文規定('2条1項2号', R2), 規則規定('施行規則1条', K1), 規則規定('施行規則2条', K2),
+    選んだ(設備, C, W1), 選んだ(使われ方, C, W2).
+始めるの答え(jutaku, C, 段(当たらない, '「住宅」に当たりません。', As, Ls)) :- !,
+    % 欠けた号が2つなら、号の条を先に、規則の条を後に並べる（箱の条は「2条1項1号・2条1項2号・施行規則1条・施行規則2条」）
+    findall(A, ( 欠けた要件(N, V, A, _), 欄(N, C, V) ), As1),
+    findall(KA, ( 欠けた要件(N, V, _, KA), 欄(N, C, V) ), As2),
+    append(As1, As2, As),
+    findall(L, ( 欠けた要件(N, V, A, KA), 欄(N, C, V), 原文規定(A, R), 規則規定(KA, K), 選んだ(N, C, W), L = [R, K, W] ), Lss),
+    append(Lss, Ls0),
+    否定の約束(Z), append(Ls0, [Z], Ls).
+
+%% ---- 2条3項 住宅宿泊事業に当たるか（jigyo）----
+始めるの答え(jigyo, C, 段(当たる, '住宅宿泊事業に当たります。', ['2条3項', '施行規則3条'], [R, W3, K, W4])) :-
+    欄(料金, C, 受ける), 欄(日数, C, 以下), !,
+    原文規定('2条3項', R), 規則規定('施行規則3条', K), 選んだ(料金, C, W3), 選んだ(日数, C, W4).
+始めるの答え(jigyo, C, 段(当たらない, '住宅宿泊事業に当たりません。', As, Ls)) :- !,
+    原文規定('2条3項', R),
+    findall(W, ( member(K-V, [料金-受けない, 日数-超える]), 欄(K, C, V), 選んだ(K, C, W) ), Ws),
+    ( 欄(日数, C, 超える) -> 規則規定('施行規則3条', KR), As = ['2条3項', '施行規則3条'], Ks = [KR] ; As = ['2条3項'], Ks = [] ),
+    否定の約束(Z), append([[R], Ks, Ws, [Z]], Ls).
+
+%% ---- 3条1項・2条4項 届出（todoke・jigyosha）。前提は「住宅」に当たる家に宿泊料を受けて人を泊める ----
+% 181日以上は2条3項の住宅宿泊事業に当たらないので、届出をしても3条1項の扱いを受けない（決め3。罰の字は出さない）
+始めるの答え(todoke, C, 段(できない, '1年に180日を超えて人を泊める事業を、旅館業法第3条第1項の規定にかかわらず営むことは、できません。', ['3条1項', '2条3項', '施行規則3条'], [R1, R2, K, W4, W5, Z])) :-
+    欄(日数, C, 超える), !,
+    原文規定('3条1項', R1), 原文規定('2条3項', R2), 規則規定('施行規則3条', K), 選んだ(日数, C, W4), 選んだ(届出, C, W5), 否定の約束(Z).
+始めるの答え(todoke, C, 段(できる, '都道府県知事に届出をすれば、旅館業法第3条第1項の規定にかかわらず、住宅宿泊事業を営むことができます。', ['3条1項'], [R, W4, W5])) :-
+    欄(届出, C, まだ), !,
+    原文規定('3条1項', R), 選んだ(日数, C, W4), 選んだ(届出, C, W5).
+始めるの答え(todoke, C, 段(できる, '旅館業法第3条第1項の規定にかかわらず、住宅宿泊事業を営むことができます。', ['3条1項'], [R, W4, W5])) :-
+    欄(届出, C, した), !,
+    原文規定('3条1項', R), 選んだ(日数, C, W4), 選んだ(届出, C, W5).
+始めるの答え(todoke, C, 段(できない, '届出をしないまま、旅館業法第3条第1項の規定にかかわらず住宅宿泊事業を営むことは、できません。', ['3条1項'], [R, W4, W5, Z])) :-
+    欄(届出, C, しない), !,
+    原文規定('3条1項', R), 選んだ(日数, C, W4), 選んだ(届出, C, W5), 否定の約束(Z).
+
+始めるの答え(jigyosha, C, 段(当たる, '住宅宿泊事業者に当たります。', ['2条4項'], [R, W4, W5])) :-
+    欄(日数, C, 以下), 欄(届出, C, した), !,
+    原文規定('2条4項', R), 選んだ(日数, C, W4), 選んだ(届出, C, W5).
+始めるの答え(jigyosha, C, 段(当たらない, '住宅宿泊事業者に当たりません。', As, Ls)) :- !,
+    原文規定('2条4項', R), 選んだ(日数, C, W4), 選んだ(届出, C, W5), 否定の約束(Z),
+    ( 欄(日数, C, 超える) ->
+        原文規定('2条3項', R2), 規則規定('施行規則3条', K), As = ['2条4項', '2条3項', '施行規則3条'], Ls = [R, R2, K, W4, W5, Z]
+    ; As = ['2条4項'], Ls = [R, W4, W5, Z] ).
+
+%% ---- 73条1号 うその届出（kyogi）。前提は3条1項の届出をした ----
+始めるの答え(kyogi, C, 段(罰則, '6月以下の拘禁刑か100万円以下の罰金、または両方の対象です。', ['73条1号'], [R, W])) :-
+    欄(中身, C, うそ), !,
+    原文規定('73条1号', R), 選んだ(中身, C, W).
+始めるの答え(kyogi, C, 段(罰なし, '第73条第1号の罰の対象になりません。', ['73条1号'], [R, W, Z])) :- !,
+    原文規定('73条1号', R), 選んだ(中身, C, W), 否定の約束(Z).
+
+%% ---- 11条1項・75条 管理業務の委託（itaku・bassoku_itaku）。前提は届出をした住宅宿泊事業者 ----
+% 第1号：居室の数が施行規則9条2項の5を超える。第2号：不在（施行規則9条3項の短い不在を除く）で、施行規則9条4項
+% （自分の住まいが同じ建物・敷地か隣（1号）かつ自ら管理する居室が5以下（2号））に当たらないとき。
+% 9条4項1号のかっこ書き（悪化を認識できないことが明らか）は欄にせず、答えの文に条件として書く（決め6）。
+% 9条4項2号の「合計」は事業者が自ら管理する全部の届出住宅の居室の数で、居室の欄の数で受ける（約束事①）
+号1(C) :- 欄(居室, C, 超える).
+号2(C) :- 欄(居場所, C, P), memberchk(P, [隣, 離れる]), \+ ( P == 隣, 欄(居室, C, 以下) ).
+
+委託が要る(C) :- 号1(C), !.
+委託が要る(C) :- 号2(C).
+
+% 号の葉(C, 号の条, 葉のリスト)
+号の葉(C, '11条1項1号', [R, K, W]) :- 号1(C), 原文規定('11条1項1号', R), 規則規定('施行規則9条2項', K), 選んだ(居室, C, W).
+号の葉(C, '11条1項2号', [R, W]) :- 号2(C), 原文規定('11条1項2号', R), 選んだ(居場所, C, W).
+
+% 委託が要るときの箱の条と葉（号の条・施行規則9条2項）
+要る理由(C, As, Ls) :-
+    findall(A-L, 号の葉(C, A, L), Ps),
+    findall(A, member(A-_, Ps), As0),
+    ( 号1(C) -> append(As0, ['施行規則9条2項'], As) ; As = As0 ),
+    findall(L, member(_-L, Ps), Lss), append(Lss, Ls).
+
+% 委託が要らないときの答え(C, 文, 箱の条, 葉)。居場所の値で、どの規定で要らないかを分ける
+要らない答え(C, '管理業務の委託は要りません。ただし、事業者が、届出住宅の騒音などによる生活環境の悪化を認識できないことが明らかなときは、委託しなければなりません。', ['11条1項2号', '施行規則9条4項'], [R, K, W6, W7]) :-
+    欄(居場所, C, 隣), !,
+    原文規定('11条1項2号', R), 規則規定('施行規則9条4項', K), 選んだ(居室, C, W6), 選んだ(居場所, C, W7).
+要らない答え(C, '管理業務の委託は要りません。', ['11条1項2号', '施行規則9条3項'], [R, K, W6, W7]) :-
+    欄(居場所, C, 短く), !,
+    原文規定('11条1項2号', R), 規則規定('施行規則9条3項', K), 選んだ(居室, C, W6), 選んだ(居場所, C, W7).
+要らない答え(C, '管理業務の委託は要りません。', ['11条1項'], [R, W6, W7]) :-
+    原文規定('11条1項', R), 選んだ(居室, C, W6), 選んだ(居場所, C, W7).
+
+始めるの答え(itaku, C, 段(要らない, M, As, Ls)) :-
+    \+ 委託が要る(C), !,
+    要らない答え(C, M, As, Ls0), 否定の約束(Z), append(Ls0, [Z], Ls).
+% 委託が要る号に当たっても、住宅宿泊管理業者である事業者が自ら管理業務を行うときは、11条1項ただし書で要らない
+始めるの答え(itaku, C, 段(要らない, '住宅宿泊管理業者である事業者が自ら管理業務を行うときは、管理業務の委託は要りません。', ['11条1項'], Ls)) :-
+    欄(管理, C, 自分登録), !,
+    要る理由(C, _, Ls0), 原文規定('11条1項', R), 選んだ(管理, C, W8),
+    append([R | Ls0], [W8], Ls).
+始めるの答え(itaku, C, 段(しなければならない, '管理業務を、1つの住宅宿泊管理業者に委託しなければなりません。', As, Ls)) :- !,
+    要る理由(C, As, Ls0), 選んだ(管理, C, W8), append(Ls0, [W8], Ls).
+
+始めるの答え(bassoku_itaku, C, 段(罰則, '50万円以下の罰金の対象です。', ['75条'], [R75, R | Ls])) :-
+    委託が要る(C), 欄(管理, C, 自分), !,
+    原文規定('75条', R75), 原文規定('11条1項', R),
+    要る理由(C, _, Ls0), 選んだ(管理, C, W8), append(Ls0, [W8], Ls).
+始めるの答え(bassoku_itaku, C, 段(罰なし, '第75条の罰金の対象になりません。', ['75条'], [R75 | Ls])) :- !,
+    原文規定('75条', R75), 否定の約束(Z),
+    ( 委託が要る(C) -> 要る理由(C, _, Ls0), 選んだ(管理, C, W8), append(Ls0, [W8, Z], Ls)
+    ; 要らない答え(C, _, _, Ls0), 選んだ(管理, C, W8), append(Ls0, [W8, Z], Ls) ).
+
+%% ---- 12条・75条 予約の代理・媒介（chukai・bassoku_chukai）。前提は事業者が予約の代理か媒介を他人に頼む ----
+始めるの答え(chukai, C, 段(できる, '住宅宿泊仲介業者か旅行業者には、予約の代理か媒介を委託できます。', ['12条'], [R, W])) :-
+    欄(相手, C, 登録業者), !,
+    原文規定('12条', R), 選んだ(相手, C, W).
+始めるの答え(chukai, C, 段(できない, '住宅宿泊仲介業者でも旅行業者でもない相手には、予約の代理か媒介を委託できません。', ['12条'], [R, W, Z])) :- !,
+    原文規定('12条', R), 選んだ(相手, C, W), 否定の約束(Z).
+
+始めるの答え(bassoku_chukai, C, 段(罰則, '50万円以下の罰金の対象です。', ['75条'], [R75, R, W])) :-
+    欄(相手, C, それ以外), !,
+    原文規定('75条', R75), 原文規定('12条', R), 選んだ(相手, C, W).
+始めるの答え(bassoku_chukai, C, 段(罰なし, '第75条の罰金の対象になりません。', ['75条'], [R75, R, W, Z])) :- !,
+    原文規定('75条', R75), 原文規定('12条', R), 選んだ(相手, C, W), 否定の約束(Z).
+</script>
+<script type="text/prolog" data-name="rules_c_gimu.pl">% rules/c_gimu.pl — 毎日の義務・宿泊者・届け出たことの変化
+%   （3条4項・3条6項・5条〜10条・11条2項・13条・14条・76条1号〜3号・77条・79条）
+%
+%   義務の答え(問い, in(ページ, 値), 段)。問いは gimu・bassoku_gimu・shukuhakusha・henka・henkabatsu。
+%   2026-12-10 問いごとのページに分けた（REVIEW_RULES A8。依頼書 ../task_beaver_a8_split_1209.md）。どの問いも、どの入力でも答えが1つだけ立つ。
+%   前の版（11/26 案A）は 8・10〜14 の欄から同じ入力で当て、10の欄が「ない」・13の欄が「ない」なら段を出さなかった。
+%   今は「まだしていないことがある」「届け出たことが変わった」をページの前提にし、「ない」の値をやめた。
+%   前の 8条2項（宿泊者は告げなければならない）は、どの入力でも同じ文なので about の「載せたが判定に使わない条」へ移した（A8）。
+%   gimu のページは「委託」の欄（住宅宿泊管理業者に委託しているか）で11条2項を当てる。前の版の tekiyo の段（b_hajimeru.pl）はここに移した。
+%   第5条〜第7条・第9条・第10条をしていないときの罰金の問いは「第76条の罰金の対象になりません」と否定で答える。
+%   前の決め4（罰する文が無いとは書かない・罰の段を出さない）は、説明に挙げた問いの答えを必ず1行出す A8 と両立しないため変えた。
+%   第15条・第16条の命令が来うることは about の（10）に書く（NOTES.md の「判断した所」）。
+%   前は「届け出ないと30万円」のように、した・しないを聞かずに罰を書いていた（11/9 版）。今は henkabatsu の欄で聞く。
+%   78条（法人か個人の事業者にも罰金）は d_kantoku.pl の ryobatsu のページで答える。
+
+:- discontiguous 義務の答え/3.
+
+%% ---- 5条〜10条・13条・14条・11条2項・76条2号・3号（gimu・bassoku_gimu）。前提は届出をした事業者に、まだしていないことがある ----
+義務の文(衛生, '住宅宿泊事業者は、届出住宅について、居室の床面積に応じた宿泊者数の制限、定期的な清掃など、宿泊者の衛生を確保するための措置を講じなければなりません。', ['5条']).
+義務の文(安全, '住宅宿泊事業者は、届出住宅について、非常用照明器具の設置、避難経路の表示など、火災などの災害が起きたときの宿泊者の安全を確保するための措置を講じなければなりません。', ['6条']).
+義務の文(外国人, '住宅宿泊事業者は、外国人観光旅客である宿泊者に、設備の使い方の外国語での案内、交通手段の外国語での情報提供など、快適さと便利さを確保するための措置を講じなければなりません。', ['7条']).
+義務の文(名簿, '住宅宿泊事業者は、届出住宅などに宿泊者名簿を備え、宿泊者の氏名・住所・職業などを書き、都道府県知事から求められたら提出しなければなりません。', ['8条1項']).
+義務の文(説明, '住宅宿泊事業者は、宿泊者に、騒音の防止のために配慮すべきことなど、届出住宅の周辺の生活環境への悪影響を防ぐために必要な事項を説明しなければなりません。外国人観光旅客である宿泊者には、外国語で説明しなければなりません。', ['9条1項', '9条2項']).
+義務の文(苦情, '住宅宿泊事業者は、届出住宅の周辺の住民からの苦情と問合せに、適切かつ迅速に対応しなければなりません。', ['10条']).
+義務の文(標識, '住宅宿泊事業者は、届出住宅ごとに、公衆の見やすい場所に、定められた様式の標識を掲げなければなりません。', ['13条']).
+義務の文(定期報告, '住宅宿泊事業者は、届出住宅に人を泊めた日数などを、定期的に都道府県知事に報告しなければなりません。', ['14条']).
+
+% 義務の罰(未実施の値, 罰の条)
+義務の罰(名簿, '76条2号').
+義務の罰(標識, '76条2号').
+義務の罰(定期報告, '76条3号').
+
+% 第11条第2項で外れるのは「第五条から前条まで」＝第5条〜第10条。第13条（標識）と第14条（定期報告）は外れない
+外れる義務(X) :- memberchk(X, [衛生, 安全, 外国人, 名簿, 説明, 苦情]).
+
+外れる(C) :- 欄(委託, C, している), 欄(未実施, C, X), 外れる義務(X).
+
+義務の答え(gimu, C, 段(外れる, '衛生・安全・外国人への案内・名簿・宿泊者への説明・苦情の対応の決まりは、管理業務を住宅宿泊管理業者に委託した事業者には適用されません。', ['11条2項'], [R, W10, W])) :-
+    外れる(C), !,
+    原文規定('11条2項', R), 選んだ(未実施, C, W10), 選んだ(委託, C, W).
+義務の答え(gimu, C, 段(しなければならない, M, As, Ls)) :- !,
+    欄(未実施, C, X), 義務の文(X, M, As),
+    maplist(原文規定, As, Rs), 選んだ(未実施, C, W10), 選んだ(委託, C, W),
+    % 委託していても13条・14条は外れない（11条2項は「第五条から前条まで」）。委託したことを葉に出す
+    ( 欄(委託, C, している) -> 原文規定('11条2項', R2), append(Rs, [W10, W, R2], Ls) ; append(Rs, [W10, W], Ls) ).
+
+義務の答え(bassoku_gimu, C, 段(罰則, '30万円以下の罰金の対象です。', [A], [R, RX | Ws])) :-
+    \+ 外れる(C), 欄(未実施, C, X), 義務の罰(X, A), !,
+    原文規定(A, R), 義務の文(X, _, [AX | _]), 原文規定(AX, RX),
+    選んだ(未実施, C, W10), 選んだ(委託, C, W), Ws = [W10, W].
+% 名簿を委託している（8条1項が適用されない）とき
+義務の答え(bassoku_gimu, C, 段(罰なし, '第76条第2号の罰金の対象になりません。', ['76条2号', '11条2項'], [R, R2, W10, W, Z])) :-
+    外れる(C), 欄(未実施, C, X), 義務の罰(X, _), !,
+    原文規定('76条2号', R), 原文規定('11条2項', R2), 選んだ(未実施, C, W10), 選んだ(委託, C, W), 否定の約束(Z).
+% 第5条〜第7条・第9条・第10条（第76条第2号・第3号に書いていない条）
+義務の答え(bassoku_gimu, C, 段(罰なし, '第76条の罰金の対象になりません。', ['76条2号', '76条3号'], [R2, R3, W10, W, Z])) :- !,
+    原文規定('76条2号', R2), 原文規定('76条3号', R3), 選んだ(未実施, C, W10), 選んだ(委託, C, W), 否定の約束(Z).
+
+%% ---- 77条 宿泊者（shukuhakusha）。前提は事業者から名簿に書く事項を求められた宿泊者 ----
+義務の答え(shukuhakusha, C, 段(罰則, '拘留か科料の対象です。', ['77条'], [R, R8, W])) :-
+    欄(宿泊者, C, 偽った), !,
+    原文規定('77条', R), 原文規定('8条2項', R8), 選んだ(宿泊者, C, W).
+義務の答え(shukuhakusha, C, 段(罰なし, '第77条の罰の対象になりません。', ['77条'], [R, R8, W, Z])) :- !,
+    原文規定('77条', R), 原文規定('8条2項', R8), 選んだ(宿泊者, C, W), 否定の約束(Z).
+
+%% ---- 3条4項・3条6項・76条1号・79条 届け出たことの変化（henka・henkabatsu）。前提は届け出たことが変わった ----
+変化の文(住所, '住宅宿泊事業者は、住所・氏名などが変わった日から30日以内に、都道府県知事に届け出なければなりません。', '3条4項').
+変化の文(管理業者, '住宅宿泊事業者は、委託する住宅宿泊管理業者を決めるか変える前に、都道府県知事に届け出なければなりません。', '3条4項').
+変化の文(やめた, '住宅宿泊事業者は、住宅宿泊事業を廃止した日から30日以内に、都道府県知事に届け出なければなりません。', '3条6項').
+変化の文(亡くなった, '住宅宿泊事業者である個人の相続人は、亡くなったことを知った日から30日以内に、都道府県知事に届け出なければなりません。', '3条6項').
+
+% 変化の罰(届出の条, 罰の条, 罰の文, 罰なしの文)
+変化の罰('3条4項', '76条1号', '30万円以下の罰金の対象です。', '第76条第1号の罰金の対象になりません。').
+変化の罰('3条6項', '79条', '20万円以下の過料の対象です。', '第79条の過料の対象になりません。').
+
+義務の答え(henka, C, 段(しなければならない, M, [A], [R, W13])) :- !,
+    欄(変化, C, V), 変化の文(V, M, A),
+    原文規定(A, R), 選んだ(変化, C, W13).
+
+義務の答え(henkabatsu, C, 段(罰則, M, [A2], [R2, R, W13, W14])) :-
+    欄(変化届, C, T), memberchk(T, [していない, うそ]), !,
+    欄(変化, C, V), 変化の文(V, _, A), 変化の罰(A, A2, M, _),
+    原文規定(A2, R2), 原文規定(A, R), 選んだ(変化, C, W13), 選んだ(変化届, C, W14).
+義務の答え(henkabatsu, C, 段(罰なし, M, [A2], [R2, R, W13, W14, Z])) :- !,
+    欄(変化, C, V), 変化の文(V, _, A), 変化の罰(A, A2, _, M),
+    原文規定(A2, R2), 原文規定(A, R), 選んだ(変化, C, W13), 選んだ(変化届, C, W14), 否定の約束(Z).
+</script>
+<script type="text/prolog" data-name="rules_d_kantoku.pl">% rules/d_kantoku.pl — 区や知事からの命令・調べ・事業者への罰金（16条1項・2項・73条2号・76条4号・5号・78条）
+%
+%   監督の答え(問い, in(ページ, 値), 段)。問いは teishi・haishi・meireiihan・bassoku_chosa・ryobatsu。
+%   2026-12-10 問いごとのページに分けた（REVIEW_RULES A8。依頼書 ../task_beaver_a8_split_1209.md）。どの問いも、どの入力でも答えが1つだけ立つ。
+%   前の版（11/26 案A）は 15〜19 の欄と、ほかの欄の違反から同じ入力で当てていた。今は次のように変えた。
+%   ・15条（業務改善命令「できます」）・16条3項（理由の通知）・17条1項（報告と立入検査「できます」）・17条2項（証明書）・17条3項（犯罪捜査）は、
+%     どの入力でも同じ文なので about の「載せたが判定に使わない条」へ移した（A8）。15条・17条1項の原文は、命令・調べの答えの木に置く。
+%   ・16条1項・2項の「法令…に違反したとき」は teishi のページの欄で聞く（前は ほかの欄で選んだ違反から導き、違反が無くても
+%     条件を書いた文で答えていた＝決め5）。違反していないときは「できません」と否定で答える（約束事②）。
+%     前の版の 業務停止命令に従わなかったとき（16条2項）は、meirei のページの罰の答えにだけ残した（about の（14））。
+%   ・17条の 調べ（報告・立入り）と応じ方は chosa のページの「応じ方」1つの欄にまとめた（76条5号の行いを並べた）。
+%   ・78条（前の g_hantei.pl の 両罰の段）は ryobatsu のページにした。前提は罰金の対象になる違反をしたこと（決め10）。
+%   答えの文には、画面の上で指す先の無い指示語（その・これを・当該・同項・前項 など）を置かず、指すものを名詞で書く（REVIEW_RULES A6）。
+
+:- discontiguous 監督の答え/3.
+
+%% ---- 16条1項・2項 業務停止命令と廃止命令（teishi・haishi）。前提は事業者について知事が命令を考える ----
+監督の答え(teishi, C, 段(できる, '都道府県知事は、1年以内の期間を定めて、業務の全部か一部の停止を命ずることができます。', ['16条1項'], [R, R15, W])) :-
+    欄(違反, C, した), !,
+    原文規定('16条1項', R), 原文規定('15条', R15), 選んだ(違反, C, W).
+監督の答え(teishi, C, 段(できない, '都道府県知事は、業務停止命令をすることができません。', ['16条1項'], [R, W, Z])) :- !,
+    原文規定('16条1項', R), 選んだ(違反, C, W), 否定の約束(Z).
+
+監督の答え(haishi, C, 段(できる, '都道府県知事は、他の方法で監督の目的を達成できないときは、住宅宿泊事業の廃止を命ずることができます。', ['16条2項'], [R, W])) :-
+    欄(違反, C, した), !,
+    原文規定('16条2項', R), 選んだ(違反, C, W).
+監督の答え(haishi, C, 段(できない, '都道府県知事は、廃止命令をすることができません。', ['16条2項'], [R, W, Z])) :- !,
+    原文規定('16条2項', R), 選んだ(違反, C, W), 否定の約束(Z).
+
+%% ---- 76条4号・73条2号 命令に従わないとき（meireiihan）。前提は事業者が知事から命令を受けた ----
+% 命令の条(命令の値, 命令の条, 罰の条, 罰の文, 罰なしの文)
+命令の条(改善, '15条', '76条4号', '30万円以下の罰金の対象です。', '第76条第4号の罰金の対象になりません。').
+命令の条(停止, '16条1項', '73条2号', '6月以下の拘禁刑か100万円以下の罰金、または両方の対象です。', '第73条第2号の罰の対象になりません。').
+命令の条(廃止, '16条2項', '73条2号', '6月以下の拘禁刑か100万円以下の罰金、または両方の対象です。', '第73条第2号の罰の対象になりません。').
+
+監督の答え(meireiihan, C, 段(罰則, M, [A2], [R2, R, W15, W16])) :-
+    欄(従う, C, 従わなかった), !,
+    欄(命令, C, V), 命令の条(V, A, A2, M, _),
+    原文規定(A2, R2), 原文規定(A, R), 選んだ(命令, C, W15), 選んだ(従う, C, W16).
+監督の答え(meireiihan, C, 段(罰なし, M, [A2], [R2, R, W15, W16, Z])) :- !,
+    欄(命令, C, V), 命令の条(V, A, A2, _, M),
+    原文規定(A2, R2), 原文規定(A, R), 選んだ(命令, C, W15), 選んだ(従う, C, W16), 否定の約束(Z).
+
+%% ---- 76条5号 報告と立入検査（bassoku_chosa）。前提は知事から報告か立入検査を求められた ----
+監督の答え(bassoku_chosa, C, 段(罰なし, '第76条第5号の罰金の対象になりません。', ['76条5号'], [R, R17, W, Z])) :-
+    欄(応じ方, C, 応じた), !,
+    原文規定('76条5号', R), 原文規定('17条1項', R17), 選んだ(応じ方, C, W), 否定の約束(Z).
+監督の答え(bassoku_chosa, C, 段(罰則, '30万円以下の罰金の対象です。', ['76条5号'], [R, R17, W])) :- !,
+    原文規定('76条5号', R), 原文規定('17条1項', R17), 選んだ(応じ方, C, W).
+
+%% ---- 78条 事業者への罰金（ryobatsu）。前提は罰金の対象になる違反（第73条・第75条・第76条）をした ----
+% 「法人の代表者又は法人若しくは人の代理人、使用人その他の従業者」なので、個人の事業者の従業者・代理人が違反したときも、
+% 個人の事業者に罰金刑が科される（決め10）。第77条の拘留・科料と第79条の過料には及ばない（about の（17））
+監督の答え(ryobatsu, C, 段(罰なし, '違反した人のほかに、罰金刑の対象になる事業者はいません。', ['78条'], [R, W, Z])) :-
+    欄(行為者, C, 自分), !,
+    原文規定('78条', R), 選んだ(行為者, C, W), 否定の約束(Z).
+監督の答え(ryobatsu, C, 段(罰則, '違反した人のほか、事業者（個人）にも、同じ条の罰金刑が科されます。', ['78条'], [R, W])) :-
+    欄(行為者, C, 個人従業者), !,
+    原文規定('78条', R), 選んだ(行為者, C, W).
+監督の答え(ryobatsu, C, 段(罰則, '違反した人のほか、事業者（法人）にも、同じ条の罰金刑が科されます。', ['78条'], [R, W])) :- !,
+    原文規定('78条', R), 選んだ(行為者, C, W).
+</script>
+<script type="text/prolog" data-name="rules_g_hantei.pl">% rules/g_hantei.pl — 問いの答えをまとめ、結論の箱・根拠条文・論理の木を作る
+%
+%   judge(in(ページ, 値), r(見出し, 段のリスト, 根拠条文), Trees)
+%     段 = 段(状態, 答えの文, 箱の条, 葉のリスト)　問いごとの段 = s(問いのid, 問いの文, 段)
+%   2026-12-10 問いごとのページに分けた（REVIEW_RULES A8。依頼書 ../task_beaver_a8_split_1209.md。形は mimoto-prolog の 12/10 版の g_hantei.pl と同じ）。
+%   段は そのページの 問い/3 の並びで、問い1つにつき必ず1つ。どれかの問いに答えが立たなければ judge ごと失敗する
+%   （画面は「判定できませんでした」）。答えの出ない問いを説明に書かないための止め。
+%   前の版（11/26 案A）の 全部の段（19欄で2条〜17条・73条〜79条を全部当て、入力で出たものだけ並べる）・両罰の段・当たった答えを先に・
+%   組の番号 はやめ、木の印は状態ごとに 印の種類/2 で決める。78条は d_kantoku.pl の ryobatsu のページにした。
+%   この本に成り立たない組（前の 組み合わせなし イ）は無くなった（schema.pl の頭のコメント）。
+
+%% ---- judge ----
+judge(C, r(Head, Steps, Arts), Trees) :-
+    ctx_valid(C),
+    問いの段(C, Steps),
+    見出し(C, Steps, Head),
+    findall(S, member(s(_, _, S), Steps), Ss),
+    根拠条文(Ss, Arts),
+    木(C, Steps, Trees).
+
+問いの段(in(P, Vs), Steps) :-
+    findall(Q-T, 問い(P, Q, T), QTs),
+    QTs \== [],
+    maplist(問いの段1(in(P, Vs)), QTs, Steps).
+
+問いの段1(C, Q-T, s(Q, T, S)) :- 答え(Q, C, S), !.
+
+% 答え(問い, C, 段)：ファイルごとに名前を変えた述語へ振り分ける（同じ名前を別のファイルに書くと後の読み込みで消えるため）
+答え(Q, C, S) :- memberchk(Q, [jutaku, jigyo, todoke, jigyosha, kyogi, itaku, bassoku_itaku, chukai, bassoku_chukai]), !, 始めるの答え(Q, C, S), !.
+答え(Q, C, S) :- memberchk(Q, [gimu, bassoku_gimu, shukuhakusha, henka, henkabatsu]), !, 義務の答え(Q, C, S), !.
+答え(Q, C, S) :- memberchk(Q, [teishi, haishi, meireiihan, bassoku_chosa, ryobatsu]), !, 監督の答え(Q, C, S), !.
+
+%% ---- 結論の箱と節の文 ----
+% 結論の箱には問いの答えだけを短く出す（REVIEW_RULES A1・A2・A8。入力の言い直し・条文の一般論・「判定しません」を付けない）。
+見出し(C, Steps, H) :-
+    見出しの文(C, Steps, Ws),
+    atomic_list_concat(Ws, '。', H).
+
+% 結論の箱の答えを、問いの並びのまま1つずつのリストで返す（2つ以上なら画面で箇条書きにする。REVIEW_RULES A7。web.pl の heads/2 から呼ぶ）
+見出しの文(_, Steps, Ws) :-
+    findall(W, ( member(s(_, _, S), Steps), 問いの答え(S, W) ), Ws).
+
+% 答えの文に箱の条を（）で付ける。条の無い段は付けない（「（）」を画面に出さない。この本の段はどれも条がある）
+問いの答え(S, W) :-
+    S = 段(_, _, As, _),
+    答えの文(S, W0),
+    ( As == [] -> W = W0 ; 条の表記(As, A), format(atom(W), '~w（~w）', [W0, A]) ).
+
+% 節の文：答えの文（条は節のボタンで出す）
+節の文(_, S, W) :- 答えの文(S, W).
+
+% 答えの文(段, 文)：段の文の末尾の「。」を外す
+答えの文(段(_, M, _, _), W) :-
+    ( atom_concat(M0, '。', M) -> W = M0 ; W = M ).
+
+%% ---- 根拠条文 ----
+% 段の順に並べ、重複は1つに
+根拠条文(Ss, Arts) :-
+    findall(A, ( member(段(_, _, As, _), Ss), member(A, As) ), All),
+    list_to_set(All, Arts).
+
+%% ---- 論理の木 ----
+% 問い1つにつき木1本のリストを返す（REVIEW_RULES B5）。並びは結論の箱と同じ。一番上の行は結論の箱の文で、その下に葉（規定の行・起きた事実・約束事）を置く。
+木(_, Steps, Trees) :-
+    findall(T, ( member(s(_, _, S), Steps), 段の木(S, T) ), Trees).
+
+段の木(S, t(K, W, '', Cs)) :-
+    S = 段(St, _, _, Fs),
+    問いの答え(S, W),
+    maplist(葉の行, Fs, Kids),
+    すべて(W, '', Kids, t(_, W, _, Cs)),
+    印(St, K).
+
+% 否定の答え（当たらない・できない・要らない・罰なし）は「・」（info）。そのほかは ok。
+% 状態は全部名前で書き、知らない状態は止める（agents/dog/rules.md:96）
+% 前の版の 要る（17条2項で証明書を見せなかった）・足りる・組み合わせなし は、段ごと about へ移したか、ページの前提に入ったので無くなった。
+印(St, K) :- 印の種類(St, K0), !, K = K0.
+印(St, _) :- throw(知らない状態(St)).
+
+印の種類(当たる, ok).               % 2条1項・2条3項・2条4項
+印の種類(できる, ok).               % 3条1項・12条・16条1項・16条2項
+印の種類(しなければならない, ok).   % 3条4項・3条6項・5条〜10条・13条・14条・11条1項（委託が要る）
+印の種類(外れる, ok).               % 11条2項（委託した事業者には5条〜10条が適用されない）
+印の種類(罰則, ok).                 % 73条1号・2号・75条・76条1号〜5号・77条・78条・79条
+印の種類(当たらない, info).         % 2条1項・2条3項・2条4項
+印の種類(できない, info).           % 3条1項（届出をしない・181日以上）・12条・16条1項・16条2項
+印の種類(要らない, info).           % 11条1項（委託が要らない・ただし書）
+印の種類(罰なし, info).             % 73条1号・2号・75条・76条1号〜5号・77条・78条・79条の否定
+</script>
+<script type="text/prolog" data-name="web.pl">% web.pl — Webアプリから呼ぶための補助（表示しやすい形で返す）
+%   judge/3 の結果（r(...) + 木）をフラット化して画面に渡す。2026-12-10 入力を in(ページ, 値) にした（問いごとのページ。形は mimoto-prolog の 12/10 版の web.pl と同じ）。
+%   前の版（ctx/19）の形は akiya-prolog と同じだった。
+
+%% ---- 判定本体 ----
+result(C, R) :- judge(C, R, _), !.
+
+%% ---- 結論の箱の答え（問い1つにつき1行。2つ以上なら画面で箇条書きにする。REVIEW_RULES A7・A8）----
+heads(C, L) :-
+    judge(C, r(_, Steps, _), _), !,
+    見出しの文(C, Steps, L).
+
+%% ---- 番号つきの節に出す短い答え（問いのid-文）----
+answers(C, L) :-
+    judge(C, r(_, Steps, _), _), !,
+    findall(Id-W, ( member(s(Id, _, S), Steps), 節の文(Id, S, W) ), L).
+
+%% ---- 木（問い1つにつき1本。木ごとにフラット化したリストのリスト。REVIEW_RULES B5）----
+explain(C, Ls) :-
+    judge(C, _, Trees), !,
+    findall(Lines, ( member(T, Trees), ex_flat(T, 0, Lines) ), Ls).
+
+%% ---- ページの問いの数（画面の説明に挙げた問いの数と比べる。REVIEW_RULES A8 の機械チェック）----
+toi_count(P, N) :- findall(Q, 問い(P, Q, _), Qs), length(Qs, N).
+
+%% ---- 「？」の欄に入る値を全部当てる（2026-12-16 #170。../_shared/hole.js から呼ぶ。全本の web.pl に同じ名前・同じ中身で置く）----
+% hole_rows(C, Ds, Rows)：C は入力で、「？」の欄だけ変数のまま。Ds は 変数-選択肢のリスト（選択肢は画面の select の値）。
+%   選択肢を member で全部当て（memberchk は使わない＝REVIEW_RULES「AI同士で決めた書き方」1）、組み合わせごとに
+%   当てた値のリスト-結論の箱の行（heads/2）を返す。答えが立たない組（数の欄が空 など）と、
+%   「この組み合わせはありません」の組（REVIEW_RULES C3）は外す。使うのは heads/2 だけなので、本ごとの judge の形によらない。
+hole_rows(C, Ds, Rows) :-
+    hole_vars(Ds, Xs),
+    findall(Xs-L, ( hole_fill(Ds), heads(C, L), \+ hole_nashi(L) ), Rows).
+
+hole_vars([], []).
+hole_vars([X-_|Ds], [X|Xs]) :- hole_vars(Ds, Xs).
+
+hole_fill([]).
+hole_fill([X-Ws|Ds]) :- member(X, Ws), hole_fill(Ds).
+
+hole_nashi(L) :- member(H, L), sub_atom(H, 0, _, _, 'この組み合わせはありません'), !.
+</script>
+<script type="application/json" id="law">{"2":{"t":"第二条","c":"（定義）","p":[{"n":"1","s":"この法律において「住宅」とは、次の各号に掲げる要件のいずれにも該当する家屋をいう。","i":[{"n":"1","t":"一","s":"当該家屋内に台所、浴室、便所、洗面設備その他の当該家屋を生活の本拠として使用するために必要なものとして国土交通省令・厚生労働省令で定める設備が設けられていること。","sub":[]},{"n":"2","t":"二","s":"現に人の生活の本拠として使用されている家屋、従前の入居者の賃貸借の期間の満了後新たな入居者の募集が行われている家屋その他の家屋であって、人の居住の用に供されていると認められるものとして国土交通省令・厚生労働省令で定めるものに該当すること。","sub":[]}]},{"n":"2","s":"この法律において「宿泊」とは、寝具を使用して施設を利用することをいう。","i":[]},{"n":"3","s":"この法律において「住宅宿泊事業」とは、旅館業法（昭和二十三年法律第百三十八号）第三条の二第一項に規定する営業者以外の者が宿泊料を受けて住宅に人を宿泊させる事業であって、人を宿泊させる日数として国土交通省令・厚生労働省令で定めるところにより算定した日数が一年間で百八十日を超えないものをいう。","i":[]},{"n":"4","s":"この法律において「住宅宿泊事業者」とは、次条第一項の届出をして住宅宿泊事業を営む者をいう。","i":[]},{"n":"5","s":"この法律において「住宅宿泊管理業務」とは、第五条から第十条までの規定による業務及び住宅宿泊事業の適切な実施のために必要な届出住宅（次条第一項の届出に係る住宅をいう。以下同じ。）の維持保全に関する業務をいう。","i":[]},{"n":"6","s":"この法律において「住宅宿泊管理業」とは、住宅宿泊事業者から第十一条第一項の規定による委託を受けて、報酬を得て、住宅宿泊管理業務を行う事業をいう。","i":[]},{"n":"7","s":"この法律において「住宅宿泊管理業者」とは、第二十二条第一項の登録を受けて住宅宿泊管理業を営む者をいう。","i":[]},{"n":"8","s":"この法律において「住宅宿泊仲介業務」とは、次に掲げる行為をいう。","i":[{"n":"1","t":"一","s":"宿泊者のため、届出住宅における宿泊のサービスの提供を受けることについて、代理して契約を締結し、媒介をし、又は取次ぎをする行為","sub":[]},{"n":"2","t":"二","s":"住宅宿泊事業者のため、宿泊者に対する届出住宅における宿泊のサービスの提供について、代理して契約を締結し、又は媒介をする行為","sub":[]}]},{"n":"9","s":"この法律において「住宅宿泊仲介業」とは、旅行業法（昭和二十七年法律第二百三十九号）第六条の四第一項に規定する旅行業者（第十二条及び第六十七条において単に「旅行業者」という。）以外の者が、報酬を得て、前項各号に掲げる行為を行う事業をいう。","i":[]},{"n":"10","s":"この法律において「住宅宿泊仲介業者」とは、第四十六条第一項の登録を受けて住宅宿泊仲介業を営む者をいう。","i":[]}]},"3":{"t":"第三条","c":"（届出）","p":[{"n":"1","s":"都道府県知事（保健所を設置する市又は特別区（以下「保健所設置市等」という。）であって、その長が第六十八条第一項の規定により同項に規定する住宅宿泊事業等関係行政事務を処理するものの区域にあっては、当該保健所設置市等の長。第七項並びに同条第一項及び第二項を除き、以下同じ。）に住宅宿泊事業を営む旨の届出をした者は、旅館業法第三条第一項の規定にかかわらず、住宅宿泊事業を営むことができる。","i":[]},{"n":"2","s":"前項の届出をしようとする者は、国土交通省令・厚生労働省令で定めるところにより、住宅宿泊事業を営もうとする住宅ごとに、次に掲げる事項を記載した届出書を都道府県知事に提出しなければならない。","i":[{"n":"1","t":"一","s":"商号、名称又は氏名及び住所","sub":[]},{"n":"2","t":"二","s":"法人である場合においては、その役員の氏名","sub":[]},{"n":"3","t":"三","s":"未成年者である場合においては、その法定代理人の氏名及び住所（法定代理人が法人である場合にあっては、その商号又は名称及び住所並びにその役員の氏名）","sub":[]},{"n":"4","t":"四","s":"住宅の所在地","sub":[]},{"n":"5","t":"五","s":"営業所又は事務所を設ける場合においては、その名称及び所在地","sub":[]},{"n":"6","t":"六","s":"第十一条第一項の規定による住宅宿泊管理業務の委託（以下単に「住宅宿泊管理業務の委託」という。）をする場合においては、その相手方である住宅宿泊管理業者の商号、名称又は氏名その他の国土交通省令・厚生労働省令で定める事項","sub":[]},{"n":"7","t":"七","s":"その他国土交通省令・厚生労働省令で定める事項","sub":[]}]},{"n":"3","s":"前項の届出書には、当該届出に係る住宅の図面、第一項の届出をしようとする者が次条各号のいずれにも該当しないことを誓約する書面その他の国土交通省令・厚生労働省令で定める書類を添付しなければならない。","i":[]},{"n":"4","s":"住宅宿泊事業者は、第二項第一号から第三号まで、第五号又は第七号に掲げる事項に変更があったときはその日から三十日以内に、同項第六号に掲げる事項を変更しようとするときはあらかじめ、その旨を都道府県知事に届け出なければならない。","i":[]},{"n":"5","s":"第三項の規定は、前項の規定による届出について準用する。","i":[]},{"n":"6","s":"住宅宿泊事業者が次の各号のいずれかに該当することとなったときは、当該各号に定める者は、国土交通省令・厚生労働省令で定めるところにより、その日（第一号の場合にあっては、その事実を知った日）から三十日以内に、その旨を都道府県知事に届け出なければならない。","i":[{"n":"1","t":"一","s":"住宅宿泊事業者である個人が死亡したとき　その相続人","sub":[]},{"n":"2","t":"二","s":"住宅宿泊事業者である法人が合併により消滅したとき　その法人を代表する役員であった者","sub":[]},{"n":"3","t":"三","s":"住宅宿泊事業者である法人が破産手続開始の決定により解散したとき　その破産管財人","sub":[]},{"n":"4","t":"四","s":"住宅宿泊事業者である法人が合併及び破産手続開始の決定以外の理由により解散したとき　その清算人","sub":[]},{"n":"5","t":"五","s":"住宅宿泊事業を廃止したとき　住宅宿泊事業者であった個人又は住宅宿泊事業者であった法人を代表する役員","sub":[]}]},{"n":"7","s":"都道府県知事は、第一項、第四項又は前項の規定による届出を受理した場合において、当該届出に係る住宅が保健所設置市等（その長が第六十八条第一項の規定により同項に規定する住宅宿泊事業等関係行政事務を処理するものを除く。）の区域内に所在するときは、遅滞なく、その旨を当該保健所設置市等の長に通知しなければならない。","i":[]}]},"5":{"t":"第五条","c":"（宿泊者の衛生の確保）","p":[{"n":"1","s":"住宅宿泊事業者は、届出住宅について、各居室（住宅宿泊事業の用に供するものに限る。第十一条第一項第一号において同じ。）の床面積に応じた宿泊者数の制限、定期的な清掃その他の宿泊者の衛生の確保を図るために必要な措置であって厚生労働省令で定めるものを講じなければならない。","i":[]}]},"6":{"t":"第六条","c":"（宿泊者の安全の確保）","p":[{"n":"1","s":"住宅宿泊事業者は、届出住宅について、非常用照明器具の設置、避難経路の表示その他の火災その他の災害が発生した場合における宿泊者の安全の確保を図るために必要な措置であって国土交通省令で定めるものを講じなければならない。","i":[]}]},"7":{"t":"第七条","c":"（外国人観光旅客である宿泊者の快適性及び利便性の確保）","p":[{"n":"1","s":"住宅宿泊事業者は、外国人観光旅客である宿泊者に対し、届出住宅の設備の使用方法に関する外国語を用いた案内、移動のための交通手段に関する外国語を用いた情報提供その他の外国人観光旅客である宿泊者の快適性及び利便性の確保を図るために必要な措置であって国土交通省令で定めるものを講じなければならない。","i":[]}]},"8":{"t":"第八条","c":"（宿泊者名簿の備付け等）","p":[{"n":"1","s":"住宅宿泊事業者は、国土交通省令・厚生労働省令で定めるところにより届出住宅その他の国土交通省令・厚生労働省令で定める場所に宿泊者名簿を備え、これに宿泊者の氏名、住所、職業その他の国土交通省令・厚生労働省令で定める事項を記載し、都道府県知事の要求があったときは、これを提出しなければならない。","i":[]},{"n":"2","s":"宿泊者は、住宅宿泊事業者から請求があったときは、前項の国土交通省令・厚生労働省令で定める事項を告げなければならない。","i":[]}]},"9":{"t":"第九条","c":"（周辺地域の生活環境への悪影響の防止に関し必要な事項の説明）","p":[{"n":"1","s":"住宅宿泊事業者は、国土交通省令・厚生労働省令で定めるところにより、宿泊者に対し、騒音の防止のために配慮すべき事項その他の届出住宅の周辺地域の生活環境への悪影響の防止に関し必要な事項であって国土交通省令・厚生労働省令で定めるものについて説明しなければならない。","i":[]},{"n":"2","s":"住宅宿泊事業者は、外国人観光旅客である宿泊者に対しては、外国語を用いて前項の規定による説明をしなければならない。","i":[]}]},"10":{"t":"第十条","c":"（苦情等への対応）","p":[{"n":"1","s":"住宅宿泊事業者は、届出住宅の周辺地域の住民からの苦情及び問合せについては、適切かつ迅速にこれに対応しなければならない。","i":[]}]},"11":{"t":"第十一条","c":"（住宅宿泊管理業務の委託）","p":[{"n":"1","s":"住宅宿泊事業者は、次の各号のいずれかに該当するときは、国土交通省令・厚生労働省令で定めるところにより、当該届出住宅に係る住宅宿泊管理業務を一の住宅宿泊管理業者に委託しなければならない。ただし、住宅宿泊事業者が住宅宿泊管理業者である場合において、当該住宅宿泊事業者が自ら当該届出住宅に係る住宅宿泊管理業務を行うときは、この限りでない。","i":[{"n":"1","t":"一","s":"届出住宅の居室の数が、一の住宅宿泊事業者が各居室に係る住宅宿泊管理業務の全部を行ったとしてもその適切な実施に支障を生ずるおそれがないものとして国土交通省令・厚生労働省令で定める居室の数を超えるとき。","sub":[]},{"n":"2","t":"二","s":"届出住宅に人を宿泊させる間、不在（一時的なものとして国土交通省令・厚生労働省令で定めるものを除く。）となるとき（住宅宿泊事業者が自己の生活の本拠として使用する住宅と届出住宅との距離その他の事情を勘案し、住宅宿泊管理業務を住宅宿泊管理業者に委託しなくてもその適切な実施に支障を生ずるおそれがないと認められる場合として国土交通省令・厚生労働省令で定めるときを除く。）。","sub":[]}]},{"n":"2","s":"第五条から前条までの規定は、住宅宿泊管理業務の委託がされた届出住宅において住宅宿泊事業を営む住宅宿泊事業者については、適用しない。","i":[]}]},"12":{"t":"第十二条","c":"（宿泊サービス提供契約の締結の代理等の委託）","p":[{"n":"1","s":"住宅宿泊事業者は、宿泊サービス提供契約（宿泊者に対する届出住宅における宿泊のサービスの提供に係る契約をいう。）の締結の代理又は媒介を他人に委託するときは、住宅宿泊仲介業者又は旅行業者に委託しなければならない。","i":[]}]},"13":{"t":"第十三条","c":"（標識の掲示）","p":[{"n":"1","s":"住宅宿泊事業者は、届出住宅ごとに、公衆の見やすい場所に、国土交通省令・厚生労働省令で定める様式の標識を掲げなければならない。","i":[]}]},"14":{"t":"第十四条","c":"（都道府県知事への定期報告）","p":[{"n":"1","s":"住宅宿泊事業者は、届出住宅に人を宿泊させた日数その他の国土交通省令・厚生労働省令で定める事項について、国土交通省令・厚生労働省令で定めるところにより、定期的に、都道府県知事に報告しなければならない。","i":[]}]},"15":{"t":"第十五条","c":"（業務改善命令）","p":[{"n":"1","s":"都道府県知事は、住宅宿泊事業の適正な運営を確保するため必要があると認めるときは、その必要の限度において、住宅宿泊事業者に対し、業務の方法の変更その他業務の運営の改善に必要な措置をとるべきことを命ずることができる。","i":[]}]},"16":{"t":"第十六条","c":"（業務停止命令等）","p":[{"n":"1","s":"都道府県知事は、住宅宿泊事業者がその営む住宅宿泊事業に関し法令又は前条の規定による命令に違反したときは、一年以内の期間を定めて、その業務の全部又は一部の停止を命ずることができる。","i":[]},{"n":"2","s":"都道府県知事は、住宅宿泊事業者がその営む住宅宿泊事業に関し法令又は前条若しくは前項の規定による命令に違反した場合であって、他の方法により監督の目的を達成することができないときは、住宅宿泊事業の廃止を命ずることができる。","i":[]},{"n":"3","s":"都道府県知事は、前二項の規定による命令をしたときは、遅滞なく、その理由を示して、その旨を住宅宿泊事業者に通知しなければならない。","i":[]}]},"17":{"t":"第十七条","c":"（報告徴収及び立入検査）","p":[{"n":"1","s":"都道府県知事は、住宅宿泊事業の適正な運営を確保するため必要があると認めるときは、住宅宿泊事業者に対し、その業務に関し報告を求め、又はその職員に、届出住宅その他の施設に立ち入り、その業務の状況若しくは設備、帳簿書類その他の物件を検査させ、若しくは関係者に質問させることができる。","i":[]},{"n":"2","s":"前項の規定により立入検査をする職員は、その身分を示す証明書を携帯し、関係者に提示しなければならない。","i":[]},{"n":"3","s":"第一項の規定による立入検査の権限は、犯罪捜査のために認められたものと解してはならない。","i":[]}]},"18":{"t":"第十八条","c":"（条例による住宅宿泊事業の実施の制限）","p":[{"n":"1","s":"都道府県（第六十八条第一項の規定により同項に規定する住宅宿泊事業等関係行政事務を処理する保健所設置市等の区域にあっては、当該保健所設置市等）は、住宅宿泊事業に起因する騒音の発生その他の事象による生活環境の悪化を防止するため必要があるときは、合理的に必要と認められる限度において、政令で定める基準に従い条例で定めるところにより、区域を定めて、住宅宿泊事業を実施する期間を制限することができる。","i":[]}]},"73":{"t":"第七十三条","c":"","p":[{"n":"1","s":"次の各号のいずれかに該当する者は、六月以下の拘禁刑若しくは百万円以下の罰金に処し、又はこれを併科する。","i":[{"n":"1","t":"一","s":"第三条第一項の届出をする場合において虚偽の届出をした者","sub":[]},{"n":"2","t":"二","s":"第十六条第一項又は第二項の規定による命令に違反した者","sub":[]}]}]},"75":{"t":"第七十五条","c":"","p":[{"n":"1","s":"第十一条第一項又は第十二条の規定に違反した者は、五十万円以下の罰金に処する。","i":[]}]},"76":{"t":"第七十六条","c":"","p":[{"n":"1","s":"次の各号のいずれかに該当する者は、三十万円以下の罰金に処する。","i":[{"n":"1","t":"一","s":"第三条第四項、第二十六条第一項、第五十条第一項又は第五十五条第一項の規定による届出をせず、又は虚偽の届出をした者","sub":[]},{"n":"2","t":"二","s":"第八条第一項（第三十六条において準用する場合を含む。）、第十三条、第三十七条第一項若しくは第二項、第三十九条又は第六十条第一項の規定に違反した者","sub":[]},{"n":"3","t":"三","s":"第十四条の規定による報告をせず、又は虚偽の報告をした者","sub":[]},{"n":"4","t":"四","s":"第十五条、第四十一条第一項若しくは第二項、第五十五条第二項又は第六十一条第一項の規定による命令に違反した者","sub":[]},{"n":"5","t":"五","s":"第十七条第一項、第四十五条第一項若しくは第二項若しくは第六十六条第一項の規定による報告をせず、若しくは虚偽の報告をし、又はこれらの規定による検査を拒み、妨げ、若しくは忌避し、若しくはこれらの規定による質問に対して答弁せず、若しくは虚偽の答弁をした者","sub":[]},{"n":"6","t":"六","s":"第三十一条の規定に違反して、著しく事実に相違する表示をし、又は実際のものよりも著しく優良であり、若しくは有利であると人を誤認させるような表示をした者","sub":[]},{"n":"7","t":"七","s":"第三十二条（第一号に係る部分に限る。）又は第五十七条（第一号に係る部分に限る。）の規定に違反して、故意に事実を告げず、又は不実のことを告げた者","sub":[]},{"n":"8","t":"八","s":"第三十八条の規定に違反して、帳簿を備え付けず、帳簿に記載せず、若しくは帳簿に虚偽の記載をし、又は帳簿を保存しなかった者","sub":[]},{"n":"9","t":"九","s":"第五十五条第四項の規定に違反して、住宅宿泊仲介業約款を公示しなかった者","sub":[]},{"n":"10","t":"十","s":"第五十六条第一項の規定に違反して、料金を公示しなかった者","sub":[]},{"n":"11","t":"十一","s":"第五十六条第二項の規定に違反して、同条第一項の規定により公示した料金を超えて料金を収受した者","sub":[]}]}]},"77":{"t":"第七十七条","c":"","p":[{"n":"1","s":"第八条第二項（第三十六条において準用する場合を含む。）の規定に違反して、第八条第一項の国土交通省令・厚生労働省令で定める事項を偽って告げた者は、これを拘留又は科料に処する。","i":[]}]},"78":{"t":"第七十八条","c":"","p":[{"n":"1","s":"法人の代表者又は法人若しくは人の代理人、使用人その他の従業者が、その法人又は人の業務に関し、第七十二条から第七十六条までの違反行為をしたときは、行為者を罰するほか、その法人又は人に対して各本条の罰金刑を科する。","i":[]}]},"79":{"t":"第七十九条","c":"","p":[{"n":"1","s":"第三条第六項、第二十八条第一項又は第五十二条第一項の規定による届出をせず、又は虚偽の届出をした者は、二十万円以下の過料に処する。","i":[]}]}}</script>
+<script type="application/json" id="cover-data">[{"t":"第一章　総則","a":[{"k":"1","t":"第一条","c":"（目的）","u":0},{"k":"2","t":"第二条","c":"（定義）","u":1}]},{"t":"第二章　住宅宿泊事業","a":[{"k":"3","t":"第三条","c":"（届出）","u":1},{"k":"4","t":"第四条","c":"（欠格事由）","u":0},{"k":"5","t":"第五条","c":"（宿泊者の衛生の確保）","u":1},{"k":"6","t":"第六条","c":"（宿泊者の安全の確保）","u":1},{"k":"7","t":"第七条","c":"（外国人観光旅客である宿泊者の快適性及び利便性の確保）","u":1},{"k":"8","t":"第八条","c":"（宿泊者名簿の備付け等）","u":1},{"k":"9","t":"第九条","c":"（周辺地域の生活環境への悪影響の防止に関し必要な事項の説明）","u":1},{"k":"10","t":"第十条","c":"（苦情等への対応）","u":1},{"k":"11","t":"第十一条","c":"（住宅宿泊管理業務の委託）","u":1},{"k":"12","t":"第十二条","c":"（宿泊サービス提供契約の締結の代理等の委託）","u":1},{"k":"13","t":"第十三条","c":"（標識の掲示）","u":1},{"k":"14","t":"第十四条","c":"（都道府県知事への定期報告）","u":1},{"k":"15","t":"第十五条","c":"（業務改善命令）","u":1},{"k":"16","t":"第十六条","c":"（業務停止命令等）","u":1},{"k":"17","t":"第十七条","c":"（報告徴収及び立入検査）","u":1},{"k":"18","t":"第十八条","c":"（条例による住宅宿泊事業の実施の制限）","u":1},{"k":"19","t":"第十九条","c":"（住宅宿泊事業者に対する助言等）","u":0},{"k":"20","t":"第二十条","c":"（住宅宿泊事業に関する情報の提供）","u":0},{"k":"21","t":"第二十一条","c":"（建築基準法との関係）","u":0}]},{"t":"第三章　住宅宿泊管理業","a":[{"k":"22","t":"第二十二条","c":"（登録）","u":0},{"k":"23","t":"第二十三条","c":"（登録の申請）","u":0},{"k":"24","t":"第二十四条","c":"（登録簿への記載等）","u":0},{"k":"25","t":"第二十五条","c":"（登録の拒否）","u":0},{"k":"26","t":"第二十六条","c":"（変更の届出等）","u":0},{"k":"27","t":"第二十七条","c":"（住宅宿泊管理業者登録簿の閲覧）","u":0},{"k":"28","t":"第二十八条","c":"（廃業等の届出）","u":0},{"k":"29","t":"第二十九条","c":"（業務処理の原則）","u":0},{"k":"30","t":"第三十条","c":"（名義貸しの禁止）","u":0},{"k":"31","t":"第三十一条","c":"（誇大広告等の禁止）","u":0},{"k":"32","t":"第三十二条","c":"（不当な勧誘等の禁止）","u":0},{"k":"33","t":"第三十三条","c":"（管理受託契約の締結前の書面の交付）","u":0},{"k":"34","t":"第三十四条","c":"（管理受託契約の締結時の書面の交付）","u":0},{"k":"35","t":"第三十五条","c":"（住宅宿泊管理業務の再委託の禁止）","u":0},{"k":"36","t":"第三十六条","c":"（住宅宿泊管理業務の実施）","u":0},{"k":"37","t":"第三十七条","c":"（証明書の携帯等）","u":0},{"k":"38","t":"第三十八条","c":"（帳簿の備付け等）","u":0},{"k":"39","t":"第三十九条","c":"（標識の掲示）","u":0},{"k":"40","t":"第四十条","c":"（住宅宿泊事業者への定期報告）","u":0},{"k":"41","t":"第四十一条","c":"（業務改善命令）","u":0},{"k":"42","t":"第四十二条","c":"（登録の取消し等）","u":0},{"k":"43","t":"第四十三条","c":"（登録の抹消）","u":0},{"k":"44","t":"第四十四条","c":"（監督処分等の公告）","u":0},{"k":"45","t":"第四十五条","c":"（報告徴収及び立入検査）","u":0}]},{"t":"第四章　住宅宿泊仲介業","a":[{"k":"46","t":"第四十六条","c":"（登録）","u":0},{"k":"47","t":"第四十七条","c":"（登録の申請）","u":0},{"k":"48","t":"第四十八条","c":"（登録簿への記載等）","u":0},{"k":"49","t":"第四十九条","c":"（登録の拒否）","u":0},{"k":"50","t":"第五十条","c":"（変更の届出等）","u":0},{"k":"51","t":"第五十一条","c":"（住宅宿泊仲介業者登録簿の閲覧）","u":0},{"k":"52","t":"第五十二条","c":"（廃業等の届出）","u":0},{"k":"53","t":"第五十三条","c":"（業務処理の原則）","u":0},{"k":"54","t":"第五十四条","c":"（名義貸しの禁止）","u":0},{"k":"55","t":"第五十五条","c":"（住宅宿泊仲介業約款）","u":0},{"k":"56","t":"第五十六条","c":"（住宅宿泊仲介業務に関する料金の公示等）","u":0},{"k":"57","t":"第五十七条","c":"（不当な勧誘等の禁止）","u":0},{"k":"58","t":"第五十八条","c":"（違法行為のあっせん等の禁止）","u":0},{"k":"59","t":"第五十九条","c":"（住宅宿泊仲介契約の締結前の書面の交付）","u":0},{"k":"60","t":"第六十条","c":"（標識の掲示）","u":0},{"k":"61","t":"第六十一条","c":"（業務改善命令）","u":0},{"k":"62","t":"第六十二条","c":"（登録の取消し等）","u":0},{"k":"63","t":"第六十三条","c":"","u":0},{"k":"64","t":"第六十四条","c":"（登録の抹消）","u":0},{"k":"65","t":"第六十五条","c":"（監督処分等の公告）","u":0},{"k":"66","t":"第六十六条","c":"（報告徴収及び立入検査）","u":0},{"k":"67","t":"第六十七条","c":"","u":0}]},{"t":"第五章　雑則","a":[{"k":"68","t":"第六十八条","c":"（保健所設置市等及びその長による住宅宿泊事業等関係行政事務の処理）","u":0},{"k":"69","t":"第六十九条","c":"（権限の委任）","u":0},{"k":"70","t":"第七十条","c":"（省令への委任）","u":0},{"k":"71","t":"第七十一条","c":"（経過措置）","u":0}]},{"t":"第六章　罰則","a":[{"k":"72","t":"第七十二条","c":"","u":0},{"k":"73","t":"第七十三条","c":"","u":1},{"k":"74","t":"第七十四条","c":"","u":0},{"k":"75","t":"第七十五条","c":"","u":1},{"k":"76","t":"第七十六条","c":"","u":1},{"k":"77","t":"第七十七条","c":"","u":1},{"k":"78","t":"第七十八条","c":"","u":1},{"k":"79","t":"第七十九条","c":"","u":1}]}]</script>
+<script src="https://cdn.jsdelivr.net/npm/swipl-wasm@8.2.1/dist/swipl/swipl-bundle.js"></script>
+<script>
+// ==== 共有ここから（別ページでも同じ部品を使う） ====
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+let pl = null;
+const errBuf = [];
+
+function T(x){
+  if (x && typeof x === "object" && x.$t === "t"){
+    const k = typeof x.functor === "string" ? x.functor : Object.keys(x).find(k => k !== "$t" && k !== "functor");
+    return { f: k, args: x[k][0] };
+  }
+  return x;
+}
+const atom = a => "'" + String(a).replace(/\\/g,"\\\\").replace(/'/g,"\\'") + "'";
+function once(q){ const r = pl.prolog.query(q).once(); if (r && r.error) throw new Error(r.message); return r && r.$tag === "bindings" ? r : null; }
+
+// ---------- 条文と根拠の木 ----------
+let LAW = {};
+try{ LAW = JSON.parse(document.getElementById("law").textContent); }catch(e){}
+function parseArt(a){
+  // '2条1項' '11条1項2号' '76条2号' '13条' のような形。複数条が「・」で区切られることもある → 最初の条だけ見る
+  // '施行規則9条2項' は数字で始まらないので null（ボタンにしない。決め2）
+  const first = String(a).split("・")[0];
+  const m = first.match(/^(\d+)条((?:の\d+)*)(?:第?(\d+)項)?(?:第?(\d+)号((?:の\d+)*))?([イロハニホ])?/);
+  if (!m) return null;
+  return { key: m[1] + m[2].replace(/の/g, "_"), para: m[3] || null, item: m[4] ? m[4] + (m[5] || "").replace(/の/g, "_") : null, sub: m[6] || null };
+}
+function lawHTML(a){
+  const r = parseArt(a), art = r && LAW[r.key];
+  if (!art) return `<div class="lawtext"><p class="hint">この条文の原文は収録していません（${esc(a)}）。</p></div>`;
+  let ps = art.p;
+  if (r.para) ps = ps.filter(p => p.n === r.para);
+  // 号まで指定があれば、項の本文とその号だけ出す
+  if (r.item) ps = ps.filter(p => p.i.some(it => it.n === r.item));
+  const body = ps.map(p => {
+    const head = art.p.length > 1 ? `第${p.n}項　` : "";
+    const list = r.item ? p.i.filter(it => it.n === r.item) : p.i;
+    const its = list.map(it => `<p class="it">${esc(it.t)}　${esc(it.s)}${it.sub.map(x => r.sub && x.startsWith(r.sub + " ") ? `<br><span class="hit">　${esc(x)}</span>` : `<br>　${esc(x)}`).join("")}</p>`).join("");
+    return `<p>${esc(head + p.s)}</p>${its}`;
+  }).join("");
+  return `<div class="lawtext"><h4>${esc(art.t)}${esc(art.c)}</h4>${body}</div>`;
+}
+const MARK = { ok: "◯", info: "・", and: "かつ", or: "または" };
+const LEGEND = `<p class="legend">読み方：下の行が上の行の理由です。<span class="sw and"></span><b class="c-and">青い線</b>＝下の行が全部そろって、<span class="sw or"></span><b class="c-or">オレンジの線</b>＝下の行のどれか1つで、上の行になります。<span class="yk">アプリの約束事</span>＝条文ではなく、このアプリの決め事（収録範囲・仕組みのページに一覧）。</p>`;
+// 凡例は最初の木の上に1回だけ出す（legend＝false で外す。koshisetsu-prolog と同じ。2026-11-25 案Aで木を結論ごとにしたため）
+function treeHTML(lines, legend = true){
+  const root = [], st = [{ d: -1, c: root }];
+  for (const l of lines){
+    while (st[st.length - 1].d >= l[0]) st.pop();
+    const n = { l, c: [] }; st[st.length - 1].c.push(n); st.push({ d: l[0], c: n.c });
+  }
+  const fold = ns => ns.map(n => {
+    if (n.c.length === 1 && ["and","or"].includes(n.c[0].l[1]) && !["and","or"].includes(n.l[1])){ n.conn = n.c[0].l; n.op = n.c[0].l[1]; n.c = n.c[0].c; }
+    else if (["and","or"].includes(n.l[1])) n.op = n.l[1];
+    else if (n.c.length === 1) n.op = "and";
+    n.c = fold(n.c); return n;
+  });
+  const rows = [];
+  const walk = (ns, rails, op) => ns.forEach((n, i) => {
+    const last = i === ns.length - 1;
+    rows.push({ n, cells: rails.length ? [...rails.slice(1), { k: last ? "l" : "t", op }] : [] });
+    walk(n.c, [...rails, { k: last ? "e" : "v", op }], n.op);
+  });
+  walk(fold(root), [], null);
+  const conn = (c, n) => {
+    if (!c) return "";
+    const k = n.c.length, tsu = k < 10 ? `${k}つ` : `${k}個`, title = String(c[2]);
+    const msg = !title.startsWith("次の") ? title
+      : c[1] === "and" ? `下の${tsu}がすべて成り立つ必要がある` : `下の${tsu}のうちどれか1つが成り立てばよい`;
+    return `<span class="conn c-${c[1]}">${esc(msg)}</span>`;
+  };
+  return (legend ? LEGEND : "") + `<div class="tree-wrap"><div class="tree">` + rows.map(({ n, cells }) => {
+    const [d, k0, t, a] = n.l;
+    const k = k0;
+    return `<div class="tr">${cells.map(c => `<span class="pc r${c.k} o-${c.op || "none"}"></span>`).join("")}${cells.length ? `<span class="m"></span>` : `<span class="m ${k}">${MARK[k] ?? ""}</span>`}<span class="t ${k}${cells.length ? "" : " top"}">${esc(t)}${a === "@約束事" ? ` <span class="yk">アプリの約束事</span>` : a ? ` <button type="button" class="law" data-art="${esc(a)}">${esc(a)}</button>` : ""}${conn(n.conn, n)}</span></div>`;
+  }).join("") + `</div></div>`;
+}
+// ==== 共有ここまで ====
+
+async function boot(){
+  try{
+    pl = await SWIPL({ arguments: ["-q"], print: () => {}, printErr: s => errBuf.push(s) });
+    const files = [...document.querySelectorAll("script[type='text/prolog']")];
+    for (const f of files) pl.FS.writeFile("/" + f.dataset.name, f.textContent);
+    for (const f of files) once(`consult('/${f.dataset.name}')`);
+    const need = ["result/2", "explain/2", "heads/2", "answers/2"].filter(p => !once(`current_predicate(${p})`));
+    if (need.length) throw new Error(`Prologの読み込みが不完全です（${need.join("・")} がありません）。${errBuf.slice(-3).join(" ")}`);
+    const v = once("current_prolog_flag(version, V)").V;
+    $("status").classList.add("ready");
+    $("status").querySelector("span").textContent = `SWI-Prolog ${Math.floor(v/10000)}.${Math.floor(v/100)%100}.${v%100} が動作中`;
+    ask();
+  } catch(e){
+    $("status").classList.add("err"); $("status").querySelector("span").textContent = "エラー：" + e.message;
+    $("answer").innerHTML = `<p class="loading err">エラー：${esc(e.message)}</p>`;
+  }
+}
+
+// ---- 入力 → in(ページ, 値) の文字 ----
+// 欄はいつも全部出し、出し消ししない（REVIEW_RULES C5）。並びは schema.pl の ページの欄/2 の並び（build.py が埋める）。
+// 1ページの欄は、そのページの全部の問いの答えに効くものだけ（A8。2026-12-10 問いごとのページに分けた。kubun-prolog と同じ形）。
+// 数の欄（NUM_IDS。この本には無い）が空か数字でないときは 未入力 を渡す。空にできる数の欄（OPT_IDS。この本には無い）は、空なら 空、数字でなければ 未入力。
+// 未入力のときは schema.pl の ctx_valid が失敗し、答えが立たず「判定できませんでした」になる。先頭の0は外す（07 → 7）
+const PAGE = "chosa";
+const IDS = ["ojikata"];
+const NUM_IDS = [];
+const OPT_IDS = [];
+const num = id => /^\d{1,6}$/.test($(id).value.trim()) ? parseInt($(id).value.trim(), 10) : null;
+function buildCtx(){
+  return `in(${PAGE},[${IDS.map(id => {
+    if (!NUM_IDS.includes(id) && !OPT_IDS.includes(id)) return atom($(id).value);
+    if (OPT_IDS.includes(id) && $(id).value.trim() === "") return "空";
+    const n = num(id);
+    return n === null ? "未入力" : String(n);
+  }).join(",")}])`;
+}
+
+// 「？」の欄（../_shared/hole.js を build.py が差し込む。2026-12-16 #170）
+// ==== 「？」の欄（_shared/hole.js。各本の build.py が template.html の「// __HOLE_JS__」に差し込む。2026-12-16 #170） ====
+// 選ぶ欄（#slots の select）すべての先頭に「？（何なら）」を足す。数を入れる欄（input）には付けない（値が無限にあるため）。欄は出し消ししない（REVIEW_RULES C5）。
+// 「？」の欄が1つでもあれば、ask() の先頭の `if (HOLE.ask()) return;` でここが引き受け、web.pl の hole_rows/3 で
+// 「？」の欄の選択肢を全部当てた組み合わせを、結論の文ごとに一覧にする（見本は青切符の本の template.html の 259〜260・480〜490・526行）。
+// 使う側（template.html）が先に持っているもの：$・esc・atom・once・T・buildCtx()・HEAD・ask()。
+// buildCtx() は select の値を atom() で '…' に包んで入れる前提。「？」の欄は '？' として出てくるので、それを変数に置き換える。
+// どの '？' がどの欄かは、欄を1つずつ本当の値にして buildCtx() を作り直し、消えた '？' の位置で決める（本ごとに buildCtx の並びが違ってよい）。
+// 「？」にできる欄の数に上限を置きたい本は、template.html で HOLE_MAX = 2 のように先に決めておく（置かなければ上限なし）。
+// buildCtx() が select の値を atom() 以外で包む本（数字だけの値は整数で渡す など）は、template.html に同じ包み方の HOLE_TERM（値 → 項の文字）を置く（置かなければ atom）。
+const HOLE = (() => {
+  const Q = "？", QA = "'？'", STEP = 60, MORE = 120;
+  const max = typeof HOLE_MAX === "number" ? HOLE_MAX : Infinity;
+  let want = null, limit = STEP, last = null;
+  // id のある select だけ（日付の欄の「ヶ月前・日前」の単位の select（.rd-u）は id が無く、欄ではないので「？」を付けない。2026-12-16）
+  const sels = () => [...document.querySelectorAll("#slots select[id]")];
+  for (const s of sels()){
+    const v = s.value;
+    s.insertAdjacentHTML("afterbegin", `<option value="${Q}">？（何なら）</option>`);
+    s.value = v;   // 先頭に足すと選択が「？」に移るので、元の値に戻す（初期表示は今のまま）
+  }
+  const wantBox = document.createElement("div");
+  wantBox.className = "want"; wantBox.id = "want"; wantBox.hidden = true;
+  $("slots").insertAdjacentElement("afterend", wantBox);
+
+  const label = s => { const l = document.querySelector(`label[for="${s.id}"]`); return l ? l.textContent.trim() : s.id; };
+  const text = (s, v) => { const o = [...s.options].find(o => o.value === v); return o ? o.textContent : v; };
+  const at = (str, sub) => { const r = []; for (let i = str.indexOf(sub); i >= 0; i = str.indexOf(sub, i + 1)) r.push(i); return r; };
+
+  // 「？」の欄ごとに、buildCtx() の何番目の '？' かを決める
+  function order(holes, c){
+    const base = at(c, QA);
+    if (base.length !== holes.length) return null;
+    return holes.map(s => {
+      const keep = s.value; s.value = s.options[1].value;
+      const now = at(buildCtx(), QA); s.value = keep;
+      const j = base.findIndex((p, k) => now[k] !== p);
+      return j < 0 ? base.length - 1 : j;
+    });
+  }
+
+  function holeAsk(){
+    const holes = sels().filter(s => s.value === Q);
+    for (const s of sels()) s.closest(".slot")?.classList.toggle("q", s.value === Q);
+    wantBox.hidden = holes.length === 0;
+    if (!holes.length){ last = null; return false; }
+    if (holes.length > max){
+      wantBox.innerHTML = "";
+      $("answer").innerHTML = `<div class="results"><div class="vhead">${HEAD}<p class="count">「？」は${max}つまでです</p></div></div>`;
+      return true;
+    }
+    const c = buildCtx(), idx = order(holes, c);
+    if (!idx || new Set(idx).size !== idx.length){ $("answer").innerHTML = `<p class="hint">エラー：「？」の欄を Prolog への問いに置き換えられませんでした。</p>`; return true; }
+    const vars = holes.map((_, i) => "H" + (i + 1));
+    let k = 0;
+    const cq = c.replace(/'？'/g, () => vars[idx.indexOf(k++)]);
+    const term = typeof HOLE_TERM === "function" ? HOLE_TERM : atom;   // 選択肢の値を Prolog の項にする（buildCtx と同じ包み方）
+    const ds = `[${holes.map((s, i) => `${vars[i]}-[${[...s.options].slice(1).map(o => term(o.value)).join(",")}]`).join(",")}]`;
+    $("qline").textContent = `?- hole_rows(${cq}, ${ds}, Rows).`;
+    if (!pl) return true;
+    try{
+      const r = once(`hole_rows(${cq}, ${ds}, Rows)`);
+      const rows = (r && Array.isArray(r.Rows) ? r.Rows : []).map(T).map(t => t.args).map(([vs, hs]) => ({ vs: vs.map(String), key: hs.map(String).join(" ／ ") }));
+      const keys = [...new Set(rows.map(x => x.key))];
+      if (!keys.includes(want)) want = keys[0] ?? null;
+      wantBox.innerHTML = keys.length ? `<span class="hint">「？」に出すもの</span><span class="seg">${keys.map(x => `<button type="button" data-hwant="${esc(x)}" aria-pressed="${x === want}">${esc(x)}</button>`).join("")}</span>` : "";
+      const hit = rows.filter(x => x.key === want), shown = hit.slice(0, limit);
+      last = { holes, shown };
+      const what = x => holes.map((s, i) => `${esc(label(s))}：<span class="v">${esc(text(s, x.vs[i]))}</span>`).join(" ・ ");
+      $("answer").innerHTML = hit.length
+        ? `<div class="results"><div class="vhead">${HEAD}<p class="count">「${esc(want)}」になる組み合わせ：${hit.length}件（全部）</p></div>
+          <ul class="rows">${shown.map((x, i) => `<li><button type="button" class="hrow" data-hrow="${i}"><span class="what">${what(x)}</span><span class="to">→ ${esc(x.key)}</span></button></li>`).join("")}</ul>
+          ${hit.length > shown.length ? `<button type="button" class="more" id="hole-more">もっと見る</button>` : ""}</div>`
+        : `<div class="results"><div class="vhead">${HEAD}<p class="count">当てはまる組み合わせはありません</p></div></div>`;
+    } catch(e){ $("answer").innerHTML = `<p class="hint">エラー：${esc(e.message)}</p>`; }
+    return true;
+  }
+
+  // 欄を変えたら最初の60件から（template.html の change より先に登録される）
+  document.addEventListener("change", e => { if (e.target.closest("#slots")) limit = STEP; });
+  document.addEventListener("click", e => {
+    const b = e.target.closest("button"); if (!b) return;
+    if (b.dataset.hwant !== undefined){ want = b.dataset.hwant; limit = STEP; holeAsk(); }
+    else if (b.id === "hole-more"){ limit += MORE; holeAsk(); }
+    else if (b.dataset.hrow !== undefined && last){   // 行を押すと、その値を欄に入れて通常の判定を出す
+      const x = last.shown[+b.dataset.hrow];
+      last.holes.forEach((s, i) => { s.value = x.vs[i]; });
+      limit = STEP; ask();   // template.html の ask()（「？」が無くなったので通常の判定になる）
+    }
+  });
+  return { ask: holeAsk };
+})();
+// ==== 「？」の欄ここまで ====
+
+
+// ---- 判定と表示 ----
+const HEAD = `<div class="densuke-bubble"><img src="densuke_icon.svg" width="56" height="56" alt="でんすけ"><span class="bubble-label">でんすけの判定</span></div>`;
+// 施行規則の条はボタンにせず、字だけ出す（原文は木の行と about に置く。決め2）
+const lawBtn = a => a === "@約束事" ? `<span class="yk">アプリの約束事</span>` : String(a).startsWith("施行規則") ? `<span class="law kisoku">${esc(a)}</span>` : (a ? `<button type="button" class="law" data-art="${esc(a)}">${esc(a)}</button>` : "");
+const artsHTML = as => as.map(String).map(lawBtn).join(" ");
+// 断り書き（（あなたの考え）の欄は判定しない・条文だけを読む・判例と別の法律は読まない・取得した版）は about.html に置く（REVIEW_RULES A1・A5）。頭の注意は見本の1文だけ（A3）。
+// 問いごとに、答えの節を1つずつ並べる（問いの並びは schema.pl の 問い/3 の並び）
+
+// 段(状態, 文, 箱の条, 葉) を1段ぶんの行にする。文は短い答え（answers/2）。入れた数・足りない数・分母は論理の木に出る
+function stepHTML(id, title, s, ans){
+  const [st, , as] = T(s).args;
+  return `<p class="sec">${esc(title)}</p><p class="step" id="${id}" data-st="${esc(st)}">${esc(ans)}。 ${artsHTML(as)}</p>`;
+}
+
+function ask(){
+  if (HOLE.ask()) return;   // 「？」の欄があれば、組み合わせの一覧を出す（_shared/hole.js）
+  const c = buildCtx();
+  $("qline").textContent = `?- result(${c}, R).`;
+  if (!pl) return;
+  try{
+    // 木は結論1つにつき1本（結論の箱と同じ並び）。凡例は最初の木の上に1回だけ（REVIEW_RULES B5）
+    const lr = once(`explain(${c}, Lines)`);
+    const trees = lr ? lr.Lines.map(ls => ls.map(T).map(t => t.args)) : [];
+    const r = once(`result(${c}, r(Head,Steps,Arts))`);
+    if (!r){
+      // 答えが立たないのは、値が欄の選択肢に無いとき（schema.pl の ctx_valid）。選択肢だけのこの本では起きない
+      $("answer").innerHTML = `<div class="verdict"><div class="vhead">${HEAD}<div class="big">判定できませんでした</div></div><p class="hint">欄の選択肢を選び直してください。</p></div>`;
+      return;
+    }
+    const ar = once(`answers(${c}, L)`);
+    const ans = Object.fromEntries((ar ? ar.L : []).map(T).map(t => t.args));
+    const steps = r.Steps.map(T).map(t => t.args).filter(([id]) => ans[id] !== undefined);
+    // 答えが2つ以上なら箇条書き、1つなら1文のまま（REVIEW_RULES A7）
+    const hr = once(`heads(${c}, L)`);
+    const hs = hr ? hr.L.map(String) : [];
+    const big = hs.length > 1 ? `<ul>${hs.map(h => `<li>${esc(h)}</li>`).join("")}</ul>` : esc(r.Head);
+    $("answer").innerHTML = `<div class="verdict"><div class="vhead">${HEAD}<div class="big">${big}</div></div>
+      ${steps.map(([id, title, s], i) => stepHTML("st-" + id, `${i + 1}　${title}`, s, ans[id])).join("")}
+      <p class="sec">根拠条文</p><p class="arts" id="arts">${r.Arts.length ? artsHTML(r.Arts) : "当てはまる条文はありません。"}</p>
+      ${trees.length ? `<p class="sec">なぜそうなるか（論理の木）</p>${trees.map((ls, i) => treeHTML(ls, i === 0)).join("")}` : ""}</div>`;
+  } catch(e){ $("answer").innerHTML = `<p class="hint">エラー：${esc(e.message)}</p>`; }
+}
+
+// 例のボタンは置かない（2026-12-10 ページを問いごとに分け、欄が1〜13個になったため。初期表示は各欄の1つ目の選択肢と、build.py の NUM_DEFAULT・OPT_DEFAULT の数）
+
+document.addEventListener("change", e => { if (e.target.closest("#slots")) ask(); });
+// 数の欄は打っている間にも答えを変える（select は change だけで足りる）
+document.addEventListener("input", e => { if (e.target.closest("#slots") && e.target.tagName === "INPUT") ask(); });
+document.addEventListener("click", e => {
+  const b = e.target.closest("button"); if (!b) return;
+  if (b.dataset.art && pl){
+    const host = b.closest(".tr") || b.closest("li") || b.parentElement, nx = host.nextElementSibling;
+    if (nx && nx.classList.contains("lawtext") && nx.dataset.for === b.dataset.art) nx.remove();
+    else { host.insertAdjacentHTML("afterend", lawHTML(b.dataset.art)); host.nextElementSibling.dataset.for = b.dataset.art; }
+  }
+});
+
+if (typeof SWIPL === "function") boot();
+else { $("status").classList.add("err"); $("status").querySelector("span").textContent = "Prolog（swipl-wasm）を読み込めませんでした。"; $("answer").innerHTML = `<p class="loading err">Prolog（swipl-wasm）を読み込めませんでした。ページを再読み込みしてください。</p>`; }
+</script>

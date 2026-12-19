@@ -1,0 +1,992 @@
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="description" content="公の施設を利用する権利に関する処分に不服があり、審査請求をするとき、審査請求を、244条の4第1項によって知事・市町村長に対してするかを、地方自治法の244条の4第1項から条文番号つきでPrologが判定します。">
+<title>公の施設の利用についての処分への審査請求は、知事・市町村長に出す？｜自治体の施設：利用を断れる条件・管理の委託・不服申立てを判定</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=BIZ+UDPMincho:wght@700&family=BIZ+UDPGothic:wght@400;700&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+/* 見た目の方針：道路交通法版（自転車の青切符）・公選法版と同じ書式感に統一。
+   色は 墨・青・赤 の3つ（論理の木の かつ=青／または=橙 はそのまま）。角丸なし・影なし・罫線で区切る。 */
+:root{
+  --bg:#ffffff; --paper:#ffffff; --ink:#141414; --muted:#5b5b5b; --line:#141414; --hair:#cccccc; --soft:#ececec;
+  --blue:#1c3f94; --red:#c4161c; --q-soft:#dfe5f3;
+  --and:#1f5fb4; --or:#d0650a; --yk:#6b5a1e; --field:#fff;
+  --ok:#1e7344; --ng:#c4161c;
+  --f-body:"BIZ UDPGothic","Hiragino Sans","Yu Gothic",sans-serif;
+  --f-law:"BIZ UDPMincho","Hiragino Mincho ProN","Yu Mincho",serif;
+  --f-mono:"IBM Plex Mono",ui-monospace,Menlo,monospace;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#101112; --paper:#17191b; --ink:#ecebe6; --muted:#a3a29c; --line:#ecebe6; --hair:#34373a; --soft:#222528;
+  --blue:#7d9cf0; --red:#ff6b62; --q-soft:#1d2840;
+  --and:#7fb0f0; --or:#f2a65a; --yk:#d8c27a; --field:#0b0c0d;
+  --ok:#6fcf98; --ng:#f0867c; color-scheme:dark}}
+*{box-sizing:border-box}
+[hidden]{display:none !important}
+body{background:var(--bg);color:var(--ink);font-family:var(--f-body);font-size:15px;line-height:1.7;margin:0}
+body::before{content:"";display:block;height:8px;background:linear-gradient(90deg,var(--blue) 0 33.4%,var(--ink) 33.4% 66.7%,var(--red) 66.7%)}
+.wrap{max-width:1040px;margin:0 auto;padding-inline:20px;padding-block:22px 80px;display:grid;grid-template-columns:minmax(0,1fr);gap:34px}
+h1{font-family:var(--f-body);margin:0}
+p{margin:0}
+.hint{color:var(--muted);font-size:.84rem}
+a{color:var(--blue)}
+:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+
+/* ── 頭 ── */
+.mast{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:0 28px;border-bottom:3px solid var(--line);padding-bottom:18px}
+h1{grid-column:1;grid-row:1;font-size:clamp(2.4rem,9vw,4.8rem);line-height:1.02;letter-spacing:-.03em;font-weight:700}
+h1 .ao{color:var(--blue);display:inline-block}
+.lead{grid-column:1;margin-top:14px;font-size:1rem;font-weight:700}
+.judge-plate{grid-column:2;grid-row:1 / span 2;align-self:end;display:grid;grid-template-columns:auto auto;align-items:center;border:2px solid var(--line);background:var(--paper)}
+.judge-plate .jp-k{grid-column:1 / -1;font-size:.7rem;letter-spacing:.3em;padding:2px 8px;background:var(--ink);color:var(--paper)}
+.judge-plate img{width:64px;height:64px;object-fit:contain;border-right:1px solid var(--line);display:block}
+.judge-plate .jp-v{padding:0 14px;font-weight:700;font-size:1.15rem;line-height:1.3}
+.judge-plate .jp-v small{display:block;font-weight:400;font-size:.72rem;color:var(--muted)}
+.caution{grid-column:1 / -1;margin-top:16px;display:flex;border:1.5px solid var(--red);background:var(--paper);font-size:.88rem;line-height:1.6}
+.caution b{flex:0 0 auto;background:var(--red);color:#fff;padding:8px 12px;letter-spacing:.2em;display:flex;align-items:center}
+.caution span{padding:8px 12px}
+.caution .aboutlink{margin-left:.6em;font-weight:700;white-space:nowrap}
+@media (max-width:640px){
+  .mast{grid-template-columns:minmax(0,1fr)}
+  .judge-plate{grid-column:1;grid-row:auto;justify-self:start;margin-top:14px}
+}
+.techline{display:flex;flex-wrap:wrap;gap:4px 16px;font-family:var(--f-mono);font-size:.74rem;letter-spacing:.04em;border-top:1px solid var(--line);padding-top:8px}
+.loading{color:var(--muted);font-size:.9rem;border:2px dashed var(--hair);padding:18px}
+.loading.err{color:var(--red);border-color:var(--red)}
+.status{display:inline-flex;align-items:center;gap:6px}
+.status i{width:8px;height:8px;background:var(--muted)}
+.status.ready i{background:var(--blue)} .status.err i{background:var(--red)}
+.status.err{color:var(--red)}
+
+/* ── 入力 ── */
+.ask{display:grid;grid-template-columns:minmax(0,1fr);gap:18px}
+.sec-h{font-size:.74rem;font-family:var(--f-mono);letter-spacing:.08em;color:var(--muted);border-bottom:1px solid var(--line);padding-bottom:4px}
+.slots{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));border-top:2px solid var(--line);border-left:2px solid var(--line);background:var(--paper);counter-reset:slot}
+@media (max-width:600px){.slots{grid-template-columns:minmax(0,1fr)}}
+.slot{display:grid;grid-template-columns:minmax(0,1fr);align-content:start;min-width:0;background:var(--soft);border-right:2px solid var(--line);border-bottom:2px solid var(--line);counter-increment:slot}
+.slot label{font-size:.78rem;font-weight:700;color:var(--ink);padding:6px 10px 0;letter-spacing:.04em}
+.slot label::before{content:counter(slot) "　";font-family:var(--f-mono);font-weight:500;color:var(--muted)}
+.field{position:relative;display:block;margin:4px 10px 6px;border:2px solid var(--line);background:var(--field);min-width:0}
+.field::after{content:"▼";position:absolute;top:0;right:0;bottom:0;width:2.3rem;display:flex;align-items:center;justify-content:center;font-size:.72rem;background:var(--ink);color:var(--paper);pointer-events:none}
+.field select{appearance:none;-webkit-appearance:none;font:inherit;font-size:1rem;font-weight:700;line-height:1.4;color:var(--ink);background:transparent;border:0;border-radius:0;padding:7px 2.9rem 7px 10px;min-width:0;width:100%;cursor:pointer;text-overflow:ellipsis}
+.field select:focus-visible{outline:none}
+.field:hover{border-color:var(--blue)} .field:hover::after{background:var(--blue);color:#fff}
+.field:focus-within{outline:3px solid var(--blue);outline-offset:1px}
+.field select option,.field select optgroup{background:var(--paper);color:var(--ink)}
+.slot .desc{font-size:.74rem;line-height:1.45;color:var(--muted);padding:0 10px 8px}
+.full-slot{grid-column:1 / -1}
+.qline{font-family:var(--f-mono);font-size:.78rem;color:var(--muted);padding:6px 0;border-top:1px dashed var(--hair);overflow-x:auto;white-space:nowrap}
+
+/* ── 判定 ── */
+.verdict{display:grid;gap:10px;border:2px solid var(--line);background:var(--paper);padding:0 18px 18px}
+.vhead{margin:0 -18px 6px;display:grid;grid-template-columns:auto minmax(0,1fr);align-items:stretch;border-bottom:2px solid var(--line);background:var(--ink);color:var(--paper)}
+.densuke-bubble{display:flex;align-items:center;border-right:2px solid var(--line);background:var(--paper)}
+.densuke-bubble img{flex:0 0 auto;width:56px;height:56px;object-fit:contain;display:block}
+.densuke-bubble .bubble-label{font-weight:700;font-size:.78rem;color:var(--ink);padding:0 12px 0 4px;white-space:nowrap}
+.vhead .big{font-weight:700;padding:12px 16px;display:flex;flex-wrap:wrap;align-items:center;gap:6px 14px;font-size:clamp(1.1rem,3.5vw,1.6rem);line-height:1.3}
+.vhead .big ul{margin:0;padding-left:1.2em;display:grid;gap:6px}
+@media (max-width:640px){
+  .vhead{grid-template-columns:minmax(0,1fr)}
+  .densuke-bubble{border-right:0;border-bottom:2px solid var(--line)}
+}
+.law{font-family:var(--f-mono);font-size:.8rem;background:transparent;border:1px solid var(--hair);padding:0 6px;white-space:nowrap}
+button.law{cursor:pointer;color:var(--blue);font:inherit;font-family:var(--f-mono);font-size:.78rem}
+button.law:hover{border-color:var(--blue)}
+.sec{margin-top:12px;font-size:.8rem;font-weight:700;letter-spacing:.06em;border-bottom:1px solid var(--line);padding-bottom:3px}
+.step.off{color:var(--muted)}
+.flow{margin:0;padding-left:1.2em}
+.arts{line-height:2}
+.tree{margin-top:6px;font-size:.88rem}
+.tree .tr{display:flex;align-items:stretch}
+.tree .pc{flex:0 0 1.15em;position:relative}
+.tree .pc.rv::before,.tree .pc.rt::before,.tree .pc.rl::before{content:"";position:absolute;left:1.35em;top:0;bottom:0;border-left:1.5px solid var(--muted);opacity:.6}
+.tree .pc.rl::before{bottom:auto;height:.95em}
+.tree .pc.rt::after,.tree .pc.rl::after{content:"";position:absolute;left:1.35em;top:.95em;width:.5em;border-top:1.5px solid var(--muted);opacity:.6}
+.tree .m{flex:0 0 auto;font-weight:700;min-width:1.2em;text-align:right;padding-top:2px}
+.tree .m.ok{color:var(--ok)} .tree .m.info{color:var(--muted)}
+.tree .t{flex:1 1 auto;min-width:10em;overflow-wrap:anywhere;padding:2px 0 3px 3px}
+.tree .t.top{font-weight:700}
+.tree-wrap{overflow-x:auto;padding-bottom:4px}
+.conn{display:block;margin-top:2px;font-size:.8rem;color:var(--muted);font-weight:400}
+.tree .pc.o-and::before,.tree .pc.o-and::after{border-color:var(--and);border-width:2.5px;opacity:1}
+.tree .pc.o-or::before,.tree .pc.o-or::after{border-color:var(--or);border-width:2.5px;opacity:1}
+.c-and{color:var(--and)} .c-or{color:var(--or)}
+.sw{display:inline-block;width:1.4em;height:0;vertical-align:middle;margin:0 3px 0 6px}
+.sw.and{border-top:2.5px solid var(--and)} .sw.or{border-top:2.5px solid var(--or)}
+.m.and,.m.or{display:inline-block;font-size:.72rem;font-weight:700;line-height:1.5;padding:0 6px;white-space:nowrap}
+.m.and{color:var(--and);border:2px solid var(--and)} .m.or{color:var(--or);border:2px solid var(--or)}
+.tree .t.and,.tree .t.or{color:var(--muted);font-size:.84rem}
+.legend{font-size:.8rem;color:var(--muted);margin:4px 0 2px}
+.lawtext{background:var(--bg);border-top:1px solid var(--line);border-bottom:1px solid var(--line);padding:10px 12px;font-family:var(--f-law);font-size:.88rem;line-height:1.85;margin:4px 0 6px}
+.lawtext h4{margin:0 0 4px;font-size:.9rem}
+.lawtext p{margin:0 0 4px}
+.lawtext .hint{font-family:var(--f-body)}
+.lawtext .hit{background:var(--q-soft)}
+.lawtext .it{padding-left:1.2em}
+.yk{display:inline-block;font-size:.72rem;font-weight:700;line-height:1.5;padding:0 7px;white-space:nowrap;vertical-align:middle;color:var(--yk);border:1.5px dashed var(--yk)}
+.disclaimer-inline{margin-top:10px;font-size:.78rem;color:var(--muted);border-top:1px solid var(--hair);padding-top:8px;line-height:1.65}
+
+/* ── 付録（about.html 共通スタイル）── */
+.appendix{display:grid;border-top:3px solid var(--line)}
+details.box{border-bottom:1px solid var(--line)}
+details.box[open]{padding-bottom:16px}
+details.box > summary{cursor:pointer;font-weight:700;list-style:none;padding:12px 0;display:flex;gap:12px;align-items:baseline}
+details.box > summary::-webkit-details-marker{display:none}
+details.box > summary::before{content:"＋";font-family:var(--f-mono);color:var(--blue);flex:0 0 auto}
+details.box[open] > summary::before{content:"－"}
+summary{cursor:pointer;font-weight:700}
+.scope{font-size:.86rem;line-height:1.75;display:grid;gap:8px;max-width:76ch}
+.scope a{color:var(--blue);overflow-wrap:anywhere}
+.cover-ch{margin-top:10px}
+.cover-ch h4{margin:0 0 4px;font-size:.84rem;font-weight:700;display:flex;gap:8px;flex-wrap:wrap;align-items:baseline}
+.cover-ch h4 span{font-weight:400;color:var(--muted);font-size:.78rem}
+.cells{display:flex;flex-wrap:wrap;gap:2px}
+.cell{display:inline-block;width:13px;height:13px;border:1px solid var(--hair);background:var(--paper);vertical-align:middle;cursor:pointer;padding:0}
+.cell.u1{background:var(--blue);border-color:var(--blue)}
+.cell.u2{background:repeating-linear-gradient(45deg,var(--soft),var(--soft) 2px,var(--paper) 2px,var(--paper) 4px)}
+.cover-total{font-weight:700;margin-top:6px}
+#cover-pick{margin-top:8px}
+.srcfile{margin-top:6px}
+.srcfile summary{font-weight:400;font-family:var(--f-mono);font-size:.84rem}
+.tbl{overflow-x:auto;margin-top:10px}
+table{border-collapse:collapse;font-size:.85rem;width:100%;border-top:2px solid var(--line)}
+th,td{padding:5px 8px;border-bottom:1px solid var(--hair);text-align:left;white-space:nowrap;vertical-align:top}
+th{color:var(--muted);font-weight:400;font-size:.78rem}
+textarea{width:100%;min-height:4rem;font-family:var(--f-mono);font-size:.8rem;background:var(--paper);color:var(--ink);border:1px solid var(--line);padding:8px;margin-top:8px}
+pre{font-family:var(--f-mono);font-size:.76rem;background:var(--paper);border:1px solid var(--line);padding:10px;overflow:auto;max-height:24rem;margin:8px 0 0;white-space:pre-wrap;word-break:break-all}
+.btn{font:inherit;font-size:.85rem;cursor:pointer;border:2px solid var(--ink);background:var(--ink);color:var(--paper);padding:4px 16px;font-weight:700;margin-top:6px}
+.foot{font-size:.78rem;color:var(--muted);max-width:76ch}
+
+/* ── 別ページ about.html ── */
+.wrap.about{max-width:1040px;grid-template-columns:minmax(0,1fr)}
+.mast.sub{display:block}
+.mast.sub h1{font-size:clamp(1.9rem,7vw,2.8rem);line-height:1.15;margin-top:6px}
+.mast.sub .lead{margin-top:10px}
+.backlink{font-size:.88rem;font-weight:700}
+.backlink a{text-decoration:none;border-bottom:1px solid currentColor}
+.wrap > .backlink{margin-bottom:-22px}
+
+/* ── 問いごとのページ（2026-12-09 REVIEW_RULES A8）── */
+.mast h1.page{font-size:clamp(1.4rem,5.2vw,2.1rem);line-height:1.35;letter-spacing:0;word-break:auto-phrase;text-wrap:pretty}
+.lead .toi{border-bottom:2px solid var(--blue)}
+ul.toi-list{grid-column:1;margin:6px 0 0;padding-left:1.4em;font-weight:700;display:grid;gap:2px}
+
+/* ── 問いの一覧 index.html ── */
+.pages{display:grid;border-top:3px solid var(--line)}
+.pages .pg{border-bottom:1px solid var(--line);padding:12px 0}
+.pages .pg h2{margin:0;font-size:1.05rem}
+.pages .pg ul{margin:4px 0 0;padding-left:1.4em;font-size:.9rem}
+/* 原文と言い換えを横に並べる（狭い画面では縦に）。強調は枠全体で、左の縦線は使わない */
+.pair{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:0 14px;align-items:start;margin-top:6px}
+@media (max-width:640px){.pair{grid-template-columns:minmax(0,1fr)}}
+.heii{font-size:.9rem;line-height:1.8;border:1px solid var(--hair);background:var(--paper);padding:10px 12px;margin:4px 0 6px}
+.heii b{display:block;font-size:.78rem;color:var(--muted);font-weight:700}
+/* ── 「？」の欄（_shared/hole.css。各本の build.py が template.html の「/* __HOLE_CSS__ *\/」に差し込む。2026-12-16 #170）──
+   見た目は青切符版（青切符の本の template.html の .slot.q・.want・.rows・.more）にそろえる（REVIEW_RULES E3）。左だけの色線は使わない（E1） */
+.slot.q{background:var(--blue)}
+.slot.q label,.slot.q label::before,.slot.q .desc{color:#fff}
+.slot.q .field{border-color:#fff}
+.slot.q .field select{color:var(--blue)}
+.slot.q .field::after{background:#fff;color:var(--blue)}
+.want{display:flex;flex-wrap:wrap;gap:10px;align-items:center;font-size:.88rem}
+.want .seg{display:inline-flex;flex-wrap:wrap;border:2px solid var(--line)}
+.want button{font:inherit;font-size:.85rem;cursor:pointer;border:0;background:transparent;color:var(--ink);padding:4px 14px;text-align:left}
+.want button + button{border-left:2px solid var(--line)}
+.want button[aria-pressed="true"]{background:var(--ink);color:var(--paper);font-weight:700}
+.results{display:grid;gap:10px;border:2px solid var(--line);background:var(--paper);padding:0 18px 18px}
+.vhead .count{font-weight:700;padding:12px 16px;display:flex;flex-wrap:wrap;align-items:center;font-size:1rem;line-height:1.4}
+.rows{list-style:none;margin:0;padding:0;display:grid}
+.rows li{border-bottom:1px solid var(--hair)}
+.rows .hrow{font:inherit;width:100%;text-align:left;cursor:pointer;border:0;background:transparent;color:var(--ink);padding:9px 0;display:grid;gap:2px}
+.rows .hrow:hover .what{text-decoration:underline}
+.rows .what{font-weight:700;min-width:0;overflow-wrap:anywhere}
+.rows .what .v{color:var(--blue)}
+.rows .to{font-size:.84rem;color:var(--muted);min-width:0;overflow-wrap:anywhere}
+.more{font:inherit;font-size:.85rem;cursor:pointer;border:2px solid var(--line);background:transparent;color:var(--ink);padding:5px 16px;justify-self:start;font-weight:700}
+
+</style>
+
+<div class="wrap">
+  <p class="backlink"><a href="index.html" id="tolist">← 公の施設の問いの一覧</a></p>
+  <header class="mast">
+    <h1 class="page">公の施設の利用についての処分への審査請求は、知事・市町村長に出す？</h1>
+    <div class="judge-plate"><span class="jp-k">判定</span><img src="densuke_icon.svg" width="64" height="64" alt="でんすけのアイコン"><span class="jp-v">でんすけ<small>秘書AI</small></span></div>
+    <p class="lead">公の施設を利用する権利に関する処分に不服があり、審査請求をするとき、起きた事実を選ぶと、でんすけが地方自治法の244条の4第1項から、<span class="toi">審査請求を、244条の4第1項によって知事・市町村長に対してするか</span>を判定します。</p>
+    <p class="caution" role="note"><b>注意</b><span>条文をルールにして、論理的にそのまま演算した結果です。自治体や裁判所の判断とは異なる場合があります。<a class="aboutlink" href="about.html">収録範囲・仕組み →</a></span></p>
+  </header>
+
+  <section class="ask">
+    <!-- 欄は、このページの全部の問いの答えに効くものだけ（REVIEW_RULES A8）。いつも全部を出し、出し消ししない（C5）。
+         欄と選択肢は build.py が schema.pl の ページの欄/2・欄の値/2 と build.py の FIELDS から作る。並びは ページの欄/2 の並び -->
+    <div class="slots" id="slots">
+      <div class="slot full-slot" id="s-sho"><label for="sho">利用を決めた（断った）のは誰か</label><span class="field"><select id="sho">
+        <option value="長以外">教育委員会など知事・市町村長以外の役所や、施設の管理を任された団体（指定管理者）</option>
+        <option value="長">知事・市町村長</option>
+      </select></span></div>
+    </div>
+    <div class="qline" id="qline"></div>
+  </section>
+
+  <section id="answer" aria-live="polite"><p class="loading">でんすけが条文のルール（Prolog）を読み込んでいます…</p></section>
+
+  <p class="foot techline"><span>地方自治法 第244条〜第244条の4／ Prolog</span><span class="status" id="status"><i></i><span>Prologを読み込み中…</span></span></p>
+  <p class="foot" id="foot">e-Gov法令検索の地方自治法（昭和二十二年法律第六十七号）の本則の原文から、第244条、第244条の2、第244条の3、第244条の4をルールにしたものです。条文は2026年11月3日までに取得した版で、それ以後の改正と、公布済みで施行前の改正は読んでいません。</p>
+</div>
+
+<script type="text/prolog" data-name="schema.pl">% schema.pl — 地方自治法の公の施設のProlog 共通の型・ページ・欄・問い・木の部品
+%
+% 2026-12-10 問いごとのページに分けた（REVIEW_RULES A8。依頼書 ../task_beaver_a8_split_1209.md。見本は chintai-prolog、形は kokubai-prolog の 12/10 版と同じ）。
+%   1ページの欄は、そのページの問いの答えに効くものだけにする。ある問いにしか効かない欄があれば、その問いは別のページにする。
+%   どのページも、上部の説明に挙げた問いの答えが、どの入力でも1行ずつ必ず出る（答えの無い問いを説明に書かない）。
+%   前の版（18欄の ctx/18 を1ページに並べ、16の段を同じ入力で全部当てた版。2026-11-24 案A）は agents/beaver/workspace/koshisetsu_split_1210_bak/ に控えた。
+%   前の2の欄（誰が決めたか）は、244条2項・3項では答えを変えない（2項の括弧で指定管理者も同じ）ので、利用のページから外した。
+%   審査請求の出し先（atesaki）では「知事・市町村長か、それ以外か」の2値の欄にした（指定管理者は244条の4第1項の括弧で長以外の機関に含まれる）。
+%   前の版の組み合わせなし（ア 指定管理者なのに任せていない・イ 指定管理者が個人）は、2の欄を外したので無くなった。
+%   前の欄のうち、定めのとおりに済んだかだけを聞いていた欄（13 期間・15 報告・16 の承認あり／なし・6 の条例で決めている）は、
+%   答えを変えないので外した。前提を置くと答えがどの入力でも同じになる条（244条1項・244条の2第4項・第5項・第7項・第8項・244条の4第3項）は
+%   判定文にせず、about の「載せたが判定に使わない条」に置いた（A8「どの入力でも同じ条文の一般論の行は判定文として出さない」）。
+%   問い×欄の表は NOTES.md の「問い×欄の表」。
+%
+% 入力：in(ページ, 値のリスト)。値の並びは ページの欄/2 の欄の並び（画面の欄の番号）と同じ。
+%   例：in(shitei, [団体, ある, 経た])
+%
+% 書き方のきまり：
+%   ・条番号は '244条2項' '244条の2第1項' '244条の4第3項' のような原子。
+%   ・ルールの中で範囲の外の条を、原子の先頭に条番号を置く形で書かない。書くと build.py が使う条に数え、画面に中身が埋まる。
+%   ・答えは 答え(問い, C, 段(状態, 木の文, 条のリスト), 答えの文)。どの入力でも1つだけ立つ（rules の各ファイルで ! を置く）。
+%   ・木は t(種類, 文, 条, 子のリスト)。種類 = ok | and | or | info
+%   ・アプリの約束事の行は 条 を '@約束事' にする。
+
+:- use_module(library(lists)).
+:- use_module(library(apply)).
+
+%% ---- ページ（並びは index.html の並び。条の順）----
+% ページ(id, 名前)。id を koshisetsu にすると前の1ページ版（web の koshisetsu）を上書きするので使わない（build.py で止める）
+ページ(kobamu, '自治体や指定管理者は、あなたが公の施設を利用するのを断ってはいけない？').
+ページ(sabetsu, '公の施設の利用で受けた扱いは、不当な差別として禁じられる？').
+ページ(jorei, '自治体は、公の施設の設置と管理の決まりを条例で定める義務がある？').
+ページ(doi, '公の施設の廃止や長期の独占利用に、議会の出席議員の3分の2以上の同意が必要？').
+ページ(shitei, '自治体は、公の施設の管理を指定管理者に任せることができる？').
+ページ(ryokin, '公の施設の利用料金は指定管理者が決める？ 前もって自治体の承認が必要？').
+ページ(kantoku, '知事・市町村長や委員会は、指定管理者に報告を求め、調査や指示ができる？').
+ページ(torikeshi, '自治体は、指定管理者の指定の取消しや、業務の停止の命令ができる？').
+ページ(kuikigai, '自治体は、自分の区域の外に公の施設を設けることができる？').
+ページ(tadantai, '自治体は、ほかの自治体の公の施設を自分の住民に利用させることができる？').
+ページ(atesaki, '公の施設の利用についての処分への審査請求は、知事・市町村長に出す？').
+ページ(saiketsu, '公の施設の審査請求で、知事・市町村長は議会に意見を聞く・却下を報告する義務がある？').
+
+% ページの欄(ページ, 欄のリスト)。どの欄も、そのページの問いの答えに効く（NOTES.md の問い×欄の表）
+ページの欄(kobamu, [住民, 理由]).
+ページの欄(sabetsu, [住民, 扱い]).
+ページの欄(jorei, [特別]).
+ページの欄(doi, [重要]).
+ページの欄(shitei, [相手, 条例, 議決]).
+ページの欄(ryokin, [公益]).
+ページの欄(kantoku, [目的]).
+ページの欄(torikeshi, [継続]).
+ページの欄(kuikigai, [協議]).
+ページの欄(tadantai, [協議]).
+ページの欄(atesaki, [処分者]).
+ページの欄(saiketsu, [請求の扱い]).
+
+% 問い(ページ, 問いのid, 問いの文)。ページの上部の説明に、この文をそのまま並べる（build.py が読む）
+問い(kobamu, kobamu, '自治体（指定管理者を含む）が、あなたの利用を拒んではならないか').
+問い(sabetsu, sabetsu, 'あなたが受けた扱いが、不当な差別的取扱いとして禁じられるか').
+問い(jorei, jorei, '自治体が、施設の設置と管理に関する事項を、条例で定めなければならないか').
+問い(doi, doi, '自治体が、議会で出席議員の3分の2以上の同意を得なければならないか').
+問い(shitei, shitei, '自治体が、指定管理者を指定して、施設の管理を行わせることができるか').
+問い(ryokin, kimeru, '利用料金を、条例の定めるところにより、指定管理者が定めるか').
+問い(ryokin, shonin, '指定管理者が、利用料金について、前もって自治体の承認を受けなければならないか').
+問い(kantoku, kantoku, '知事・市町村長や委員会が、指定管理者に報告を求め、実地について調査し、又は必要な指示をすることができるか').
+問い(torikeshi, torikeshi, '自治体が、指定管理者の指定を取り消し、又は期間を定めて管理の業務の停止を命ずることができるか').
+問い(kuikigai, kuikigai, '自治体が、区域の外に公の施設を設けることができるか').
+問い(tadantai, tadantai, '自治体が、ほかの自治体の公の施設を、自分の住民に利用させることができるか').
+問い(atesaki, atesaki, '審査請求を、244条の4第1項によって知事・市町村長に対してするか').
+問い(saiketsu, shimon, '知事・市町村長が、議会に諮問した上で裁決をしなければならないか').
+問い(saiketsu, hokoku, '知事・市町村長が、審査請求を却下したことを議会に報告しなければならないか').
+
+%% ---- 欄の値（並びは画面の option の並び。先頭が初期表示）----
+欄の値(住民, [はい, いいえ]).                          % 244条2項・3項「住民が公の施設を利用すること」
+欄の値(理由, [ない, ある]).                            % 244条2項「正当な理由がない限り」（あなたの考え）
+欄の値(扱い, [不当, 不当でない]).                      % 244条3項「不当な差別的取扱い」（あなたの考え）
+欄の値(特別, [ない, ある]).                            % 244条の2第1項「法律又はこれに基づく政令に特別の定めがあるものを除くほか」
+欄の値(重要, [はい, いいえ]).                          % 244条の2第2項「条例で定める重要な公の施設のうち条例で定める特に重要なもの」
+欄の値(相手, [団体, 個人]).                            % 244条の2第3項「法人その他の団体であつて」
+欄の値(条例, [ある, 無い]).                            % 244条の2第3項「条例の定めるところにより」
+欄の値(議決, [経た, 経ていない]).                      % 244条の2第6項「あらかじめ、…議会の議決を経なければならない」
+欄の値(公益, [いいえ, はい]).                          % 244条の2第9項「公益上必要があると認める場合を除くほか」
+欄の値(目的, [適正, ほか]).                            % 244条の2第10項「管理の適正を期するため」
+欄の値(継続, [どちらでもない, 従わない, 不適当]).      % 244条の2第11項「前項の指示に従わないときその他…適当でないと認めるとき」
+欄の値(協議, [なし, 議決前, 議決済]).                  % 244条の3第1項・第2項「協議により」・第3項「議会の議決を経なければならない」
+欄の値(処分者, [長以外, 長]).                          % 244条の4第1項「長以外の機関（指定管理者を含む。）がした」
+欄の値(請求の扱い, [裁決, 諮問せず却下, 諮問後却下]).  % 244条の4第2項「却下するときを除き、議会に諮問した上」・第4項「諮問をしないで…却下したとき」
+
+%% ---- 入力の妥当性と欄の読み出し ----
+ctx_valid(in(P, Vs)) :-
+    atom(P), ページの欄(P, Ns), is_list(Vs),
+    length(Ns, N), length(Vs, N),
+    forall(nth1(I, Ns, K), ( nth1(I, Vs, V), 欄の値(K, Ws), memberchk(V, Ws) )).
+
+欄(Name, in(P, Vs), V) :- ページの欄(P, Ns), nth1(I, Ns, Name), !, nth1(I, Vs, V).
+
+%% ---- 理由の語をつなぐ ----
+% 2つは「AうえB」、3つ以上は「うえ」が続いて読めないので読点で並べる
+理由をつなぐ([A], A) :- !.
+理由をつなぐ([A, B], S) :- !, atomic_list_concat([A, B], 'うえ、', S).
+理由をつなぐ(Rs, S) :- atomic_list_concat(Rs, '、', S).
+
+%% ---- 木の部品 ----
+規定(Art, W, t(ok, T, Art, [])) :- format(atom(T), '規定：~w', [W]).
+原文規定(Art, X) :- 原文(Art, W), 規定(Art, W, X).
+約束(X, t(ok, X, '@約束事', [])).
+% 子が無ければ文だけの行、子が1つなら「かつ」の節を置かず、その子を直に下げる（「下の1つがすべて成り立つ必要がある」を出さない。REVIEW_RULES B6）
+すべて(Title, Art, [], t(ok, Title, Art, [])) :- !.
+すべて(Title, Art, [X], t(ok, Title, Art, [X])) :- !.
+すべて(Title, Art, Kids, t(ok, Title, Art, [t(and, '次のすべてが成り立つ', '', Kids)])).
+
+%% ---- 木を平らにする ----
+ex_flat(t(K, X, Ar, Cs), D, [n(D, K, X, Ar) | Ls]) :-
+    D1 is D + 1, ex_flat_list(Cs, D1, Ls).
+ex_flat_list([], _, []).
+ex_flat_list([C|Cs], D, Ls) :-
+    ex_flat(C, D, L1), ex_flat_list(Cs, D, L2), append(L1, L2, Ls).
+</script>
+<script type="text/prolog" data-name="yakusoku_kihon.pl">% yakusoku/kihon.pl — アプリの約束事（地方自治法の条文にないもの）
+%
+%   ① 条の要件に当たらないときは、条の結論が成り立たないと読み、否定の形で答える。
+%      2026-12-10 ページを問いごとに分けたとき、前の 場面外の約束（「当たりません」は、その条に当たらないと言うだけで、反対の結論を言うものではない）と入れ替えた
+%      （説明に挙げた問いの答えが、どの入力でも1行ずつ出るようにするため。REVIEW_RULES A8。見本の chintai-prolog・kokubai-prolog と同じ読み）。
+%      否定の答えには「244条2項では」「244条の2第3項によっては」のように条を入れ、ほかの法律や条例で決まるとは言わない。
+%      その断りは about の「判定について」に置いた（A5）。
+%   ② 「正当な理由」「不当な差別的取扱い」は自治体や裁判所が決める評価なので、本人がそう考えているか（画面の「（あなたの考え）」の欄）を入力にする（前のまま）。
+%      評価を判定しないという断りは about の約束事に置く。
+%   ③ 「公の施設」（244条1項）に当たるかは判定せず、当たることを前提にする。④ 条例の中身は読まない。
+%      ③④は木の行に出さず、about の約束事にだけ置く（前のまま）。
+
+否定の約束(X) :-
+    約束('規則：条の要件に当たらないときは、条の結論が成り立たないと読む', X).
+
+評価の約束(X) :-
+    約束('「正当な理由」「不当な差別的取扱い」は、本人がそう考えているか（あなたの考え）を入力にしている', X).
+</script>
+<script type="text/prolog" data-name="rules_a_genbun.pl">% rules/a_genbun.pl — 判定に使う条文の原文（law/chiji.xml の本則のまま）
+%
+%   原文(条, 文)。test/page_test.mjs が XML を別に読み、全行が一字一句一致するかを確かめる。
+%   第244条の2第9項は2文を続けて1行にする（build.py の text() と同じ）。
+%   この法律の条文は「もつて」「であつて」のように小さい「っ」を使わない。直さない。
+
+原文('244条1項', '普通地方公共団体は、住民の福祉を増進する目的をもつてその利用に供するための施設（これを公の施設という。）を設けるものとする。').
+原文('244条2項', '普通地方公共団体（次条第三項に規定する指定管理者を含む。次項において同じ。）は、正当な理由がない限り、住民が公の施設を利用することを拒んではならない。').
+原文('244条3項', '普通地方公共団体は、住民が公の施設を利用することについて、不当な差別的取扱いをしてはならない。').
+
+原文('244条の2第1項', '普通地方公共団体は、法律又はこれに基づく政令に特別の定めがあるものを除くほか、公の施設の設置及びその管理に関する事項は、条例でこれを定めなければならない。').
+原文('244条の2第2項', '普通地方公共団体は、条例で定める重要な公の施設のうち条例で定める特に重要なものについて、これを廃止し、又は条例で定める長期かつ独占的な利用をさせようとするときは、議会において出席議員の三分の二以上の者の同意を得なければならない。').
+原文('244条の2第3項', '普通地方公共団体は、公の施設の設置の目的を効果的に達成するため必要があると認めるときは、条例の定めるところにより、法人その他の団体であつて当該普通地方公共団体が指定するもの（以下本条及び第二百四十四条の四において「指定管理者」という。）に、当該公の施設の管理を行わせることができる。').
+原文('244条の2第4項', '前項の条例には、指定管理者の指定の手続、指定管理者が行う管理の基準及び業務の範囲その他必要な事項を定めるものとする。').
+原文('244条の2第5項', '指定管理者の指定は、期間を定めて行うものとする。').
+原文('244条の2第6項', '普通地方公共団体は、指定管理者の指定をしようとするときは、あらかじめ、当該普通地方公共団体の議会の議決を経なければならない。').
+原文('244条の2第7項', '指定管理者は、毎年度終了後、その管理する公の施設の管理の業務に関し事業報告書を作成し、当該公の施設を設置する普通地方公共団体に提出しなければならない。').
+原文('244条の2第8項', '普通地方公共団体は、適当と認めるときは、指定管理者にその管理する公の施設の利用に係る料金（次項において「利用料金」という。）を当該指定管理者の収入として収受させることができる。').
+原文('244条の2第9項', '前項の場合における利用料金は、公益上必要があると認める場合を除くほか、条例の定めるところにより、指定管理者が定めるものとする。この場合において、指定管理者は、あらかじめ当該利用料金について当該普通地方公共団体の承認を受けなければならない。').
+原文('244条の2第10項', '普通地方公共団体の長又は委員会は、指定管理者の管理する公の施設の管理の適正を期するため、指定管理者に対して、当該管理の業務又は経理の状況に関し報告を求め、実地について調査し、又は必要な指示をすることができる。').
+原文('244条の2第11項', '普通地方公共団体は、指定管理者が前項の指示に従わないときその他当該指定管理者による管理を継続することが適当でないと認めるときは、その指定を取り消し、又は期間を定めて管理の業務の全部又は一部の停止を命ずることができる。').
+
+原文('244条の3第1項', '普通地方公共団体は、その区域外においても、また、関係普通地方公共団体との協議により、公の施設を設けることができる。').
+原文('244条の3第2項', '普通地方公共団体は、他の普通地方公共団体との協議により、当該他の普通地方公共団体の公の施設を自己の住民の利用に供させることができる。').
+原文('244条の3第3項', '前二項の協議については、関係普通地方公共団体の議会の議決を経なければならない。').
+
+原文('244条の4第1項', '普通地方公共団体の長以外の機関（指定管理者を含む。）がした公の施設を利用する権利に関する処分についての審査請求は、普通地方公共団体の長が当該機関の最上級行政庁でない場合においても、当該普通地方公共団体の長に対してするものとする。').
+原文('244条の4第2項', '普通地方公共団体の長は、公の施設を利用する権利に関する処分についての審査請求がされた場合には、当該審査請求が不適法であり、却下するときを除き、議会に諮問した上、当該審査請求に対する裁決をしなければならない。').
+原文('244条の4第3項', '議会は、前項の規定による諮問を受けた日から二十日以内に意見を述べなければならない。').
+原文('244条の4第4項', '普通地方公共団体の長は、第二項の規定による諮問をしないで同項の審査請求を却下したときは、その旨を議会に報告しなければならない。').
+</script>
+<script type="text/prolog" data-name="rules_b_riyo.pl">% rules/b_riyo.pl — 施設を使う：利用を拒むこと・差別的取扱い（244条2項・3項）
+%   ページ kobamu（問い kobamu）・sabetsu（問い sabetsu）の答え
+%
+%   2026-12-10 問いごとのページに分けた（REVIEW_RULES A8）。どの入力でも答えが1つだけ立つ（最後の節は ! のあとの残り全部）。
+%   前の版は kobamu・sabetsu の2つの段を1ページでいつも出し、ほかの段が出たら「当たりません」を外していた（いつもの段を外す）。
+%   今は2つを別のページにした（3の欄の申込は kobamu にしか、4の欄の扱いは sabetsu にしか効かないため）。
+%   前の2の欄（誰が決めたか）は外した。244条2項の括弧「次条第三項に規定する指定管理者を含む。次項において同じ。」で、
+%   指定管理者が決めても自治体が決めても答えが同じになるため。答えの主語を「自治体（指定管理者を含む）」にした。
+%   前の3の欄の「認められた」は外した（問いが「拒んではならないか」なので、認められたかは答えを変えない）。
+%   要件に当たらないときは「244条2項では禁じられていません」と否定で答える（約束事①）。断ってよいとは言わない（about の (a)）。
+%   答え(問い, C, 段(状態, 木の文, 条のリスト), 答えの文)。f_hantei.pl の 答え/4 が振り分ける。答えの文に指示語（その・この・当該 など）を置かない（A6）。
+
+%% ---- 欠けた語（要件のうち、当たらないもの）----
+利用の欠けた語(kobamu, C, 'あなたは施設を置く自治体の住民ではない') :- 欄(住民, C, いいえ).
+利用の欠けた語(kobamu, C, '利用を断るわけに正当な理由があると考えている') :- 欄(理由, C, ある).
+利用の欠けた語(sabetsu, C, 'あなたは施設を置く自治体の住民ではない') :- 欄(住民, C, いいえ).
+利用の欠けた語(sabetsu, C, '受けた扱いは、不当な差別的取扱いではないと考えている') :- 欄(扱い, C, 不当でない).
+
+%% ---- kobamu：244条2項（自治体（指定管理者を含む）が、あなたの利用を拒んではならないか）----
+利用の答え(kobamu, C, 段(禁止, 'あなたは施設を置く自治体の住民で、利用を断るわけに正当な理由が無いと考えているので、244条2項の「正当な理由がない限り、住民が公の施設を利用することを拒んではならない」に当たる', ['244条2項']),
+        '自治体（指定管理者を含む）は、あなたの利用を拒んではなりません') :-
+    欄(住民, C, はい), 欄(理由, C, ない), !.
+利用の答え(kobamu, C, 段(禁止なし, M, ['244条2項']),
+        '自治体（指定管理者を含む）があなたの利用を拒むことは、244条2項では禁じられていません') :- !,
+    findall(W, 利用の欠けた語(kobamu, C, W), Ws),
+    理由をつなぐ(Ws, S),
+    format(atom(M), '~wので、244条2項の「正当な理由がない限り、住民が公の施設を利用することを拒んではならない」に当たらない', [S]).
+
+%% ---- sabetsu：244条3項（あなたが受けた扱いが、不当な差別的取扱いとして禁じられるか）----
+% 指定管理者は244条2項の括弧（「次項において同じ。」）で3項にも含まれるので、条は2項と3項を挙げる
+利用の答え(sabetsu, C, 段(禁止, 'あなたは施設を置く自治体の住民で、受けた扱いは不当な差別的取扱いだと考えているので、244条3項の「住民が公の施設を利用することについて、不当な差別的取扱いをしてはならない」に当たる', ['244条2項', '244条3項']),
+        'あなたが受けた扱いは、不当な差別的取扱いとして禁じられています') :-
+    欄(住民, C, はい), 欄(扱い, C, 不当), !.
+利用の答え(sabetsu, C, 段(禁止なし, M, ['244条2項', '244条3項']),
+        'あなたが受けた扱いは、244条3項では禁じられていません') :- !,
+    findall(W, 利用の欠けた語(sabetsu, C, W), Ws),
+    理由をつなぐ(Ws, S),
+    format(atom(M), '~wので、244条3項の「住民が公の施設を利用することについて、不当な差別的取扱いをしてはならない」に当たらない', [S]).
+</script>
+<script type="text/prolog" data-name="rules_c_secchi.pl">% rules/c_secchi.pl — 施設をつくる・やめる：条例（244条の2第1項）・同意（第2項）・区域外とほかの自治体の施設（244条の3）
+%   ページ jorei・doi・kuikigai・tadantai の答え（問いの id はページと同じ）
+%
+%   2026-12-10 問いごとのページに分けた（REVIEW_RULES A8）。どの入力でも答えが1つだけ立つ（最後の節は ! のあとの残り全部）。
+%   前の版は6・7・8・9・10の欄を1ページに並べ、欄の値で段を出すかを決めていた。今は4つのページにした。
+%   jorei：前の6の欄の「条例で決めている」は外した（定めのとおりに済んだかは「条例で定めなければならないか」の答えを変えない）。
+%   doi：前の7の欄の「やめる」「長く使わせる」は答えを変えないのでページの前提（やめるか、条例で定める長期かつ独占的な利用をさせようとするとき）にし、
+%        「特に重要」かを1つの欄で聞く。前の8の欄（同意が3分の2に届いたか）は「同意を得なければならないか」の答えを変えないので外した。
+%   kuikigai・tadantai：前の9の欄（区域外 | 他団体）は、相手の自治体が違う話なので2つのページにした。10の欄（協議）はそれぞれのページに置く。
+%     話し合いが無いときも、話し合ったが議会の議決がまだのときも「できません」と答える（244条の3第3項の「議会の議決を経なければならない」）。
+%     区域外も「関係普通地方公共団体との協議により」と読む（前の c_secchi.pl のまま。about の (c)）。
+%   答え(問い, C, 段(状態, 木の文, 条のリスト), 答えの文)。f_hantei.pl の 答え/4 が振り分ける。答えの文に指示語を置かない（A6）。
+
+%% ---- jorei：244条の2第1項（自治体が、施設の設置と管理に関する事項を、条例で定めなければならないか）----
+設置の答え(jorei, C, 段(必要, '施設の設置と管理に関する事項について、法律や政令に特別の定めが無いので、244条の2第1項の「条例でこれを定めなければならない」に当たる', ['244条の2第1項']),
+        '自治体は、施設の設置と管理に関する事項を、条例で定めなければなりません') :-
+    欄(特別, C, ない), !.
+設置の答え(jorei, _, 段(必要なし, '施設の設置と管理に関する事項について、法律や政令に特別の定めがあるので、244条の2第1項の「特別の定めがあるものを除くほか」によって除かれる', ['244条の2第1項']),
+        '自治体は、244条の2第1項によっては、施設の設置と管理に関する事項を条例で定める義務を負いません') :- !.
+
+%% ---- doi：244条の2第2項（自治体が、議会で出席議員の3分の2以上の同意を得なければならないか）----
+設置の答え(doi, C, 段(必要, '施設は条例で定める特に重要な公の施設なので、やめるときや、条例で定める長期かつ独占的な利用をさせるときは、244条の2第2項の「出席議員の三分の二以上の者の同意を得なければならない」に当たる', ['244条の2第2項']),
+        '自治体は、議会で出席議員の3分の2以上の同意を得なければなりません') :-
+    欄(重要, C, はい), !.
+設置の答え(doi, _, 段(必要なし, '施設は条例で定める特に重要な公の施設ではないので、244条の2第2項の「条例で定める特に重要なもの」に当たらない', ['244条の2第2項']),
+        '自治体は、244条の2第2項によっては、議会で出席議員の3分の2以上の同意を得る義務を負いません') :- !.
+
+%% ---- kuikigai・tadantai：244条の3第1項・第2項・第3項 ----
+% 区域外の語(問い, 条, 「できる」の答えの文, 「できない」の答えの文, 条文の語)
+区域外の語(kuikigai, '244条の3第1項',
+    '自治体は、区域の外に公の施設を設けることができます',
+    '自治体は、244条の3第1項によっては、区域の外に公の施設を設けることができません',
+    'その区域外においても、また、関係普通地方公共団体との協議により、公の施設を設けることができる').
+区域外の語(tadantai, '244条の3第2項',
+    '自治体は、ほかの自治体の公の施設を、自分の住民に利用させることができます',
+    '自治体は、244条の3第2項によっては、ほかの自治体の公の施設を自分の住民に利用させることができません',
+    '他の普通地方公共団体との協議により、当該他の普通地方公共団体の公の施設を自己の住民の利用に供させることができる').
+
+設置の答え(Q, C, 段(できる, M, [A, '244条の3第3項']), W) :-
+    memberchk(Q, [kuikigai, tadantai]),
+    欄(協議, C, 議決済), !,
+    区域外の語(Q, A, W, _, G),
+    format(atom(M), '相手の自治体と協議し、関係する自治体の議会の議決も経たので、~wの「~w」に当たる', [A, G]).
+設置の答え(Q, C, 段(できない, M, [A, '244条の3第3項']), W) :-
+    memberchk(Q, [kuikigai, tadantai]),
+    欄(協議, C, 議決前), !,
+    区域外の語(Q, A, _, W, G),
+    format(atom(M), '相手の自治体と協議したが、関係する自治体の議会の議決をまだ経ていないので、244条の3第3項の「議会の議決を経なければならない」を満たさず、~wの「~w」に当たらない', [A, G]).
+設置の答え(Q, _, 段(できない, M, [A]), W) :-
+    memberchk(Q, [kuikigai, tadantai]), !,
+    区域外の語(Q, A, _, W, G),
+    format(atom(M), '相手の自治体と協議していないので、~wの「~w」に当たらない', [A, G]).
+</script>
+<script type="text/prolog" data-name="rules_d_shitei.pl">% rules/d_shitei.pl — 施設の管理を任せる：指定管理者（244条の2第3項・第6項・第9項〜第11項）
+%   ページ shitei（問い shitei）・ryokin（問い kimeru・shonin）・kantoku（問い kantoku）・torikeshi（問い torikeshi）の答え
+%
+%   2026-12-10 問いごとのページに分けた（REVIEW_RULES A8）。どの入力でも答えが1つだけ立つ（最後の節は ! のあとの残り全部）。
+%   前の版は11〜18の欄を1ページに並べ、7つの段（shitei・kikan・giketsu・hokokusho・ryokin・kantoku・torikeshi）を出していた。
+%   shitei：第3項の相手・条例と、第6項の「あらかじめ、当該普通地方公共団体の議会の議決を経なければならない」を1つの問い「行わせることができるか」で答える
+%     （議決を経ない指定はできない、と読む。about の (d)）。第3項の「必要があると認めるとき」はページの前提にした（自治体が任せようとしているとき）。
+%   第4項（条例に定めること）・第5項（期間を定めて行う）・第7項（事業報告書）・第8項（収入として収受させる）は、
+%     どの入力でも同じ答えになるので判定文にせず、about の「載せたが判定に使わない条」に置いた（A8）。前の13・15の欄は外した。
+%   ryokin：第8項で収入として収受させているときをページの前提にし、第9項の「公益上必要があると認める場合」を1つの欄で聞く。
+%     第9項後段の「この場合」は前段（指定管理者が定める場合）を指すと読む（about の (h)。前のまま）。前の16の欄の承認あり／なしは外した。
+%   kantoku：第10項の「管理の適正を期するため」を1つの欄で聞く。前の17の欄の「無い」は外した（できるかを聞く問いには効かない）。
+%   torikeshi：第11項。前の18の欄の「両方」は「従わない」と答えが同じなので1つにした。
+%   答え(問い, C, 段(状態, 木の文, 条のリスト), 答えの文)。f_hantei.pl の 答え/4 が振り分ける。答えの文に指示語を置かない（A6）。
+
+%% ---- shitei：244条の2第3項・第6項（自治体が、指定管理者を指定して、施設の管理を行わせることができるか）----
+指定の欠けた語(C, '任せる相手は、法人その他の団体ではなく、団体でない個人である', '244条の2第3項') :- 欄(相手, C, 個人).
+指定の欠けた語(C, '指定管理者に任せることについて、条例の定めが無い', '244条の2第3項') :- 欄(条例, C, 無い).
+指定の欠けた語(C, '指定の前に、議会の議決を経ていない', '244条の2第6項') :- 欄(議決, C, 経ていない).
+
+管理の答え(shitei, C, 段(できる, '任せる相手は法人その他の団体で、条例の定めがあり、指定の前に議会の議決も経たので、244条の2第3項の「条例の定めるところにより、法人その他の団体であつて当該普通地方公共団体が指定するもの」に当たり、244条の2第6項の「あらかじめ、当該普通地方公共団体の議会の議決を経なければならない」も満たす', ['244条の2第3項', '244条の2第6項']),
+        '自治体は、指定管理者を指定して、施設の管理を行わせることができます') :-
+    欄(相手, C, 団体), 欄(条例, C, ある), 欄(議決, C, 経た), !.
+管理の答え(shitei, C, 段(できない, M, As),
+        '自治体は、指定管理者を指定して施設の管理を行わせることができません') :- !,
+    findall(W, 指定の欠けた語(C, W, _), Ws),
+    findall(A, 指定の欠けた語(C, _, A), As0),
+    list_to_set(As0, As),
+    理由をつなぐ(Ws, S),
+    format(atom(M), '~wので、指定管理者に管理を行わせる要件を満たさない', [S]).
+
+%% ---- ryokin：244条の2第9項 ----
+% kimeru（利用料金を、条例の定めるところにより、指定管理者が定めるか）
+管理の答え(kimeru, C, 段(定める, '自治体が公益上必要があると認めていないので、244条の2第9項の「条例の定めるところにより、指定管理者が定めるものとする」に当たる', ['244条の2第9項']),
+        '利用料金は、条例の定めるところにより、指定管理者が定めます') :-
+    欄(公益, C, いいえ), !.
+管理の答え(kimeru, _, 段(定めない, '自治体が公益上必要があると認めているので、244条の2第9項の「公益上必要があると認める場合を除くほか」によって除かれる', ['244条の2第9項']),
+        '利用料金は、244条の2第9項によっては、指定管理者が定めるとはされていません') :- !.
+% shonin（指定管理者が、利用料金について、前もって自治体の承認を受けなければならないか）
+% 後段の「この場合において」は前段の「指定管理者が定める」場合を指すと読む（about の (h)）
+管理の答え(shonin, C, 段(必要, '自治体が公益上必要があると認めていないので、利用料金は指定管理者が定め、244条の2第9項の「この場合において、指定管理者は、あらかじめ当該利用料金について当該普通地方公共団体の承認を受けなければならない」に当たる', ['244条の2第9項']),
+        '指定管理者は、利用料金について、前もって自治体の承認を受けなければなりません') :-
+    欄(公益, C, いいえ), !.
+管理の答え(shonin, _, 段(必要なし, '自治体が公益上必要があると認めていて、利用料金を指定管理者が定める場合ではないので、244条の2第9項の「この場合において」に当たらない', ['244条の2第9項']),
+        '指定管理者は、244条の2第9項によっては、利用料金について自治体の承認を受ける義務を負いません') :- !.
+
+%% ---- kantoku：244条の2第10項 ----
+管理の答え(kantoku, C, 段(できる, '管理の適正を期するためなので、244条の2第10項の「管理の適正を期するため」に当たり、「報告を求め、実地について調査し、又は必要な指示をすることができる」とされる', ['244条の2第10項']),
+        '知事・市町村長や委員会は、指定管理者に報告を求め、実地について調査し、又は必要な指示をすることができます') :-
+    欄(目的, C, 適正), !.
+管理の答え(kantoku, _, 段(できない, '管理の適正を期するためではないので、244条の2第10項の「管理の適正を期するため」に当たらない', ['244条の2第10項']),
+        '知事・市町村長や委員会は、244条の2第10項によっては、指定管理者に報告を求め、実地について調査し、又は指示をすることができません') :- !.
+
+%% ---- torikeshi：244条の2第11項 ----
+管理の答え(torikeshi, C, 段(できる, '指定管理者が知事・市町村長や委員会の指示に従わないので、244条の2第11項の「前項の指示に従わないとき」に当たる', ['244条の2第11項']),
+        '自治体は、指定管理者の指定を取り消し、又は期間を定めて管理の業務の全部又は一部の停止を命ずることができます') :-
+    欄(継続, C, 従わない), !.
+管理の答え(torikeshi, C, 段(できる, '自治体が、指定管理者による管理を継続することが適当でないと認めているので、244条の2第11項の「当該指定管理者による管理を継続することが適当でないと認めるとき」に当たる', ['244条の2第11項']),
+        '自治体は、指定管理者の指定を取り消し、又は期間を定めて管理の業務の全部又は一部の停止を命ずることができます') :-
+    欄(継続, C, 不適当), !.
+管理の答え(torikeshi, _, 段(できない, '指定管理者は指示に従っていて、自治体も管理を継続することが適当でないとは認めていないので、244条の2第11項の「前項の指示に従わないときその他当該指定管理者による管理を継続することが適当でないと認めるとき」に当たらない', ['244条の2第11項']),
+        '自治体は、244条の2第11項によっては、指定管理者の指定を取り消し、又は管理の業務の停止を命ずることができません') :- !.
+</script>
+<script type="text/prolog" data-name="rules_e_fufuku.pl">% rules/e_fufuku.pl — 審査請求：利用の処分への審査請求（244条の4）
+%   ページ atesaki（問い atesaki）・saiketsu（問い shimon・hokoku）の答え
+%
+%   2026-12-10 問いごとのページに分けた（REVIEW_RULES A8）。どの入力でも答えが1つだけ立つ（最後の節は ! のあとの残り全部）。
+%   前の版は2の欄（誰が決めたか）と5の欄（審査請求の進み具合6値）で、4つの段（atesaki・shimon・iken・hokoku）を出していた。
+%   atesaki：処分をした者だけが効くので1つのページにした。指定管理者は第1項の括弧で長以外の機関に含まれるので、2値の欄にした。
+%     知事・市町村長がした処分は第1項に当たらないと答える。出し先は行政不服審査法で決まり、この本は読まない（about の (b)）。
+%   saiketsu：第2項（諮問した上で裁決）と第4項（諮問しないで却下したら報告）は、同じ「請求の扱い」の欄だけで答えが決まるので同じページにした。
+%     処分をした者は第2項・第4項の答えを変えない（第2項〜第4項は長がした処分にも及ぶと読む。about の (b)）。
+%   第3項（議会は20日以内に意見を述べる）は、諮問を受けた議会ならどの入力でも同じ答えになるので判定文にせず、about の「載せたが判定に使わない条」に置いた（A8）。
+%   答え(問い, C, 段(状態, 木の文, 条のリスト), 答えの文)。f_hantei.pl の 答え/4 が振り分ける。答えの文に指示語を置かない（A6）。
+
+%% ---- atesaki：244条の4第1項（審査請求を、244条の4第1項によって知事・市町村長に対してするか）----
+不服の答え(atesaki, C, 段(長へ, '処分をしたのは知事・市町村長以外の機関なので、244条の4第1項の「長以外の機関（指定管理者を含む。）がした公の施設を利用する権利に関する処分についての審査請求」に当たり、「当該普通地方公共団体の長に対してするものとする」とされる', ['244条の4第1項']),
+        '審査請求は、知事・市町村長に対してします') :-
+    欄(処分者, C, 長以外), !.
+不服の答え(atesaki, _, 段(長へでない, '処分をしたのは知事・市町村長なので、244条の4第1項の「長以外の機関（指定管理者を含む。）がした」に当たらない', ['244条の4第1項']),
+        '審査請求は、244条の4第1項によって知事・市町村長に対してするとはされていません') :- !.
+
+%% ---- shimon：244条の4第2項（知事・市町村長が、議会に諮問した上で裁決をしなければならないか）----
+不服の答え(shimon, C, 段(必要, '知事・市町村長は審査請求を却下しないので、244条の4第2項の「議会に諮問した上、当該審査請求に対する裁決をしなければならない」に当たる', ['244条の4第2項']),
+        '知事・市町村長は、議会に諮問した上で、審査請求に対する裁決をしなければなりません') :-
+    欄(請求の扱い, C, 裁決), !.
+不服の答え(shimon, _, 段(必要なし, '知事・市町村長は審査請求を不適法として却下するので、244条の4第2項の「当該審査請求が不適法であり、却下するときを除き」によって除かれる', ['244条の4第2項']),
+        '知事・市町村長は、244条の4第2項によっては、議会に諮問する義務を負いません') :- !.
+
+%% ---- hokoku：244条の4第4項（知事・市町村長が、審査請求を却下したことを議会に報告しなければならないか）----
+不服の答え(hokoku, C, 段(必要, '知事・市町村長は議会に諮問をしないで審査請求を却下したので、244条の4第4項の「第二項の規定による諮問をしないで同項の審査請求を却下したときは、その旨を議会に報告しなければならない」に当たる', ['244条の4第4項']),
+        '知事・市町村長は、審査請求を却下したことを議会に報告しなければなりません') :-
+    欄(請求の扱い, C, 諮問せず却下), !.
+不服の答え(hokoku, C, 段(必要なし, '知事・市町村長は議会に諮問してから審査請求を却下したので、244条の4第4項の「諮問をしないで同項の審査請求を却下したとき」に当たらない', ['244条の4第4項']),
+        '知事・市町村長は、244条の4第4項によっては、議会に報告する義務を負いません') :-
+    欄(請求の扱い, C, 諮問後却下), !.
+不服の答え(hokoku, _, 段(必要なし, '知事・市町村長は審査請求を却下しないので、244条の4第4項の「同項の審査請求を却下したとき」に当たらない', ['244条の4第4項']),
+        '知事・市町村長は、244条の4第4項によっては、議会に報告する義務を負いません') :- !.
+</script>
+<script type="text/prolog" data-name="rules_f_hantei.pl">% rules/f_hantei.pl — 問いの答えをまとめ、結論の箱・根拠条文・論理の木を作る
+%
+%   judge(in(ページ, 値), r(見出し, 段のリスト, 根拠条文), Trees)
+%     段 = 段(状態, 木の文, 条のリスト)　問いごとの段 = s(問いのid, 問いの文, 段)
+%   2026-12-10 問いごとのページに分けた（REVIEW_RULES A8。形は kokubai-prolog の 12/10 版の e_hantei.pl と同じ）。
+%   段は そのページの 問い/3 の並びで、問い1つにつき必ず1つ。どの問いも答えが立たなければ judge ごと失敗する（画面は「判定できませんでした」）。
+%   前の版の 全部の段（18欄で16の段を全部当てる）・組み合わせなし・いつもの段を外す・当たった答えを先に・組の番号 は無くした
+%   （ページごとに問いを決め、どのページも全部の欄の組で問いに答えが出るため。組み合わせなし ア・イ は2の欄を外したので無くなった）。
+
+judge(C, r(Head, Steps, Arts), Trees) :-
+    ctx_valid(C),
+    問いの段(C, Steps),
+    見出し(C, Steps, Head),
+    findall(S, member(s(_, _, S), Steps), Ss),
+    根拠条文(Ss, Arts),
+    木(C, Steps, Trees).
+
+問いの段(in(P, Vs), Steps) :-
+    findall(Q-T, 問い(P, Q, T), QTs),
+    QTs \== [],
+    maplist(問いの段1(in(P, Vs)), QTs, Steps).
+
+問いの段1(C, Q-T, s(Q, T, S)) :- 答え(Q, C, S, _), !.
+
+% 答え(問い, C, S, W)：ファイルごとに名前を変えた述語へ振り分ける（同じ名前を別のファイルに書くと後の読み込みで消えるため）
+答え(Q, C, S, W) :- memberchk(Q, [kobamu, sabetsu]), !, 利用の答え(Q, C, S, W), !.
+答え(Q, C, S, W) :- memberchk(Q, [jorei, doi, kuikigai, tadantai]), !, 設置の答え(Q, C, S, W), !.
+答え(Q, C, S, W) :- memberchk(Q, [shitei, kimeru, shonin, kantoku, torikeshi]), !, 管理の答え(Q, C, S, W), !.
+答え(Q, C, S, W) :- memberchk(Q, [atesaki, shimon, hokoku]), !, 不服の答え(Q, C, S, W), !.
+
+%% ---- 結論の箱 ----
+% 結論の箱には答えだけを短く出す（REVIEW_RULES A1・A2・A8。入力の言い直し・条文の一般論・「判定しません」を付けない）。
+% 段の文（長い文）は理由として論理の木にだけ出す。
+見出し(C, Steps, H) :-
+    見出しの文(C, Steps, Ws),
+    atomic_list_concat(Ws, '。', H).
+
+% 結論の箱の答えを、問いの並びのまま1つずつのリストで返す（2つ以上なら画面で箇条書きにする。REVIEW_RULES A7。web.pl の heads/2 から呼ぶ）
+見出しの文(C, Steps, Ws) :-
+    findall(W, ( member(s(Q, _, S), Steps), 答えの行(C, Q, S, W) ), Ws).
+
+答えの行(C, Q, 段(_, _, As), W) :-
+    答え(Q, C, _, W0),
+    条の表記(As, S),
+    format(atom(W), '~w（~w）', [W0, S]).
+
+% 番号つきの節の文：答えの文（条は節のボタンで出す）
+節の文(C, Q, _, W) :- 答え(Q, C, _, W).
+
+% 条を「・」でつなぐ（重複は1つに。この本に号のある条は無い）
+条の表記(As, S) :- list_to_set(As, As1), atomic_list_concat(As1, '・', S).
+
+%% ---- 根拠条文 ----
+% 段の順に並べ、重複は1つに
+根拠条文(Ss, Arts) :-
+    findall(A, ( member(段(_, _, As), Ss), member(A, As) ), All),
+    list_to_set(All, Arts).
+
+%% ---- 論理の木 ----
+% 問い1つにつき木1本のリストを返す（REVIEW_RULES B5）。並びは結論の箱と同じ。一番上の行は結論の箱の文で、その下にその段の木を1つだけ置く。
+木(C, Steps, Trees) :-
+    findall(t(K, W, '', [X]),
+            ( member(s(Q, _, S), Steps), 答えの行(C, Q, S, W), 段の木(S, X), 印(C, Q, K) ),
+            Trees).
+
+% 答えが「〜ません」で終わる（否定の答え）ときだけ印を「・」にする（木ごとに、その問いで決める。見本の chintai-prolog と同じ）。
+% 「拒んではなりません」「定めなければなりません」のように義務を言い切る答えは、否定ではないので ◯ のまま（konin-prolog の 748条と同じ）
+印(C, Q, K) :-
+    答え(Q, C, _, W),
+    ( sub_atom(W, _, _, 0, 'ません'), \+ sub_atom(W, _, _, 0, 'なりません') -> K = info ; K = ok ).
+
+段の木(段(St, M, Arts), X) :-
+    list_to_set(Arts, As),
+    maplist(原文規定, As, Rs),
+    約束の葉(St, Ys),
+    append(Rs, Ys, Kids),
+    すべて(M, '', Kids, X).
+
+% 約束の葉(状態, 約束事の行のリスト)。状態は全部名前で書き、知らない状態は止める。
+%   否定：要件に当たらないときに、条の結論が成り立たないと読む答え（yakusoku の①）。条文の語がそのまま答えになる状態には置かない。
+%   評価：「正当な理由」「不当な差別的取扱い」を本人の考えで聞く答え（yakusoku の②）。
+約束の葉(禁止, [Y]) :- !, 評価の約束(Y).
+約束の葉(禁止なし, [Y, Z]) :- !, 評価の約束(Y), 否定の約束(Z).
+約束の葉(必要, []) :- !.
+約束の葉(必要なし, [Y]) :- !, 否定の約束(Y).
+約束の葉(できる, []) :- !.
+約束の葉(できない, [Y]) :- !, 否定の約束(Y).
+約束の葉(定める, []) :- !.
+約束の葉(定めない, [Y]) :- !, 否定の約束(Y).
+約束の葉(長へ, []) :- !.
+約束の葉(長へでない, [Y]) :- !, 否定の約束(Y).
+約束の葉(St, _) :- throw(知らない状態(St)).
+</script>
+<script type="text/prolog" data-name="web.pl">% web.pl — Webアプリから呼ぶための補助（表示しやすい形で返す）
+%   judge/3 の結果（r(...) + 木）をフラット化して画面に渡す。2026-12-10 入力を in(ページ, 値) にした（問いごとのページ。形は kokubai-prolog の 12/10 版の web.pl と同じ）。
+%   前の版（ctx/18・段16）の形は jumin-prolog の 11/24 版から写していた。
+
+%% ---- 判定本体 ----
+result(C, R) :- judge(C, R, _), !.
+
+%% ---- 結論の箱の答え（問い1つにつき1行。2つ以上なら画面で箇条書きにする。REVIEW_RULES A7・A8）----
+heads(C, L) :-
+    judge(C, r(_, Steps, _), _), !,
+    見出しの文(C, Steps, L).
+
+%% ---- 番号つきの節に出す短い答え（問いのid-文）----
+answers(C, L) :-
+    judge(C, r(_, Steps, _), _), !,
+    findall(Id-W, ( member(s(Id, _, S), Steps), 節の文(C, Id, S, W) ), L).
+
+%% ---- 木（問い1つにつき1本。木ごとにフラット化したリストのリスト。REVIEW_RULES B5）----
+explain(C, Ls) :-
+    judge(C, _, Trees), !,
+    findall(Lines, ( member(T, Trees), ex_flat(T, 0, Lines) ), Ls).
+
+%% ---- ページの問いの数（画面の説明に挙げた問いの数と比べる。REVIEW_RULES A8 の機械チェック）----
+toi_count(P, N) :- findall(Q, 問い(P, Q, _), Qs), length(Qs, N).
+
+%% ---- 「？」の欄に入る値を全部当てる（2026-12-16 #170。../_shared/hole.js から呼ぶ。全本の web.pl に同じ名前・同じ中身で置く）----
+% hole_rows(C, Ds, Rows)：C は入力で、「？」の欄だけ変数のまま。Ds は 変数-選択肢のリスト（選択肢は画面の select の値）。
+%   選択肢を member で全部当て（memberchk は使わない＝REVIEW_RULES「AI同士で決めた書き方」1）、組み合わせごとに
+%   当てた値のリスト-結論の箱の行（heads/2）を返す。答えが立たない組（数の欄が空 など）と、
+%   「この組み合わせはありません」の組（REVIEW_RULES C3）は外す。使うのは heads/2 だけなので、本ごとの judge の形によらない。
+hole_rows(C, Ds, Rows) :-
+    hole_vars(Ds, Xs),
+    findall(Xs-L, ( hole_fill(Ds), heads(C, L), \+ hole_nashi(L) ), Rows).
+
+hole_vars([], []).
+hole_vars([X-_|Ds], [X|Xs]) :- hole_vars(Ds, Xs).
+
+hole_fill([]).
+hole_fill([X-Ws|Ds]) :- member(X, Ws), hole_fill(Ds).
+
+hole_nashi(L) :- member(H, L), sub_atom(H, 0, _, _, 'この組み合わせはありません'), !.
+</script>
+<script type="application/json" id="law">{"244":{"t":"第二百四十四条","c":"（公の施設）","p":[{"n":"1","s":"普通地方公共団体は、住民の福祉を増進する目的をもつてその利用に供するための施設（これを公の施設という。）を設けるものとする。","i":[]},{"n":"2","s":"普通地方公共団体（次条第三項に規定する指定管理者を含む。次項において同じ。）は、正当な理由がない限り、住民が公の施設を利用することを拒んではならない。","i":[]},{"n":"3","s":"普通地方公共団体は、住民が公の施設を利用することについて、不当な差別的取扱いをしてはならない。","i":[]}]},"244_2":{"t":"第二百四十四条の二","c":"（公の施設の設置、管理及び廃止）","p":[{"n":"1","s":"普通地方公共団体は、法律又はこれに基づく政令に特別の定めがあるものを除くほか、公の施設の設置及びその管理に関する事項は、条例でこれを定めなければならない。","i":[]},{"n":"2","s":"普通地方公共団体は、条例で定める重要な公の施設のうち条例で定める特に重要なものについて、これを廃止し、又は条例で定める長期かつ独占的な利用をさせようとするときは、議会において出席議員の三分の二以上の者の同意を得なければならない。","i":[]},{"n":"3","s":"普通地方公共団体は、公の施設の設置の目的を効果的に達成するため必要があると認めるときは、条例の定めるところにより、法人その他の団体であつて当該普通地方公共団体が指定するもの（以下本条及び第二百四十四条の四において「指定管理者」という。）に、当該公の施設の管理を行わせることができる。","i":[]},{"n":"4","s":"前項の条例には、指定管理者の指定の手続、指定管理者が行う管理の基準及び業務の範囲その他必要な事項を定めるものとする。","i":[]},{"n":"5","s":"指定管理者の指定は、期間を定めて行うものとする。","i":[]},{"n":"6","s":"普通地方公共団体は、指定管理者の指定をしようとするときは、あらかじめ、当該普通地方公共団体の議会の議決を経なければならない。","i":[]},{"n":"7","s":"指定管理者は、毎年度終了後、その管理する公の施設の管理の業務に関し事業報告書を作成し、当該公の施設を設置する普通地方公共団体に提出しなければならない。","i":[]},{"n":"8","s":"普通地方公共団体は、適当と認めるときは、指定管理者にその管理する公の施設の利用に係る料金（次項において「利用料金」という。）を当該指定管理者の収入として収受させることができる。","i":[]},{"n":"9","s":"前項の場合における利用料金は、公益上必要があると認める場合を除くほか、条例の定めるところにより、指定管理者が定めるものとする。この場合において、指定管理者は、あらかじめ当該利用料金について当該普通地方公共団体の承認を受けなければならない。","i":[]},{"n":"10","s":"普通地方公共団体の長又は委員会は、指定管理者の管理する公の施設の管理の適正を期するため、指定管理者に対して、当該管理の業務又は経理の状況に関し報告を求め、実地について調査し、又は必要な指示をすることができる。","i":[]},{"n":"11","s":"普通地方公共団体は、指定管理者が前項の指示に従わないときその他当該指定管理者による管理を継続することが適当でないと認めるときは、その指定を取り消し、又は期間を定めて管理の業務の全部又は一部の停止を命ずることができる。","i":[]}]},"244_3":{"t":"第二百四十四条の三","c":"（公の施設の区域外設置及び他の団体の公の施設の利用）","p":[{"n":"1","s":"普通地方公共団体は、その区域外においても、また、関係普通地方公共団体との協議により、公の施設を設けることができる。","i":[]},{"n":"2","s":"普通地方公共団体は、他の普通地方公共団体との協議により、当該他の普通地方公共団体の公の施設を自己の住民の利用に供させることができる。","i":[]},{"n":"3","s":"前二項の協議については、関係普通地方公共団体の議会の議決を経なければならない。","i":[]}]},"244_4":{"t":"第二百四十四条の四","c":"（公の施設を利用する権利に関する処分についての審査請求）","p":[{"n":"1","s":"普通地方公共団体の長以外の機関（指定管理者を含む。）がした公の施設を利用する権利に関する処分についての審査請求は、普通地方公共団体の長が当該機関の最上級行政庁でない場合においても、当該普通地方公共団体の長に対してするものとする。","i":[]},{"n":"2","s":"普通地方公共団体の長は、公の施設を利用する権利に関する処分についての審査請求がされた場合には、当該審査請求が不適法であり、却下するときを除き、議会に諮問した上、当該審査請求に対する裁決をしなければならない。","i":[]},{"n":"3","s":"議会は、前項の規定による諮問を受けた日から二十日以内に意見を述べなければならない。","i":[]},{"n":"4","s":"普通地方公共団体の長は、第二項の規定による諮問をしないで同項の審査請求を却下したときは、その旨を議会に報告しなければならない。","i":[]}]}}</script>
+<script type="application/json" id="cover-data">[{"t":"第一編　総則","a":[{"k":"1","t":"第一条","c":"","u":0},{"k":"1_2","t":"第一条の二","c":"","u":0},{"k":"1_3","t":"第一条の三","c":"","u":0},{"k":"2","t":"第二条","c":"","u":0},{"k":"3","t":"第三条","c":"","u":0},{"k":"4","t":"第四条","c":"","u":0},{"k":"4_2","t":"第四条の二","c":"","u":0}]},{"t":"第二編　普通地方公共団体 第一章　通則","a":[{"k":"5","t":"第五条","c":"","u":0},{"k":"6","t":"第六条","c":"","u":0},{"k":"6_2","t":"第六条の二","c":"","u":0},{"k":"7","t":"第七条","c":"","u":0},{"k":"7_2","t":"第七条の二","c":"","u":0},{"k":"8","t":"第八条","c":"","u":0},{"k":"8_2","t":"第八条の二","c":"","u":0},{"k":"9","t":"第九条","c":"","u":0},{"k":"9_2","t":"第九条の二","c":"","u":0},{"k":"9_3","t":"第九条の三","c":"","u":0},{"k":"9_4","t":"第九条の四","c":"","u":0},{"k":"9_5","t":"第九条の五","c":"","u":0}]},{"t":"第二編　普通地方公共団体 第二章　住民","a":[{"k":"10","t":"第十条","c":"","u":0},{"k":"11","t":"第十一条","c":"","u":0},{"k":"12","t":"第十二条","c":"","u":0},{"k":"13","t":"第十三条","c":"","u":0},{"k":"13_2","t":"第十三条の二","c":"","u":0}]},{"t":"第二編　普通地方公共団体 第三章　条例及び規則","a":[{"k":"14","t":"第十四条","c":"","u":0},{"k":"15","t":"第十五条","c":"","u":0},{"k":"16","t":"第十六条","c":"","u":0}]},{"t":"第二編　普通地方公共団体 第四章　選挙","a":[{"k":"17","t":"第十七条","c":"","u":0},{"k":"18","t":"第十八条","c":"","u":0},{"k":"19","t":"第十九条","c":"","u":0},{"k":"20:73","t":"第二十条乃至第七十三条","c":"","u":2}]},{"t":"第二編　普通地方公共団体 第五章　直接請求","a":[{"k":"74","t":"第七十四条","c":"","u":0},{"k":"74_2","t":"第七十四条の二","c":"","u":0},{"k":"74_3","t":"第七十四条の三","c":"","u":0},{"k":"74_4","t":"第七十四条の四","c":"","u":0},{"k":"75","t":"第七十五条","c":"","u":0},{"k":"76","t":"第七十六条","c":"","u":0},{"k":"77","t":"第七十七条","c":"","u":0},{"k":"78","t":"第七十八条","c":"","u":0},{"k":"79","t":"第七十九条","c":"","u":0},{"k":"80","t":"第八十条","c":"","u":0},{"k":"81","t":"第八十一条","c":"","u":0},{"k":"82","t":"第八十二条","c":"","u":0},{"k":"83","t":"第八十三条","c":"","u":0},{"k":"84","t":"第八十四条","c":"","u":0},{"k":"85","t":"第八十五条","c":"","u":0},{"k":"86","t":"第八十六条","c":"","u":0},{"k":"87","t":"第八十七条","c":"","u":0},{"k":"88","t":"第八十八条","c":"","u":0}]},{"t":"第二編　普通地方公共団体 第六章　議会","a":[{"k":"89","t":"第八十九条","c":"","u":0},{"k":"90","t":"第九十条","c":"","u":0},{"k":"91","t":"第九十一条","c":"","u":0},{"k":"92","t":"第九十二条","c":"","u":0},{"k":"92_2","t":"第九十二条の二","c":"","u":0},{"k":"93","t":"第九十三条","c":"","u":0},{"k":"94","t":"第九十四条","c":"","u":0},{"k":"95","t":"第九十五条","c":"","u":0},{"k":"96","t":"第九十六条","c":"","u":0},{"k":"97","t":"第九十七条","c":"","u":0},{"k":"98","t":"第九十八条","c":"","u":0},{"k":"99","t":"第九十九条","c":"","u":0},{"k":"100","t":"第百条","c":"","u":0},{"k":"100_2","t":"第百条の二","c":"","u":0},{"k":"101","t":"第百一条","c":"","u":0},{"k":"102","t":"第百二条","c":"","u":0},{"k":"102_2","t":"第百二条の二","c":"","u":0},{"k":"103","t":"第百三条","c":"","u":0},{"k":"104","t":"第百四条","c":"","u":0},{"k":"105","t":"第百五条","c":"","u":0},{"k":"105_2","t":"第百五条の二","c":"","u":0},{"k":"106","t":"第百六条","c":"","u":0},{"k":"107","t":"第百七条","c":"","u":0},{"k":"108","t":"第百八条","c":"","u":0},{"k":"109","t":"第百九条","c":"","u":0},{"k":"110:111","t":"第百十条及び第百十一条","c":"","u":2},{"k":"112","t":"第百十二条","c":"","u":0},{"k":"113","t":"第百十三条","c":"","u":0},{"k":"114","t":"第百十四条","c":"","u":0},{"k":"115","t":"第百十五条","c":"","u":0},{"k":"115_2","t":"第百十五条の二","c":"","u":0},{"k":"115_3","t":"第百十五条の三","c":"","u":0},{"k":"116","t":"第百十六条","c":"","u":0},{"k":"117","t":"第百十七条","c":"","u":0},{"k":"118","t":"第百十八条","c":"","u":0},{"k":"119","t":"第百十九条","c":"","u":0},{"k":"120","t":"第百二十条","c":"","u":0},{"k":"121","t":"第百二十一条","c":"","u":0},{"k":"122","t":"第百二十二条","c":"","u":0},{"k":"123","t":"第百二十三条","c":"","u":0},{"k":"124","t":"第百二十四条","c":"","u":0},{"k":"125","t":"第百二十五条","c":"","u":0},{"k":"126","t":"第百二十六条","c":"","u":0},{"k":"127","t":"第百二十七条","c":"","u":0},{"k":"128","t":"第百二十八条","c":"","u":0},{"k":"129","t":"第百二十九条","c":"","u":0},{"k":"130","t":"第百三十条","c":"","u":0},{"k":"131","t":"第百三十一条","c":"","u":0},{"k":"132","t":"第百三十二条","c":"","u":0},{"k":"133","t":"第百三十三条","c":"","u":0},{"k":"134","t":"第百三十四条","c":"","u":0},{"k":"135","t":"第百三十五条","c":"","u":0},{"k":"136","t":"第百三十六条","c":"","u":0},{"k":"137","t":"第百三十七条","c":"","u":0},{"k":"138","t":"第百三十八条","c":"","u":0},{"k":"138_2","t":"第百三十八条の二","c":"","u":0}]},{"t":"第二編　普通地方公共団体 第七章　執行機関","a":[{"k":"138_2_2","t":"第百三十八条の二の二","c":"","u":0},{"k":"138_3","t":"第百三十八条の三","c":"","u":0},{"k":"138_4","t":"第百三十八条の四","c":"","u":0},{"k":"139","t":"第百三十九条","c":"","u":0},{"k":"140","t":"第百四十条","c":"","u":0},{"k":"141","t":"第百四十一条","c":"","u":0},{"k":"142","t":"第百四十二条","c":"","u":0},{"k":"143","t":"第百四十三条","c":"","u":0},{"k":"144","t":"第百四十四条","c":"","u":0},{"k":"145","t":"第百四十五条","c":"","u":0},{"k":"146","t":"第百四十六条","c":"","u":2},{"k":"147","t":"第百四十七条","c":"","u":0},{"k":"148","t":"第百四十八条","c":"","u":0},{"k":"149","t":"第百四十九条","c":"","u":0},{"k":"150","t":"第百五十条","c":"","u":0},{"k":"151","t":"第百五十一条","c":"","u":2},{"k":"152","t":"第百五十二条","c":"","u":0},{"k":"153","t":"第百五十三条","c":"","u":0},{"k":"154","t":"第百五十四条","c":"","u":0},{"k":"154_2","t":"第百五十四条の二","c":"","u":0},{"k":"155","t":"第百五十五条","c":"","u":0},{"k":"156","t":"第百五十六条","c":"","u":0},{"k":"157","t":"第百五十七条","c":"","u":0},{"k":"158","t":"第百五十八条","c":"","u":0},{"k":"159","t":"第百五十九条","c":"","u":0},{"k":"160","t":"第百六十条","c":"","u":0},{"k":"161","t":"第百六十一条","c":"","u":0},{"k":"162","t":"第百六十二条","c":"","u":0},{"k":"163","t":"第百六十三条","c":"","u":0},{"k":"164","t":"第百六十四条","c":"","u":0},{"k":"165","t":"第百六十五条","c":"","u":0},{"k":"166","t":"第百六十六条","c":"","u":0},{"k":"167","t":"第百六十七条","c":"","u":0},{"k":"168","t":"第百六十八条","c":"","u":0},{"k":"169","t":"第百六十九条","c":"","u":0},{"k":"170","t":"第百七十条","c":"","u":0},{"k":"171","t":"第百七十一条","c":"","u":0},{"k":"172","t":"第百七十二条","c":"","u":0},{"k":"173","t":"第百七十三条","c":"","u":2},{"k":"174","t":"第百七十四条","c":"","u":0},{"k":"175","t":"第百七十五条","c":"","u":0},{"k":"176","t":"第百七十六条","c":"","u":0},{"k":"177","t":"第百七十七条","c":"","u":0},{"k":"178","t":"第百七十八条","c":"","u":0},{"k":"179","t":"第百七十九条","c":"","u":0},{"k":"180","t":"第百八十条","c":"","u":0},{"k":"180_2","t":"第百八十条の二","c":"","u":0},{"k":"180_3","t":"第百八十条の三","c":"","u":0},{"k":"180_4","t":"第百八十条の四","c":"","u":0},{"k":"180_5","t":"第百八十条の五","c":"","u":0},{"k":"180_6","t":"第百八十条の六","c":"","u":0},{"k":"180_7","t":"第百八十条の七","c":"","u":0},{"k":"180_8","t":"第百八十条の八","c":"","u":0},{"k":"180_9","t":"第百八十条の九","c":"","u":0},{"k":"181","t":"第百八十一条","c":"","u":0},{"k":"182","t":"第百八十二条","c":"","u":0},{"k":"183","t":"第百八十三条","c":"","u":0},{"k":"184","t":"第百八十四条","c":"","u":0},{"k":"184_2","t":"第百八十四条の二","c":"","u":0},{"k":"185","t":"第百八十五条","c":"","u":0},{"k":"185_2","t":"第百八十五条の二","c":"","u":0},{"k":"186","t":"第百八十六条","c":"","u":0},{"k":"187","t":"第百八十七条","c":"","u":0},{"k":"188","t":"第百八十八条","c":"","u":0},{"k":"189","t":"第百八十九条","c":"","u":0},{"k":"190","t":"第百九十条","c":"","u":0},{"k":"191","t":"第百九十一条","c":"","u":0},{"k":"192","t":"第百九十二条","c":"","u":0},{"k":"193","t":"第百九十三条","c":"","u":0},{"k":"194","t":"第百九十四条","c":"","u":0},{"k":"195","t":"第百九十五条","c":"","u":0},{"k":"196","t":"第百九十六条","c":"","u":0},{"k":"197","t":"第百九十七条","c":"","u":0},{"k":"197_2","t":"第百九十七条の二","c":"","u":0},{"k":"198","t":"第百九十八条","c":"","u":0},{"k":"198_2","t":"第百九十八条の二","c":"","u":0},{"k":"198_3","t":"第百九十八条の三","c":"","u":0},{"k":"198_4","t":"第百九十八条の四","c":"","u":0},{"k":"199","t":"第百九十九条","c":"","u":0},{"k":"199_2","t":"第百九十九条の二","c":"","u":0},{"k":"199_3","t":"第百九十九条の三","c":"","u":0},{"k":"200","t":"第二百条","c":"","u":0},{"k":"200_2","t":"第二百条の二","c":"","u":0},{"k":"201","t":"第二百一条","c":"","u":0},{"k":"202","t":"第二百二条","c":"","u":0},{"k":"202_2","t":"第二百二条の二","c":"","u":0},{"k":"202_3","t":"第二百二条の三","c":"","u":0},{"k":"202_4","t":"第二百二条の四","c":"（地域自治区の設置）","u":0},{"k":"202_5","t":"第二百二条の五","c":"（地域協議会の設置及び構成員）","u":0},{"k":"202_6","t":"第二百二条の六","c":"（地域協議会の会長及び副会長）","u":0},{"k":"202_7","t":"第二百二条の七","c":"（地域協議会の権限）","u":0},{"k":"202_8","t":"第二百二条の八","c":"（地域協議会の組織及び運営）","u":0},{"k":"202_9","t":"第二百二条の九","c":"（政令への委任）","u":0}]},{"t":"第二編　普通地方公共団体 第八章　給与その他の給付","a":[{"k":"203","t":"第二百三条","c":"","u":0},{"k":"203_2","t":"第二百三条の二","c":"","u":0},{"k":"204","t":"第二百四条","c":"","u":0},{"k":"204_2","t":"第二百四条の二","c":"","u":0},{"k":"205","t":"第二百五条","c":"","u":0},{"k":"206","t":"第二百六条","c":"","u":0},{"k":"207","t":"第二百七条","c":"","u":0}]},{"t":"第二編　普通地方公共団体 第九章　財務","a":[{"k":"208","t":"第二百八条","c":"（会計年度及びその独立の原則）","u":0},{"k":"209","t":"第二百九条","c":"（会計の区分）","u":0},{"k":"210","t":"第二百十条","c":"（総計予算主義の原則）","u":0},{"k":"211","t":"第二百十一条","c":"（予算の調製及び議決）","u":0},{"k":"212","t":"第二百十二条","c":"（継続費）","u":0},{"k":"213","t":"第二百十三条","c":"（繰越明許費）","u":0},{"k":"214","t":"第二百十四条","c":"（債務負担行為）","u":0},{"k":"215","t":"第二百十五条","c":"（予算の内容）","u":0},{"k":"216","t":"第二百十六条","c":"（歳入歳出予算の区分）","u":0},{"k":"217","t":"第二百十七条","c":"（予備費）","u":0},{"k":"218","t":"第二百十八条","c":"（補正予算、暫定予算等）","u":0},{"k":"219","t":"第二百十九条","c":"（予算の送付及び公表）","u":0},{"k":"220","t":"第二百二十条","c":"（予算の執行及び事故繰越し）","u":0},{"k":"221","t":"第二百二十一条","c":"（予算の執行に関する長の調査権等）","u":0},{"k":"222","t":"第二百二十二条","c":"（予算を伴う条例、規則等についての制限）","u":0},{"k":"223","t":"第二百二十三条","c":"（地方税）","u":0},{"k":"224","t":"第二百二十四条","c":"（分担金）","u":0},{"k":"225","t":"第二百二十五条","c":"（使用料）","u":0},{"k":"226","t":"第二百二十六条","c":"（旧慣使用の使用料及び加入金）","u":0},{"k":"227","t":"第二百二十七条","c":"（手数料）","u":0},{"k":"228","t":"第二百二十八条","c":"（分担金等に関する規制及び罰則）","u":0},{"k":"229","t":"第二百二十九条","c":"（分担金等の徴収に関する処分についての審査請求）","u":0},{"k":"230","t":"第二百三十条","c":"（地方債）","u":0},{"k":"231","t":"第二百三十一条","c":"（歳入の収入の方法）","u":0},{"k":"231_2","t":"第二百三十一条の二","c":"（証紙による収入の方法等）","u":0},{"k":"231_2_2","t":"第二百三十一条の二の二","c":"（指定納付受託者に対する納付の委託）","u":0},{"k":"231_2_3","t":"第二百三十一条の二の三","c":"（指定納付受託者）","u":0},{"k":"231_2_4","t":"第二百三十一条の二の四","c":"（納付事務の委託）","u":0},{"k":"231_2_5","t":"第二百三十一条の二の五","c":"（指定納付受託者の納付）","u":0},{"k":"231_2_6","t":"第二百三十一条の二の六","c":"（指定納付受託者の帳簿保存等の義務）","u":0},{"k":"231_2_7","t":"第二百三十一条の二の七","c":"（指定納付受託者の指定の取消し）","u":0},{"k":"231_3","t":"第二百三十一条の三","c":"（督促、滞納処分等）","u":0},{"k":"231_4","t":"第二百三十一条の四","c":"（指定納付受託者等からの歳入等の徴収等）","u":0},{"k":"232","t":"第二百三十二条","c":"（経費の支弁等）","u":0},{"k":"232_2","t":"第二百三十二条の二","c":"（寄附又は補助）","u":0},{"k":"232_3","t":"第二百三十二条の三","c":"（支出負担行為）","u":0},{"k":"232_4","t":"第二百三十二条の四","c":"（支出の方法）","u":0},{"k":"232_5","t":"第二百三十二条の五","c":"","u":0},{"k":"232_6","t":"第二百三十二条の六","c":"（小切手の振出し及び公金振替書の交付）","u":0},{"k":"233","t":"第二百三十三条","c":"（決算）","u":0},{"k":"233_2","t":"第二百三十三条の二","c":"（歳計剰余金の処分）","u":0},{"k":"234","t":"第二百三十四条","c":"（契約の締結）","u":0},{"k":"234_2","t":"第二百三十四条の二","c":"（契約の履行の確保）","u":0},{"k":"234_3","t":"第二百三十四条の三","c":"（長期継続契約）","u":0},{"k":"235","t":"第二百三十五条","c":"（金融機関の指定）","u":0},{"k":"235_2","t":"第二百三十五条の二","c":"（現金出納の検査及び公金の収納等の監査）","u":0},{"k":"235_3","t":"第二百三十五条の三","c":"（一時借入金）","u":0},{"k":"235_4","t":"第二百三十五条の四","c":"（現金及び有価証券の保管）","u":0},{"k":"235_5","t":"第二百三十五条の五","c":"（出納の閉鎖）","u":0},{"k":"236","t":"第二百三十六条","c":"（金銭債権の消滅時効）","u":0},{"k":"237","t":"第二百三十七条","c":"（財産の管理及び処分）","u":0},{"k":"238","t":"第二百三十八条","c":"（公有財産の範囲及び分類）","u":0},{"k":"238_2","t":"第二百三十八条の二","c":"（公有財産に関する長の総合調整権）","u":0},{"k":"238_3","t":"第二百三十八条の三","c":"（職員の行為の制限）","u":0},{"k":"238_4","t":"第二百三十八条の四","c":"（行政財産の管理及び処分）","u":0},{"k":"238_5","t":"第二百三十八条の五","c":"（普通財産の管理及び処分）","u":0},{"k":"238_6","t":"第二百三十八条の六","c":"（旧慣による公有財産の使用）","u":0},{"k":"238_7","t":"第二百三十八条の七","c":"（行政財産を使用する権利に関する処分についての審査請求）","u":0},{"k":"239","t":"第二百三十九条","c":"（物品）","u":0},{"k":"240","t":"第二百四十条","c":"（債権）","u":0},{"k":"241","t":"第二百四十一条","c":"（基金）","u":0},{"k":"242","t":"第二百四十二条","c":"（住民監査請求）","u":0},{"k":"242_2","t":"第二百四十二条の二","c":"（住民訴訟）","u":0},{"k":"242_3","t":"第二百四十二条の三","c":"（訴訟の提起）","u":0},{"k":"243","t":"第二百四十三条","c":"（私人の公金取扱いの制限）","u":0},{"k":"243_2","t":"第二百四十三条の二","c":"（指定公金事務取扱者）","u":0},{"k":"243_2_2","t":"第二百四十三条の二の二","c":"（指定公金事務取扱者の帳簿保存等の義務）","u":0},{"k":"243_2_3","t":"第二百四十三条の二の三","c":"（指定公金事務取扱者の指定の取消し）","u":0},{"k":"243_2_4","t":"第二百四十三条の二の四","c":"（公金の徴収の委託）","u":0},{"k":"243_2_5","t":"第二百四十三条の二の五","c":"（公金の収納の委託）","u":0},{"k":"243_2_6","t":"第二百四十三条の二の六","c":"（公金の支出の委託）","u":0},{"k":"243_2_7","t":"第二百四十三条の二の七","c":"（特定歳入等の収納）","u":0},{"k":"243_2_8","t":"第二百四十三条の二の八","c":"（普通地方公共団体の長等の損害賠償責任の一部免責）","u":0},{"k":"243_2_9","t":"第二百四十三条の二の九","c":"（職員の賠償責任）","u":0},{"k":"243_3","t":"第二百四十三条の三","c":"（財政状況の公表等）","u":0},{"k":"243_4","t":"第二百四十三条の四","c":"（普通地方公共団体の財政の運営に関する事項等）","u":0},{"k":"243_5","t":"第二百四十三条の五","c":"（政令への委任）","u":0}]},{"t":"第二編　普通地方公共団体 第十章　公の施設","a":[{"k":"244","t":"第二百四十四条","c":"（公の施設）","u":1},{"k":"244_2","t":"第二百四十四条の二","c":"（公の施設の設置、管理及び廃止）","u":1},{"k":"244_3","t":"第二百四十四条の三","c":"（公の施設の区域外設置及び他の団体の公の施設の利用）","u":1},{"k":"244_4","t":"第二百四十四条の四","c":"（公の施設を利用する権利に関する処分についての審査請求）","u":1}]},{"t":"第二編　普通地方公共団体 第十一章　情報システム","a":[{"k":"244_5","t":"第二百四十四条の五","c":"（情報システムの利用に係る基本原則）","u":0},{"k":"244_6","t":"第二百四十四条の六","c":"（サイバーセキュリティを確保するための方針等）","u":0}]},{"t":"第二編　普通地方公共団体 第十二章　国と普通地方公共団体との関係及び普通地方公共団体相互間の関係","a":[{"k":"245","t":"第二百四十五条","c":"（関与の意義）","u":0},{"k":"245_2","t":"第二百四十五条の二","c":"（関与の法定主義）","u":0},{"k":"245_3","t":"第二百四十五条の三","c":"（関与の基本原則）","u":0},{"k":"245_4","t":"第二百四十五条の四","c":"（技術的な助言及び勧告並びに資料の提出の要求）","u":0},{"k":"245_5","t":"第二百四十五条の五","c":"（是正の要求）","u":0},{"k":"245_6","t":"第二百四十五条の六","c":"（是正の勧告）","u":0},{"k":"245_7","t":"第二百四十五条の七","c":"（是正の指示）","u":0},{"k":"245_8","t":"第二百四十五条の八","c":"（代執行等）","u":0},{"k":"245_9","t":"第二百四十五条の九","c":"（処理基準）","u":0},{"k":"246","t":"第二百四十六条","c":"（普通地方公共団体に対する国又は都道府県の関与の手続の適用）","u":0},{"k":"247","t":"第二百四十七条","c":"（助言等の方式等）","u":0},{"k":"248","t":"第二百四十八条","c":"（資料の提出の要求等の方式）","u":0},{"k":"249","t":"第二百四十九条","c":"（是正の要求等の方式）","u":0},{"k":"250","t":"第二百五十条","c":"（協議の方式）","u":0},{"k":"250_2","t":"第二百五十条の二","c":"（許認可等の基準）","u":0},{"k":"250_3","t":"第二百五十条の三","c":"（許認可等の標準処理期間）","u":0},{"k":"250_4","t":"第二百五十条の四","c":"（許認可等の取消し等の方式）","u":0},{"k":"250_5","t":"第二百五十条の五","c":"（届出）","u":0},{"k":"250_6","t":"第二百五十条の六","c":"（国の行政機関が自治事務と同一の事務を自らの権限に属する事務として処理する場合の方式）","u":0},{"k":"250_7","t":"第二百五十条の七","c":"（設置及び権限）","u":0},{"k":"250_8","t":"第二百五十条の八","c":"（組織）","u":0},{"k":"250_9","t":"第二百五十条の九","c":"（委員）","u":0},{"k":"250_10","t":"第二百五十条の十","c":"（委員長）","u":0},{"k":"250_11","t":"第二百五十条の十一","c":"（会議）","u":0},{"k":"250_12","t":"第二百五十条の十二","c":"（政令への委任）","u":0},{"k":"250_13","t":"第二百五十条の十三","c":"（国の関与に関する審査の申出）","u":0},{"k":"250_14","t":"第二百五十条の十四","c":"（審査及び勧告）","u":0},{"k":"250_15","t":"第二百五十条の十五","c":"（関係行政機関の参加）","u":0},{"k":"250_16","t":"第二百五十条の十六","c":"（証拠調べ）","u":0},{"k":"250_17","t":"第二百五十条の十七","c":"（国の関与に関する審査の申出の取下げ）","u":0},{"k":"250_18","t":"第二百五十条の十八","c":"（国の行政庁の措置等）","u":0},{"k":"250_19","t":"第二百五十条の十九","c":"（調停）","u":0},{"k":"250_20","t":"第二百五十条の二十","c":"（政令への委任）","u":0},{"k":"251","t":"第二百五十一条","c":"（自治紛争処理委員）","u":0},{"k":"251_2","t":"第二百五十一条の二","c":"（調停）","u":0},{"k":"251_3","t":"第二百五十一条の三","c":"（審査及び勧告）","u":0},{"k":"251_3_2","t":"第二百五十一条の三の二","c":"（処理方策の提示）","u":0},{"k":"251_4","t":"第二百五十一条の四","c":"（政令への委任）","u":0},{"k":"251_5","t":"第二百五十一条の五","c":"（国の関与に関する訴えの提起）","u":0},{"k":"251_6","t":"第二百五十一条の六","c":"（都道府県の関与に関する訴えの提起）","u":0},{"k":"251_7","t":"第二百五十一条の七","c":"（普通地方公共団体の不作為に関する国の訴えの提起）","u":0},{"k":"252","t":"第二百五十二条","c":"（市町村の不作為に関する都道府県の訴えの提起）","u":0},{"k":"252_2","t":"第二百五十二条の二","c":"（連携協約）","u":0},{"k":"252_2_2","t":"第二百五十二条の二の二","c":"（協議会の設置）","u":0},{"k":"252_3","t":"第二百五十二条の三","c":"（協議会の組織）","u":0},{"k":"252_4","t":"第二百五十二条の四","c":"（協議会の規約）","u":0},{"k":"252_5","t":"第二百五十二条の五","c":"（協議会の事務の管理及び執行の効力）","u":0},{"k":"252_6","t":"第二百五十二条の六","c":"（協議会の組織の変更及び廃止）","u":0},{"k":"252_6_2","t":"第二百五十二条の六の二","c":"（脱退による協議会の組織の変更及び廃止の特例）","u":0},{"k":"252_7","t":"第二百五十二条の七","c":"（機関等の共同設置）","u":0},{"k":"252_7_2","t":"第二百五十二条の七の二","c":"（脱退による機関等の共同設置の変更及び廃止の特例）","u":0},{"k":"252_8","t":"第二百五十二条の八","c":"（機関の共同設置に関する規約）","u":0},{"k":"252_9","t":"第二百五十二条の九","c":"（共同設置する機関の委員等の選任及び身分取扱い）","u":0},{"k":"252_10","t":"第二百五十二条の十","c":"（共同設置する機関の委員等の解職請求）","u":0},{"k":"252_11","t":"第二百五十二条の十一","c":"（共同設置する機関の補助職員等）","u":0},{"k":"252_12","t":"第二百五十二条の十二","c":"（共同設置する機関に対する法令の適用）","u":0},{"k":"252_13","t":"第二百五十二条の十三","c":"（議会事務局等の共同設置に関する準用規定）","u":0},{"k":"252_14","t":"第二百五十二条の十四","c":"（事務の委託）","u":0},{"k":"252_15","t":"第二百五十二条の十五","c":"（事務の委託の規約）","u":0},{"k":"252_16","t":"第二百五十二条の十六","c":"（事務の委託の効果）","u":0},{"k":"252_16_2","t":"第二百五十二条の十六の二","c":"（事務の代替執行）","u":0},{"k":"252_16_3","t":"第二百五十二条の十六の三","c":"（事務の代替執行の規約）","u":0},{"k":"252_16_4","t":"第二百五十二条の十六の四","c":"（代替執行事務の管理及び執行の効力）","u":0},{"k":"252_17","t":"第二百五十二条の十七","c":"（職員の派遣）","u":0},{"k":"252_17_2","t":"第二百五十二条の十七の二","c":"（条例による事務処理の特例）","u":0},{"k":"252_17_3","t":"第二百五十二条の十七の三","c":"（条例による事務処理の特例の効果）","u":0},{"k":"252_17_4","t":"第二百五十二条の十七の四","c":"（是正の要求等の特則）","u":0},{"k":"252_17_5","t":"第二百五十二条の十七の五","c":"（組織及び運営の合理化に係る助言及び勧告並びに資料の提出の要求）","u":0},{"k":"252_17_6","t":"第二百五十二条の十七の六","c":"（財務に係る実地検査）","u":0},{"k":"252_17_7","t":"第二百五十二条の十七の七","c":"（市町村に関する調査）","u":0},{"k":"252_17_8","t":"第二百五十二条の十七の八","c":"（長の臨時代理者）","u":0},{"k":"252_17_9","t":"第二百五十二条の十七の九","c":"（臨時選挙管理委員）","u":0},{"k":"252_17_10","t":"第二百五十二条の十七の十","c":"（臨時選挙管理委員の給与）","u":0},{"k":"252_18","t":"第二百五十二条の十八","c":"（在職期間の通算）","u":0},{"k":"252_18_2","t":"第二百五十二条の十八の二","c":"","u":0}]},{"t":"第二編　普通地方公共団体 第十三章　大都市等に関する特例","a":[{"k":"252_19","t":"第二百五十二条の十九","c":"（指定都市の権能）","u":0},{"k":"252_20","t":"第二百五十二条の二十","c":"（区の設置）","u":0},{"k":"252_20_2","t":"第二百五十二条の二十の二","c":"（総合区の設置）","u":0},{"k":"252_21","t":"第二百五十二条の二十一","c":"（政令への委任）","u":0},{"k":"252_21_2","t":"第二百五十二条の二十一の二","c":"（指定都市都道府県調整会議）","u":0},{"k":"252_21_3","t":"第二百五十二条の二十一の三","c":"（指定都市と包括都道府県の間の協議に係る勧告）","u":0},{"k":"252_21_4","t":"第二百五十二条の二十一の四","c":"（指定都市都道府県勧告調整委員）","u":0},{"k":"252_21_5","t":"第二百五十二条の二十一の五","c":"（政令への委任）","u":0},{"k":"252_22","t":"第二百五十二条の二十二","c":"（中核市の権能）","u":0},{"k":"252_23","t":"第二百五十二条の二十三","c":"","u":2},{"k":"252_24","t":"第二百五十二条の二十四","c":"（中核市の指定に係る手続）","u":0},{"k":"252_25","t":"第二百五十二条の二十五","c":"（政令への委任）","u":0},{"k":"252_26","t":"第二百五十二条の二十六","c":"（指定都市の指定があつた場合の取扱い）","u":0},{"k":"252_26_2","t":"第二百五十二条の二十六の二","c":"（中核市の指定に係る手続の特例）","u":0}]},{"t":"第二編　普通地方公共団体 第十四章　国民の安全に重大な影響を及ぼす事態における国と普通地方公共団体との関係等の特例","a":[{"k":"252_26_3","t":"第二百五十二条の二十六の三","c":"（資料及び意見の提出の要求）","u":0},{"k":"252_26_4","t":"第二百五十二条の二十六の四","c":"（事務処理の調整の指示）","u":0},{"k":"252_26_5","t":"第二百五十二条の二十六の五","c":"（生命等の保護の措置に関する指示）","u":0},{"k":"252_26_6","t":"第二百五十二条の二十六の六","c":"（普通地方公共団体相互間の応援の要求）","u":0},{"k":"252_26_7","t":"第二百五十二条の二十六の七","c":"（都道府県による応援の要求及び指示）","u":0},{"k":"252_26_8","t":"第二百五十二条の二十六の八","c":"（国による応援の要求及び指示等）","u":0},{"k":"252_26_9","t":"第二百五十二条の二十六の九","c":"（職員の派遣のあつせん）","u":0},{"k":"252_26_10","t":"第二百五十二条の二十六の十","c":"（職員の派遣義務）","u":0}]},{"t":"第二編　普通地方公共団体 第十五章　外部監査契約に基づく監査","a":[{"k":"252_27","t":"第二百五十二条の二十七","c":"（外部監査契約）","u":0},{"k":"252_28","t":"第二百五十二条の二十八","c":"（外部監査契約を締結できる者）","u":0},{"k":"252_29","t":"第二百五十二条の二十九","c":"（特定の事件についての監査の制限）","u":0},{"k":"252_30","t":"第二百五十二条の三十","c":"（監査の実施に伴う外部監査人と監査委員相互間の配慮）","u":0},{"k":"252_31","t":"第二百五十二条の三十一","c":"（監査の実施に伴う外部監査人の義務）","u":0},{"k":"252_32","t":"第二百五十二条の三十二","c":"（外部監査人の監査の事務の補助）","u":0},{"k":"252_33","t":"第二百五十二条の三十三","c":"（外部監査人の監査への協力）","u":0},{"k":"252_34","t":"第二百五十二条の三十四","c":"（議会による説明の要求又は意見の陳述）","u":0},{"k":"252_35","t":"第二百五十二条の三十五","c":"（外部監査契約の解除）","u":0},{"k":"252_36","t":"第二百五十二条の三十六","c":"（包括外部監査契約の締結）","u":0},{"k":"252_37","t":"第二百五十二条の三十七","c":"（包括外部監査人の監査）","u":0},{"k":"252_38","t":"第二百五十二条の三十八","c":"","u":0},{"k":"252_39","t":"第二百五十二条の三十九","c":"（第七十五条の規定による監査の特例）","u":0},{"k":"252_40","t":"第二百五十二条の四十","c":"（第九十八条第二項の規定による監査の特例）","u":0},{"k":"252_41","t":"第二百五十二条の四十一","c":"（第百九十九条第六項の規定による監査の特例）","u":0},{"k":"252_42","t":"第二百五十二条の四十二","c":"（第百九十九条第七項の規定による監査の特例）","u":0},{"k":"252_43","t":"第二百五十二条の四十三","c":"（住民監査請求等の特例）","u":0},{"k":"252_44","t":"第二百五十二条の四十四","c":"（個別外部監査契約の解除）","u":0},{"k":"252_45","t":"第二百五十二条の四十五","c":"（一部事務組合等に関する特例）","u":0},{"k":"252_46","t":"第二百五十二条の四十六","c":"（政令への委任）","u":0}]},{"t":"第二編　普通地方公共団体 第十六章　補則","a":[{"k":"253","t":"第二百五十三条","c":"","u":0},{"k":"254","t":"第二百五十四条","c":"","u":0},{"k":"255","t":"第二百五十五条","c":"","u":0},{"k":"255_2","t":"第二百五十五条の二","c":"","u":0},{"k":"255_3","t":"第二百五十五条の三","c":"","u":0},{"k":"255_4","t":"第二百五十五条の四","c":"","u":0},{"k":"255_5","t":"第二百五十五条の五","c":"","u":0},{"k":"256","t":"第二百五十六条","c":"","u":0},{"k":"257","t":"第二百五十七条","c":"","u":0},{"k":"258","t":"第二百五十八条","c":"","u":0},{"k":"259","t":"第二百五十九条","c":"","u":0},{"k":"260","t":"第二百六十条","c":"","u":0},{"k":"260_2","t":"第二百六十条の二","c":"","u":0},{"k":"260_3","t":"第二百六十条の三","c":"","u":0},{"k":"260_4","t":"第二百六十条の四","c":"","u":0},{"k":"260_5","t":"第二百六十条の五","c":"","u":0},{"k":"260_6","t":"第二百六十条の六","c":"","u":0},{"k":"260_7","t":"第二百六十条の七","c":"","u":0},{"k":"260_8","t":"第二百六十条の八","c":"","u":0},{"k":"260_9","t":"第二百六十条の九","c":"","u":0},{"k":"260_10","t":"第二百六十条の十","c":"","u":0},{"k":"260_11","t":"第二百六十条の十一","c":"","u":0},{"k":"260_12","t":"第二百六十条の十二","c":"","u":0},{"k":"260_13","t":"第二百六十条の十三","c":"","u":0},{"k":"260_14","t":"第二百六十条の十四","c":"","u":0},{"k":"260_15","t":"第二百六十条の十五","c":"","u":0},{"k":"260_16","t":"第二百六十条の十六","c":"","u":0},{"k":"260_17","t":"第二百六十条の十七","c":"","u":0},{"k":"260_18","t":"第二百六十条の十八","c":"","u":0},{"k":"260_19","t":"第二百六十条の十九","c":"","u":0},{"k":"260_19_2","t":"第二百六十条の十九の二","c":"","u":0},{"k":"260_20","t":"第二百六十条の二十","c":"","u":0},{"k":"260_21","t":"第二百六十条の二十一","c":"","u":0},{"k":"260_22","t":"第二百六十条の二十二","c":"","u":0},{"k":"260_23","t":"第二百六十条の二十三","c":"","u":0},{"k":"260_24","t":"第二百六十条の二十四","c":"","u":0},{"k":"260_25","t":"第二百六十条の二十五","c":"","u":0},{"k":"260_26","t":"第二百六十条の二十六","c":"","u":0},{"k":"260_27","t":"第二百六十条の二十七","c":"","u":0},{"k":"260_28","t":"第二百六十条の二十八","c":"","u":0},{"k":"260_29","t":"第二百六十条の二十九","c":"","u":0},{"k":"260_30","t":"第二百六十条の三十","c":"","u":0},{"k":"260_31","t":"第二百六十条の三十一","c":"","u":0},{"k":"260_32","t":"第二百六十条の三十二","c":"","u":0},{"k":"260_33","t":"第二百六十条の三十三","c":"","u":0},{"k":"260_34","t":"第二百六十条の三十四","c":"","u":0},{"k":"260_35","t":"第二百六十条の三十五","c":"","u":0},{"k":"260_36","t":"第二百六十条の三十六","c":"","u":0},{"k":"260_37","t":"第二百六十条の三十七","c":"","u":0},{"k":"260_38","t":"第二百六十条の三十八","c":"","u":0},{"k":"260_39","t":"第二百六十条の三十九","c":"","u":0},{"k":"260_40","t":"第二百六十条の四十","c":"","u":0},{"k":"260_41","t":"第二百六十条の四十一","c":"","u":0},{"k":"260_42","t":"第二百六十条の四十二","c":"","u":0},{"k":"260_43","t":"第二百六十条の四十三","c":"","u":0},{"k":"260_44","t":"第二百六十条の四十四","c":"","u":0},{"k":"260_45","t":"第二百六十条の四十五","c":"","u":0},{"k":"260_46","t":"第二百六十条の四十六","c":"","u":0},{"k":"260_47","t":"第二百六十条の四十七","c":"","u":0},{"k":"260_48","t":"第二百六十条の四十八","c":"","u":0},{"k":"260_49","t":"第二百六十条の四十九","c":"","u":0},{"k":"261","t":"第二百六十一条","c":"","u":0},{"k":"262","t":"第二百六十二条","c":"","u":0},{"k":"263","t":"第二百六十三条","c":"","u":0},{"k":"263_2","t":"第二百六十三条の二","c":"","u":0},{"k":"263_3","t":"第二百六十三条の三","c":"","u":0}]},{"t":"第三編　特別地方公共団体 第一章　削除","a":[{"k":"264:280","t":"第二百六十四条乃至第二百八十条","c":"","u":2}]},{"t":"第三編　特別地方公共団体 第二章　特別区","a":[{"k":"281","t":"第二百八十一条","c":"（特別区）","u":0},{"k":"281_2","t":"第二百八十一条の二","c":"（都と特別区との役割分担の原則）","u":0},{"k":"281_3","t":"第二百八十一条の三","c":"（特別区の廃置分合又は境界変更）","u":0},{"k":"281_4","t":"第二百八十一条の四","c":"","u":0},{"k":"281_5","t":"第二百八十一条の五","c":"","u":0},{"k":"281_6","t":"第二百八十一条の六","c":"（都と特別区及び特別区相互の間の調整）","u":0},{"k":"282","t":"第二百八十二条","c":"（特別区財政調整交付金）","u":0},{"k":"282_2","t":"第二百八十二条の二","c":"（都区協議会）","u":0},{"k":"283","t":"第二百八十三条","c":"（市に関する規定の適用）","u":0}]},{"t":"第三編　特別地方公共団体 第三章　地方公共団体の組合","a":[{"k":"284","t":"第二百八十四条","c":"（組合の種類及び設置）","u":0},{"k":"285","t":"第二百八十五条","c":"","u":0},{"k":"285_2","t":"第二百八十五条の二","c":"（設置の勧告等）","u":0},{"k":"286","t":"第二百八十六条","c":"（組織、事務及び規約の変更）","u":0},{"k":"286_2","t":"第二百八十六条の二","c":"（脱退による組織、事務及び規約の変更の特例）","u":0},{"k":"287","t":"第二百八十七条","c":"（規約等）","u":0},{"k":"287_2","t":"第二百八十七条の二","c":"（特例一部事務組合）","u":0},{"k":"287_3","t":"第二百八十七条の三","c":"（議決方法の特例及び理事会の設置）","u":0},{"k":"287_4","t":"第二百八十七条の四","c":"（議決事件の通知）","u":0},{"k":"288","t":"第二百八十八条","c":"（解散）","u":0},{"k":"289","t":"第二百八十九条","c":"（財産処分）","u":0},{"k":"290","t":"第二百九十条","c":"（議会の議決を要する協議）","u":0},{"k":"291","t":"第二百九十一条","c":"（経費分賦に関する異議）","u":0},{"k":"291_2","t":"第二百九十一条の二","c":"（広域連合による事務の処理等）","u":0},{"k":"291_3","t":"第二百九十一条の三","c":"（組織、事務及び規約の変更）","u":0},{"k":"291_4","t":"第二百九十一条の四","c":"（規約等）","u":0},{"k":"291_5","t":"第二百九十一条の五","c":"（議会の議員及び長の選挙）","u":0},{"k":"291_6","t":"第二百九十一条の六","c":"（直接請求）","u":0},{"k":"291_7","t":"第二百九十一条の七","c":"（広域計画）","u":0},{"k":"291_8","t":"第二百九十一条の八","c":"（協議会）","u":0},{"k":"291_9","t":"第二百九十一条の九","c":"（広域連合の分賦金）","u":0},{"k":"291_10","t":"第二百九十一条の十","c":"（解散）","u":0},{"k":"291_11","t":"第二百九十一条の十一","c":"（議会の議決を要する協議）","u":0},{"k":"291_12","t":"第二百九十一条の十二","c":"（経費分賦等に関する異議）","u":0},{"k":"291_13","t":"第二百九十一条の十三","c":"（一部事務組合に関する規定の準用）","u":0},{"k":"292","t":"第二百九十二条","c":"（普通地方公共団体に関する規定の準用）","u":0},{"k":"293","t":"第二百九十三条","c":"（数都道府県にわたる組合に関する特例）","u":0},{"k":"293_2","t":"第二百九十三条の二","c":"（政令への委任）","u":0}]},{"t":"第三編　特別地方公共団体 第四章　財産区","a":[{"k":"294","t":"第二百九十四条","c":"","u":0},{"k":"295","t":"第二百九十五条","c":"","u":0},{"k":"296","t":"第二百九十六条","c":"","u":0},{"k":"296_2","t":"第二百九十六条の二","c":"","u":0},{"k":"296_3","t":"第二百九十六条の三","c":"","u":0},{"k":"296_4","t":"第二百九十六条の四","c":"","u":0},{"k":"296_5","t":"第二百九十六条の五","c":"","u":0},{"k":"296_6","t":"第二百九十六条の六","c":"","u":0},{"k":"297","t":"第二百九十七条","c":"","u":0}]},{"t":"第四編　補則","a":[{"k":"298","t":"第二百九十八条","c":"（事務の区分）","u":0},{"k":"299","t":"第二百九十九条","c":"","u":0}]}]</script>
+<script src="https://cdn.jsdelivr.net/npm/swipl-wasm@8.2.1/dist/swipl/swipl-bundle.js"></script>
+<script>
+// ==== 共有ここから（別ページでも同じ部品を使う） ====
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+let pl = null;
+const errBuf = [];
+
+function T(x){
+  if (x && typeof x === "object" && x.$t === "t"){
+    const k = typeof x.functor === "string" ? x.functor : Object.keys(x).find(k => k !== "$t" && k !== "functor");
+    return { f: k, args: x[k][0] };
+  }
+  return x;
+}
+const atom = a => "'" + String(a).replace(/\\/g,"\\\\").replace(/'/g,"\\'") + "'";
+function once(q){ const r = pl.prolog.query(q).once(); if (r && r.error) throw new Error(r.message); return r && r.$tag === "bindings" ? r : null; }
+
+// ---------- 条文と根拠の木 ----------
+let LAW = {};
+try{ LAW = JSON.parse(document.getElementById("law").textContent); }catch(e){}
+function parseArt(a){
+  // '19条1項' '21条' '21条1号' '25条' のような形（ほかの本と同じ部品なので '242条の2第2項1号' 'ただし書' の形も読める）。複数条が「・」で区切られることもある → 最初の条だけ見る
+  const first = String(a).split("・")[0];
+  const m = first.match(/^(\d+)条((?:の\d+)*)(?:第?(\d+)項)?(?:第?(\d+)号((?:の\d+)*))?([イロハニホ])?/);
+  if (!m) return null;
+  return { key: m[1] + m[2].replace(/の/g, "_"), para: m[3] || null, item: m[4] ? m[4] + (m[5] || "").replace(/の/g, "_") : null, sub: m[6] || null };
+}
+function lawHTML(a){
+  const r = parseArt(a), art = r && LAW[r.key];
+  if (!art) return `<div class="lawtext"><p class="hint">この条文の原文は収録していません（${esc(a)}）。</p></div>`;
+  let ps = art.p;
+  if (r.para) ps = ps.filter(p => p.n === r.para);
+  // 号まで指定があれば、項の本文とその号だけ出す
+  if (r.item) ps = ps.filter(p => p.i.some(it => it.n === r.item));
+  const body = ps.map(p => {
+    const head = art.p.length > 1 ? `第${p.n}項　` : "";
+    const list = r.item ? p.i.filter(it => it.n === r.item) : p.i;
+    const its = list.map(it => `<p class="it">${esc(it.t)}　${esc(it.s)}${it.sub.map(x => r.sub && x.startsWith(r.sub + " ") ? `<br><span class="hit">　${esc(x)}</span>` : `<br>　${esc(x)}`).join("")}</p>`).join("");
+    return `<p>${esc(head + p.s)}</p>${its}`;
+  }).join("");
+  return `<div class="lawtext"><h4>${esc(art.t)}${esc(art.c)}</h4>${body}</div>`;
+}
+const MARK = { ok: "◯", info: "・", and: "かつ", or: "または" };
+const LEGEND = `<p class="legend">読み方：下の行が上の行の理由です。<span class="sw and"></span><b class="c-and">青い線</b>＝下の行が全部そろって、<span class="sw or"></span><b class="c-or">オレンジの線</b>＝下の行のどれか1つで、上の行になります。<span class="yk">アプリの約束事</span>＝条文ではなく、このアプリの決め事（収録範囲・仕組みのページに一覧）。</p>`;
+function treeHTML(lines, legend = true){
+  const root = [], st = [{ d: -1, c: root }];
+  for (const l of lines){
+    while (st[st.length - 1].d >= l[0]) st.pop();
+    const n = { l, c: [] }; st[st.length - 1].c.push(n); st.push({ d: l[0], c: n.c });
+  }
+  const fold = ns => ns.map(n => {
+    if (n.c.length === 1 && ["and","or"].includes(n.c[0].l[1]) && !["and","or"].includes(n.l[1])){ n.conn = n.c[0].l; n.op = n.c[0].l[1]; n.c = n.c[0].c; }
+    else if (["and","or"].includes(n.l[1])) n.op = n.l[1];
+    else if (n.c.length === 1) n.op = "and";
+    n.c = fold(n.c); return n;
+  });
+  const rows = [];
+  const walk = (ns, rails, op) => ns.forEach((n, i) => {
+    const last = i === ns.length - 1;
+    rows.push({ n, cells: rails.length ? [...rails.slice(1), { k: last ? "l" : "t", op }] : [] });
+    walk(n.c, [...rails, { k: last ? "e" : "v", op }], n.op);
+  });
+  walk(fold(root), [], null);
+  const conn = (c, n) => {
+    if (!c) return "";
+    const k = n.c.length, tsu = k < 10 ? `${k}つ` : `${k}個`, title = String(c[2]);
+    const msg = !title.startsWith("次の") ? title
+      : c[1] === "and" ? `下の${tsu}がすべて成り立つ必要がある` : `下の${tsu}のうちどれか1つが成り立てばよい`;
+    return `<span class="conn c-${c[1]}">${esc(msg)}</span>`;
+  };
+  return (legend ? LEGEND : "") + `<div class="tree-wrap"><div class="tree">` + rows.map(({ n, cells }) => {
+    const [d, k0, t, a] = n.l;
+    const k = k0;
+    return `<div class="tr">${cells.map(c => `<span class="pc r${c.k} o-${c.op || "none"}"></span>`).join("")}${cells.length ? `<span class="m"></span>` : `<span class="m ${k}">${MARK[k] ?? ""}</span>`}<span class="t ${k}${cells.length ? "" : " top"}">${esc(t)}${a === "@約束事" ? ` <span class="yk">アプリの約束事</span>` : a ? ` <button type="button" class="law" data-art="${esc(a)}">${esc(a)}</button>` : ""}${conn(n.conn, n)}</span></div>`;
+  }).join("") + `</div></div>`;
+}
+// ==== 共有ここまで ====
+
+async function boot(){
+  try{
+    pl = await SWIPL({ arguments: ["-q"], print: () => {}, printErr: s => errBuf.push(s) });
+    const files = [...document.querySelectorAll("script[type='text/prolog']")];
+    for (const f of files) pl.FS.writeFile("/" + f.dataset.name, f.textContent);
+    for (const f of files) once(`consult('/${f.dataset.name}')`);
+    const need = ["result/2", "explain/2", "heads/2", "answers/2"].filter(p => !once(`current_predicate(${p})`));
+    if (need.length) throw new Error(`Prologの読み込みが不完全です（${need.join("・")} がありません）。${errBuf.slice(-3).join(" ")}`);
+    const v = once("current_prolog_flag(version, V)").V;
+    $("status").classList.add("ready");
+    $("status").querySelector("span").textContent = `SWI-Prolog ${Math.floor(v/10000)}.${Math.floor(v/100)%100}.${v%100} が動作中`;
+    ask();
+  } catch(e){
+    $("status").classList.add("err"); $("status").querySelector("span").textContent = "エラー：" + e.message;
+    $("answer").innerHTML = `<p class="loading err">エラー：${esc(e.message)}</p>`;
+  }
+}
+
+
+// ---- 入力 → in(ページ, 値) の文字 ----
+// 欄はいつも全部出し、出し消ししない（REVIEW_RULES C5）。並びは schema.pl の ページの欄/2 の並び（build.py が埋める）。
+// 1ページの欄は、そのページの全部の問いの答えに効くものだけ（A8。2026-12-10 問いごとのページに分けた）
+const PAGE = "atesaki";
+const IDS = ["sho"];
+function buildCtx(){
+  return `in(${PAGE},[${IDS.map(id => atom($(id).value)).join(",")}])`;
+}
+
+// 「？」の欄（../_shared/hole.js を build.py が差し込む。2026-12-16 #170）
+// ==== 「？」の欄（_shared/hole.js。各本の build.py が template.html の「// __HOLE_JS__」に差し込む。2026-12-16 #170） ====
+// 選ぶ欄（#slots の select）すべての先頭に「？（何なら）」を足す。数を入れる欄（input）には付けない（値が無限にあるため）。欄は出し消ししない（REVIEW_RULES C5）。
+// 「？」の欄が1つでもあれば、ask() の先頭の `if (HOLE.ask()) return;` でここが引き受け、web.pl の hole_rows/3 で
+// 「？」の欄の選択肢を全部当てた組み合わせを、結論の文ごとに一覧にする（見本は青切符の本の template.html の 259〜260・480〜490・526行）。
+// 使う側（template.html）が先に持っているもの：$・esc・atom・once・T・buildCtx()・HEAD・ask()。
+// buildCtx() は select の値を atom() で '…' に包んで入れる前提。「？」の欄は '？' として出てくるので、それを変数に置き換える。
+// どの '？' がどの欄かは、欄を1つずつ本当の値にして buildCtx() を作り直し、消えた '？' の位置で決める（本ごとに buildCtx の並びが違ってよい）。
+// 「？」にできる欄の数に上限を置きたい本は、template.html で HOLE_MAX = 2 のように先に決めておく（置かなければ上限なし）。
+// buildCtx() が select の値を atom() 以外で包む本（数字だけの値は整数で渡す など）は、template.html に同じ包み方の HOLE_TERM（値 → 項の文字）を置く（置かなければ atom）。
+const HOLE = (() => {
+  const Q = "？", QA = "'？'", STEP = 60, MORE = 120;
+  const max = typeof HOLE_MAX === "number" ? HOLE_MAX : Infinity;
+  let want = null, limit = STEP, last = null;
+  // id のある select だけ（日付の欄の「ヶ月前・日前」の単位の select（.rd-u）は id が無く、欄ではないので「？」を付けない。2026-12-16）
+  const sels = () => [...document.querySelectorAll("#slots select[id]")];
+  for (const s of sels()){
+    const v = s.value;
+    s.insertAdjacentHTML("afterbegin", `<option value="${Q}">？（何なら）</option>`);
+    s.value = v;   // 先頭に足すと選択が「？」に移るので、元の値に戻す（初期表示は今のまま）
+  }
+  const wantBox = document.createElement("div");
+  wantBox.className = "want"; wantBox.id = "want"; wantBox.hidden = true;
+  $("slots").insertAdjacentElement("afterend", wantBox);
+
+  const label = s => { const l = document.querySelector(`label[for="${s.id}"]`); return l ? l.textContent.trim() : s.id; };
+  const text = (s, v) => { const o = [...s.options].find(o => o.value === v); return o ? o.textContent : v; };
+  const at = (str, sub) => { const r = []; for (let i = str.indexOf(sub); i >= 0; i = str.indexOf(sub, i + 1)) r.push(i); return r; };
+
+  // 「？」の欄ごとに、buildCtx() の何番目の '？' かを決める
+  function order(holes, c){
+    const base = at(c, QA);
+    if (base.length !== holes.length) return null;
+    return holes.map(s => {
+      const keep = s.value; s.value = s.options[1].value;
+      const now = at(buildCtx(), QA); s.value = keep;
+      const j = base.findIndex((p, k) => now[k] !== p);
+      return j < 0 ? base.length - 1 : j;
+    });
+  }
+
+  function holeAsk(){
+    const holes = sels().filter(s => s.value === Q);
+    for (const s of sels()) s.closest(".slot")?.classList.toggle("q", s.value === Q);
+    wantBox.hidden = holes.length === 0;
+    if (!holes.length){ last = null; return false; }
+    if (holes.length > max){
+      wantBox.innerHTML = "";
+      $("answer").innerHTML = `<div class="results"><div class="vhead">${HEAD}<p class="count">「？」は${max}つまでです</p></div></div>`;
+      return true;
+    }
+    const c = buildCtx(), idx = order(holes, c);
+    if (!idx || new Set(idx).size !== idx.length){ $("answer").innerHTML = `<p class="hint">エラー：「？」の欄を Prolog への問いに置き換えられませんでした。</p>`; return true; }
+    const vars = holes.map((_, i) => "H" + (i + 1));
+    let k = 0;
+    const cq = c.replace(/'？'/g, () => vars[idx.indexOf(k++)]);
+    const term = typeof HOLE_TERM === "function" ? HOLE_TERM : atom;   // 選択肢の値を Prolog の項にする（buildCtx と同じ包み方）
+    const ds = `[${holes.map((s, i) => `${vars[i]}-[${[...s.options].slice(1).map(o => term(o.value)).join(",")}]`).join(",")}]`;
+    $("qline").textContent = `?- hole_rows(${cq}, ${ds}, Rows).`;
+    if (!pl) return true;
+    try{
+      const r = once(`hole_rows(${cq}, ${ds}, Rows)`);
+      const rows = (r && Array.isArray(r.Rows) ? r.Rows : []).map(T).map(t => t.args).map(([vs, hs]) => ({ vs: vs.map(String), key: hs.map(String).join(" ／ ") }));
+      const keys = [...new Set(rows.map(x => x.key))];
+      if (!keys.includes(want)) want = keys[0] ?? null;
+      wantBox.innerHTML = keys.length ? `<span class="hint">「？」に出すもの</span><span class="seg">${keys.map(x => `<button type="button" data-hwant="${esc(x)}" aria-pressed="${x === want}">${esc(x)}</button>`).join("")}</span>` : "";
+      const hit = rows.filter(x => x.key === want), shown = hit.slice(0, limit);
+      last = { holes, shown };
+      const what = x => holes.map((s, i) => `${esc(label(s))}：<span class="v">${esc(text(s, x.vs[i]))}</span>`).join(" ・ ");
+      $("answer").innerHTML = hit.length
+        ? `<div class="results"><div class="vhead">${HEAD}<p class="count">「${esc(want)}」になる組み合わせ：${hit.length}件（全部）</p></div>
+          <ul class="rows">${shown.map((x, i) => `<li><button type="button" class="hrow" data-hrow="${i}"><span class="what">${what(x)}</span><span class="to">→ ${esc(x.key)}</span></button></li>`).join("")}</ul>
+          ${hit.length > shown.length ? `<button type="button" class="more" id="hole-more">もっと見る</button>` : ""}</div>`
+        : `<div class="results"><div class="vhead">${HEAD}<p class="count">当てはまる組み合わせはありません</p></div></div>`;
+    } catch(e){ $("answer").innerHTML = `<p class="hint">エラー：${esc(e.message)}</p>`; }
+    return true;
+  }
+
+  // 欄を変えたら最初の60件から（template.html の change より先に登録される）
+  document.addEventListener("change", e => { if (e.target.closest("#slots")) limit = STEP; });
+  document.addEventListener("click", e => {
+    const b = e.target.closest("button"); if (!b) return;
+    if (b.dataset.hwant !== undefined){ want = b.dataset.hwant; limit = STEP; holeAsk(); }
+    else if (b.id === "hole-more"){ limit += MORE; holeAsk(); }
+    else if (b.dataset.hrow !== undefined && last){   // 行を押すと、その値を欄に入れて通常の判定を出す
+      const x = last.shown[+b.dataset.hrow];
+      last.holes.forEach((s, i) => { s.value = x.vs[i]; });
+      limit = STEP; ask();   // template.html の ask()（「？」が無くなったので通常の判定になる）
+    }
+  });
+  return { ask: holeAsk };
+})();
+// ==== 「？」の欄ここまで ====
+
+
+// ---- 判定と表示 ----
+const HEAD = `<div class="densuke-bubble"><img src="densuke_icon.svg" width="56" height="56" alt="でんすけ"><span class="bubble-label">でんすけの判定</span></div>`;
+const lawBtn = a => a === "@約束事" ? `<span class="yk">アプリの約束事</span>` : (a ? `<button type="button" class="law" data-art="${esc(a)}">${esc(a)}</button>` : "");
+const artsHTML = as => as.map(String).map(lawBtn).join(" ");
+// 断り書き（当てはめは判定しない・金額は計算しない・ほかの条での扱いは言わない）は about.html に置く
+// （REVIEW_RULES A1・A5。2026-11-21 から同じ）
+// 問いごとに、答えの節を1つずつ並べる（問いの並びは schema.pl の 問い/3 の並び）
+
+// 段(状態, 文, 条のリスト) を1段ぶんの行にする。文は短い答え（answers/2）。段の長い文は論理の木に出る
+function stepHTML(id, title, s, ans){
+  const [st, , as] = T(s).args;
+  return `<p class="sec">${esc(title)}</p><p class="step" id="${id}" data-st="${esc(st)}">${esc(ans)}。 ${artsHTML(as)}</p>`;
+}
+
+// 条文の原文は根拠条文・木のボタンで開く（この本は前の版から 言い換え/2 の表を持たないので、原文と言い換えを並べる欄は置かない）
+
+function ask(){
+  if (HOLE.ask()) return;   // 「？」の欄があれば、組み合わせの一覧を出す（_shared/hole.js）
+  const c = buildCtx();
+  $("qline").textContent = `?- result(${c}, R).`;
+  if (!pl) return;
+  try{
+    // 木は結論1つにつき1本（結論の箱と同じ並び）。凡例は最初の木の上に1回だけ（REVIEW_RULES B5）
+    const lr = once(`explain(${c}, Lines)`);
+    const trees = lr ? lr.Lines.map(ls => ls.map(T).map(t => t.args)) : [];
+    const r = once(`result(${c}, r(Head,Steps,Arts))`);
+    if (!r){
+      $("answer").innerHTML = `<div class="verdict"><div class="vhead">${HEAD}<div class="big">判定できませんでした</div></div><p class="hint">入力を確かめてください。</p></div>`;
+      return;
+    }
+    const ar = once(`answers(${c}, L)`);
+    const ans = Object.fromEntries((ar ? ar.L : []).map(T).map(t => t.args));
+    const steps = r.Steps.map(T).map(t => t.args).filter(([id]) => ans[id] !== undefined);
+    // 答えが2つ以上なら箇条書き、1つなら1文のまま（REVIEW_RULES A7）
+    const hr = once(`heads(${c}, L)`);
+    const hs = hr ? hr.L.map(String) : [];
+    const big = hs.length > 1 ? `<ul>${hs.map(h => `<li>${esc(h)}</li>`).join("")}</ul>` : esc(r.Head);
+    $("answer").innerHTML = `<div class="verdict"><div class="vhead">${HEAD}<div class="big">${big}</div></div>
+      ${steps.map(([id, title, s], i) => stepHTML("st-" + id, `${i + 1}　${title}`, s, ans[id])).join("")}
+      <p class="sec">根拠条文</p><p class="arts" id="arts">${r.Arts.length ? artsHTML(r.Arts) : "当てはまる条文はありません。"}</p>
+      ${trees.length ? `<p class="sec">なぜそうなるか（論理の木）</p>${trees.map((ls, i) => treeHTML(ls, i === 0)).join("")}` : ""}</div>`;
+  } catch(e){ $("answer").innerHTML = `<p class="hint">エラー：${esc(e.message)}</p>`; }
+}
+
+// 例のボタンは置かない（2026-12-10 ページを問いごとに分け、1ページの欄が1〜3個になったため。初期表示は各欄の1つ目の選択肢）。
+// 前の版の例（presetList）と既定値（setDefaults）は、ページを分けたので置かない
+
+document.addEventListener("change", e => { if (e.target.closest("#slots")) ask(); });
+document.addEventListener("click", e => {
+  const b = e.target.closest("button"); if (!b) return;
+  if (b.dataset.art && pl){
+    const host = b.closest(".tr") || b.closest("li") || b.parentElement, nx = host.nextElementSibling;
+    if (nx && nx.classList.contains("lawtext") && nx.dataset.for === b.dataset.art) nx.remove();
+    else { host.insertAdjacentHTML("afterend", lawHTML(b.dataset.art)); host.nextElementSibling.dataset.for = b.dataset.art; }
+  }
+});
+
+if (typeof SWIPL === "function") boot();
+else { $("status").classList.add("err"); $("status").querySelector("span").textContent = "Prolog（swipl-wasm）を読み込めませんでした。"; $("answer").innerHTML = `<p class="loading err">Prolog（swipl-wasm）を読み込めませんでした。ページを再読み込みしてください。</p>`; }
+</script>
